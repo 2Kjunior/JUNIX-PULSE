@@ -51,5 +51,6 @@ Chaque fiche décrit pas à pas une intervention sur le projet, assez en détail
 | [045](FICHE-045-visite-des-onglets.md) | La visite de chaque onglet (À faire avec les deux sens du glissement et Supprimer, Planning, Proches), à revoir par ⓘ à côté du sous-titre | 27 novembre 2026 | fait, vu sur le web ; à essayer sur le téléphone |
 | [046](FICHE-046-secrets-de-pulse.md) | Les secrets de Pulse : 6 « Tu savais ? » dits un à un sur l'Accueil, après 3 jours, au plus un tous les 3 jours | 27 novembre 2026 | fait et testé (règle) ; pas encore vu à l'écran |
 | [047](FICHE-047-nouvelle-semaine.md) | La nouvelle vue Semaine : jours et heures toujours visibles, zoom (pincer, − / +, Semaine entière), « Maintenant » et la ligne rouge, le bandeau « Cette semaine » | 28 novembre 2026 | fait, vu sur le web ; pincement à essayer sur le téléphone |
+| [048](FICHE-048-dictee-plus-precise.md) | Une dictée plus précise : elle ne s'arrête plus à la première pause, et reçoit en indices les prénoms et les mots de Junix (Android 13+), toujours sans internet | 30 novembre 2026 | fait et testé (règle) ; à essayer sur le téléphone |
 
 Pour comprendre le rôle de chaque dossier et fichier : [l'explorateur du projet](../apprendre/explorateur-du-projet.html) (à ouvrir dans un navigateur ; le remettre à jour avec `node docs/apprendre/generer-explorateur.js`).

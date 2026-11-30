@@ -721,3 +721,8 @@ Fiches prévues : 044 (les 5 écrans), 045 (la visite des onglets), 046 (les sec
 
 **Fiche 047 faite (28 novembre 2026)** : la vue Semaine remplit l'écran et défile dans son propre cadre ; la ligne des jours et la colonne des heures restent en vue ; zoom (pincer, − / +, Semaine entière), ouverture sur maintenant avec une ligne rouge, « Maintenant », et le bandeau « Cette semaine ». Le chantier n° 13 est terminé.
 
+### 16.14 Une dictée plus précise : décisions du 30 novembre 2026
+
+Demande : la dictée n'entend pas tout et enlève des mots, alors que Claude et ChatGPT sont très précis. Leur voix part vers de gros modèles sur leurs serveurs ; Junix garde la voix sur le téléphone. Trois voies proposées : 1) mieux régler le moteur du téléphone (gratuit, hors ligne) ; 2) Whisper sur le téléphone (plus précis, mais une bibliothèque et un APK plus gros) ; 3) Whisper sur internet (casse la promesse hors ligne). Choix de l'utilisateur : la voie 1 d'abord (« Oui, fiche 048 »).
+
+**Fiche 048 faite (30 novembre 2026)** : écoute continue (une pause ne coupe plus, fin seule après 6 s de silence), indices donnés au moteur (prénoms des Personnes, puis les mots de Junix), Android 13+. À essayer sur le téléphone ; si ce n'est pas assez, maquette de la voie 2.
