@@ -14,7 +14,7 @@ import { Platform } from 'react-native';
 import { DICTATION_SILENCE_MS, dictationHints, joinDictation } from '@/domain/rules/dictation-rules';
 import type { AppLanguage } from '@/domain/rules/language-rules';
 import { PersonRepository } from '@/repositories/person-repository';
-import { logger } from '@/utils/logger';
+import { journal } from '@/utils/journal';
 
 const LOCALES: Record<AppLanguage, string> = { fr: 'fr-FR', en: 'en-US' };
 
@@ -81,7 +81,7 @@ export function useDictation(
           onProblem('language');
           return;
         }
-        logger.warn('[Dictation] Reconnaissance impossible', event.error);
+        journal.avertir('[Dictation] Reconnaissance impossible', event.error);
         onProblem(event.error === 'not-allowed' ? 'permission' : 'failed');
       }),
     ];

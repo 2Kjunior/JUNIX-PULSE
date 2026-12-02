@@ -5,7 +5,7 @@
 
 import { Directory, File, Paths } from 'expo-file-system';
 
-import { logger } from '@/utils/logger';
+import { journal } from '@/utils/journal';
 
 export const BACKUP_EXPORT_PREFIX = 'junix-pulse-backup-';
 
@@ -15,6 +15,6 @@ export function purgeBackupExports(): void {
       if (entry instanceof File && entry.name.startsWith(BACKUP_EXPORT_PREFIX)) entry.delete();
     }
   } catch {
-    logger.warn('[BackupExportCleanup] Nettoyage du cache impossible');
+    journal.avertir('[BackupExportCleanup] Nettoyage du cache impossible');
   }
 }

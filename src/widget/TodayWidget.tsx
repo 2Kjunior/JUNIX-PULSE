@@ -12,7 +12,7 @@ import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 import { DEFAULT_COLOR_CHOICE, resolveThemeColors, swatchFor, type ColorChoice } from '@/constants/color-themes';
-import { mixHex, withAlpha } from '@/utils/color';
+import { melangerHex, avecOpacite } from '@/utils/couleur';
 
 import { widgetMascotSvg } from './widget-mascot-svg';
 
@@ -97,13 +97,13 @@ export function widgetColorsOf(theme: WidgetTheme, choice: ColorChoice = DEFAULT
   const violet = colors.primary === 'violet';
   return {
     ...base,
-    to: violet ? base.to : ((theme === 'dark' ? mixHex('#1E1E1E', main.halo.dark, 0.14) : main.light.container) as Hex),
-    border: withAlpha(tone, theme === 'dark' ? 0.28 : 0.22) as Rgba,
-    glassBorder: theme === 'dark' ? base.glassBorder : (withAlpha(tone, 0.16) as Rgba),
+    to: violet ? base.to : ((theme === 'dark' ? melangerHex('#1E1E1E', main.halo.dark, 0.14) : main.light.container) as Hex),
+    border: avecOpacite(tone, theme === 'dark' ? 0.28 : 0.22) as Rgba,
+    glassBorder: theme === 'dark' ? base.glassBorder : (avecOpacite(tone, 0.16) as Rgba),
     brand: tone as Hex,
     accent: swatchFor(colors.todo)[theme].default as Hex,
-    track: theme === 'dark' ? base.track : (withAlpha(tone, 0.14) as Rgba),
-    chip: withAlpha(tone, theme === 'dark' ? 0.16 : 0.1) as Rgba,
+    track: theme === 'dark' ? base.track : (avecOpacite(tone, 0.14) as Rgba),
+    chip: avecOpacite(tone, theme === 'dark' ? 0.16 : 0.1) as Rgba,
     button: (violet ? ['#7C3AED', '#4F46E5'] : main.dark.gradient) as readonly [string, string],
   };
 }

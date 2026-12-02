@@ -21,7 +21,7 @@ import {
 } from '../constants/color-themes';
 import { colorize, darkPalette, lightPalette, neutralOf } from '../constants/palettes';
 import { hexToHsv, hsvToHex, quickThemes, readabilityOf } from '../domain/rules/color-picker-rules';
-import { contrastRatio } from '../utils/color';
+import { rapportContraste } from '../utils/couleur';
 
 // Pale, dark, grey, saturated and in-between colours, the hard cases first
 const SAMPLES: HexColor[] = [
@@ -47,19 +47,19 @@ describe('the colours of the user (sheet 051)', () => {
     for (const hex of SAMPLES) {
       const swatch = swatchFromHex(hex);
       for (const background of lightBackgrounds) {
-        expect([hex, background, contrastRatio(swatch.light.default, background) >= 4.5]).toEqual([hex, background, true]);
+        expect([hex, background, rapportContraste(swatch.light.default, background) >= 4.5]).toEqual([hex, background, true]);
       }
       // The dark grays tinted with this very colour, as the app paints them
       const dark = colorize(darkPalette, { primary: hex, todo: hex, moment: hex });
       for (const background of [darkPalette.surface.base, darkPalette.surface.high, dark.surface.base, dark.surface.container, dark.surface.high]) {
-        expect([hex, background, contrastRatio(swatch.dark.default, background) >= 4.5]).toEqual([hex, background, true]);
+        expect([hex, background, rapportContraste(swatch.dark.default, background) >= 4.5]).toEqual([hex, background, true]);
       }
       for (const stop of swatch.light.gradient) {
-        expect([hex, stop, contrastRatio('#FFFFFF', stop) >= 4.5]).toEqual([hex, stop, true]);
+        expect([hex, stop, rapportContraste('#FFFFFF', stop) >= 4.5]).toEqual([hex, stop, true]);
       }
-      expect([hex, contrastRatio(swatch.light.onContainer, swatch.light.container) >= 4.5]).toEqual([hex, true]);
-      expect([hex, contrastRatio(swatch.dark.onContainer, swatch.dark.container) >= 4.5]).toEqual([hex, true]);
-      expect([hex, contrastRatio(swatch.dark.on, swatch.dark.default) >= 4.5]).toEqual([hex, true]);
+      expect([hex, rapportContraste(swatch.light.onContainer, swatch.light.container) >= 4.5]).toEqual([hex, true]);
+      expect([hex, rapportContraste(swatch.dark.onContainer, swatch.dark.container) >= 4.5]).toEqual([hex, true]);
+      expect([hex, rapportContraste(swatch.dark.on, swatch.dark.default) >= 4.5]).toEqual([hex, true]);
     }
   });
 

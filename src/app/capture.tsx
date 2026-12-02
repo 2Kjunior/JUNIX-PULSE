@@ -16,7 +16,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { closeScreen } from '@/utils/navigation';
+import { fermerEcran } from '@/utils/navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { format, addDays } from 'date-fns';
@@ -26,7 +26,7 @@ import { TaskUseCases } from '@/use-cases/task-use-cases';
 import { useDictation, type DictationProblem } from '@/features/capture/use-dictation';
 import { PersonRepository } from '@/repositories/person-repository';
 import { Person, ActionType, ReminderPriority } from '@/domain/entities';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import {
   Spacing,
   Radius,
@@ -34,7 +34,7 @@ import {
 } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
 
 import { parseQuickCapture, type CaptureKind, type CaptureRecurrence } from '@/domain/rules/capture-rules';
@@ -44,12 +44,12 @@ import { WEEKDAY_KEYS } from '@/i18n/weekdays';
 
 export default function QuickCaptureScreen() {
   const insets = useSafeAreaInsets();
-  const { userTimezone, showSnackbar } = useAppStore();
+  const { fuseauHoraire, afficherBandeau } = useEtatAppli();
   const t = useT();
   const dateLocale = useDateLocale();
   const language = useLanguage();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeQuickCaptureStyles);
+  const styles = useStylesDuTheme(makeQuickCaptureStyles);
 
   const [input, setInput] = useState('');
   const [persons, setPersons] = useState<Person[]>([]);
@@ -106,9 +106,9 @@ export default function QuickCaptureScreen() {
   const advice = useMemo(
     () =>
       actionType === 'CALL' && targetPerson && !isDateTimePast
-        ? callAdvice(targetPerson, computedDateTime, userTimezone)
+        ? callAdvice(targetPerson, computedDateTime, fuseauHoraire)
         : null,
-    [actionType, targetPerson, computedDateTime, userTimezone, isDateTimePast]
+    [actionType, targetPerson, computedDateTime, fuseauHoraire, isDateTimePast]
   );
 
   const applySuggestedSlot = (instant: Date) => {
@@ -127,17 +127,17 @@ export default function QuickCaptureScreen() {
           priority,
           personIds: targetPerson ? [targetPerson.id] : undefined,
         });
-        showSnackbar(t('capture.createdTask'));
-        closeScreen();
+        afficherBandeau(t('capture.createdTask'));
+        fermerEcran();
       } catch (e) {
-        showSnackbar(e instanceof Error ? e.message : t('taskNew.createError'));
+        afficherBandeau(e instanceof Error ? e.message : t('taskNew.createError'));
       } finally {
         setSaving(false);
       }
       return;
     }
     if (computedDateTime <= new Date()) {
-      showSnackbar(t('capture.mustBeFuture'));
+      afficherBandeau(t('capture.mustBeFuture'));
       return;
     }
     setSaving(true);
@@ -145,17 +145,17 @@ export default function QuickCaptureScreen() {
       await createReminder({
         title: cleanTitle.trim(),
         scheduledAt: computedDateTime,
-        timezone: userTimezone,
+        timezone: fuseauHoraire,
         priority,
         actionType,
         personIds: targetPerson ? [targetPerson.id] : undefined,
         recurrenceRule: recurrence,
       });
 
-      showSnackbar(t('capture.created'));
-      closeScreen();
+      afficherBandeau(t('capture.created'));
+      fermerEcran();
     } catch (e) {
-      showSnackbar(e instanceof Error ? e.message : t('taskNew.createError'));
+      afficherBandeau(e instanceof Error ? e.message : t('taskNew.createError'));
     } finally {
       setSaving(false);
     }
@@ -179,8 +179,8 @@ export default function QuickCaptureScreen() {
 
   // Dictation: what is heard replaces the text, which the parser then reads as if typed
   const onDictationProblem = useCallback(
-    (problem: DictationProblem) => showSnackbar(t(DICTATION_PROBLEM_KEYS[problem])),
-    [showSnackbar, t]
+    (problem: DictationProblem) => afficherBandeau(t(DICTATION_PROBLEM_KEYS[problem])),
+    [afficherBandeau, t]
   );
   const dictation = useDictation(language, setInput, onDictationProblem);
 
@@ -203,7 +203,7 @@ export default function QuickCaptureScreen() {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.closeBtn}
-          onPress={() => closeScreen()}
+          onPress={() => fermerEcran()}
           accessibilityLabel={t('personNew.close')}
         >
           <Ionicons name="close" size={24} color={palette.onSurface.primary} />

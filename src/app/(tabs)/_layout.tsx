@@ -9,9 +9,9 @@
  */
 import { GlowCardTokens, Radius, Spacing } from "@/constants/theme";
 import type { ThemePalette } from "@/constants/palettes";
-import { useReduceTransparency } from "@/hooks/use-reduce-transparency";
+import { useTransparenceReduite } from "@/hooks/use-transparence-reduite";
 import { useTheme } from "@/hooks/use-theme";
-import { useThemedStyles } from "@/hooks/use-themed-styles";
+import { useStylesDuTheme } from "@/hooks/use-styles-du-theme";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -84,8 +84,8 @@ interface TabItemProps {
 function TabItem({ tab, focused, onPress }: TabItemProps) {
   const t = useT();
   const title = t(tab.titleKey);
-  const { palette, isDark } = useTheme();
-  const styles = useThemedStyles(makeTabsLayoutStyles);
+  const { palette, estSombre } = useTheme();
+  const styles = useStylesDuTheme(makeTabsLayoutStyles);
   const pressScale = useSharedValue(1);
   const activeBgOpacity = useSharedValue(focused ? 1 : 0);
   const iconTranslateY = useSharedValue(focused ? -2 : 0);
@@ -132,7 +132,7 @@ function TabItem({ tab, focused, onPress }: TabItemProps) {
         <Animated.View style={[styles.activeCapsule, animatedBgStyle]}>
           <LinearGradient
             colors={
-              isDark
+              estSombre
                 ? ["rgba(208, 188, 255, 0.16)", "rgba(123, 208, 255, 0.06)"]
                 : ["rgba(103, 80, 164, 0.12)", "rgba(0, 100, 146, 0.05)"]
             }
@@ -175,10 +175,10 @@ type CustomTabBarProps = Parameters<
 >[0];
 
 function CustomTabBar({ state, navigateToTab }: CustomTabBarProps) {
-  const { isDark } = useTheme();
-  const styles = useThemedStyles(makeTabsLayoutStyles);
+  const { estSombre } = useTheme();
+  const styles = useStylesDuTheme(makeTabsLayoutStyles);
   const insets = useSafeAreaInsets();
-  const reduceTransparency = useReduceTransparency();
+  const reduceTransparency = useTransparenceReduite();
 
   // Sur Android : garantir un espace net au-dessus de la barre système (gestes ou 3 boutons)
   const bottomMargin =
@@ -193,7 +193,7 @@ function CustomTabBar({ state, navigateToTab }: CustomTabBarProps) {
       {/* Capsule flottante 3D avec bordure dégradée */}
       <LinearGradient
         colors={
-          isDark
+          estSombre
             ? [
                 "rgba(208, 188, 255, 0.28)",
                 "rgba(123, 208, 255, 0.12)",
@@ -214,7 +214,7 @@ function CustomTabBar({ state, navigateToTab }: CustomTabBarProps) {
           {!reduceTransparency && Platform.OS !== "android" && (
             <BlurView
               intensity={GlowCardTokens.glass.blurIntensity}
-              tint={isDark ? "dark" : "light"}
+              tint={estSombre ? "dark" : "light"}
               style={StyleSheet.absoluteFill}
               pointerEvents="none"
             />

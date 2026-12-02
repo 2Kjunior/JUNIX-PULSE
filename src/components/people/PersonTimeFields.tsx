@@ -18,7 +18,7 @@ import { DEFAULT_AVAILABILITY, formatMinutes } from '@/domain/rules/person-avail
 import { useLanguage, useT } from '@/i18n';
 import { WEEKDAY_KEYS, WEEKDAY_SHORT_KEYS } from '@/i18n/weekdays';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
 export interface PersonTimeValue {
   timezone?: string;
@@ -40,7 +40,7 @@ export function PersonTimeFields({ value, onChange }: PersonTimeFieldsProps) {
   const t = useT();
   const language = useLanguage();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makePersonTimeStyles);
+  const styles = useStylesDuTheme(makePersonTimeStyles);
   const [listOpen, setListOpen] = useState(false);
 
   const { timezone, availability } = value;
@@ -185,7 +185,7 @@ interface StepperProps {
 function Stepper({ label, text, onLess, onMore }: StepperProps) {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makePersonTimeStyles);
+  const styles = useStylesDuTheme(makePersonTimeStyles);
   return (
     <View style={styles.stepper}>
       <Text style={styles.stepperLabel}>{label}</Text>

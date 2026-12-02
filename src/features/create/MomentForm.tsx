@@ -45,10 +45,10 @@ import { momentFromSentence } from '@/domain/rules/form-dictation-rules';
 import { guessMomentKind, MOMENT_KINDS } from '@/domain/rules/moment-kind-rules';
 import { loadMomentForEdit } from '@/features/create/edit-loaders';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useLanguage, useT } from '@/i18n';
 import { PersonRepository } from '@/repositories/person-repository';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { makeFormStyles } from '@/styles/common/form-styles';
 import { EventUseCases } from '@/use-cases/event-use-cases';
 
@@ -75,8 +75,8 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
   const language = useLanguage();
   const dateLocale = useDateLocale();
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
-  const { showSnackbar, userTimezone } = useAppStore();
+  const formStyles = useStylesDuTheme(makeFormStyles);
+  const { afficherBandeau, fuseauHoraire } = useEtatAppli();
   // The colour of the card (sheet 043): the form takes it too, as a preview
   const [color, setColor] = useState<ColorId | null>(null);
   const accent = itemColorOf(palette, color, 'moment');
@@ -116,7 +116,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
       .then(values => {
         if (!active) return;
         if (!values) {
-          showSnackbar(t('eventDetail.notFound'));
+          afficherBandeau(t('eventDetail.notFound'));
           router.back();
           return;
         }
@@ -136,7 +136,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
       })
       .catch(() => {
         if (!active) return;
-        showSnackbar(t('common.loadError'));
+        afficherBandeau(t('common.loadError'));
         router.back();
       });
     return () => {
@@ -183,7 +183,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
       return;
     }
     if (endAt <= startAt) {
-      showSnackbar(t('eventNew.endAfterStart'));
+      afficherBandeau(t('eventNew.endAfterStart'));
       return;
     }
     setSaving(true);
@@ -206,14 +206,14 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
           personIds,
           tagIds,
         });
-        showSnackbar(t('itemForm.saved'));
+        afficherBandeau(t('itemForm.saved'));
       } else {
         await EventUseCases.createEvent({
           title: title.trim(),
           notes: notes.trim() || undefined,
           startAt,
           endAt,
-          timezone: userTimezone,
+          timezone: fuseauHoraire,
           location: place || undefined,
           type: eventType,
           // Leaving only means something with a place
@@ -224,11 +224,11 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
           personIds,
           tagIds,
         });
-        showSnackbar(t('eventNew.created'));
+        afficherBandeau(t('eventNew.created'));
       }
       router.back();
     } catch (e) {
-      showSnackbar(e instanceof Error ? e.message : t(editingId ? 'taskDetail.saveError' : 'taskNew.createError'));
+      afficherBandeau(e instanceof Error ? e.message : t(editingId ? 'taskDetail.saveError' : 'taskNew.createError'));
     } finally {
       setSaving(false);
     }

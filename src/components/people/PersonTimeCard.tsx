@@ -22,7 +22,7 @@ import { useLanguage, useT } from '@/i18n';
 import type { TFunction } from '@/i18n';
 import { WEEKDAY_KEYS } from '@/i18n/weekdays';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { PersonUseCases } from '@/use-cases/person-use-cases';
 
 const REFRESH_MS = 30_000;
@@ -48,7 +48,7 @@ export function PersonTimeCard({ person, userTimezone, onSaved, onError }: Perso
   const t = useT();
   const language = useLanguage();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makePersonTimeCardStyles);
+  const styles = useStylesDuTheme(makePersonTimeCardStyles);
   const [now, setNow] = useState(() => new Date());
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<PersonTimeValue>({});

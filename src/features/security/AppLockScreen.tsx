@@ -13,7 +13,7 @@ import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 import { PulseMascot } from '@/features/mascot/PulseMascot';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 import { authenticateAppUnlock } from '@/services/app-lock-service';
 
@@ -25,7 +25,7 @@ interface AppLockScreenProps {
 }
 
 export function AppLockScreen({ pending = false, onUnlocked }: AppLockScreenProps) {
-  const styles = useThemedStyles(makeAppLockStyles);
+  const styles = useStylesDuTheme(makeAppLockStyles);
   const t = useT();
   const [mood, setMood] = useState<MascotMood>('sleepy');
   const [busy, setBusy] = useState(false);

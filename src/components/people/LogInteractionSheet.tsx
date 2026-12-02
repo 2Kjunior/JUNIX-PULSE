@@ -23,7 +23,7 @@ import { Spacing, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import type { InteractionType } from '@/domain/entities';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { MessageKey, useT } from '@/i18n';
 import { makePersonDetailStyles } from '@/styles/people/person-detail-styles';
 
@@ -52,8 +52,8 @@ export function LogInteractionSheet({ visible, onClose, onSave }: LogInteraction
   const t = useT();
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makePersonDetailStyles);
-  const sheetStyles = useThemedStyles(makeSheetStyles);
+  const styles = useStylesDuTheme(makePersonDetailStyles);
+  const sheetStyles = useStylesDuTheme(makeSheetStyles);
   const [type, setType] = useState<InteractionType>('CALL');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);

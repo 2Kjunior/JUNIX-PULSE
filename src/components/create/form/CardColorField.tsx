@@ -13,7 +13,7 @@ import { itemFamilyColor, type ItemFamily } from '@/constants/item-kinds';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 
 interface CardColorFieldProps {
   family: ItemFamily;
@@ -27,7 +27,7 @@ export function CardColorField({ family, value, onChange }: CardColorFieldProps)
   const { palette } = useTheme();
   const familyColor = itemFamilyColor(palette, family);
   const ring = palette.onSurface.primary;
-  const mine = useAppStore(state => state.colorLibrary.colors);
+  const mine = useEtatAppli(state => state.bibliothequeCouleurs.colors);
   const ids: ColorId[] = [...SWATCH_IDS, ...mine];
   if (value && !ids.includes(value)) ids.push(value);
 

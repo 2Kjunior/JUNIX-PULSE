@@ -11,7 +11,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useLanguage, useT } from '@/i18n';
 import { makeFormStyles } from '@/styles/common/form-styles';
 
@@ -27,7 +27,7 @@ export function DeadlineField({ value, onChange }: DeadlineFieldProps) {
   const language = useLanguage();
   const dateLocale = useDateLocale();
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
   const [picking, setPicking] = useState(false);
 
   return (

@@ -8,14 +8,14 @@
 
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
-import { useSafeReducedMotion } from '../hooks/use-safe-reduced-motion';
+import { useMouvementReduit } from '../hooks/use-mouvement-reduit';
 
 /**
  * Composant utilitaire qui capture la valeur du hook dans un ref
  * pour pouvoir l'inspecter dans le test.
  */
 function HookCapture({ onValue }: { onValue: (v: boolean) => void }) {
-  const reduced = useSafeReducedMotion();
+  const reduced = useMouvementReduit();
   React.useEffect(() => {
     onValue(reduced);
   }, [reduced, onValue]);

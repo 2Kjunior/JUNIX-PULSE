@@ -9,7 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleProp, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 
 import { Radius, Typography } from '@/constants/theme';
-import { useReduceTransparency } from '@/hooks/use-reduce-transparency';
+import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useTheme } from '@/hooks/use-theme';
 
 export interface GlassActionButtonProps {
@@ -33,8 +33,8 @@ export function GlassActionButton({
   accessibilityLabel,
   style,
 }: GlassActionButtonProps) {
-  const { palette, isDark } = useTheme();
-  const reduceTransparency = useReduceTransparency();
+  const { palette, estSombre } = useTheme();
+  const reduceTransparency = useTransparenceReduite();
   const stacked = layout === 'stacked';
 
   return (
@@ -57,14 +57,14 @@ export function GlassActionButton({
       {!reduceTransparency && (
         <>
           <LinearGradient
-            colors={[isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.5)', 'rgba(255, 255, 255, 0)']}
+            colors={[estSombre ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.5)', 'rgba(255, 255, 255, 0)']}
             start={{ x: 0, y: 0 }}
             end={{ x: 0.6, y: 0.8 }}
             style={StyleSheet.absoluteFill}
             pointerEvents="none"
           />
           <LinearGradient
-            colors={['transparent', isDark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(255, 255, 255, 0.95)', 'transparent']}
+            colors={['transparent', estSombre ? 'rgba(255, 255, 255, 0.4)' : 'rgba(255, 255, 255, 0.95)', 'transparent']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.specular}

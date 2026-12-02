@@ -20,10 +20,10 @@ import { format, differenceInMinutes } from 'date-fns';
 import { EventRepository } from '@/repositories/event-repository';
 import { EventUseCases } from '@/use-cases/event-use-cases';
 import { Event, Person } from '@/domain/entities';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { PersonPicker } from '@/components/people/PersonPicker';
@@ -43,9 +43,9 @@ export default function EventDetailScreen() {
   const dateLocale = useDateLocale();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makeEventDetailStyles);
+  const styles = useStylesDuTheme(makeEventDetailStyles);
 
   const [screenState, setScreenState] = useState<ScreenState>('loading');
   const [event, setEvent] = useState<Event | null>(null);
@@ -94,7 +94,7 @@ export default function EventDetailScreen() {
     try {
       await EventUseCases.updateEvent({ id: event.id, personIds: ids });
     } catch {
-      showSnackbar(t('common.genericError'));
+      afficherBandeau(t('common.genericError'));
       void load();
     }
   };
@@ -105,7 +105,7 @@ export default function EventDetailScreen() {
     try {
       await EventUseCases.updateEvent({ id: event.id, tagIds: ids });
     } catch {
-      showSnackbar(t('common.genericError'));
+      afficherBandeau(t('common.genericError'));
       void load();
     }
   };
@@ -129,9 +129,9 @@ export default function EventDetailScreen() {
           style: 'destructive',
           onPress: async () => {
             await EventUseCases.deleteEvent(event.id);
-            showSnackbar(t('eventDetail.deleted'), {
-              actionLabel: t('common.undo30'),
-              onAction: async () => {
+            afficherBandeau(t('eventDetail.deleted'), {
+              libelleAction: t('common.undo30'),
+              surAction: async () => {
                 await EventUseCases.undoDelete(event.id);
                 load();
               },

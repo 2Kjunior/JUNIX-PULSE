@@ -11,8 +11,8 @@ import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { darkPalette, lightPalette } from '../constants/palettes';
 import { useTheme } from '../hooks/use-theme';
-import { useThemedStyles } from '../hooks/use-themed-styles';
-import { useAppStore } from '../store/app-store';
+import { useStylesDuTheme } from '../hooks/use-styles-du-theme';
+import { useEtatAppli } from '../store/etat-appli';
 
 // Mock de useColorScheme
 const mockColorScheme = jest.fn<string | null, []>();
@@ -43,27 +43,27 @@ function renderHook<T>(hook: () => T) {
 describe('Phase P3 — Hooks de thème et Zustand store', () => {
   beforeEach(() => {
     act(() => {
-      useAppStore.setState({ themeMode: 'dark' });
+      useEtatAppli.setState({ modeTheme: 'dark' });
     });
     mockColorScheme.mockReturnValue('dark');
   });
 
   describe('useAppStore — themeMode', () => {
     it('initialise themeMode à "dark" par défaut', () => {
-      const mode = useAppStore.getState().themeMode;
+      const mode = useEtatAppli.getState().modeTheme;
       expect(mode).toBe('dark');
     });
 
     it('setThemeMode met à jour themeMode', () => {
       act(() => {
-        useAppStore.getState().setThemeMode('light');
+        useEtatAppli.getState().changerModeTheme('light');
       });
-      expect(useAppStore.getState().themeMode).toBe('light');
+      expect(useEtatAppli.getState().modeTheme).toBe('light');
 
       act(() => {
-        useAppStore.getState().setThemeMode('system');
+        useEtatAppli.getState().changerModeTheme('system');
       });
-      expect(useAppStore.getState().themeMode).toBe('system');
+      expect(useEtatAppli.getState().modeTheme).toBe('system');
     });
   });
 
@@ -71,13 +71,13 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
     it('en mode "dark", retourne la darkPalette même si le système est clair', () => {
       mockColorScheme.mockReturnValue('light');
       act(() => {
-        useAppStore.setState({ themeMode: 'dark' });
+        useEtatAppli.setState({ modeTheme: 'dark' });
       });
 
       const { result } = renderHook(() => useTheme());
 
       expect(result.current.mode).toBe('dark');
-      expect(result.current.isDark).toBe(true);
+      expect(result.current.estSombre).toBe(true);
       expect(result.current.theme).toBe(darkPalette);
       expect(result.current.surface.base).toBe(darkPalette.surface.base);
     });
@@ -85,20 +85,20 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
     it('en mode "light", retourne la lightPalette même si le système est sombre', () => {
       mockColorScheme.mockReturnValue('dark');
       act(() => {
-        useAppStore.setState({ themeMode: 'light' });
+        useEtatAppli.setState({ modeTheme: 'light' });
       });
 
       const { result } = renderHook(() => useTheme());
 
       expect(result.current.mode).toBe('light');
-      expect(result.current.isDark).toBe(false);
+      expect(result.current.estSombre).toBe(false);
       expect(result.current.theme).toBe(lightPalette);
       expect(result.current.surface.base).toBe(lightPalette.surface.base);
     });
 
     it('en mode "system", suit le système d\'exploitation', () => {
       act(() => {
-        useAppStore.setState({ themeMode: 'system' });
+        useEtatAppli.setState({ modeTheme: 'system' });
       });
 
       mockColorScheme.mockReturnValue('light');
@@ -114,13 +114,13 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
 
     it('en mode "system" avec système null/unspecified, repli sur "dark"', () => {
       act(() => {
-        useAppStore.setState({ themeMode: 'system' });
+        useEtatAppli.setState({ modeTheme: 'system' });
       });
       mockColorScheme.mockReturnValue(null);
 
       const { result } = renderHook(() => useTheme());
       expect(result.current.mode).toBe('dark');
-      expect(result.current.isDark).toBe(true);
+      expect(result.current.estSombre).toBe(true);
       expect(result.current.theme).toBe(darkPalette);
     });
   });
@@ -128,14 +128,14 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
   describe('useThemedStyles()', () => {
     it('exécute makeStyles avec la palette active', () => {
       act(() => {
-        useAppStore.setState({ themeMode: 'light' });
+        useEtatAppli.setState({ modeTheme: 'light' });
       });
 
       const makeStyles = jest.fn((t) => ({
         container: { backgroundColor: t.surface.base },
       }));
 
-      const { result } = renderHook(() => useThemedStyles(makeStyles));
+      const { result } = renderHook(() => useStylesDuTheme(makeStyles));
 
       expect(makeStyles).toHaveBeenCalledWith(lightPalette);
       expect(result.current.container.backgroundColor).toBe(lightPalette.surface.base);
@@ -143,18 +143,18 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
 
     it('recalcule les styles lorsque le thème change', () => {
       act(() => {
-        useAppStore.setState({ themeMode: 'dark' });
+        useEtatAppli.setState({ modeTheme: 'dark' });
       });
 
       const makeStyles = (t: typeof darkPalette) => ({
         bg: t.surface.base,
       });
 
-      const { result, rerender } = renderHook(() => useThemedStyles(makeStyles));
+      const { result, rerender } = renderHook(() => useStylesDuTheme(makeStyles));
       expect(result.current.bg).toBe(darkPalette.surface.base);
 
       act(() => {
-        useAppStore.setState({ themeMode: 'light' });
+        useEtatAppli.setState({ modeTheme: 'light' });
       });
       rerender();
       expect(result.current.bg).toBe(lightPalette.surface.base);

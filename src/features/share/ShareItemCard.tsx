@@ -17,7 +17,7 @@ import { Radius, Spacing, Typography } from '@/constants/theme';
 import { inviteMessage, nextInviteStatus, type InviteKind } from '@/domain/rules/invite-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguage, useT } from '@/i18n';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { InviteUseCases, type InvitePerson } from '@/use-cases/invite-use-cases';
 
 export function ShareItemCard({
@@ -33,7 +33,7 @@ export function ShareItemCard({
   const t = useT();
   const language = useLanguage();
   const { palette } = useTheme();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const [people, setPeople] = useState<InvitePerson[]>([]);
   const [sending, setSending] = useState(false);
 
@@ -60,7 +60,7 @@ export function ShareItemCard({
       await InviteUseCases.markSent(kind, itemId);
       await load();
     } catch {
-      showSnackbar(t('common.genericError'));
+      afficherBandeau(t('common.genericError'));
     } finally {
       setSending(false);
     }

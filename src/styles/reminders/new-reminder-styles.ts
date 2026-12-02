@@ -10,7 +10,7 @@ import {
   Typography,
 } from '@/constants/theme';
 import { darkPalette, type ThemePalette } from '@/constants/palettes';
-import { withAlpha } from '@/utils/color';
+import { avecOpacite } from '@/utils/couleur';
 
 export function makeNewReminderStyles(theme: ThemePalette) {
   const isDark = theme.mode === 'dark';
@@ -80,7 +80,7 @@ export function makeNewReminderStyles(theme: ThemePalette) {
       borderRadius: Radius.lg,
       padding: Spacing.md,
       borderWidth: 1,
-      borderColor: isDark ? withAlpha(theme.primary.default, 0.16) : theme.glass.card.borderColor,
+      borderColor: isDark ? avecOpacite(theme.primary.default, 0.16) : theme.glass.card.borderColor,
       gap: Spacing.sm,
       shadowColor: theme.shadow.color,
       shadowOffset: { width: 0, height: 4 },
@@ -158,7 +158,7 @@ export function makeNewReminderStyles(theme: ThemePalette) {
       borderRadius: Radius.md,
       padding: Spacing.md,
       borderWidth: 1,
-      borderColor: isDark ? withAlpha(theme.primary.default, 0.22) : theme.outline.variant,
+      borderColor: isDark ? avecOpacite(theme.primary.default, 0.22) : theme.outline.variant,
     },
     dateSelectorLeft: {
       flexDirection: 'row',
@@ -189,7 +189,7 @@ export function makeNewReminderStyles(theme: ThemePalette) {
       gap: 4,
     },
     actionTileSelected: {
-      backgroundColor: isDark ? withAlpha(theme.primary.default, 0.16) : withAlpha(theme.primary.default, 0.15),
+      backgroundColor: isDark ? avecOpacite(theme.primary.default, 0.16) : avecOpacite(theme.primary.default, 0.15),
       borderColor: theme.primary.default,
     },
     actionTileLabel: {

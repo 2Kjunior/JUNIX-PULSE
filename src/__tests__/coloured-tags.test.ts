@@ -22,7 +22,7 @@ import {
 } from '@/domain/rules/tag-rules';
 import { TagRepository } from '@/repositories/tag-repository';
 import { TagUseCases } from '@/use-cases/tag-use-cases';
-import { contrastRatio } from '@/utils/color';
+import { rapportContraste } from '@/utils/couleur';
 
 jest.mock('@/database/sqlite', () => ({ getDatabase: jest.fn() }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'new-tag' }));
@@ -99,7 +99,7 @@ describe('tag colours', () => {
   ] as const)('keep at least 3:1 against every surface of the %s theme', (mode, palette) => {
     for (const color of TAG_COLORS) {
       for (const surface of [palette.surface.base, palette.surface.container, palette.surface.high]) {
-        expect(contrastRatio(TAG_COLOR_VALUES[mode][color], surface)).toBeGreaterThanOrEqual(3);
+        expect(rapportContraste(TAG_COLOR_VALUES[mode][color], surface)).toBeGreaterThanOrEqual(3);
       }
     }
   });

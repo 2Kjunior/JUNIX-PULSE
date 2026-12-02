@@ -12,7 +12,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet } from 're
 import { GlowCard } from '@/components/ui/GlowCard';
 import type { ThemePalette } from '@/constants/palettes';
 import { Radius, Spacing } from '@/constants/theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
 export interface GlassDialogProps {
   visible: boolean;
@@ -25,7 +25,7 @@ export interface GlassDialogProps {
 }
 
 export function GlassDialog({ visible, onDismiss, busy = false, children, testID }: GlassDialogProps) {
-  const styles = useThemedStyles(makeGlassDialogStyles);
+  const styles = useStylesDuTheme(makeGlassDialogStyles);
   const dismiss = () => {
     if (!busy) onDismiss();
   };

@@ -17,17 +17,17 @@ import { Spacing, Typography } from '@/constants/theme';
 import { setGuidePermission } from '@/features/mascot/onboarding-guide-state';
 import { OnboardingFrame } from '@/features/onboarding/OnboardingFrame';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { NotificationService } from '@/services/notification-service';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 
 export default function OnboardingPermissions() {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeOnboardingPermissionsStyles);
-  const setOnboardingComplete = useAppStore(state => state.setOnboardingComplete);
+  const styles = useStylesDuTheme(makeOnboardingPermissionsStyles);
+  const setOnboardingComplete = useEtatAppli(state => state.changerAccueilTermine);
   const { first } = useLocalSearchParams<{ first?: string }>();
   const [answer, setAnswer] = useState<'idle' | 'granted' | 'denied'>('idle');
   const [busy, setBusy] = useState(false);

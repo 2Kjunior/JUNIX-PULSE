@@ -18,10 +18,10 @@ import { Radius, Spacing, Typography } from '@/constants/theme';
 import { todoFromSentence } from '@/domain/rules/form-dictation-rules';
 import { GUIDE_ROOM, OnboardingFrame } from '@/features/onboarding/OnboardingFrame';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useLanguage, useT } from '@/i18n';
 import { detectDeviceTimezone } from '@/services/device-timezone';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { createReminder } from '@/use-cases/reminder-use-cases';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 
@@ -32,8 +32,8 @@ export default function OnboardingTry() {
   const language = useLanguage();
   const dateLocale = useDateLocale();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeOnboardingTryStyles);
-  const showSnackbar = useAppStore(state => state.showSnackbar);
+  const styles = useStylesDuTheme(makeOnboardingTryStyles);
+  const showSnackbar = useEtatAppli(state => state.afficherBandeau);
   const [sentence, setSentence] = useState('');
   const [saving, setSaving] = useState(false);
   const color = itemFamilyColor(palette, 'todo');

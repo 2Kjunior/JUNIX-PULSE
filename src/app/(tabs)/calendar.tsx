@@ -40,7 +40,7 @@ import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TaskRepository } from '@/repositories/task-repository';
 import { Event, Reminder, Task, PlanningBlock } from '@/domain/entities';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import {
   TAB_BAR_TOTAL_HEIGHT,
 } from '@/constants/theme';
@@ -70,7 +70,7 @@ export default function CalendarScreen() {
   const dateLocale = useDateLocale();
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makeCalendarStyles);
+  const styles = useStylesDuTheme(makeCalendarStyles);
 
   const [screenState, setScreenState] = useState<ScreenState>('loading');
   const [viewMode, setViewMode] = useState<CalendarViewMode>('agenda');

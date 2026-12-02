@@ -18,17 +18,17 @@ import type { ThemePalette } from '@/constants/palettes';
 import { PulseMascot } from '@/features/mascot/PulseMascot';
 import { useNowActions, useNowSubtitle } from '@/features/now/use-now-actions';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 import { NowUseCases, type NowState } from '@/use-cases/now-use-cases';
-import { closeScreen } from '@/utils/navigation';
-import { hexToRgba } from '@/utils/color';
+import { fermerEcran } from '@/utils/navigation';
+import { hexVersRgba } from '@/utils/couleur';
 
 export default function NowScreen() {
   const t = useT();
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeNowStyles);
+  const styles = useStylesDuTheme(makeNowStyles);
   const subtitleOf = useNowSubtitle();
 
   const [state, setState] = useState<NowState | null>(null);
@@ -74,7 +74,7 @@ export default function NowScreen() {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.closeBtn}
-          onPress={() => closeScreen()}
+          onPress={() => fermerEcran()}
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
           testID="now-close"
@@ -92,7 +92,7 @@ export default function NowScreen() {
           <PulseMascot mood="happy" size={96} />
           <Text style={styles.emptyTitle}>{t('now.emptyTitle')}</Text>
           <Text style={styles.emptyBody}>{t('now.emptyBody')}</Text>
-          <TouchableOpacity style={styles.secondaryBtn} onPress={() => closeScreen()} accessibilityRole="button">
+          <TouchableOpacity style={styles.secondaryBtn} onPress={() => fermerEcran()} accessibilityRole="button">
             <Text style={styles.secondaryText}>{t('now.back')}</Text>
           </TouchableOpacity>
         </View>
@@ -250,8 +250,8 @@ const makeNowStyles = (theme: ThemePalette) =>
       borderColor: theme.glass.control.borderColor,
     },
     doneBtn: {
-      backgroundColor: hexToRgba(theme.success.default, theme.mode === 'light' ? 0.12 : 0.16),
-      borderColor: hexToRgba(theme.success.default, 0.45),
+      backgroundColor: hexVersRgba(theme.success.default, theme.mode === 'light' ? 0.12 : 0.16),
+      borderColor: hexVersRgba(theme.success.default, 0.45),
     },
     bigText: {
       ...Typography.titleMedium,

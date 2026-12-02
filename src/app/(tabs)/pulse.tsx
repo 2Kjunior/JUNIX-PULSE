@@ -38,10 +38,10 @@ import { HabitUseCases } from '@/use-cases/habit-use-cases';
 import { GoalUseCases } from '@/use-cases/goal-use-cases';
 import { SuggestionUseCases } from '@/use-cases/suggestion-use-cases';
 import { Suggestion } from '@/domain/entities';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { getTodayFocusMinutes } from '@/services/focus-stats-service';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { PulseLogo } from '@/components/ui/PulseLogo';
 import { PulseMascot } from '@/features/mascot/PulseMascot';
@@ -113,9 +113,9 @@ export default function PulseScreen() {
   const t = useT();
   const language = useLanguage();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makePulseStyles);
+  const styles = useStylesDuTheme(makePulseStyles);
   const isLight = theme.mode === 'light';
   const { settings: mascotSettings } = useMascotPreferences();
   const mascotPresent = mascotSettings.presence !== 'off';
@@ -156,7 +156,7 @@ export default function PulseScreen() {
   const handleAccept = async (suggestion: Suggestion) => {
     try {
       await SuggestionUseCases.acceptSuggestion(suggestion.id);
-      showSnackbar(t('pulse.accepted'));
+      afficherBandeau(t('pulse.accepted'));
       loadData();
       // Certaines propositions mènent à l'écran où l'utilisateur décide (planning, objectif, rappels)
       const destination = suggestionDestination(suggestion);
@@ -170,7 +170,7 @@ export default function PulseScreen() {
     try {
       await SuggestionUseCases.refuseSuggestion(suggestion.id);
       await noteProposalRefused(suggestionProposalId(suggestion.type));
-      showSnackbar(t('home.suggestion.ignored'));
+      afficherBandeau(t('home.suggestion.ignored'));
       loadData();
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('pulse.unexpected'));

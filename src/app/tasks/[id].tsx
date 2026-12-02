@@ -15,10 +15,10 @@ import { format } from 'date-fns';
 import { TaskRepository } from '@/repositories/task-repository';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 import { Task, Subtask, TaskStatus } from '@/domain/entities';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { Spacing, Radius, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
@@ -40,9 +40,9 @@ export default function TaskDetailScreen() {
   const dateLocale = useDateLocale();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makeTaskDetailStyles);
+  const styles = useStylesDuTheme(makeTaskDetailStyles);
 
   const [screenState, setScreenState] = useState<ScreenState>('loading');
   const [task, setTask] = useState<Task | null>(null);
@@ -107,9 +107,9 @@ export default function TaskDetailScreen() {
     const deleted = subtasks.find(s => s.id === subtaskId);
     setSubtasks(prev => prev.filter(s => s.id !== subtaskId));
     await TaskUseCases.deleteSubtask(subtaskId);
-    showSnackbar(t('taskDetail.subtaskDeleted'), {
-      actionLabel: t('taskDetail.undo'),
-      onAction: async () => {
+    afficherBandeau(t('taskDetail.subtaskDeleted'), {
+      libelleAction: t('taskDetail.undo'),
+      surAction: async () => {
         if (deleted && id) {
           await TaskUseCases.addSubtask(id, deleted.title);
           load();
@@ -125,9 +125,9 @@ export default function TaskDetailScreen() {
     const newStatus = await TaskUseCases.toggleComplete(task.id);
     const isCompleted = newStatus === 'COMPLETED';
 
-    showSnackbar(isCompleted ? t('taskDetail.completed') : t('taskDetail.reopened'), {
-      actionLabel: t('taskDetail.undo'),
-      onAction: async () => {
+    afficherBandeau(isCompleted ? t('taskDetail.completed') : t('taskDetail.reopened'), {
+      libelleAction: t('taskDetail.undo'),
+      surAction: async () => {
         await TaskUseCases.toggleComplete(task.id);
         load();
       },
@@ -139,13 +139,13 @@ export default function TaskDetailScreen() {
   async function handleDelete() {
     if (!task) return;
     await TaskUseCases.deleteTask(task.id);
-    showSnackbar(t('tasks.deleted'), {
-      actionLabel: t('common.undo30'),
-      onAction: async () => {
+    afficherBandeau(t('tasks.deleted'), {
+      libelleAction: t('common.undo30'),
+      surAction: async () => {
         await TaskUseCases.undoDelete(task.id);
         load();
       },
-      durationMs: 30000,
+      dureeMs: 30000,
     });
     router.back();
   }

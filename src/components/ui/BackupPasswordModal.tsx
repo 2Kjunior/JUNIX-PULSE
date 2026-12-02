@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 import { BACKUP_PASSPHRASE_MAX_LENGTH, BACKUP_PASSPHRASE_MIN_LENGTH } from '@/services/backup-crypto';
 
@@ -39,7 +39,7 @@ export function BackupPasswordModal({
   onCancel,
   onSubmit,
 }: BackupPasswordModalProps) {
-  const styles = useThemedStyles(makeBackupPasswordModalStyles);
+  const styles = useStylesDuTheme(makeBackupPasswordModalStyles);
   const t = useT();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -169,7 +169,7 @@ function PasswordField({
   testID,
 }: PasswordFieldProps) {
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeBackupPasswordModalStyles);
+  const styles = useStylesDuTheme(makeBackupPasswordModalStyles);
   const t = useT();
   const [revealed, setRevealed] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -214,7 +214,7 @@ function PasswordField({
 
 function PasswordRule({ met, label }: { met: boolean; label: string }) {
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeBackupPasswordModalStyles);
+  const styles = useStylesDuTheme(makeBackupPasswordModalStyles);
   const t = useT();
 
   return (

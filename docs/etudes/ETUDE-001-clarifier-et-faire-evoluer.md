@@ -738,3 +738,11 @@ Demande, avant la traduction du code : un thème qui va avec le rouge ou une de 
 **Maquettes 050 à 052 validées (2 décembre 2026)** : l'utilisateur trouvait la page Thème trop chargée et voulait un bouton « + » qui ouvre le reste ; puis ses propres couleurs, « comme dans un code » (#…) avec une image colorée où cliquer, et pareil pour les thèmes. Maquette d'abord, validée (« Oui, on valide »).
 
 **Fiches 050 à 052 faites (2 décembre 2026)**, en une fiche commune : la page montre 3 thèmes, « +6 » et « Personnaliser les couleurs », le reste dans une fenêtre du bas ; « Mes couleurs » (16 au plus) avec code, carré, barre et aperçu clair / sombre ; « Mes thèmes » (12 au plus). Junix ne refuse aucune couleur : il la fonce ou l'éclaircit juste assez pour 4,5:1. Changement par rapport à la maquette : une couleur retirée de la liste **reste sur ses cartes** (la maquette disait qu'elle reprendrait la couleur de sa famille). Migration 46 additive (`settings.color_library`). À essayer sur le téléphone, puis commit des fiches 049 à 052 avec l'accord de l'utilisateur.
+
+### 16.16 Le code en français : décisions du 2 décembre 2026
+
+Choix de l'utilisateur (questions posées avec un exemple réel, `deadline-rules.ts`) : **tout en français** — noms, commentaires, noms de fichiers ; **les données restent telles quelles** (valeurs rangées dans la base, les réglages ou les sauvegardes, et les propriétés des objets rangés en JSON) : aucune migration ; **les clés de traduction restent**. Restent aussi : les noms des bibliothèques, les tables et colonnes, les fichiers des routes, les identifiants natifs. Sans accents dans le code ; « set… » devient « changer… » ; les hooks gardent `use`.
+
+Méthode : un outil, `docs/fiches/outils/renommer.js`, demande au compilateur TypeScript de renommer chaque déclaration et toutes ses utilisations (comme F2 dans VS Code) ; chaque fiche donne ses commentaires (avant / après) et ses tableaux « ancien → nouveau ».
+
+**Fiche 053 faite (2 décembre 2026)** : l'outil, puis `src/utils`, `src/hooks`, `src/store` (94 noms, 6 fichiers renommés, 158 fichiers touchés). 2422 tests, tsc et eslint sans erreur ; vu sur le web (paramètres, clair / sombre, langue, accueil). Suite prévue : 054 les constantes, 055 les entités, puis les règles, les services, les composants, les écrans, les tests et le module Kotlin.

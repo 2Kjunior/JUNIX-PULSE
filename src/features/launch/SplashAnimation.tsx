@@ -32,11 +32,11 @@ import { OrbMark } from '@/components/ui/OrbMark';
 import { ORB_RING, ORB_VIEWBOX_SIZE } from '@/constants/orb-logo';
 import { PulseMascot } from '@/features/mascot/PulseMascot';
 import { MASCOT_BASE_SIZE, MASCOT_ORB, MASCOT_VIEWBOX } from '@/features/mascot/mascot-visuals';
-import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion';
+import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
 
 import { SPLASH_COLORS, SPLASH_EASINGS, SPLASH_HEARTBEAT, SPLASH_LAYOUT, SPLASH_TIMINGS } from './splash-constants';
 import { haloColorsOf } from '@/constants/color-themes';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -59,9 +59,9 @@ interface SplashAnimationProps {
 }
 
 export function SplashAnimation({ onFinish, greet = false }: SplashAnimationProps) {
-  const reduceMotion = useSafeReducedMotion();
+  const reduceMotion = useMouvementReduit();
   // The Junix logo stays; the glow and the ripple around it take the theme (sheet 042)
-  const colorChoice = useAppStore(state => state.colorChoice);
+  const colorChoice = useEtatAppli(state => state.choixCouleurs);
   const [launchGlow, launchRipple] = useMemo(() => {
     const halos = haloColorsOf(colorChoice);
     return [halos[0].dark, halos[1].dark] as const;

@@ -13,14 +13,14 @@ import { ActivityIndicator } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Button, makeButtonStyles, type ButtonVariant } from '../components/ui/Button';
 import { darkPalette, lightPalette } from '../constants/palettes';
-import { useAppStore } from '../store/app-store';
+import { useEtatAppli } from '../store/etat-appli';
 
 describe('Phase P5 Lot 3 — Button Theming & Behavior', () => {
   const variants: ButtonVariant[] = ['primary', 'secondary', 'ghost', 'destructive'];
 
   beforeEach(() => {
     act(() => {
-      useAppStore.setState({ themeMode: 'dark' });
+      useEtatAppli.setState({ modeTheme: 'dark' });
     });
   });
 
@@ -58,7 +58,7 @@ describe('Phase P5 Lot 3 — Button Theming & Behavior', () => {
   describe('Rendu en mode clair', () => {
     beforeEach(() => {
       act(() => {
-        useAppStore.setState({ themeMode: 'light' });
+        useEtatAppli.setState({ modeTheme: 'light' });
       });
     });
 

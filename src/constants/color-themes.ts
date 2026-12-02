@@ -16,7 +16,7 @@
  */
 
 import type { MessageKey } from '@/i18n';
-import { contrastRatio, mixHex } from '../utils/color';
+import { rapportContraste, melangerHex } from '../utils/couleur';
 
 export const SWATCH_IDS = [
   'violet', 'blue', 'cyan', 'green', 'amber', 'coral', 'pink', 'slate',
@@ -208,8 +208,8 @@ const READABLE = 4.6;
 /** Moves a colour towards black or white, step by step, until it reads on every background. */
 function readableOn(color: string, backgrounds: readonly string[], towards: '#000000' | '#FFFFFF'): string {
   for (let step = 0; step <= 50; step += 1) {
-    const candidate = mixHex(color, towards, step / 50);
-    if (backgrounds.every(background => contrastRatio(candidate, background) >= READABLE)) return candidate;
+    const candidate = melangerHex(color, towards, step / 50);
+    if (backgrounds.every(background => rapportContraste(candidate, background) >= READABLE)) return candidate;
   }
   return towards;
 }
@@ -222,31 +222,31 @@ function readableOn(color: string, backgrounds: readonly string[], towards: '#00
  */
 export function swatchFromHex(hex: HexColor): ColorSwatch {
   const lightDefault = readableOn(hex, LIGHT_BACKGROUNDS, '#000000');
-  const haloDark = mixHex(hex, '#000000', 0.1);
-  const tintedGrays = DARK_GRAYS.flatMap(gray => [gray, mixHex(gray, haloDark, 0.06)]);
+  const haloDark = melangerHex(hex, '#000000', 0.1);
+  const tintedGrays = DARK_GRAYS.flatMap(gray => [gray, melangerHex(gray, haloDark, 0.06)]);
   const darkDefault = readableOn(hex, tintedGrays, '#FFFFFF');
-  const lightContainer = mixHex(hex, '#FFFFFF', 0.85);
-  const darkContainer = mixHex(hex, '#000000', 0.6);
+  const lightContainer = melangerHex(hex, '#FFFFFF', 0.85);
+  const darkContainer = melangerHex(hex, '#000000', 0.6);
   const button = readableOn(hex, ['#FFFFFF'], '#000000');
-  const buttonEnd = mixHex(button, '#000000', 0.15);
+  const buttonEnd = melangerHex(button, '#000000', 0.15);
   return {
     id: hex,
     light: {
       default: lightDefault,
       container: lightContainer,
       on: '#FFFFFF',
-      onContainer: readableOn(mixHex(hex, '#000000', 0.5), [lightContainer], '#000000'),
+      onContainer: readableOn(melangerHex(hex, '#000000', 0.5), [lightContainer], '#000000'),
       gradient: [button, buttonEnd],
     },
     dark: {
       default: darkDefault,
       container: darkContainer,
-      on: readableOn(mixHex(hex, '#000000', 0.7), [darkDefault], '#000000'),
-      onContainer: readableOn(mixHex(hex, '#FFFFFF', 0.8), [darkContainer], '#FFFFFF'),
+      on: readableOn(melangerHex(hex, '#000000', 0.7), [darkDefault], '#000000'),
+      onContainer: readableOn(melangerHex(hex, '#FFFFFF', 0.8), [darkContainer], '#FFFFFF'),
       gradient: [button, buttonEnd],
     },
-    halo: { light: mixHex(hex, '#FFFFFF', 0.45), dark: haloDark },
-    softHalo: { light: mixHex(hex, '#FFFFFF', 0.7), dark: mixHex(hex, '#000000', 0.3) },
+    halo: { light: melangerHex(hex, '#FFFFFF', 0.45), dark: haloDark },
+    softHalo: { light: melangerHex(hex, '#FFFFFF', 0.7), dark: melangerHex(hex, '#000000', 0.3) },
   };
 }
 
@@ -458,6 +458,6 @@ export function haloColorsOf(choice: ColorChoice): readonly { light: string; dar
   // A theme of the user has no blend of its own: half its main colour, half its « À faire »
   const blend = isTheme(choice.theme)
     ? baseTheme(choice).blendHalo
-    : { light: mixHex(main.halo.light, todo.halo.light, 0.5), dark: mixHex(main.halo.dark, todo.halo.dark, 0.5) };
+    : { light: melangerHex(main.halo.light, todo.halo.light, 0.5), dark: melangerHex(main.halo.dark, todo.halo.dark, 0.5) };
   return [main.halo, todo.halo, blend, main.softHalo];
 }

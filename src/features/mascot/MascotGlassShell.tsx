@@ -9,7 +9,7 @@ import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'ex
 import React from 'react';
 import { Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { useReduceTransparency } from '@/hooks/use-reduce-transparency';
+import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useTheme } from '@/hooks/use-theme';
 
 function nativeGlassSupported(): boolean {
@@ -35,7 +35,7 @@ interface MascotGlassShellProps {
  */
 export function useMascotGlassColors(solid = false): { backgroundColor: string; borderColor: string } {
   const { palette } = useTheme();
-  const reduceTransparency = useReduceTransparency();
+  const reduceTransparency = useTransparenceReduite();
   return reduceTransparency || solid
     ? { backgroundColor: palette.surface.high, borderColor: palette.outline.default }
     : { backgroundColor: palette.glass.card.backgroundColor, borderColor: palette.glass.card.borderColor };
@@ -43,7 +43,7 @@ export function useMascotGlassColors(solid = false): { backgroundColor: string; 
 
 export function MascotGlassShell({ children, radius = 18, style, solid = false }: MascotGlassShellProps) {
   const { palette, mode } = useTheme();
-  const reduceTransparency = useReduceTransparency();
+  const reduceTransparency = useTransparenceReduite();
   const colors = useMascotGlassColors(solid);
   const native = !reduceTransparency && !solid && nativeGlassSupported();
 

@@ -15,7 +15,7 @@
  */
 
 import { swatchFor, type ThemeColors } from './color-themes';
-import { mixHex, withAlpha } from '@/utils/color';
+import { melangerHex, avecOpacite } from '@/utils/couleur';
 
 // ─── Type structurel ─────────────────────────────────────────────────────────
 // On type d'abord le « shape » de la palette, puis on l'implémente deux fois.
@@ -259,7 +259,7 @@ export function colorize(palette: ThemePalette, colors: ThemeColors): ThemePalet
   const primary = main[mode];
   const todo = swatchFor(colors.todo)[mode];
   const moment = swatchFor(colors.moment)[mode];
-  const glassPrimary = main.glassPrimary ?? [withAlpha(main.dark.gradient[0], 0.9), withAlpha(main.dark.gradient[1], 0.84)];
+  const glassPrimary = main.glassPrimary ?? [avecOpacite(main.dark.gradient[0], 0.9), avecOpacite(main.dark.gradient[1], 0.84)];
   return {
     ...palette,
     primary: { default: primary.default, container: primary.container, on: primary.on, onContainer: primary.onContainer },
@@ -270,11 +270,11 @@ export function colorize(palette: ThemePalette, colors: ThemeColors): ThemePalet
       ...palette.glass,
       control:
         mode === 'light'
-          ? { ...palette.glass.control, borderColor: main.controlBorder ?? withAlpha(main.light.onContainer, 0.16) }
+          ? { ...palette.glass.control, borderColor: main.controlBorder ?? avecOpacite(main.light.onContainer, 0.16) }
           : palette.glass.control,
-      controlActive: withAlpha(primary.default, mode === 'light' ? 0.16 : 0.2),
+      controlActive: avecOpacite(primary.default, mode === 'light' ? 0.16 : 0.2),
     },
-    shadow: mode === 'light' ? { ...palette.shadow, color: withAlpha(primary.default, 0.12) } : palette.shadow,
+    shadow: mode === 'light' ? { ...palette.shadow, color: avecOpacite(primary.default, 0.12) } : palette.shadow,
     ...(mode === 'dark' && colors.primary !== 'violet' ? tintedDark(palette, main.halo.dark) : {}),
   };
 }
@@ -285,8 +285,8 @@ export function colorize(palette: ThemePalette, colors: ThemeColors): ThemePalet
  * Junix (violet) keeps its own grays, which already lean towards violet.
  */
 function tintedDark(palette: ThemePalette, hue: string): Partial<ThemePalette> {
-  const tint = (gray: string, amount: number) => mixHex(gray, hue, amount);
-  const glassOf = (gray: string, alpha: number) => withAlpha(tint(gray, 0.14), alpha);
+  const tint = (gray: string, amount: number) => melangerHex(gray, hue, amount);
+  const glassOf = (gray: string, alpha: number) => avecOpacite(tint(gray, 0.14), alpha);
   return {
     surface: {
       base: tint('#141414', 0.06),

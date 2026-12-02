@@ -15,7 +15,7 @@ import type { PlanningLook } from '@/constants/planning-look';
 import type { ThemePalette } from '@/constants/palettes';
 import { Radius, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
 /** Below this height the card is one line; from the second, it shows its details. */
@@ -64,7 +64,7 @@ export const PlanningCard = memo(function PlanningCard({
 }: PlanningCardProps) {
   const t = useT();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makePlanningCardStyles);
+  const styles = useStylesDuTheme(makePlanningCardStyles);
   const sized = height !== undefined;
   const oneLine = sized && height < ONE_LINE_HEIGHT;
   const details = !sized || height >= DETAILS_HEIGHT;

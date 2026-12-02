@@ -12,7 +12,7 @@ import { useFocusEffect } from 'expo-router';
 import type { Tag } from '@/domain/entities';
 import { tagsOf } from '@/domain/rules/tag-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 import { TagRepository } from '@/repositories/tag-repository';
 import { makeFormStyles } from '@/styles/common/form-styles';
@@ -31,8 +31,8 @@ interface TagFieldProps {
 export function TagField({ selectedIds, onChange, look = 'form' }: TagFieldProps) {
   const t = useT();
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
-  const reminderStyles = useThemedStyles(makeNewReminderStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
+  const reminderStyles = useStylesDuTheme(makeNewReminderStyles);
   const [tags, setTags] = useState<Tag[]>([]);
   const [picking, setPicking] = useState(false);
 

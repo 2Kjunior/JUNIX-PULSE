@@ -16,7 +16,7 @@ import type { ThemePalette } from '@/constants/palettes';
 import type { Person } from '@/domain/entities';
 import { pickerPersons } from '@/domain/rules/person-picker-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 import { relationLabel } from '@/features/people/relation-label';
 
@@ -35,7 +35,7 @@ export function PersonPicker({ visible, persons, selectedIds, multiple = false, 
   const t = useT();
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makePersonPickerStyles);
+  const styles = useStylesDuTheme(makePersonPickerStyles);
   const [query, setQuery] = useState('');
   const shown = useMemo(() => pickerPersons(persons, query), [persons, query]);
 

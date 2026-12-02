@@ -10,7 +10,7 @@ import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useMascotPreferences } from '@/features/mascot/use-mascot-preferences';
 import { GUIDE_ROOM, OnboardingFrame } from '@/features/onboarding/OnboardingFrame';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { MessageKey, useLanguage, useT } from '@/i18n';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { detectDeviceTimezone } from '@/services/device-timezone';
@@ -26,7 +26,7 @@ export default function OnboardingPersonalize() {
   const language = useLanguage();
   const { settings: mascotSettings } = useMascotPreferences();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeOnboardingPersonalizeStyles);
+  const styles = useStylesDuTheme(makeOnboardingPersonalizeStyles);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
 

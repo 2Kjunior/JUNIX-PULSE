@@ -37,7 +37,7 @@ import { resolveMascotMessage } from '@/domain/rules/mascot-message-rules';
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 import type { MascotReaction } from '@/domain/rules/mascot-reaction-rules';
 import { relativeToLayer } from '@/domain/rules/mascot-tour-rules';
-import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion';
+import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { subscribeMascotEvents } from '@/services/mascot/mascot-event-bus';
 import { createMascotReactionEngine } from '@/services/mascot/mascot-reaction-engine';
@@ -76,7 +76,7 @@ export function MascotCompanion() {
   const segments = useSegments();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const reducedMotion = useSafeReducedMotion();
+  const reducedMotion = useMouvementReduit();
   const { settings, preferences } = useMascotPreferences();
 
   const screen = companionScreenFromSegments(segments);

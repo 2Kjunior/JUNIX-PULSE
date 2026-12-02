@@ -34,14 +34,14 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorScreen } from "@/components/feedback/ErrorScreen";
 import { Snackbar } from "@/components/feedback/Snackbar";
 import { t as tNow, useT } from "@/i18n";
-import { logger } from "@/utils/logger";
+import { journal } from "@/utils/journal";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
 import type { ThemePalette } from "@/constants/palettes";
 import { getDatabase } from "@/database/sqlite";
 import { SplashAnimation } from "@/features/launch/SplashAnimation";
 import { MascotCompanion } from "@/features/mascot/MascotCompanion";
 import { useTheme } from "@/hooks/use-theme";
-import { useThemedStyles } from "@/hooks/use-themed-styles";
+import { useStylesDuTheme } from "@/hooks/use-styles-du-theme";
 import { SettingsRepository } from "@/repositories/settings-repository";
 import { detectDeviceTimezone } from "@/services/device-timezone";
 import { applyLanguage } from "@/services/language-service";
@@ -67,7 +67,7 @@ import { onReminderSyncProblem, syncReminderNotifications } from "@/services/rem
 import { NotificationSoundService } from "@/services/sound/NotificationSoundService";
 import { previewPhoneSound } from "@/services/alarm-bridge";
 import { SessionManager } from "@/services/session/SessionManager";
-import { useAppStore } from "@/store/app-store";
+import { useEtatAppli } from "@/store/etat-appli";
 import { reconcileOverdueRecurringReminders } from "@/use-cases/reminder-use-cases";
 import { EventUseCases } from "@/use-cases/event-use-cases";
 
@@ -95,7 +95,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const t = useT();
 
   useEffect(() => {
-    logger.error("[RootLayout] Écran en erreur", error);
+    journal.erreur("[RootLayout] Écran en erreur", error);
   }, [error]);
 
   return (
@@ -137,7 +137,7 @@ async function openNotification(response: NotificationResponse, atLaunch = false
         habitId: data.habitId,
         date: response.notification.date,
       });
-      if (outcome === "completed") useAppStore.getState().showSnackbar(tNow("notifAction.habitDoneSnack"));
+      if (outcome === "completed") useEtatAppli.getState().afficherBandeau(tNow("notifAction.habitDoneSnack"));
       return;
     }
     if (typeof data?.reminderId !== "string") return;
@@ -147,8 +147,8 @@ async function openNotification(response: NotificationResponse, atLaunch = false
       reminderId: data.reminderId,
       date: response.notification.date,
     });
-    if (outcome === "completed") useAppStore.getState().showSnackbar(tNow("notifAction.completed"));
-    if (outcome === "snoozed") useAppStore.getState().showSnackbar(tNow("notifAction.snoozed"));
+    if (outcome === "completed") useEtatAppli.getState().afficherBandeau(tNow("notifAction.completed"));
+    if (outcome === "snoozed") useEtatAppli.getState().afficherBandeau(tNow("notifAction.snoozed"));
     return;
   }
 
@@ -158,22 +158,22 @@ async function openNotification(response: NotificationResponse, atLaunch = false
 
 export default function RootLayout() {
   const {
-    dbReady,
-    dbError,
-    onboardingComplete,
-    showSnackbar,
-    setDbReady,
-    setDbError,
-    setOnboardingComplete,
-    setUserTimezone,
-    themeMode,
-    setThemeMode,
-  } = useAppStore();
+    basePrete,
+    erreurBase,
+    accueilTermine,
+    afficherBandeau,
+    changerBasePrete,
+    changerErreurBase,
+    changerAccueilTermine,
+    changerFuseauHoraire,
+    modeTheme,
+    changerModeTheme,
+  } = useEtatAppli();
 
-  const { isDark, mode, surface, isNeutral } = useTheme();
+  const { estSombre, mode, surface, estNeutre } = useTheme();
   // The halos behind the pages, unless switched off in the settings (sheet 041)
-  const ambientOn = useAppStore(state => state.ambientBackground);
-  const styles = useThemedStyles(makeRootLayoutStyles);
+  const ambientOn = useEtatAppli(state => state.fondAmbiance);
+  const styles = useStylesDuTheme(makeRootLayoutStyles);
   const segments = useSegments();
   // Followed live: the launch animation reads it when Pulse is about to wave
   const mascotPresence = useSyncExternalStore(subscribeMascotSettings, getMascotPresence, getMascotPresence);
@@ -227,7 +227,7 @@ export default function RootLayout() {
 
         // 2. Lire les paramètres utilisateur
         const settings = await SettingsRepository.get();
-        setOnboardingComplete(settings.onboardingCompleted);
+        changerAccueilTermine(settings.onboardingCompleted);
         // The mascot settings, applied now: the launch animation ends with Pulse waving only if the mascot is on
         setMascotSettings(mascotSettingsFrom(settings));
         // La langue choisie, ou celle du téléphone sur « auto »
@@ -238,15 +238,15 @@ export default function RootLayout() {
         if (settings.appLockEnabled && settings.onboardingCompleted) setLockState("locked");
         // Le fuseau de l'utilisateur est celui du téléphone : il suit ses déplacements
         const deviceTimezone = detectDeviceTimezone();
-        setUserTimezone(deviceTimezone);
+        changerFuseauHoraire(deviceTimezone);
         if (deviceTimezone !== settings.timezone) {
           await SettingsRepository.update({ timezone: deviceTimezone, updatedAt: new Date().toISOString() }).catch(() => {});
         }
-        setThemeMode(settings.appearanceMode);
-        useAppStore.getState().setReduceTransparency(settings.reduceTransparency);
-        useAppStore.getState().setAmbientBackground(settings.ambientBackground !== false);
-        if (settings.colorChoice) useAppStore.getState().setColorChoice(settings.colorChoice);
-        if (settings.colorLibrary) useAppStore.getState().setColorLibrary(settings.colorLibrary);
+        changerModeTheme(settings.appearanceMode);
+        useEtatAppli.getState().changerTransparenceReduite(settings.reduceTransparency);
+        useEtatAppli.getState().changerFondAmbiance(settings.ambientBackground !== false);
+        if (settings.colorChoice) useEtatAppli.getState().changerChoixCouleurs(settings.colorChoice);
+        if (settings.colorLibrary) useEtatAppli.getState().changerBibliothequeCouleurs(settings.colorLibrary);
 
         // 3. Initialiser les notifications (handler + canal Android)
         //    Isolé pour ne jamais bloquer le démarrage si expo-notifications est limité dans Expo Go
@@ -254,7 +254,7 @@ export default function RootLayout() {
           await NotificationService.initialize();
         } catch (error) {
           // Ne bloque pas le démarrage, par exemple dans Expo Go sans push
-          logger.warn("[RootLayout] Notifications non initialisées", error);
+          journal.avertir("[RootLayout] Notifications non initialisées", error);
         }
 
         // 4. Réconcilier les rappels récurrents en retard (DEF-03)
@@ -262,14 +262,14 @@ export default function RootLayout() {
           await reconcileOverdueRecurringReminders();
         } catch (error) {
           // Ne bloque pas le démarrage : la réconciliation repasse au retour dans l'application
-          logger.error("[RootLayout] Réconciliation des rappels impossible", error);
+          journal.erreur("[RootLayout] Réconciliation des rappels impossible", error);
         }
 
-        setDbReady(true);
+        changerBasePrete(true);
       } catch (error) {
         const message =
           error instanceof Error ? error.message : tNow("startup.dbError");
-        setDbError(message);
+        changerErreurBase(message);
       } finally {
         // Révéler le Splash animé Junix Pulse dès que les polices & runtime sont prêts
         await SplashScreen.hideAsync().catch(() => {});
@@ -277,16 +277,16 @@ export default function RootLayout() {
     }
 
     initialize();
-  }, [appReady, startAttempt, setDbError, setDbReady, setOnboardingComplete, setThemeMode, setUserTimezone]);
+  }, [appReady, startAttempt, changerErreurBase, changerBasePrete, changerAccueilTermine, changerModeTheme, changerFuseauHoraire]);
 
   // Synchroniser le thème avec les composants natifs et l'arrière-plan système
   useEffect(() => {
     // Protégé : setColorScheme n'existe pas sur toutes les plateformes (ex. web)
     if (typeof Appearance?.setColorScheme === "function") {
-      Appearance.setColorScheme(themeMode === "system" ? "unspecified" : mode);
+      Appearance.setColorScheme(modeTheme === "system" ? "unspecified" : mode);
     }
     SystemUI.setBackgroundColorAsync(surface.base).catch(() => {});
-  }, [themeMode, mode, surface.base]);
+  }, [modeTheme, mode, surface.base]);
 
   // Cycle de vie : après 15 minutes ou plus en arrière-plan, l'animation se rejoue par-dessus l'écran
   // en cours, qui reste monté. L'état « inactive » (volet, sélecteur d'applications) ne compte pas.
@@ -316,23 +316,23 @@ export default function RootLayout() {
 
   // Redirection onboarding vs application principale
   useEffect(() => {
-    if (!splashFinished || !appReady || (!dbReady && !dbError)) return;
+    if (!splashFinished || !appReady || (!basePrete && !erreurBase)) return;
 
     const inOnboarding = segments[0] === "(onboarding)";
 
-    if (!onboardingComplete && !inOnboarding) {
+    if (!accueilTermine && !inOnboarding) {
       router.replace("/(onboarding)");
-    } else if (onboardingComplete && inOnboarding) {
+    } else if (accueilTermine && inOnboarding) {
       router.replace("/(tabs)");
     }
-  }, [splashFinished, appReady, dbReady, dbError, onboardingComplete, segments]);
+  }, [splashFinished, appReady, basePrete, erreurBase, accueilTermine, segments]);
 
   // Une vibration répond aux actions, quel que soit l'écran qui les déclenche
   useEffect(() => startActionHaptics(), []);
 
   // Le widget de l'écran d'accueil suit les changements : après une action, et en quittant l'application
   useEffect(() => {
-    if (Platform.OS !== "android" || !dbReady) return;
+    if (Platform.OS !== "android" || !basePrete) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const later = () => {
       if (timer) clearTimeout(timer);
@@ -348,29 +348,29 @@ export default function RootLayout() {
       stopEvents();
       sub.remove();
     };
-  }, [dbReady]);
+  }, [basePrete]);
 
   // Récaps et rappels : au lancement, et dès la fin de l'onboarding
   useEffect(() => {
-    if (!dbReady || !onboardingComplete) return;
+    if (!basePrete || !accueilTermine) return;
     void syncDailyRecapNotifications();
     void syncReminderNotifications();
     // Les événements passés avec des proches comptent comme des rencontres
     void EventUseCases.recordPastMeetings().catch(() => 0);
     // La tâche de fond de la sauvegarde suit les réglages, même après une restauration
     void syncAutoBackupTask();
-  }, [dbReady, onboardingComplete]);
+  }, [basePrete, accueilTermine]);
 
   // La sauvegarde automatique de la semaine, si elle est activée : une fois l'application
   // déverrouillée, car elle peut elle aussi demander l'empreinte
   useEffect(() => {
-    if (!dbReady || !onboardingComplete || lockState !== "open") return;
+    if (!basePrete || !accueilTermine || lockState !== "open") return;
     void runAutoBackup();
-  }, [dbReady, onboardingComplete, lockState]);
+  }, [basePrete, accueilTermine, lockState]);
 
   // Au retour dans l'application, les récurrences déjà passées repartent de la bonne date
   useEffect(() => {
-    if (!dbReady || !onboardingComplete) return;
+    if (!basePrete || !accueilTermine) return;
     const sub = AppState.addEventListener("change", (nextAppState) => {
       if (nextAppState !== "active") return;
       // Locked again: the backup runs once the app is unlocked (effect above)
@@ -382,27 +382,27 @@ export default function RootLayout() {
         .then(() => syncReminderNotifications());
     });
     return () => sub.remove();
-  }, [dbReady, onboardingComplete]);
+  }, [basePrete, accueilTermine]);
 
   // Un rappel qui ne pourra pas sonner doit se voir
   useEffect(
     () =>
       onReminderSyncProblem((report) => {
-        showSnackbar(
+        afficherBandeau(
           report.permissionDenied
             ? tNow("layout.notifBlocked")
             : tNow("layout.remindersFailed")
         );
       }),
-    [showSnackbar]
+    [afficherBandeau]
   );
 
   // Notification touchée alors que l'application était fermée : à ouvrir une fois la navigation prête
   useEffect(() => {
-    if (!dbReady || !splashFinished || !onboardingComplete) return;
+    if (!basePrete || !splashFinished || !accueilTermine) return;
     const response = NotificationService.consumeLastResponse();
     if (response) void openNotification(response, true);
-  }, [dbReady, splashFinished, onboardingComplete]);
+  }, [basePrete, splashFinished, accueilTermine]);
 
   // Écouteurs de notifications pour navigation directe & snooze
   useEffect(() => {
@@ -456,13 +456,13 @@ export default function RootLayout() {
     splashPlaying && !splashFinished ? (
       <SplashAnimation
         key={splashRun}
-        greet={dbReady && mascotPresence !== "off"}
+        greet={basePrete && mascotPresence !== "off"}
         onFinish={() => setSplashFinished(true)}
       />
     ) : null;
 
   // Fonts pas encore prêtes ou DB en cours d'initialisation : splash natif ou animation seuls
-  if (!appReady || (!dbReady && !dbError)) {
+  if (!appReady || (!basePrete && !erreurBase)) {
     return (
       <>
         {null}
@@ -472,13 +472,13 @@ export default function RootLayout() {
   }
 
   // Erreur critique de base de données
-  if (dbError) {
+  if (erreurBase) {
     return (
       <>
         <StartupError
-          detail={dbError}
+          detail={erreurBase}
           onRetry={() => {
-            setDbError(null);
+            changerErreurBase(null);
             setStartAttempt((attempt) => attempt + 1);
           }}
         />
@@ -491,10 +491,10 @@ export default function RootLayout() {
     <>
       <GestureHandlerRootView style={styles.root}>
         {/* Off in Neutre or when switched off in the settings (sheet 041) */}
-        <AmbientBackground visible={segments[0] === "(tabs)"} revealed={splashFinished} showHalos={ambientOn && !isNeutral} />
+        <AmbientBackground visible={segments[0] === "(tabs)"} revealed={splashFinished} showHalos={ambientOn && !estNeutre} />
         <SafeAreaProvider>
-          <StatusBar style={!splashFinished ? "dark" : (isDark ? "light" : "dark")} />
-          <ThemeProvider value={isDark ? TRANSPARENT_DARK_THEME : TRANSPARENT_LIGHT_THEME}>
+          <StatusBar style={!splashFinished ? "dark" : (estSombre ? "light" : "dark")} />
+          <ThemeProvider value={estSombre ? TRANSPARENT_DARK_THEME : TRANSPARENT_LIGHT_THEME}>
             <Stack
               screenOptions={{
                 headerShown: false,
@@ -574,7 +574,7 @@ export default function RootLayout() {
           {/* Compagne Pulse : une seule instance, qui suit l'utilisateur d'un écran à l'autre, au-dessus du Snackbar */}
           <MascotCompanion />
           {/* Verrou de l'application, au-dessus de tout le reste une fois l'animation finie */}
-          {lockState !== "open" && onboardingComplete && (
+          {lockState !== "open" && accueilTermine && (
             <AppLockScreen pending={lockState === "pending"} onUnlocked={() => setLockState("open")} />
           )}
         </SafeAreaProvider>

@@ -16,7 +16,7 @@ import {
   itemKindLook,
 } from '@/constants/item-kinds';
 import { translate } from '@/i18n/translate';
-import { contrastRatio } from '@/utils/color';
+import { rapportContraste } from '@/utils/couleur';
 
 describe('registry of item kinds', () => {
   it('describes every kind under its own name, in its family', () => {
@@ -60,7 +60,7 @@ describe('registry of item kinds', () => {
     expect(new Set(colors).size).toBe(ITEM_FAMILIES.length);
     for (const family of ITEM_FAMILIES) {
       for (const surface of [palette.surface.base, palette.surface.container, palette.surface.high]) {
-        expect(contrastRatio(ITEM_FAMILY_COLORS[mode][family], surface)).toBeGreaterThanOrEqual(3);
+        expect(rapportContraste(ITEM_FAMILY_COLORS[mode][family], surface)).toBeGreaterThanOrEqual(3);
       }
     }
     // Reminders and tasks share the colour of their family

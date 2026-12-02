@@ -10,16 +10,16 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { MIGRATIONS } from '@/database/migrations';
 import { getDatabase } from '@/database/sqlite';
-import { useReduceTransparency } from '@/hooks/use-reduce-transparency';
+import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { SettingsRepository } from '@/repositories/settings-repository';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 
 jest.mock('@/database/sqlite', () => ({ getDatabase: jest.fn() }));
 
 function readHook(): { current: boolean; unmount: () => void } {
   const result = { current: false, unmount: () => {} };
   function Probe() {
-    result.current = useReduceTransparency();
+    result.current = useTransparenceReduite();
     return null;
   }
   let renderer!: ReactTestRenderer.ReactTestRenderer;
@@ -33,13 +33,13 @@ function readHook(): { current: boolean; unmount: () => void } {
 describe('glass effect', () => {
   beforeEach(() => {
     jest.spyOn(AccessibilityInfo, 'isReduceTransparencyEnabled').mockResolvedValue(false);
-    act(() => useAppStore.setState({ reduceTransparency: false }));
+    act(() => useEtatAppli.setState({ transparenceReduite: false }));
   });
 
   it('is on by default, and off as soon as the setting says so', () => {
     const hook = readHook();
     expect(hook.current).toBe(false);
-    act(() => useAppStore.getState().setReduceTransparency(true));
+    act(() => useEtatAppli.getState().changerTransparenceReduite(true));
     expect(hook.current).toBe(true);
     hook.unmount();
   });

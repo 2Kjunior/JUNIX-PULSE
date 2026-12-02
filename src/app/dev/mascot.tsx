@@ -36,9 +36,9 @@ import { MascotProposalBubble } from '@/features/mascot/MascotProposalBubble';
 import { MascotReactionTrigger, PulseMascot } from '@/features/mascot/PulseMascot';
 import { PulseMascotMover } from '@/features/mascot/PulseMascotMover';
 import { MASCOT_SIZES } from '@/features/mascot/mascot-visuals';
-import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion';
+import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
 const MOODS: readonly { mood: MascotMood; label: string }[] = [
   { mood: 'calm', label: 'Calme' },
@@ -119,7 +119,7 @@ interface ChipProps {
 }
 
 function Chip({ label, selected, onPress }: ChipProps) {
-  const styles = useThemedStyles(makeStyles);
+  const styles = useStylesDuTheme(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -133,11 +133,11 @@ function Chip({ label, selected, onPress }: ChipProps) {
 }
 
 function MascotLab() {
-  const styles = useThemedStyles(makeStyles);
+  const styles = useStylesDuTheme(makeStyles);
   const { palette } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const reducedMotion = useSafeReducedMotion();
+  const reducedMotion = useMouvementReduit();
 
   const [reaction, setReaction] = useState<MascotReactionTrigger | null>(null);
   const [preferences, setPreferences] = useState<MascotPreferences>(DEFAULT_MASCOT_PREFERENCES);

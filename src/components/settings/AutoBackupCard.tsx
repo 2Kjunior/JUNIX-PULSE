@@ -16,10 +16,10 @@ import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { autoBackupFolderLabel, nextAutoBackupAt } from '@/domain/rules/auto-backup-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useT, type MessageKey } from '@/i18n';
 import type { AutoBackupConfig } from '@/services/auto-backup-service';
-import { hexToRgba } from '@/utils/color';
+import { hexVersRgba } from '@/utils/couleur';
 
 interface AutoBackupCardProps {
   /** null while the automatic backup is off. */
@@ -43,7 +43,7 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
   const t = useT();
   const locale = useDateLocale();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeAutoBackupCardStyles);
+  const styles = useStylesDuTheme(makeAutoBackupCardStyles);
   // The moment the card appeared: a drawing never reads the clock itself
   const [shownAt] = useState(Date.now);
 
@@ -52,7 +52,7 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
     return (
       <GlowCard tone="neutral" testID="auto-backup-card">
         <View style={styles.header}>
-          <View style={[styles.icon, { backgroundColor: hexToRgba(palette.primary.default, 0.16) }]}>
+          <View style={[styles.icon, { backgroundColor: hexVersRgba(palette.primary.default, 0.16) }]}>
             <Ionicons name="cloud-upload-outline" size={20} color={palette.primary.default} />
           </View>
           <Text style={styles.title} accessibilityRole="header">
@@ -101,13 +101,13 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
   return (
     <GlowCard tone={failed ? 'attention' : 'success'} testID="auto-backup-card">
       <View style={styles.header}>
-        <View style={[styles.icon, { backgroundColor: hexToRgba(accent, 0.16) }]}>
+        <View style={[styles.icon, { backgroundColor: hexVersRgba(accent, 0.16) }]}>
           <Ionicons name={failed ? 'alert-circle-outline' : 'shield-checkmark-outline'} size={20} color={accent} />
         </View>
         <Text style={styles.title} accessibilityRole="header">
           {t('autoBackup.title')}
         </Text>
-        <Text style={[styles.badge, { color: accent, backgroundColor: hexToRgba(accent, 0.16) }]}>
+        <Text style={[styles.badge, { color: accent, backgroundColor: hexVersRgba(accent, 0.16) }]}>
           {t(failed ? 'autoBackup.badgeCheck' : 'autoBackup.badgeOn')}
         </Text>
       </View>
@@ -124,7 +124,7 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
       </View>
 
       {failed && (
-        <View style={[styles.warning, { backgroundColor: hexToRgba(accent, 0.12) }]} accessibilityLiveRegion="polite">
+        <View style={[styles.warning, { backgroundColor: hexVersRgba(accent, 0.12) }]} accessibilityLiveRegion="polite">
           <Ionicons name="warning-outline" size={16} color={accent} />
           <Text style={styles.warningText}>{t('autoBackup.failedBanner')}</Text>
         </View>

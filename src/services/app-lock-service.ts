@@ -12,7 +12,7 @@ import * as ScreenCapture from 'expo-screen-capture';
 
 import { shouldLockOnResume } from '@/domain/rules/app-lock-rules';
 import { t } from '@/i18n';
-import { logger } from '@/utils/logger';
+import { journal } from '@/utils/journal';
 
 let config = { enabled: false, delayMinutes: 0 };
 let backgroundAt: number | null = null;
@@ -77,7 +77,7 @@ export async function authenticateAppUnlock(): Promise<UnlockResult> {
     });
     return result.success ? 'unlocked' : 'cancelled';
   } catch (error) {
-    logger.warn('[AppLock] Authentification impossible', error);
+    journal.avertir('[AppLock] Authentification impossible', error);
     return 'cancelled';
   }
 }

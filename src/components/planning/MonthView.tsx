@@ -21,7 +21,7 @@ import { Radius, Spacing, TAB_BAR_TOTAL_HEIGHT, Typography } from '@/constants/t
 import type { Event, Reminder, Task } from '@/domain/entities';
 import { dayDots, dayKey, monthGrid, monthStrip, type WeekStart } from '@/domain/rules/planning-move-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useT } from '@/i18n';
 import { ringsAsAlarm } from '@/domain/rules/notification-level-rules';
 
@@ -82,7 +82,7 @@ export const MonthView = memo(function MonthView({
   const t = useT();
   const dateLocale = useDateLocale();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makeMonthStyles);
+  const styles = useStylesDuTheme(makeMonthStyles);
   const gridRef = useRef<React.ComponentRef<typeof View>>(null);
   const stripRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const gridFrame = useRef<{ x: number; y: number; width: number; height: number } | null>(null);

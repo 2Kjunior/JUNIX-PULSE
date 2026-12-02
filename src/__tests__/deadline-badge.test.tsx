@@ -10,7 +10,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { DeadlineBadge } from '@/components/tasks/DeadlineBadge';
 import { darkPalette } from '@/constants/palettes';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 
 const now = new Date(2026, 10, 7, 15, 0);
 
@@ -23,7 +23,7 @@ function render(dueDate?: string) {
 }
 
 describe('DeadlineBadge', () => {
-  beforeEach(() => act(() => useAppStore.setState({ themeMode: 'dark' })));
+  beforeEach(() => act(() => useEtatAppli.setState({ modeTheme: 'dark' })));
 
   it.each([
     ['2026-11-10', 'J-3', darkPalette.onSurface.variant],

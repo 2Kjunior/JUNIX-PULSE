@@ -7,21 +7,21 @@
 import { plannedDailyRecaps } from '@/domain/rules/daily-recap-rules';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { NotificationService } from '@/services/notification-service';
-import { useAppStore } from '@/store/app-store';
-import { logger } from '@/utils/logger';
+import { useEtatAppli } from '@/store/etat-appli';
+import { journal } from '@/utils/journal';
 
 let queue: Promise<void> = Promise.resolve();
 
 async function sync(): Promise<void> {
   try {
-    const planned = plannedDailyRecaps(await SettingsRepository.get(), useAppStore.getState().language);
+    const planned = plannedDailyRecaps(await SettingsRepository.get(), useEtatAppli.getState().langue);
     await NotificationService.cancelDailyRecaps();
     if (planned.length === 0 || !(await NotificationService.checkPermissions())) return;
     for (const recap of planned) {
       await NotificationService.scheduleDailyRecap(recap);
     }
   } catch {
-    logger.error('[DailyRecapService] Erreur lors de la synchronisation');
+    journal.erreur('[DailyRecapService] Erreur lors de la synchronisation');
   }
 }
 

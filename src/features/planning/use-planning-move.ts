@@ -9,7 +9,7 @@ import { useCallback } from 'react';
 import { GlassAlert } from '@/components/feedback/GlassAlert';
 import type { Event, Reminder, Task } from '@/domain/entities';
 import { useDateLocale, useT } from '@/i18n';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { moveEvent, moveReminder, moveTask, repeatOf, type Undo } from '@/use-cases/planning-move-use-cases';
 
 /** How long the banner with "Annuler" stays. */
@@ -18,7 +18,7 @@ export const MOVE_UNDO_MS = 6000;
 export function usePlanningMove(reload: () => void | Promise<void>, step?: number) {
   const t = useT();
   const dateLocale = useDateLocale();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
 
   const done = useCallback(
     async (result: { undo: Undo; start: Date } | null, withTime: boolean) => {
@@ -27,24 +27,24 @@ export function usePlanningMove(reload: () => void | Promise<void>, step?: numbe
       const when = withTime
         ? format(result.start, 'EEE d MMM, HH:mm', { locale: dateLocale })
         : format(result.start, 'EEEE d MMMM', { locale: dateLocale });
-      showSnackbar(t('planning.moved', { when }), {
-        actionLabel: t('planning.undo'),
-        durationMs: MOVE_UNDO_MS,
-        onAction: () => {
+      afficherBandeau(t('planning.moved', { when }), {
+        libelleAction: t('planning.undo'),
+        dureeMs: MOVE_UNDO_MS,
+        surAction: () => {
           void result
             .undo()
             .then(() => reload())
-            .catch(() => showSnackbar(t('common.genericError')));
+            .catch(() => afficherBandeau(t('common.genericError')));
         },
       });
     },
-    [reload, showSnackbar, t, dateLocale]
+    [reload, afficherBandeau, t, dateLocale]
   );
 
   const failed = useCallback(() => {
-    showSnackbar(t('common.genericError'));
+    afficherBandeau(t('common.genericError'));
     void reload();
-  }, [reload, showSnackbar, t]);
+  }, [reload, afficherBandeau, t]);
 
   const moveEventBy = useCallback(
     (event: Event, minutes: number, days: number) => {

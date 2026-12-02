@@ -9,7 +9,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Spacing, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useT } from '@/i18n';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
 interface StepIndicatorProps {
   total: number;
@@ -18,7 +18,7 @@ interface StepIndicatorProps {
 }
 
 export function StepIndicator({ total, current, showLabel = true }: StepIndicatorProps) {
-  const styles = useThemedStyles(makeStepIndicatorStyles);
+  const styles = useStylesDuTheme(makeStepIndicatorStyles);
   const t = useT();
 
   return (

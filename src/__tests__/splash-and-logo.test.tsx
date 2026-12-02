@@ -9,7 +9,7 @@
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { PulseLogo } from '../components/ui/PulseLogo';
-import { useAppStore } from '../store/app-store';
+import { useEtatAppli } from '../store/etat-appli';
 
 declare const require: (id: string) => any;
 declare const Buffer: any;
@@ -52,7 +52,7 @@ describe('Lot 9 — Identité visuelle et lancement (DEF-06)', () => {
 
   it('rend correctement PulseLogo en mode statique avec accessibilité', () => {
     act(() => {
-      useAppStore.setState({ themeMode: 'dark' });
+      useEtatAppli.setState({ modeTheme: 'dark' });
     });
 
     let root: ReactTestRenderer.ReactTestRenderer;

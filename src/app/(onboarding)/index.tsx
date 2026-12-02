@@ -15,10 +15,10 @@ import { useBackupRestore } from '@/features/backup/use-backup-restore';
 import { setGuidePermission, setWelcomeAnchorY } from '@/features/mascot/onboarding-guide-state';
 import { useMascotPreferences } from '@/features/mascot/use-mascot-preferences';
 import { OnboardingFrame } from '@/features/onboarding/OnboardingFrame';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 import { SettingsRepository } from '@/repositories/settings-repository';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 
 /** Room kept for the guide: its orb of 96 dp, then its bubble of two sentences. */
 const MASCOT_ROOM_HEIGHT = 210;
@@ -27,8 +27,8 @@ const MASCOT_ROOM_ANCHOR_OFFSET = 56;
 
 export default function OnboardingWelcome() {
   const t = useT();
-  const styles = useThemedStyles(makeOnboardingWelcomeStyles);
-  const setOnboardingComplete = useAppStore(state => state.setOnboardingComplete);
+  const styles = useStylesDuTheme(makeOnboardingWelcomeStyles);
+  const setOnboardingComplete = useEtatAppli(state => state.changerAccueilTermine);
   const { startRestore, restoreModal } = useBackupRestore(async () => {
     await SettingsRepository.markOnboardingComplete(new Date().toISOString());
     setOnboardingComplete(true);

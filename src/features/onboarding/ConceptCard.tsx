@@ -11,13 +11,13 @@ import { PULSE_CONCEPT_DEFINITIONS, pulseConceptColor, type PulseConcept } from 
 import type { ThemePalette } from '@/constants/palettes';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
 export function ConceptCard({ concept }: { concept: PulseConcept }) {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeConceptCardStyles);
+  const styles = useStylesDuTheme(makeConceptCardStyles);
   const definition = PULSE_CONCEPT_DEFINITIONS[concept];
   const color = pulseConceptColor(palette, concept);
   const title = t(definition.titleKey);

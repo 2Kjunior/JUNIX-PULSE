@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography, Radius } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '../ui/Button';
 import { useT } from '@/i18n';
 
@@ -37,7 +37,7 @@ export function EmptyState({
   testID,
 }: EmptyStateProps) {
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeStatesStyles);
+  const styles = useStylesDuTheme(makeStatesStyles);
 
   return (
     <View style={[styles.centered, style]} testID={testID}>
@@ -80,7 +80,7 @@ interface LoadingStateProps {
 
 export function LoadingState({ message, style, testID }: LoadingStateProps) {
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeStatesStyles);
+  const styles = useStylesDuTheme(makeStatesStyles);
 
   return (
     <View style={[styles.centered, style]} testID={testID}>
@@ -110,7 +110,7 @@ export function ErrorState({
   testID,
 }: ErrorStateProps) {
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeStatesStyles);
+  const styles = useStylesDuTheme(makeStatesStyles);
   const t = useT();
 
   return (
@@ -139,7 +139,7 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ width = '100%', height = 16, borderRadius = 8, style }: SkeletonProps) {
-  const styles = useThemedStyles(makeStatesStyles);
+  const styles = useStylesDuTheme(makeStatesStyles);
 
   return (
     <View

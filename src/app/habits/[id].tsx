@@ -19,7 +19,7 @@ import { format, subDays, isSameDay } from 'date-fns';
 
 import { HabitUseCases, HabitStats } from '@/use-cases/habit-use-cases';
 import { HabitReminderField } from '@/features/habits/HabitReminderField';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import {
   Spacing,
   Radius,
@@ -27,7 +27,7 @@ import {
 } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { useDateLocale, useT } from '@/i18n';
@@ -37,9 +37,9 @@ export default function HabitDetailScreen() {
   const dateLocale = useDateLocale();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeHabitDetailStyles);
+  const styles = useStylesDuTheme(makeHabitDetailStyles);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -90,7 +90,7 @@ export default function HabitDetailScreen() {
           style: 'default',
           onPress: async () => {
             await HabitUseCases.pauseHabit(id, todayStr, undefined, 'Pause utilisateur');
-            showSnackbar(t('habitDetail.paused'));
+            afficherBandeau(t('habitDetail.paused'));
             loadData();
           },
         },
@@ -102,7 +102,7 @@ export default function HabitDetailScreen() {
     if (!id) return;
     try {
       await HabitUseCases.resumeHabit(id);
-      showSnackbar(t('habitDetail.resumed'));
+      afficherBandeau(t('habitDetail.resumed'));
       loadData();
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
@@ -112,13 +112,13 @@ export default function HabitDetailScreen() {
   const handleDelete = async () => {
     if (!id || !stats) return;
     const result = await HabitUseCases.deleteHabit(id);
-    showSnackbar(t('habitDetail.deleted'), {
-      actionLabel: t('common.undo30'),
-      onAction: async () => {
+    afficherBandeau(t('habitDetail.deleted'), {
+      libelleAction: t('common.undo30'),
+      surAction: async () => {
         await result.undo();
         loadData();
       },
-      durationMs: 30000,
+      dureeMs: 30000,
     });
     router.back();
   };

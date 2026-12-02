@@ -1,21 +1,21 @@
 import { lightPalette, neutralOf } from '../constants/palettes';
-import { contrastRatio, resolveScheme } from '../utils/color';
+import { rapportContraste, schemaEffectif } from '../utils/couleur';
 
 describe('the Neutre theme (sheet 041)', () => {
   const neutral = neutralOf(lightPalette);
 
   it('is a light theme for everything that asks light or dark', () => {
-    expect(resolveScheme('neutral', 'dark')).toBe('light');
-    expect(resolveScheme('neutral', null)).toBe('light');
+    expect(schemaEffectif('neutral', 'dark')).toBe('light');
+    expect(schemaEffectif('neutral', null)).toBe('light');
     expect(neutral.mode).toBe('light');
   });
 
   it('keeps its texts readable on the page and on the cards (4.5:1 at least)', () => {
     for (const background of [neutral.surface.base, neutral.surface.container]) {
-      expect(contrastRatio(neutral.onSurface.primary, background)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(neutral.onSurface.variant, background)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(neutral.onSurface.disabled, background)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(neutral.primary.default, background)).toBeGreaterThanOrEqual(4.5);
+      expect(rapportContraste(neutral.onSurface.primary, background)).toBeGreaterThanOrEqual(4.5);
+      expect(rapportContraste(neutral.onSurface.variant, background)).toBeGreaterThanOrEqual(4.5);
+      expect(rapportContraste(neutral.onSurface.disabled, background)).toBeGreaterThanOrEqual(4.5);
+      expect(rapportContraste(neutral.primary.default, background)).toBeGreaterThanOrEqual(4.5);
     }
   });
 

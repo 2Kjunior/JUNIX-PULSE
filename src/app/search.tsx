@@ -26,13 +26,13 @@ import { router, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { logger } from '@/utils/logger';
+import { journal } from '@/utils/journal';
 
 import { MessageKey, useT } from '@/i18n';
 import { getDatabase } from '@/database/sqlite';
 import { useTheme } from '@/hooks/use-theme';
-import { withAlpha } from '@/utils/color';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { avecOpacite } from '@/utils/couleur';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { makeSearchStyles } from '@/styles/search-styles';
 
@@ -63,7 +63,7 @@ export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const inputRef = useRef<TextInputInstance>(null);
   const { theme } = useTheme();
-  const styles = useThemedStyles(makeSearchStyles);
+  const styles = useStylesDuTheme(makeSearchStyles);
   const isLight = theme.mode === 'light';
 
   const [query, setQuery] = useState('');
@@ -237,7 +237,7 @@ export default function SearchScreen() {
 
         setResults(found);
       } catch (err) {
-        logger.error('Erreur recherche globale :', err);
+        journal.erreur('Erreur recherche globale :', err);
       } finally {
         setLoading(false);
       }
@@ -290,7 +290,7 @@ export default function SearchScreen() {
         <LinearGradient
           colors={
             // The main colour and the colour of « À faire » of the theme (sheet 042)
-            [withAlpha(theme.primary.default, 0.35), withAlpha(theme.tertiary.default, 0.2)]
+            [avecOpacite(theme.primary.default, 0.35), avecOpacite(theme.tertiary.default, 0.2)]
           }
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}

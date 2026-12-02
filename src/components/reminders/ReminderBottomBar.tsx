@@ -7,9 +7,9 @@ import { BlurView } from 'expo-blur';
 
 import { GlassActionButton } from '@/components/ui/GlassActionButton';
 import { GlowCardTokens, Spacing } from '@/constants/theme';
-import { useReduceTransparency } from '@/hooks/use-reduce-transparency';
+import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { makeReminderDetailStyles } from '@/styles/reminders/reminder-detail-styles';
 import { useT } from '@/i18n';
 
@@ -27,9 +27,9 @@ export function ReminderBottomBar({
   onDelete,
 }: ReminderBottomBarProps) {
   const t = useT();
-  const { theme, isDark } = useTheme();
-  const styles = useThemedStyles(makeReminderDetailStyles);
-  const reduceTransparency = useReduceTransparency();
+  const { theme, estSombre } = useTheme();
+  const styles = useStylesDuTheme(makeReminderDetailStyles);
+  const reduceTransparency = useTransparenceReduite();
 
   return (
     <View
@@ -43,7 +43,7 @@ export function ReminderBottomBar({
       {!reduceTransparency && Platform.OS !== 'android' && (
         <BlurView
           intensity={GlowCardTokens.glass.blurIntensity}
-          tint={isDark ? 'dark' : 'light'}
+          tint={estSombre ? 'dark' : 'light'}
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
         />

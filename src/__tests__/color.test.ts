@@ -13,13 +13,13 @@
 
 import { darkPalette, lightPalette } from '../constants/palettes';
 import {
-  hexToRgba,
-  withAlpha,
+  hexVersRgba,
+  avecOpacite,
   luminance,
-  contrastRatio,
-  resolveAccent,
-  resolveScheme,
-} from '../utils/color';
+  rapportContraste,
+  accentAdapte,
+  schemaEffectif,
+} from '../utils/couleur';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -55,26 +55,26 @@ describe('palettes structure', () => {
 
 describe('hexToRgba', () => {
   test('#RRGGBB sans alpha → alpha 1', () => {
-    expect(hexToRgba('#D0BCFF')).toBe('rgba(208, 188, 255, 1.00)');
+    expect(hexVersRgba('#D0BCFF')).toBe('rgba(208, 188, 255, 1.00)');
   });
 
   test('#RRGGBB avec alpha explicite', () => {
-    expect(hexToRgba('#D0BCFF', 0.5)).toBe('rgba(208, 188, 255, 0.50)');
+    expect(hexVersRgba('#D0BCFF', 0.5)).toBe('rgba(208, 188, 255, 0.50)');
   });
 
   test('#RGB → expansion correcte', () => {
-    expect(hexToRgba('#FFF')).toBe('rgba(255, 255, 255, 1.00)');
-    expect(hexToRgba('#000')).toBe('rgba(0, 0, 0, 1.00)');
+    expect(hexVersRgba('#FFF')).toBe('rgba(255, 255, 255, 1.00)');
+    expect(hexVersRgba('#000')).toBe('rgba(0, 0, 0, 1.00)');
   });
 
   test('#RRGGBBAA → alpha calculé depuis les hex', () => {
     // 80 hex = 128 / 255 ≈ 0.50
-    const result = hexToRgba('#D0BCFF80');
+    const result = hexVersRgba('#D0BCFF80');
     expect(result).toMatch(/rgba\(208, 188, 255, 0\.5\d\)/);
   });
 
   test('format invalide → erreur', () => {
-    expect(() => hexToRgba('#GG')).toThrow('Format hex invalide');
+    expect(() => hexVersRgba('#GG')).toThrow('Format hex invalide');
   });
 });
 
@@ -82,7 +82,7 @@ describe('hexToRgba', () => {
 
 describe('withAlpha', () => {
   test('est un alias de hexToRgba', () => {
-    expect(withAlpha('#141317', 0.3)).toBe(hexToRgba('#141317', 0.3));
+    expect(avecOpacite('#141317', 0.3)).toBe(hexVersRgba('#141317', 0.3));
   });
 });
 
@@ -108,35 +108,35 @@ describe('luminance', () => {
 
 describe('contrastRatio', () => {
   test('noir vs blanc → 21:1', () => {
-    expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(21, 0);
+    expect(rapportContraste('#000000', '#FFFFFF')).toBeCloseTo(21, 0);
   });
 
   test('texte primaire clair (#1C1917) sur crème (#FBF7F2) → ≥ 14', () => {
-    expect(contrastRatio('#1C1917', '#FBF7F2')).toBeGreaterThan(14);
+    expect(rapportContraste('#1C1917', '#FBF7F2')).toBeGreaterThan(14);
   });
 
   test('texte variant clair (#57534E) sur crème (#FBF7F2) → ≥ 4.5 (WCAG AA)', () => {
-    expect(contrastRatio('#57534E', '#FBF7F2')).toBeGreaterThanOrEqual(4.5);
+    expect(rapportContraste('#57534E', '#FBF7F2')).toBeGreaterThanOrEqual(4.5);
   });
 
   test('violet profond (#6B46C1) sur crème (#FBF7F2) → ≥ 4.5 (WCAG AA)', () => {
-    expect(contrastRatio('#6B46C1', '#FBF7F2')).toBeGreaterThanOrEqual(4.5);
+    expect(rapportContraste('#6B46C1', '#FBF7F2')).toBeGreaterThanOrEqual(4.5);
   });
 
   test('teal (#0E7490) sur crème (#FBF7F2) → ≥ 4.5 (WCAG AA)', () => {
-    expect(contrastRatio('#0E7490', '#FBF7F2')).toBeGreaterThanOrEqual(4.5);
+    expect(rapportContraste('#0E7490', '#FBF7F2')).toBeGreaterThanOrEqual(4.5);
   });
 
   test('texte primaire sombre (#E6E1E7) sur surface (#141317) → ≥ 10', () => {
-    expect(contrastRatio('#E6E1E7', '#141317')).toBeGreaterThan(10);
+    expect(rapportContraste('#E6E1E7', '#141317')).toBeGreaterThan(10);
   });
 
   test('texte blanc (#FFFFFF) sur début dégradé sombre (#7C3AED) → ≥ 4.5 (WCAG AA)', () => {
-    expect(contrastRatio('#FFFFFF', darkPalette.gradient.primary[0])).toBeGreaterThanOrEqual(4.5);
+    expect(rapportContraste('#FFFFFF', darkPalette.gradient.primary[0])).toBeGreaterThanOrEqual(4.5);
   });
 
   test('texte disabled clair (#736D68) sur crème (#FBF7F2) → ≥ 4.5 (WCAG AA)', () => {
-    expect(contrastRatio(lightPalette.onSurface.disabled, lightPalette.surface.base)).toBeGreaterThanOrEqual(4.5);
+    expect(rapportContraste(lightPalette.onSurface.disabled, lightPalette.surface.base)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -144,18 +144,18 @@ describe('contrastRatio', () => {
 
 describe('resolveAccent', () => {
   test('en sombre → identité (la couleur stockée est retournée telle quelle)', () => {
-    expect(resolveAccent('#D0BCFF', 'dark')).toBe('#D0BCFF');
-    expect(resolveAccent('#FBBF24', 'dark')).toBe('#FBBF24');
+    expect(accentAdapte('#D0BCFF', 'dark')).toBe('#D0BCFF');
+    expect(accentAdapte('#FBBF24', 'dark')).toBe('#FBBF24');
   });
 
   test('en clair, couleur avec bon contraste → conservée', () => {
     // #4A3780 (sombre) a un très bon contraste sur crème
-    expect(resolveAccent('#4A3780', 'light')).toBe('#4A3780');
+    expect(accentAdapte('#4A3780', 'light')).toBe('#4A3780');
   });
 
   test('en clair, couleur pastel → fallback', () => {
     // #D0BCFF (violet pastel) a un contraste < 3:1 sur crème → fallback
-    const result = resolveAccent('#D0BCFF', 'light', '#FBF7F2', '#6B46C1', 3.0);
+    const result = accentAdapte('#D0BCFF', 'light', '#FBF7F2', '#6B46C1', 3.0);
     expect(result).toBe('#6B46C1');
   });
 });
@@ -164,23 +164,23 @@ describe('resolveAccent', () => {
 
 describe('resolveScheme', () => {
   test('light → toujours light', () => {
-    expect(resolveScheme('light', 'dark')).toBe('light');
-    expect(resolveScheme('light', 'light')).toBe('light');
-    expect(resolveScheme('light', null)).toBe('light');
+    expect(schemaEffectif('light', 'dark')).toBe('light');
+    expect(schemaEffectif('light', 'light')).toBe('light');
+    expect(schemaEffectif('light', null)).toBe('light');
   });
 
   test('dark → toujours dark', () => {
-    expect(resolveScheme('dark', 'light')).toBe('dark');
-    expect(resolveScheme('dark', 'dark')).toBe('dark');
-    expect(resolveScheme('dark', null)).toBe('dark');
+    expect(schemaEffectif('dark', 'light')).toBe('dark');
+    expect(schemaEffectif('dark', 'dark')).toBe('dark');
+    expect(schemaEffectif('dark', null)).toBe('dark');
   });
 
   test('system → suit le système', () => {
-    expect(resolveScheme('system', 'light')).toBe('light');
-    expect(resolveScheme('system', 'dark')).toBe('dark');
+    expect(schemaEffectif('system', 'light')).toBe('light');
+    expect(schemaEffectif('system', 'dark')).toBe('dark');
   });
 
   test('system + null → fallback dark', () => {
-    expect(resolveScheme('system', null)).toBe('dark');
+    expect(schemaEffectif('system', null)).toBe('dark');
   });
 });

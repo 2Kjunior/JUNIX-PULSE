@@ -10,7 +10,7 @@ import { Radius, Spacing, Typography } from '@/constants/theme';
 import { deadlineInfo } from '@/domain/rules/deadline-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
-import { hexToRgba } from '@/utils/color';
+import { hexVersRgba } from '@/utils/couleur';
 
 export function deadlineLabel(t: ReturnType<typeof useT>, daysLeft: number): string {
   if (daysLeft < 0) return t('deadline.late');
@@ -30,7 +30,7 @@ export function DeadlineBadge({ dueDate, now = new Date() }: { dueDate?: string;
   const label = deadlineLabel(t, info.daysLeft);
   return (
     <View
-      style={[styles.badge, { backgroundColor: hexToRgba(urgent ? palette.priority.HIGH : palette.outline.default, 0.14) }]}
+      style={[styles.badge, { backgroundColor: hexVersRgba(urgent ? palette.priority.HIGH : palette.outline.default, 0.14) }]}
       accessibilityLabel={t('deadline.a11y', { label })}
       testID="deadline-badge"
     >

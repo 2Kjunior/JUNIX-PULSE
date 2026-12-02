@@ -17,7 +17,7 @@ import { Spacing, Typography } from '@/constants/theme';
 import type { AlertLevel } from '@/domain/entities';
 import { ALERT_FAMILIES, type AlertDefaults, type AlertFamily } from '@/domain/rules/notification-level-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -44,7 +44,7 @@ export function AlertDefaultsSetting({
 }) {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeStyles);
+  const styles = useStylesDuTheme(makeStyles);
   const [picking, setPicking] = useState<AlertFamily | null>(null);
   const [ticked, setTicked] = useState<AlertLevel>('normal');
   const levelName = (level: AlertLevel) => t(`alertLevel.${level}`);

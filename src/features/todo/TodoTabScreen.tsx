@@ -41,7 +41,7 @@ import { type MessageKey, useT } from '@/i18n';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TagRepository } from '@/repositories/tag-repository';
 import { TaskRepository } from '@/repositories/task-repository';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { completeReminder, deleteReminder, snoozeReminder } from '@/use-cases/reminder-use-cases';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 
@@ -60,7 +60,7 @@ export function TodoTabScreen() {
   const t = useT();
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const accent = itemFamilyColor(palette, 'todo');
   const params = useLocalSearchParams<{ filter?: string }>();
 
@@ -128,15 +128,15 @@ export function TodoTabScreen() {
     try {
       if (entry.kind === 'task') {
         const status = await TaskUseCases.toggleComplete(entry.id);
-        showSnackbar(t(status === 'COMPLETED' ? 'tasks.completed' : 'tasks.reopened'));
+        afficherBandeau(t(status === 'COMPLETED' ? 'tasks.completed' : 'tasks.reopened'));
       } else {
         const reminder = reminders.find(item => item.id === entry.id);
         if (!reminder || entry.done) return;
         await completeReminder(reminder);
-        showSnackbar(t('reminders.completed'));
+        afficherBandeau(t('reminders.completed'));
       }
     } catch (e) {
-      showSnackbar(e instanceof Error ? e.message : t('common.error'));
+      afficherBandeau(e instanceof Error ? e.message : t('common.error'));
     }
     void load();
   };
@@ -148,16 +148,16 @@ export function TodoTabScreen() {
           ? await TaskUseCases.deleteTask(entry.id)
           : await deleteReminder(reminders.find(item => item.id === entry.id) as Reminder);
       void load();
-      showSnackbar(t(entry.kind === 'task' ? 'tasks.deleted' : 'reminders.deleted'), {
-        actionLabel: t('common.undo30'),
-        onAction: async () => {
+      afficherBandeau(t(entry.kind === 'task' ? 'tasks.deleted' : 'reminders.deleted'), {
+        libelleAction: t('common.undo30'),
+        surAction: async () => {
           await result.undo();
           void load();
         },
-        durationMs: 30_000,
+        dureeMs: 30_000,
       });
     } catch (e) {
-      showSnackbar(e instanceof Error ? e.message : t('common.error'));
+      afficherBandeau(e instanceof Error ? e.message : t('common.error'));
     }
   };
 
@@ -165,7 +165,7 @@ export function TodoTabScreen() {
     const reminder = reminders.find(item => item.id === entry.id);
     if (!reminder) return;
     await snoozeReminder(reminder, { kind: 'custom', until: addHours(new Date(), 2) });
-    showSnackbar(t('reminders.snoozed'));
+    afficherBandeau(t('reminders.snoozed'));
     void load();
   };
 

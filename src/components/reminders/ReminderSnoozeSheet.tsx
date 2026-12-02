@@ -13,7 +13,7 @@ import { SnoozeInput } from '@/use-cases/reminder-use-cases';
 import { Spacing } from '@/constants/theme';
 import { SNOOZE_OPTIONS_MINUTES } from '@/domain/rules/reminder-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { makeReminderDetailStyles } from '@/styles/reminders/reminder-detail-styles';
 import { useDateLocale, useT } from '@/i18n';
 
@@ -43,7 +43,7 @@ export function ReminderSnoozeSheet({
   const t = useT();
   const dateLocale = useDateLocale();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makeReminderDetailStyles);
+  const styles = useStylesDuTheme(makeReminderDetailStyles);
 
   return (
     <View style={styles.snoozeOverlay}>

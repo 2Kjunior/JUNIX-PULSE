@@ -21,7 +21,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { GoalUseCases, GoalDetails } from '@/use-cases/goal-use-cases';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import {
   Spacing,
   Radius,
@@ -29,7 +29,7 @@ import {
 } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { GlassFloatingActionButton } from '@/components/ui/GlassFloatingActionButton';
@@ -41,9 +41,9 @@ import { useT } from '@/i18n';
 export default function GoalsListScreen({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useT();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeGoalsStyles);
+  const styles = useStylesDuTheme(makeGoalsStyles);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -84,13 +84,13 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
             try {
               const result = await GoalUseCases.deleteGoal(goalId);
               setGoalsList(prev => prev.filter(g => g.goal.id !== goalId));
-              showSnackbar(t('goals.deletedNamed', { title }), {
-                actionLabel: t('taskDetail.undo'),
-                onAction: async () => {
+              afficherBandeau(t('goals.deletedNamed', { title }), {
+                libelleAction: t('taskDetail.undo'),
+                surAction: async () => {
                   await result.undo();
                   loadData();
                 },
-                durationMs: 5_000,
+                dureeMs: 5_000,
               });
             } catch (e) {
               GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('habits.deleteError'));

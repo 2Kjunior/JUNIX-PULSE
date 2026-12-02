@@ -19,7 +19,7 @@ import { Spacing, Typography } from '@/constants/theme';
 import type { NotificationLevel } from '@/domain/rules/notification-level-rules';
 import { SOUNDS, SOUND_CHOICES, type DeviceSound, type SoundChoice, type SoundPrefs } from '@/domain/rules/sound-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
 
 const LEVELS: readonly NotificationLevel[] = ['discreet', 'normal', 'alarm'];
@@ -51,7 +51,7 @@ export function SoundSetting({
 }) {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeStyles);
+  const styles = useStylesDuTheme(makeStyles);
   const [picking, setPicking] = useState<NotificationLevel | null>(null);
   // A sound of Junix, or "device": the music of the phone below (sheets 037 and 039)
   const [ticked, setTicked] = useState<SoundChoice | 'device'>('pulse');

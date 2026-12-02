@@ -9,11 +9,11 @@ import { LoadingState } from '@/components/feedback/States';
 import { useT } from '@/i18n';
 import { JunixAlarm } from '../../modules/junix-alarm';
 import { completeFromAlarm } from '@/services/alarm-done-service';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 
 export default function AlarmDoneScreen() {
   const t = useT();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const params = useLocalSearchParams<{ type?: string; id?: string }>();
 
   useEffect(() => {
@@ -23,9 +23,9 @@ export default function AlarmDoneScreen() {
     completeFromAlarm(params.type, params.id)
       .then(result => {
         if (!alive) return;
-        showSnackbar(t(result === 'done' ? 'alarmDone.done' : result === 'already' ? 'alarmDone.already' : 'alarmDone.missing'));
+        afficherBandeau(t(result === 'done' ? 'alarmDone.done' : result === 'already' ? 'alarmDone.already' : 'alarmDone.missing'));
       })
-      .catch(() => alive && showSnackbar(t('common.genericError')))
+      .catch(() => alive && afficherBandeau(t('common.genericError')))
       .finally(() => alive && router.replace('/' as never));
     return () => {
       alive = false;

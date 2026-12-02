@@ -8,7 +8,7 @@
 
 import { scryptAsync } from '@noble/hashes/scrypt.js';
 
-import { logger } from '@/utils/logger';
+import { journal } from '@/utils/journal';
 
 export interface ScryptParams {
   N: number;
@@ -75,7 +75,7 @@ export async function deriveScryptKey(
       return await deriveNatively(scrypt, password, salt, params);
     } catch (error) {
       // A module present but not working must not block the PIN or a backup
-      logger.warn('[Kdf] scrypt natif indisponible, repli sur JavaScript', error);
+      journal.avertir('[Kdf] scrypt natif indisponible, repli sur JavaScript', error);
       nativeScrypt = null;
     }
   }

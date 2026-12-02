@@ -11,7 +11,7 @@ import { tagColorValue } from '@/constants/tag-colors';
 import type { Tag } from '@/domain/entities';
 import { cardTags } from '@/domain/rules/tag-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
 export function TagDot({ color, size = 8 }: { color: Tag['color']; size?: number }) {
@@ -26,7 +26,7 @@ export function TagDot({ color, size = 8 }: { color: Tag['color']; size?: number
 
 /** The name with its dot, on a quiet pill: the colour says the group, the text stays neutral. */
 export function TagChip({ tag }: { tag: Pick<Tag, 'name' | 'color'> }) {
-  const styles = useThemedStyles(makeTagChipStyles);
+  const styles = useStylesDuTheme(makeTagChipStyles);
   return (
     <View style={styles.pill}>
       <TagDot color={tag.color} />
@@ -40,7 +40,7 @@ export function TagChip({ tag }: { tag: Pick<Tag, 'name' | 'color'> }) {
 /** The tags of a card: the first one, then "+2". Read out whole by the screen reader. */
 export function TagSummary({ tags }: { tags: readonly Tag[] }) {
   const t = useT();
-  const styles = useThemedStyles(makeTagChipStyles);
+  const styles = useStylesDuTheme(makeTagChipStyles);
   if (tags.length === 0) return null;
   const { shown, more } = cardTags(tags);
   return (

@@ -35,7 +35,7 @@ import * as ScreenCapture from 'expo-screen-capture';
 import { SanctumRepository, type SanctumNote } from '@/repositories/sanctum-repository';
 import { playHaptic } from '@/services/haptic-service';
 import { SanctumAuthService } from '@/services/sanctum-auth-service';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { useLanguage, useT, type TFunction } from '@/i18n';
 import { sanctumFolderLabel, translateSanctumError } from '@/i18n/sanctum-text';
 import {
@@ -53,7 +53,7 @@ import { Button } from '@/components/ui/Button';
 import { PulseLogo } from '@/components/ui/PulseLogo';
 import { GlassFloatingActionButton } from '@/components/ui/GlassFloatingActionButton';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { makeSanctumStyles } from '@/styles/sanctum/sanctum-styles';
 import { makeFormStyles } from '@/styles/common/form-styles';
 
@@ -64,10 +64,10 @@ type SanctumView = 'locked' | 'pin_setup' | 'pin_verify' | 'pin_change' | 'list'
 export default function SanctumScreen() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ action?: string }>();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makeSanctumStyles);
-  const formStyles = useThemedStyles(makeFormStyles);
+  const styles = useStylesDuTheme(makeSanctumStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
   const t = useT();
   const language = useLanguage();
 
@@ -233,7 +233,7 @@ export default function SanctumScreen() {
           onPress: async () => {
             const enabled = await SanctumAuthService.enableBiometricUnlock(key);
             setHasBiometrics(enabled);
-            if (!enabled) showSnackbar(t('sanctum.biometricOff'));
+            if (!enabled) afficherBandeau(t('sanctum.biometricOff'));
           },
         },
       ]
@@ -253,7 +253,7 @@ export default function SanctumScreen() {
       }
       setAuthError('');
     } catch {
-      showSnackbar(t('sanctum.decryptError'));
+      afficherBandeau(t('sanctum.decryptError'));
     }
   };
 
@@ -285,7 +285,7 @@ export default function SanctumScreen() {
       setPinConfirm('');
       setPinStep('enter');
       setPinError('');
-      showSnackbar(t('sanctum.pinCreated'));
+      afficherBandeau(t('sanctum.pinCreated'));
       await onAuthSuccess(masterKey);
       void offerBiometricUnlock(masterKey);
     } catch {
@@ -323,7 +323,7 @@ export default function SanctumScreen() {
         setNewPinInput('');
         setNewPinConfirm('');
         setPinChangeError('');
-        showSnackbar(t('sanctum.pinChanged'));
+        afficherBandeau(t('sanctum.pinChanged'));
         const allNotes = await SanctumRepository.getAllNotes(result.newKey);
         setNotes(allNotes);
         setHasBiometrics(false);
@@ -393,7 +393,7 @@ export default function SanctumScreen() {
   const handleEditNote = (note: SanctumNote) => {
     // L'enregistrer écraserait définitivement le contenu d'origine
     if (note.unreadable) {
-      showSnackbar(t('sanctum.unreadable'));
+      afficherBandeau(t('sanctum.unreadable'));
       return;
     }
     setEditingNote(note);
@@ -406,7 +406,7 @@ export default function SanctumScreen() {
   const handleSaveNote = async () => {
     const validation = validateSanctumNoteInput(editorTitle, editorContent);
     if (!validation.valid) {
-      showSnackbar(validation.error ? translateSanctumError(validation.error, t) : t('sanctum.validationError'));
+      afficherBandeau(validation.error ? translateSanctumError(validation.error, t) : t('sanctum.validationError'));
       return;
     }
 
@@ -429,10 +429,10 @@ export default function SanctumScreen() {
       );
       const allNotes = await SanctumRepository.getAllNotes(key);
       setNotes(allNotes);
-      showSnackbar(editingNote ? t('sanctum.noteUpdated') : t('sanctum.noteCreated'));
+      afficherBandeau(editingNote ? t('sanctum.noteUpdated') : t('sanctum.noteCreated'));
       setCurrentView('list');
     } catch {
-      showSnackbar(t('sanctum.saveError'));
+      afficherBandeau(t('sanctum.saveError'));
     } finally {
       setSaving(false);
     }
@@ -450,7 +450,7 @@ export default function SanctumScreen() {
           onPress: async () => {
             await SanctumRepository.deleteNote(note.id);
             setNotes(current => current.filter(item => item.id !== note.id));
-            showSnackbar(t('sanctum.noteDeleted'));
+            afficherBandeau(t('sanctum.noteDeleted'));
             if (currentView === 'editor') {
               setCurrentView('list');
             }
@@ -467,7 +467,7 @@ export default function SanctumScreen() {
     setNotes([]);
     setEditingNote(null);
     setSearchQuery('');
-    showSnackbar(t('sanctum.locked'));
+    afficherBandeau(t('sanctum.locked'));
   };
 
   // ─── Dérivations ──────────────────────────────────────────────────────

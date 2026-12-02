@@ -7,12 +7,12 @@ import { getLocales } from 'expo-localization';
 import type { AppLanguage, LanguageSetting } from '../domain/rules/language-rules';
 import { resolveLanguage } from '../domain/rules/language-rules';
 import { SettingsRepository } from '../repositories/settings-repository';
-import { useAppStore } from '../store/app-store';
+import { useEtatAppli } from '../store/etat-appli';
 import { syncDailyRecapNotifications } from './daily-recap-service';
 import { setMascotLanguage } from './mascot/mascot-runtime';
 import { NotificationService } from './notification-service';
 import { syncReminderNotifications } from './reminder-notification-service';
-import { logger } from '../utils/logger';
+import { journal } from '../utils/journal';
 
 /** The preferred languages of the phone, most wanted first. */
 export function deviceLanguageTags(): string[] {
@@ -26,7 +26,7 @@ export function deviceLanguageTags(): string[] {
 /** Shows the language: the one picked, or the one of the phone on "auto". */
 export function applyLanguage(setting: LanguageSetting): AppLanguage {
   const resolved = resolveLanguage(setting, deviceLanguageTags());
-  useAppStore.getState().setLanguage(setting, resolved);
+  useEtatAppli.getState().changerLangue(setting, resolved);
   setMascotLanguage(resolved);
   return resolved;
 }
@@ -45,6 +45,6 @@ async function refreshNotificationTexts(): Promise<void> {
     await syncDailyRecapNotifications();
     await syncReminderNotifications();
   } catch {
-    logger.error('[LanguageService] Erreur lors de la mise à jour des notifications');
+    journal.erreur('[LanguageService] Erreur lors de la mise à jour des notifications');
   }
 }

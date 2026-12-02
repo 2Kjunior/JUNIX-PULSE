@@ -1,11 +1,11 @@
 /**
- * Leaving a screen that may have been opened directly, by the home screen widget or a
- * notification: with nothing behind it, "back" would do nothing, so it goes home instead.
+ * Quitter un écran qui a pu être ouvert directement, par le widget ou une notification : sans
+ * rien derrière lui, « retour » ne ferait rien, alors on va à l'accueil.
  */
 
 import { router, type Href } from 'expo-router';
 
-export function closeScreen(fallback: Href = '/(tabs)'): void {
+export function fermerEcran(repli: Href = '/(tabs)'): void {
   if (router.canGoBack()) router.back();
-  else router.replace(fallback);
+  else router.replace(repli);
 }

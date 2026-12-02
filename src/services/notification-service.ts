@@ -9,9 +9,9 @@
 
 import type { DailyRecapKind, DailyRecapNotification } from "@/domain/rules/daily-recap-rules";
 import { t } from "@/i18n";
-import { logger } from "@/utils/logger";
+import { journal } from "@/utils/journal";
 import { resolveThemeColors, swatchFor, type ColorId } from "@/constants/color-themes";
-import { useAppStore } from "@/store/app-store";
+import { useEtatAppli } from "@/store/etat-appli";
 import { expectAppLockReturn } from "@/services/app-lock-service";
 import {
   REMINDER_ACTION_COMPLETE,
@@ -36,7 +36,7 @@ import {
 function themeAccent(cardColor?: ColorId): { color?: string } {
   // The colour chosen for the card wins (sheet 043)
   if (cardColor) return { color: swatchFor(cardColor).halo.dark };
-  const main = resolveThemeColors(useAppStore.getState().colorChoice).primary;
+  const main = resolveThemeColors(useEtatAppli.getState().choixCouleurs).primary;
   return main === "violet" ? {} : { color: swatchFor(main).halo.dark };
 }
 
@@ -53,7 +53,7 @@ try {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   Notifications = require("expo-notifications");
 } catch {
-  logger.warn("[NotificationService] expo-notifications non disponible — notifications désactivées");
+  journal.avertir("[NotificationService] expo-notifications non disponible — notifications désactivées");
 }
 
 // Canal distinct des rappels : importance normale, désactivable séparément dans Android
@@ -313,11 +313,11 @@ export const NotificationService = {
       }
       if (Platform.OS === "android") {
         await Notifications.registerTaskAsync(REMINDER_ACTION_TASK).catch(() =>
-          logger.warn("[NotificationService] Tâche des boutons non enregistrée"),
+          journal.avertir("[NotificationService] Tâche des boutons non enregistrée"),
         );
       }
     } catch {
-      logger.error(
+      journal.erreur(
         "[NotificationService] Initialisation des notifications ignorée",
       );
     }
@@ -337,7 +337,7 @@ export const NotificationService = {
       const triggerDate = params.scheduledAt;
       const now = new Date();
       if (triggerDate <= now) {
-        logger.warn(
+        journal.avertir(
           `[NotificationService] triggerDate (${triggerDate.toISOString()}) <= now (${now.toISOString()}) — notification ignorée (DEF-09)`
         );
         return null;
@@ -379,7 +379,7 @@ export const NotificationService = {
         } as import("expo-notifications").DateTriggerInput,
       });
     } catch {
-      logger.error("[NotificationService] Erreur lors de scheduleReminder");
+      journal.erreur("[NotificationService] Erreur lors de scheduleReminder");
       return null;
     }
   },
@@ -422,7 +422,7 @@ export const NotificationService = {
         } as import("expo-notifications").DateTriggerInput,
       });
     } catch {
-      logger.error("[NotificationService] Erreur lors de scheduleItem");
+      journal.erreur("[NotificationService] Erreur lors de scheduleItem");
       return null;
     }
   },
@@ -457,7 +457,7 @@ export const NotificationService = {
         } as import("expo-notifications").DateTriggerInput,
       });
     } catch {
-      logger.error("[NotificationService] Erreur lors de scheduleHabit");
+      journal.erreur("[NotificationService] Erreur lors de scheduleHabit");
       return null;
     }
   },
@@ -485,7 +485,7 @@ export const NotificationService = {
         } as import("expo-notifications").DateTriggerInput,
       });
     } catch {
-      logger.error("[NotificationService] Erreur lors de scheduleFocusEnd");
+      journal.erreur("[NotificationService] Erreur lors de scheduleFocusEnd");
     }
   },
 
@@ -497,7 +497,7 @@ export const NotificationService = {
     try {
       await Notifications.cancelScheduledNotificationAsync(FOCUS_END_IDENTIFIER);
     } catch {
-      logger.error("[NotificationService] Erreur cancelFocusEnd");
+      journal.erreur("[NotificationService] Erreur cancelFocusEnd");
     }
   },
 
@@ -567,7 +567,7 @@ export const NotificationService = {
         } as import("expo-notifications").DailyTriggerInput,
       });
     } catch {
-      logger.error("[NotificationService] Erreur lors de scheduleDailyRecap");
+      journal.erreur("[NotificationService] Erreur lors de scheduleDailyRecap");
     }
   },
 
@@ -584,7 +584,7 @@ export const NotificationService = {
         trigger: Platform.OS === "android" ? { channelId: DAILY_RECAP_CHANNEL_ID } : null,
       });
     } catch {
-      logger.error("[NotificationService] Erreur lors de notifyNow");
+      journal.erreur("[NotificationService] Erreur lors de notifyNow");
     }
   },
 
@@ -597,7 +597,7 @@ export const NotificationService = {
       try {
         await Notifications.cancelScheduledNotificationAsync(dailyRecapIdentifier(kind));
       } catch {
-        logger.error("[NotificationService] Erreur cancelDailyRecaps");
+        journal.erreur("[NotificationService] Erreur cancelDailyRecaps");
       }
     }
   },
@@ -658,7 +658,7 @@ export const NotificationService = {
         message: t('notifTest.scheduled', { seconds: delaySeconds }),
       };
     } catch (err) {
-      logger.error("[NotificationService] Erreur lors de sendTestNotification", err);
+      journal.erreur("[NotificationService] Erreur lors de sendTestNotification", err);
       return {
         success: false,
         message: err instanceof Error ? err.message : t('notifTest.unknown'),
@@ -679,7 +679,7 @@ export const NotificationService = {
     try {
       await Notifications.cancelScheduledNotificationAsync(notificationId);
     } catch {
-      logger.error("[NotificationService] Erreur cancelReminder");
+      journal.erreur("[NotificationService] Erreur cancelReminder");
     }
   },
 
@@ -691,7 +691,7 @@ export const NotificationService = {
     try {
       await Notifications.cancelAllScheduledNotificationsAsync();
     } catch {
-      logger.error("[NotificationService] Erreur cancelAll");
+      journal.erreur("[NotificationService] Erreur cancelAll");
     }
   },
 
@@ -706,7 +706,7 @@ export const NotificationService = {
     try {
       await Notifications.dismissNotificationAsync(identifier);
     } catch {
-      logger.warn("[NotificationService] Notification non retirée");
+      journal.avertir("[NotificationService] Notification non retirée");
     }
   },
 
@@ -724,7 +724,7 @@ export const NotificationService = {
         }
       }
     } catch {
-      logger.warn("[NotificationService] Notifications du rappel non retirées");
+      journal.avertir("[NotificationService] Notifications du rappel non retirées");
     }
   },
 

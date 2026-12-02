@@ -14,7 +14,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as SQLite from 'expo-sqlite';
 import { Platform } from 'react-native';
 
-import { logger } from '../utils/logger';
+import { journal } from '../utils/journal';
 
 export const CLEAR_DATABASE_NAME = 'junixpulse.db';
 export const ENCRYPTED_DATABASE_NAME = 'junixpulse-secure.db';
@@ -96,7 +96,7 @@ async function migrate(clear: SQLite.SQLiteDatabase): Promise<SQLite.SQLiteDatab
     await clear.execAsync('DETACH DATABASE encrypted;');
 
     if (!sameCounts(expected, copied)) {
-      logger.error('[DatabaseEncryption] La copie chiffrée diffère, base en clair conservée');
+      journal.erreur('[DatabaseEncryption] La copie chiffrée diffère, base en clair conservée');
       await SQLite.deleteDatabaseAsync(ENCRYPTED_DATABASE_NAME).catch(() => {});
       return null;
     }
@@ -105,7 +105,7 @@ async function migrate(clear: SQLite.SQLiteDatabase): Promise<SQLite.SQLiteDatab
     await SecureStore.setItemAsync(ENCRYPTED_FLAG_ITEM, '1', STORE_OPTIONS);
     return encrypted;
   } catch (error) {
-    logger.error('[DatabaseEncryption] Chiffrement impossible, base en clair conservée', error);
+    journal.erreur('[DatabaseEncryption] Chiffrement impossible, base en clair conservée', error);
     await clear.execAsync('DETACH DATABASE encrypted;').catch(() => {});
     await SQLite.deleteDatabaseAsync(ENCRYPTED_DATABASE_NAME).catch(() => {});
     return null;
@@ -132,7 +132,7 @@ export async function openAppDatabase(): Promise<SQLite.SQLiteDatabase> {
 
   await clear.closeAsync().catch(() => {});
   await SQLite.deleteDatabaseAsync(CLEAR_DATABASE_NAME).catch(error =>
-    logger.warn('[DatabaseEncryption] Ancienne base en clair non supprimée', error)
+    journal.avertir('[DatabaseEncryption] Ancienne base en clair non supprimée', error)
   );
   return encrypted;
 }

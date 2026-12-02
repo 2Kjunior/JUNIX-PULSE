@@ -13,8 +13,8 @@ import type { LanguageSetting } from '@/domain/rules/language-rules';
 import { useT } from '@/i18n';
 import type { MessageKey } from '@/i18n';
 import { changeLanguage } from '@/services/language-service';
-import { useAppStore } from '@/store/app-store';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useEtatAppli } from '@/store/etat-appli';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
 const CHOICES: readonly { value: LanguageSetting; labelKey: MessageKey; hintKey: MessageKey }[] = [
   { value: 'auto', labelKey: 'language.auto', hintKey: 'language.hint.auto' },
@@ -32,8 +32,8 @@ interface LanguagePickerProps {
 
 export function LanguagePicker({ onError, testIDPrefix = 'language', showHint = true }: LanguagePickerProps) {
   const t = useT();
-  const styles = useThemedStyles(makeLanguagePickerStyles);
-  const setting = useAppStore(state => state.languageSetting);
+  const styles = useStylesDuTheme(makeLanguagePickerStyles);
+  const setting = useEtatAppli(state => state.reglageLangue);
 
   const select = (value: LanguageSetting) => {
     if (value === setting) return;

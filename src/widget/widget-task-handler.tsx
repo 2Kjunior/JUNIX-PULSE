@@ -23,7 +23,7 @@ import { ReminderRepository } from '@/repositories/reminder-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { TaskRepository } from '@/repositories/task-repository';
 import { deviceLanguageTags } from '@/services/language-service';
-import { logger } from '@/utils/logger';
+import { journal } from '@/utils/journal';
 
 import { TodayWidget, TodayWidgetTexts, WidgetTheme } from './TodayWidget';
 import type { ColorChoice } from '@/constants/color-themes';
@@ -119,7 +119,7 @@ export async function widgetTaskHandler(props: WidgetTaskHandlerProps): Promise<
   try {
     props.renderWidget(render(await loadTodayWidget()));
   } catch (error) {
-    logger.warn('[Widget] Widget non dessiné', error);
+    journal.avertir('[Widget] Widget non dessiné', error);
   }
 }
 
@@ -130,6 +130,6 @@ export async function refreshTodayWidget(): Promise<void> {
     const content = await loadTodayWidget();
     await requestWidgetUpdate({ widgetName: TODAY_WIDGET_NAME, renderWidget: () => render(content) });
   } catch (error) {
-    logger.warn('[Widget] Mise à jour du widget impossible', error);
+    journal.avertir('[Widget] Mise à jour du widget impossible', error);
   }
 }

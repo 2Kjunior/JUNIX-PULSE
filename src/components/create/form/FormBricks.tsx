@@ -26,9 +26,9 @@ import { ITEM_FAMILY_DEFINITIONS, itemFamilyColor, type ItemFamily } from '@/con
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useDictation, type DictationProblem } from '@/features/capture/use-dictation';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useLanguage, useT } from '@/i18n';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { makeFormStyles } from '@/styles/common/form-styles';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -72,7 +72,7 @@ export function FormShell({
   const t = useT();
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
   const accent = accentColor ?? itemFamilyColor(palette, family);
   // Dark text on the light cyan and amber of the dark theme, white on the deep ones of the light theme
   const onAccent = palette.mode === 'light' ? '#FFFFFF' : '#141317';
@@ -166,7 +166,7 @@ export function FormSection({
   testID?: string;
   children: ReactNode;
 }) {
-  const formStyles = useThemedStyles(makeFormStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
   return (
     <View testID={testID}>
       <View style={formStyles.sectionHeaderRow}>
@@ -182,7 +182,7 @@ export function FormSection({
 
 /** A label and its explanation, above a row of choices. */
 export function FieldLabel({ label, hint }: { label: string; hint?: string }) {
-  const formStyles = useThemedStyles(makeFormStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
   return (
     <View style={{ marginTop: Spacing.xs }}>
       <Text style={formStyles.fieldLabel}>{label}</Text>
@@ -216,7 +216,7 @@ export function DictatedInput({
   const t = useT();
   const language = useLanguage();
   const { palette } = useTheme();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const baseRef = useRef('');
   const mineRef = useRef(false);
 
@@ -229,9 +229,9 @@ export function DictatedInput({
   );
   const onProblem = useCallback(
     (problem: DictationProblem) => {
-      if (mineRef.current) showSnackbar(t(DICTATION_PROBLEM_KEYS[problem]));
+      if (mineRef.current) afficherBandeau(t(DICTATION_PROBLEM_KEYS[problem]));
     },
-    [showSnackbar, t]
+    [afficherBandeau, t]
   );
   const dictation = useDictation(language, onText, onProblem);
 
@@ -310,7 +310,7 @@ export function ChoiceChips<T>({
   testIDPrefix?: string;
 }) {
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
   return (
     <View style={formStyles.chipsRow} accessibilityRole="radiogroup">
       {options.map((option, index) => {
@@ -352,7 +352,7 @@ export function SwitchRow({
   testID?: string;
 }) {
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
   return (
     <View style={[formStyles.rowBetween, { minHeight: 44 }]}>
       <View style={{ flex: 1, paddingRight: Spacing.sm }}>
@@ -391,8 +391,8 @@ export function DictateAll({
   const t = useT();
   const language = useLanguage();
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
-  const { showSnackbar } = useAppStore();
+  const formStyles = useStylesDuTheme(makeFormStyles);
+  const { afficherBandeau } = useEtatAppli();
   const mineRef = useRef(false);
   const onSentenceRef = useRef(onSentence);
   const [heard, setHeard] = useState('');
@@ -408,9 +408,9 @@ export function DictateAll({
   }, []);
   const onProblem = useCallback(
     (problem: DictationProblem) => {
-      if (mineRef.current) showSnackbar(t(DICTATION_PROBLEM_KEYS[problem]));
+      if (mineRef.current) afficherBandeau(t(DICTATION_PROBLEM_KEYS[problem]));
     },
-    [showSnackbar, t]
+    [afficherBandeau, t]
   );
   const dictation = useDictation(language, onText, onProblem);
 
@@ -463,7 +463,7 @@ export function DictateAll({
 /** "More options": folded at first, so the form stays short. */
 export function MoreOptions({ accent, children }: { accent: string; children: ReactNode }) {
   const t = useT();
-  const formStyles = useThemedStyles(makeFormStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
   const [open, setOpen] = useState(false);
   return (
     <View>

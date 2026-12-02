@@ -16,7 +16,7 @@ import { normalizeHex, swatchFor, type HexColor } from '@/constants/color-themes
 import type { ThemePalette } from '@/constants/palettes';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { hexToHsv, hsvToHex, hueColor, readabilityOf, type Hsv } from '@/domain/rules/color-picker-rules';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
 
 const NOTE_KEYS: Record<ReturnType<typeof readabilityOf>, MessageKey> = {
@@ -39,7 +39,7 @@ export const colorPickerTitleKey = (editing: boolean): MessageKey => (editing ? 
 
 export function ColorPickerPanel({ initial, onSave }: ColorPickerPanelProps) {
   const t = useT();
-  const styles = useThemedStyles(makeStyles);
+  const styles = useStylesDuTheme(makeStyles);
   const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(initial ?? START));
   const [code, setCode] = useState<string>(initial ?? START);
   const [codeError, setCodeError] = useState(false);

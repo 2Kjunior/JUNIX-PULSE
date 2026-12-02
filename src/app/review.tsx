@@ -26,7 +26,7 @@ import {
 } from '@/domain/rules/review-rules';
 import { PulseMascot } from '@/features/mascot/PulseMascot';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { MessageKey, useDateLocale, useT } from '@/i18n';
 import { HabitRepository } from '@/repositories/habit-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
@@ -64,7 +64,7 @@ export default function ReviewScreen() {
   const dateLocale = useDateLocale();
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeReviewStyles);
+  const styles = useStylesDuTheme(makeReviewStyles);
   const params = useLocalSearchParams<{ period?: string }>();
   const [period, setPeriod] = useState<ReviewPeriod>(params.period === 'week' ? 'week' : 'day');
   const [stats, setStats] = useState<ReviewStats | null>(null);

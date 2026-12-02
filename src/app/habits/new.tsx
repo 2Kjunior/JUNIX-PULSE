@@ -21,23 +21,23 @@ import { Ionicons } from '@expo/vector-icons';
 import { HabitUseCases } from '@/use-cases/habit-use-cases';
 import { HabitReminderField } from '@/features/habits/HabitReminderField';
 import { HabitFrequency } from '@/domain/entities';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { Spacing, Radius, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
 import { makeFormStyles } from '@/styles/common/form-styles';
 import { useT } from '@/i18n';
-import { withAlpha } from '@/utils/color';
+import { avecOpacite } from '@/utils/couleur';
 
 export default function NewHabitScreen() {
   const t = useT();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
-  const styles = useThemedStyles(makeNewHabitStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
+  const styles = useStylesDuTheme(makeNewHabitStyles);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -75,7 +75,7 @@ export default function NewHabitScreen() {
         reminderTime,
       });
 
-      showSnackbar(t('habitNew.created', { title: title.trim() }));
+      afficherBandeau(t('habitNew.created', { title: title.trim() }));
       router.back();
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('habitNew.createError'));
@@ -309,7 +309,7 @@ function makeNewHabitStyles(theme: ThemePalette) {
       alignItems: 'center',
     },
     dayPillActive: {
-      backgroundColor: isDark ? withAlpha(theme.primary.default, 0.20) : withAlpha(theme.primary.default, 0.15),
+      backgroundColor: isDark ? avecOpacite(theme.primary.default, 0.20) : avecOpacite(theme.primary.default, 0.15),
       borderColor: theme.primary.default,
     },
     dayPillText: {

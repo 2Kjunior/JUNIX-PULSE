@@ -8,7 +8,7 @@ import * as Calendar from 'expo-calendar';
 import { Platform } from 'react-native';
 
 import { DeviceEvent, toDeviceEvents } from '@/domain/rules/device-calendar-rules';
-import { logger } from '@/utils/logger';
+import { journal } from '@/utils/journal';
 
 /** The phone calendars exist on Android and iOS only. */
 const available = Platform.OS === 'android' || Platform.OS === 'ios';
@@ -19,7 +19,7 @@ export async function requestDeviceCalendarAccess(): Promise<boolean> {
   try {
     return (await Calendar.requestCalendarPermissions()).granted;
   } catch (error) {
-    logger.warn('[DeviceCalendar] Permission non demandée', error);
+    journal.avertir('[DeviceCalendar] Permission non demandée', error);
     return false;
   }
 }
@@ -43,7 +43,7 @@ export async function loadDeviceEvents(start: Date, end: Date): Promise<DeviceEv
       }))
     );
   } catch (error) {
-    logger.warn('[DeviceCalendar] Agenda du téléphone illisible', error);
+    journal.avertir('[DeviceCalendar] Agenda du téléphone illisible', error);
     return [];
   }
 }

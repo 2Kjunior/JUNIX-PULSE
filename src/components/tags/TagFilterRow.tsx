@@ -8,7 +8,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import type { Tag } from '@/domain/entities';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
 import { TagDot } from './TagChip';
@@ -21,7 +21,7 @@ interface TagFilterRowProps {
 
 export function TagFilterRow({ tags, selectedId, onSelect }: TagFilterRowProps) {
   const t = useT();
-  const styles = useThemedStyles(makeTagFilterStyles);
+  const styles = useStylesDuTheme(makeTagFilterStyles);
   if (tags.length === 0) return null;
 
   return (

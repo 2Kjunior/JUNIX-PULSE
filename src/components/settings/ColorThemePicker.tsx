@@ -40,7 +40,7 @@ import type { ThemePalette } from '@/constants/palettes';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { quickThemes, type QuickTheme } from '@/domain/rules/color-picker-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
 import { BottomSheet } from './BottomSheet';
 import { ColorPickerPanel, colorPickerTitleKey } from './ColorPickerPanel';
@@ -81,7 +81,7 @@ function replaceColor(choice: ColorChoice, from: HexColor, to: HexColor): ColorC
 export function ColorThemePicker({ choice, library, onChange, onLibraryChange }: ColorThemePickerProps) {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeColorThemePickerStyles);
+  const styles = useStylesDuTheme(makeColorThemePickerStyles);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [slot, setSlot] = useState<Slot>('primary');
   const [editingColor, setEditingColor] = useState<HexColor | undefined>();

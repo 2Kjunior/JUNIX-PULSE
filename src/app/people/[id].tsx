@@ -27,10 +27,10 @@ import { followUpDate, FOLLOW_UP_DAYS, personAgenda, PersonAgendaItem } from '@/
 import { PersonAgenda } from '@/components/people/PersonAgenda';
 import { INTERACTION_TYPES, LogInteractionSheet } from '@/components/people/LogInteractionSheet';
 import { GlassAlert } from '@/components/feedback/GlassAlert';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { PersonTimeCard } from '@/components/people/PersonTimeCard';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { GlowCard } from '@/components/ui/GlowCard';
@@ -60,9 +60,9 @@ export default function PersonDetailScreen() {
   const dateLocale = useDateLocale();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { showSnackbar, userTimezone } = useAppStore();
+  const { afficherBandeau, fuseauHoraire } = useEtatAppli();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makePersonDetailStyles);
+  const styles = useStylesDuTheme(makePersonDetailStyles);
 
   const [screenState, setScreenState] = useState<ScreenState>('loading');
   const [person, setPerson] = useState<Person | null>(null);
@@ -113,10 +113,10 @@ export default function PersonDetailScreen() {
     if (!id || !person) return;
     try {
       await PersonUseCases.logInteraction({ personId: id, type, notes: notes || undefined });
-      showSnackbar(t('person.interactionSaved'));
+      afficherBandeau(t('person.interactionSaved'));
       await load();
     } catch (e) {
-      showSnackbar(e instanceof Error ? e.message : t('common.error'));
+      afficherBandeau(e instanceof Error ? e.message : t('common.error'));
     }
   }
 
@@ -132,14 +132,14 @@ export default function PersonDetailScreen() {
         await createReminder({
           title: t('personAgenda.followUpTitle', { name: person.displayName }),
           scheduledAt: followUpDate(days, new Date()),
-          timezone: userTimezone,
+          timezone: fuseauHoraire,
           actionType: 'CALL',
           personId: person.id,
         });
-        showSnackbar(t('personAgenda.followUpDone', { name: firstName }));
+        afficherBandeau(t('personAgenda.followUpDone', { name: firstName }));
         await load();
       } catch (e) {
-        showSnackbar(e instanceof Error ? e.message : t('common.error'));
+        afficherBandeau(e instanceof Error ? e.message : t('common.error'));
       }
     };
     GlassAlert.alert(t('personAgenda.followUpAsk', { name: firstName }), undefined, [
@@ -152,7 +152,7 @@ export default function PersonDetailScreen() {
 
   async function handleDeleteInteraction(interactionId: string) {
     await PersonUseCases.deleteInteraction(interactionId);
-    showSnackbar(t('person.interactionDeleted'));
+    afficherBandeau(t('person.interactionDeleted'));
     await load();
   }
 
@@ -161,13 +161,13 @@ export default function PersonDetailScreen() {
   async function handleDeletePerson() {
     if (!person) return;
     await PersonUseCases.deletePerson(person.id);
-    showSnackbar(t('person.deleted'), {
-      actionLabel: t('common.undo30'),
-      onAction: async () => {
+    afficherBandeau(t('person.deleted'), {
+      libelleAction: t('common.undo30'),
+      surAction: async () => {
         await PersonUseCases.undoDelete(person.id);
         load();
       },
-      durationMs: 30000,
+      dureeMs: 30000,
     });
     router.back();
   }
@@ -361,9 +361,9 @@ export default function PersonDetailScreen() {
         <View style={styles.section}>
           <PersonTimeCard
             person={person}
-            userTimezone={userTimezone}
+            userTimezone={fuseauHoraire}
             onSaved={load}
-            onError={showSnackbar}
+            onError={afficherBandeau}
           />
         </View>
 

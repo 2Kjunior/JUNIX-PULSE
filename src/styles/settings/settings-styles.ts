@@ -14,7 +14,7 @@
 import { StyleSheet, Platform } from 'react-native';
 import { ThemePalette } from '@/constants/palettes';
 import { Spacing, Radius, Typography } from '@/constants/theme';
-import { hexToRgba } from '@/utils/color';
+import { hexVersRgba } from '@/utils/couleur';
 
 export const makeSettingsStyles = (t: ThemePalette) => {
   // Couleurs dérivées selon le mode
@@ -35,44 +35,44 @@ export const makeSettingsStyles = (t: ThemePalette) => {
   // Bordure des pilules d'heure (inactive)
   const hourPillBorder = isDark
     ? 'rgba(255, 255, 255, 0.08)'
-    : hexToRgba(t.outline.variant, 0.40);
+    : hexVersRgba(t.outline.variant, 0.40);
 
   // Fond du segmented control
   const segmentBg = t.glass.control.backgroundColor;
 
   // Bordure du segmented control
   const segmentBorder = isDark
-    ? hexToRgba(t.primary.default, 0.12)
-    : hexToRgba(t.outline.variant, 0.40);
+    ? hexVersRgba(t.primary.default, 0.12)
+    : hexVersRgba(t.outline.variant, 0.40);
 
   // Fond modal
   const modalBg = t.glass.nav.backgroundColor;
 
   // Bordure modal
   const modalBorder = isDark
-    ? hexToRgba(t.primary.default, 0.22)
-    : hexToRgba(t.outline.variant, 0.50);
+    ? hexVersRgba(t.primary.default, 0.22)
+    : hexVersRgba(t.outline.variant, 0.50);
 
   // Fond input
   const inputBg = t.glass.control.backgroundColor;
 
   // Bordure input
   const inputBorder = isDark
-    ? hexToRgba(t.primary.default, 0.18)
-    : hexToRgba(t.outline.variant, 0.50);
+    ? hexVersRgba(t.primary.default, 0.18)
+    : hexVersRgba(t.outline.variant, 0.50);
 
   // Fond info box
   const infoBg = t.glass.card.backgroundColor;
 
   // Bordure info box
   const infoBorder = isDark
-    ? hexToRgba(t.primary.default, 0.14)
-    : hexToRgba(t.outline.variant, 0.40);
+    ? hexVersRgba(t.primary.default, 0.14)
+    : hexVersRgba(t.outline.variant, 0.40);
 
   // Pilule active
   const hourPillActiveBg = isDark
-    ? hexToRgba(t.primary.default, 0.18)
-    : hexToRgba(t.primary.default, 0.12);
+    ? hexVersRgba(t.primary.default, 0.18)
+    : hexVersRgba(t.primary.default, 0.12);
 
   return StyleSheet.create({
     container: {

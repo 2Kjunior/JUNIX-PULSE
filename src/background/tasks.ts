@@ -13,21 +13,21 @@ import { AUTO_BACKUP_TASK } from '@/domain/rules/auto-backup-rules';
 import { REMINDER_ACTION_TASK } from '@/domain/rules/reminder-notification-rules';
 import { runAutoBackup } from '@/services/auto-backup-service';
 import { handleBackgroundResponse } from '@/services/notification-action-service';
-import { logger } from '@/utils/logger';
+import { journal } from '@/utils/journal';
 
 function define(name: string, run: (data: unknown) => Promise<unknown>): void {
   try {
     if (TaskManager.isTaskDefined(name)) return;
     TaskManager.defineTask(name, async ({ data, error }) => {
       if (error) {
-        logger.warn(`[BackgroundTasks] ${name} reçue avec une erreur`, error);
+        journal.avertir(`[BackgroundTasks] ${name} reçue avec une erreur`, error);
         return;
       }
       return run(data);
     });
   } catch (error) {
     // An app built without the task manager: the features that need it stay off
-    logger.warn(`[BackgroundTasks] ${name} non définie`, error);
+    journal.avertir(`[BackgroundTasks] ${name} non définie`, error);
   }
 }
 

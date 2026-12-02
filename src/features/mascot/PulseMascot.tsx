@@ -21,8 +21,8 @@ import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop 
 import type { GuidePointAt, GuidePose } from '@/domain/rules/mascot-guide-rules';
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 import { MascotReactionLevel, REACTION_DURATIONS_MS } from '@/domain/rules/mascot-reaction-rules';
-import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion';
-import { useAppStore } from '@/store/app-store';
+import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
+import { useEtatAppli } from '@/store/etat-appli';
 
 import { MascotArms } from './MascotArms';
 import { MascotFace } from './MascotFace';
@@ -70,11 +70,11 @@ export function PulseMascot({
   animated = true,
   style,
 }: PulseMascotProps) {
-  const reduceMotion = useSafeReducedMotion();
+  const reduceMotion = useMouvementReduit();
   const moving = animated && !reduceMotion;
   const { width, height, scale } = mascotDimensions(size);
   // Pulse takes the colours of the theme (sheet 042)
-  const colorChoice = useAppStore(state => state.colorChoice);
+  const colorChoice = useEtatAppli(state => state.choixCouleurs);
   const visual = moodVisualOf(mood, colorChoice);
   const svgId = toSvgId(useId());
 

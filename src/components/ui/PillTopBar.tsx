@@ -25,7 +25,7 @@ import {
 } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
 export interface PillTabItem<T extends string = string> {
   key: T;
@@ -48,7 +48,7 @@ export function PillTopBar<T extends string = string>({
   style,
 }: PillTopBarProps<T>) {
   const { palette } = useTheme();
-  const styles = useThemedStyles(makePillTopBarStyles);
+  const styles = useStylesDuTheme(makePillTopBarStyles);
 
   return (
     <View style={[styles.wrapper, style]}>

@@ -35,11 +35,11 @@ import Animated, {
 import { Glow, GlowCardTokens, type GlowTone } from '@/constants/theme';
 import { useSwipeAccessibilityProps } from '@/components/ui/swipe-accessibility';
 import { useCardMenu } from '@/components/ui/CardMenu';
-import { useReduceTransparency } from '@/hooks/use-reduce-transparency';
+import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useTheme } from '@/hooks/use-theme';
 import { resolveThemeColors, swatchFor } from '@/constants/color-themes';
-import { useAppStore } from '@/store/app-store';
-import { hexToRgba } from '@/utils/color';
+import { useEtatAppli } from '@/store/etat-appli';
+import { hexVersRgba } from '@/utils/couleur';
 
 export type GlowCardSize = 'list' | 'hero';
 export type GlowCardIntensity = 'soft' | 'default';
@@ -103,8 +103,8 @@ function GlowCardInner({
   disableEntranceAnimation = false,
   accentColor,
 }: GlowCardProps) {
-  const { isDark } = useTheme();
-  const reduceTransparency = useReduceTransparency();
+  const { estSombre } = useTheme();
+  const reduceTransparency = useTransparenceReduite();
   const swipeAccessibility = useSwipeAccessibilityProps();
   // In a row with actions, a long press opens them in a menu (sheet 024)
   const openMenu = useCardMenu(accessibilityLabel ?? '');
@@ -153,27 +153,27 @@ function GlowCardInner({
   }));
 
   // The « primary » glow takes the main colour of the theme; violet keeps the glow of before (sheet 042)
-  const mainColor = useAppStore(state => resolveThemeColors(state.colorChoice).primary);
+  const mainColor = useEtatAppli(state => resolveThemeColors(state.choixCouleurs).primary);
   const accentHex = accentColor
     ? accentColor
     : tone === 'primary' && mainColor !== 'violet'
-      ? isDark ? swatchFor(mainColor).halo.dark : swatchFor(mainColor).light.default
-      : isDark ? Glow[tone] : GlowLight[tone];
+      ? estSombre ? swatchFor(mainColor).halo.dark : swatchFor(mainColor).light.default
+      : estSombre ? Glow[tone] : GlowLight[tone];
   const hasGlow = tone !== 'neutral' || Boolean(accentColor);
   const radius = size === 'hero' ? GlowCardTokens.radiusHero : GlowCardTokens.radiusList;
 
   // Opacités de coin selon le mode
-  const glowOpacity = isDark
+  const glowOpacity = estSombre
     ? GlowCardTokens.cornerGlowOpacity[intensity]
     : (intensity === 'soft' ? 0.10 : 0.16);
-  const glowMidOpacity = isDark
+  const glowMidOpacity = estSombre
     ? GlowCardTokens.cornerGlowMidOpacity[intensity]
     : (intensity === 'soft' ? 0.04 : 0.06);
 
-  const glass = isDark ? GlowCardTokens.glass.dark : GlowCardTokens.glass.light;
+  const glass = estSombre ? GlowCardTokens.glass.dark : GlowCardTokens.glass.light;
 
   const accentRim = hasGlow
-    ? hexToRgba(accentHex, isDark ? GlowCardTokens.borderOpacityAccentStrong : 0.40)
+    ? hexVersRgba(accentHex, estSombre ? GlowCardTokens.borderOpacityAccentStrong : 0.40)
     : 'transparent';
 
   // Bordure : la lumière accroche le haut et la gauche. Sur le verre, le tone passe par le
@@ -194,35 +194,35 @@ function GlowCardInner({
   const showHalo = castsShadow && (tone === 'attention' || tone === 'urgent');
   const haloStyle: ViewStyle | null = showHalo
     ? ({
-        boxShadow: isDark
-          ? `0 0 16px 0 ${hexToRgba(accentHex, GlowCardTokens.haloOpacity)}`
-          : `0 4px 16px 0 ${hexToRgba(accentHex, 0.22)}`,
+        boxShadow: estSombre
+          ? `0 0 16px 0 ${hexVersRgba(accentHex, GlowCardTokens.haloOpacity)}`
+          : `0 4px 16px 0 ${hexVersRgba(accentHex, 0.22)}`,
         borderRadius: radius,
       })
     : null;
 
   // Dégradé de profondeur : verre translucide, ou surface opaque si la transparence est réduite
-  const opaqueColors: readonly [string, string] = isDark
+  const opaqueColors: readonly [string, string] = estSombre
     ? ['rgba(27, 32, 48, 0.72)', 'rgba(20, 24, 36, 0.92)']
     : ['#FFFFFF', '#FBF8FF'];
   const depthColors = reduceTransparency ? opaqueColors : glass.fill;
 
   // Fond uni inner, uniquement sans transparence
-  const opaqueBg = isDark ? GlowCardTokens.background : '#FFFFFF';
+  const opaqueBg = estSombre ? GlowCardTokens.background : '#FFFFFF';
   const innerBg = reduceTransparency ? opaqueBg : 'transparent';
 
   // Android affiche un simple voile sans BlurTargetView : on garde le verre translucide sans flou
   const showBlur = !reduceTransparency && Platform.OS !== 'android';
 
   // Séparateur de pied
-  const separatorColor = isDark
+  const separatorColor = estSombre
     ? 'rgba(255, 255, 255, 0.06)'
     : 'rgba(76, 52, 120, 0.08)';
 
   // Ombre extérieure thématique
   const shadowStyle: ViewStyle | null = !castsShadow
     ? null
-    : isDark
+    : estSombre
     ? (Platform.select({
         ios: {
           shadowColor: '#000000',
@@ -258,7 +258,7 @@ function GlowCardInner({
         {showBlur && (
           <BlurView
             intensity={GlowCardTokens.glass.blurIntensity}
-            tint={isDark ? 'dark' : 'light'}
+            tint={estSombre ? 'dark' : 'light'}
             style={StyleSheet.absoluteFill}
             pointerEvents="none"
           />
@@ -288,9 +288,9 @@ function GlowCardInner({
           <LinearGradient
             pointerEvents="none"
             colors={[
-              hexToRgba(accentHex, glowOpacity),
-              hexToRgba(accentHex, glowMidOpacity),
-              hexToRgba(accentHex, 0),
+              hexVersRgba(accentHex, glowOpacity),
+              hexVersRgba(accentHex, glowMidOpacity),
+              hexVersRgba(accentHex, 0),
             ]}
             locations={[0, 0.35, 1]}
             start={{ x: 1, y: 0 }}
@@ -311,7 +311,7 @@ function GlowCardInner({
         )}
         {!reduceTransparency && hasGlow && (
           <LinearGradient
-            colors={[accentRim, hexToRgba(accentHex, 0)]}
+            colors={[accentRim, hexVersRgba(accentHex, 0)]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
             style={styles.sideHighlight}

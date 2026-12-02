@@ -12,12 +12,12 @@ import React from 'react';
 import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SwipeableItem } from '../components/ui/SwipeableItem';
-import { useAppStore } from '../store/app-store';
+import { useEtatAppli } from '../store/etat-appli';
 
 describe('Lot 8 — SwipeableItem & Confirmations ergonomiques (DEF-08, DEF-13)', () => {
   beforeEach(() => {
     act(() => {
-      useAppStore.setState({ themeMode: 'dark' });
+      useEtatAppli.setState({ modeTheme: 'dark' });
     });
   });
 

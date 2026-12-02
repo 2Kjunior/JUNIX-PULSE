@@ -20,7 +20,7 @@ import type { Person } from '@/domain/entities';
 import { findInvite, inviteWhen, parseInviteParams, receivedKind, type Invite } from '@/domain/rules/invite-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguage, useT, type MessageKey } from '@/i18n';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { InviteUseCases } from '@/use-cases/invite-use-cases';
 
 const KIND_NAMES: Readonly<Record<Invite['kind'], MessageKey>> = {
@@ -34,7 +34,7 @@ export default function InviteScreen() {
   const language = useLanguage();
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const params = useLocalSearchParams<Record<string, string>>();
 
   const fromLink = useMemo(() => parseInviteParams(params), [params]);
@@ -56,10 +56,10 @@ export default function InviteScreen() {
     setSaving(true);
     try {
       const path = await InviteUseCases.accept(invite, addSender);
-      showSnackbar(t('invite.added'));
+      afficherBandeau(t('invite.added'));
       router.replace(path as never);
     } catch {
-      showSnackbar(t('common.genericError'));
+      afficherBandeau(t('common.genericError'));
     } finally {
       setSaving(false);
     }

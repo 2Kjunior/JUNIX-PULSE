@@ -13,7 +13,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { GlassFloatingActionButton, makeGlassFabStyles } from '../components/ui/GlassFloatingActionButton';
 import { darkPalette, lightPalette } from '../constants/palettes';
-import { useAppStore } from '../store/app-store';
+import { useEtatAppli } from '../store/etat-appli';
 
 jest.mock('expo-router', () => {
   const ReactModule = require('react');
@@ -30,7 +30,7 @@ describe('GlassFloatingActionButton (Lot 6)', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     act(() => {
-      useAppStore.setState({ themeMode: 'dark' });
+      useEtatAppli.setState({ modeTheme: 'dark' });
     });
   });
 

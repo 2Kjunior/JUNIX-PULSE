@@ -1,7 +1,7 @@
 /**
  * Hook d'accès au thème actif pour Junix Pulse.
- * Connecte le mode choisi par l'utilisateur (Zustand), le scheme système (useColorScheme),
- * et la palette correspondante (ThemePalette).
+ * Relie le mode choisi par l'utilisateur (l'état de l'appli), celui du téléphone
+ * (useColorScheme), et la palette qui va avec (ThemePalette).
  */
 
 import { useMemo } from 'react';
@@ -9,25 +9,25 @@ import { isDefaultColorChoice, resolveThemeColors } from '@/constants/color-them
 import { colorize, darkPalette, lightPalette, neutralOf, ThemePalette } from '@/constants/palettes';
 import { AppearanceMode } from '@/domain/entities';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useAppStore } from '@/store/app-store';
-import { resolveScheme } from '@/utils/color';
+import { useEtatAppli } from '@/store/etat-appli';
+import { schemaEffectif } from '@/utils/couleur';
 
 
-/** Neutre in the colours of Junix (sheet 041). */
-const NEUTRAL_PALETTE = neutralOf(lightPalette);
+/** Neutre aux couleurs de Junix (fiche 041). */
+const PALETTE_NEUTRE = neutralOf(lightPalette);
 
-export interface UseThemeResult {
+export interface ResultatTheme {
   /** Palette sémantique active complète */
   theme: ThemePalette;
   /** Alias vers theme */
   palette: ThemePalette;
-  /** Scheme résolu effectif ('light' | 'dark') */
+  /** Mode effectif ('light' | 'dark') */
   mode: 'light' | 'dark';
   /** Indique si le mode sombre est actif */
-  isDark: boolean;
-  /** Neutre: plain, without glow, glass nor ambient background (sheet 041) */
-  isNeutral: boolean;
-  /** Réglage utilisateur courant ('system' | 'light' | 'dark') */
+  estSombre: boolean;
+  /** Neutre : uni, sans lueur, ni verre, ni fond d'ambiance (fiche 041) */
+  estNeutre: boolean;
+  /** Réglage choisi ('system' | 'light' | 'dark' | 'neutral') */
   themeMode: AppearanceMode;
   /** Méthode pour changer le mode */
   setThemeMode: (mode: AppearanceMode) => void;
@@ -47,27 +47,27 @@ export interface UseThemeResult {
   shadow: ThemePalette['shadow'];
 }
 
-export function useTheme(): UseThemeResult {
-  const themeMode = useAppStore((s) => s.themeMode);
-  const setThemeMode = useAppStore((s) => s.setThemeMode);
-  const systemScheme = useColorScheme();
+export function useTheme(): ResultatTheme {
+  const themeMode = useEtatAppli((s) => s.modeTheme);
+  const setThemeMode = useEtatAppli((s) => s.changerModeTheme);
+  const schemaTelephone = useColorScheme();
 
   const mode = useMemo(
-    () => resolveScheme(themeMode, systemScheme),
-    [themeMode, systemScheme]
+    () => schemaEffectif(themeMode, schemaTelephone),
+    [themeMode, schemaTelephone]
   );
 
-  const colorChoice = useAppStore((s) => s.colorChoice);
+  const colorChoice = useEtatAppli((s) => s.choixCouleurs);
 
-  // The palette in the colours of the theme (sheet 042); Neutre is the light one made plain (sheet 041)
+  // La palette aux couleurs du thème (fiche 042) ; Neutre est la claire rendue unie (fiche 041)
   const theme = useMemo(() => {
-    // Junix: the palettes as they are, the same objects as before
+    // Junix : les palettes telles quelles, les mêmes objets qu'avant
     if (isDefaultColorChoice(colorChoice)) {
-      return themeMode === 'neutral' ? NEUTRAL_PALETTE : mode === 'light' ? lightPalette : darkPalette;
+      return themeMode === 'neutral' ? PALETTE_NEUTRE : mode === 'light' ? lightPalette : darkPalette;
     }
-    const colors = resolveThemeColors(colorChoice);
-    if (themeMode === 'neutral') return neutralOf(colorize(lightPalette, colors));
-    return colorize(mode === 'light' ? lightPalette : darkPalette, colors);
+    const couleurs = resolveThemeColors(colorChoice);
+    if (themeMode === 'neutral') return neutralOf(colorize(lightPalette, couleurs));
+    return colorize(mode === 'light' ? lightPalette : darkPalette, couleurs);
   }, [colorChoice, themeMode, mode]);
 
   return useMemo(
@@ -75,8 +75,8 @@ export function useTheme(): UseThemeResult {
       theme,
       palette: theme,
       mode,
-      isDark: mode === 'dark',
-      isNeutral: themeMode === 'neutral',
+      estSombre: mode === 'dark',
+      estNeutre: themeMode === 'neutral',
       themeMode,
       setThemeMode,
       surface: theme.surface,

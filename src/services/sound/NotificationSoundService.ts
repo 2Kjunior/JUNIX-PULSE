@@ -16,7 +16,7 @@
  */
 
 import { createAudioPlayer } from "expo-audio";
-import { logger } from "@/utils/logger";
+import { journal } from "@/utils/journal";
 import { SettingsRepository } from "@/repositories/settings-repository";
 import {
   NOTIFICATION_SOUND_MP3,
@@ -53,20 +53,20 @@ export const NotificationSoundService = {
 
     // Guard: do not play during the splash animation.
     if (splashVisible) {
-      logger.info("[NotificationSoundService] Splash visible — skipping sound");
+      journal.info("[NotificationSoundService] Splash visible — skipping sound");
       return;
     }
 
     // Guard: anti-spam — skip if played less than MIN_INTERVAL ago.
     const now = Date.now();
     if (now - _lastPlayedAt < NOTIFICATION_SOUND_MIN_INTERVAL_MS) {
-      logger.info("[NotificationSoundService] Anti-spam interval — skipping sound");
+      journal.info("[NotificationSoundService] Anti-spam interval — skipping sound");
       return;
     }
 
     // Guard: skip if already playing.
     if (_isPlaying) {
-      logger.info("[NotificationSoundService] Already playing — skipping");
+      journal.info("[NotificationSoundService] Already playing — skipping");
       return;
     }
 
@@ -74,12 +74,12 @@ export const NotificationSoundService = {
     try {
       const settings = await SettingsRepository.get();
       if (!settings.notificationSoundEnabled) {
-        logger.info("[NotificationSoundService] Sound disabled in settings — skipping");
+        journal.info("[NotificationSoundService] Sound disabled in settings — skipping");
         return;
       }
     } catch {
       // If we cannot read settings, fail open (play the sound).
-      logger.warn("[NotificationSoundService] Could not read settings, playing anyway");
+      journal.avertir("[NotificationSoundService] Could not read settings, playing anyway");
     }
 
     // Play the sound.
@@ -96,13 +96,13 @@ export const NotificationSoundService = {
       await player.play();
 
       _lastPlayedAt = Date.now();
-      logger.info("[NotificationSoundService] Sound played successfully");
+      journal.info("[NotificationSoundService] Sound played successfully");
 
       // Wait for the MP3 to finish before releasing the player.
       // The notification sound is ~1.5 s; we wait up to 3 s then release anyway.
       await _waitForPlayback(player, timeoutMs);
     } catch (err) {
-      logger.warn("[NotificationSoundService] Playback failed (silent)", err);
+      journal.avertir("[NotificationSoundService] Playback failed (silent)", err);
     } finally {
       _isPlaying = false;
       try {
@@ -127,7 +127,7 @@ export const NotificationSoundService = {
       await player.play();
       await _waitForPlayback(player, timeoutMs);
     } catch (err) {
-      logger.warn("[NotificationSoundService] Preview failed (silent)", err);
+      journal.avertir("[NotificationSoundService] Preview failed (silent)", err);
     } finally {
       if (_previewPlayer === player) {
         _previewPlayer = null;

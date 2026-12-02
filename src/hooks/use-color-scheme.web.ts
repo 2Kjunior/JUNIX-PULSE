@@ -2,19 +2,20 @@ import { useEffect, useState } from 'react';
 import { useColorScheme as useRNColorScheme } from 'react-native';
 
 /**
- * To support static rendering, this value needs to be re-calculated on the client side for web
+ * Sur le web, la page peut être préparée à l'avance (rendu statique) : le mode du navigateur
+ * n'est connu qu'une fois la page chargée, alors on répond « clair » jusque-là.
  */
 export function useColorScheme() {
-  const [hasHydrated, setHasHydrated] = useState(false);
+  const [estCharge, changerEstCharge] = useState(false);
 
   useEffect(() => {
-    setHasHydrated(true);
+    changerEstCharge(true);
   }, []);
 
-  const colorScheme = useRNColorScheme();
+  const schema = useRNColorScheme();
 
-  if (hasHydrated) {
-    return colorScheme;
+  if (estCharge) {
+    return schema;
   }
 
   return 'light';

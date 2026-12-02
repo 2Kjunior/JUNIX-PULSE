@@ -13,14 +13,14 @@ import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { GlowCard, GlowLight } from '../components/ui/GlowCard';
 import { Glow, type GlowTone } from '../constants/theme';
-import { useAppStore } from '../store/app-store';
+import { useEtatAppli } from '../store/etat-appli';
 
 describe('Phase P5 Lot 1 — GlowCard', () => {
   const tones: GlowTone[] = ['neutral', 'info', 'primary', 'attention', 'urgent', 'success'];
 
   beforeEach(() => {
     act(() => {
-      useAppStore.setState({ themeMode: 'dark' });
+      useEtatAppli.setState({ modeTheme: 'dark' });
     });
   });
 
@@ -61,7 +61,7 @@ describe('Phase P5 Lot 1 — GlowCard', () => {
   describe('Rendu en mode clair', () => {
     beforeEach(() => {
       act(() => {
-        useAppStore.setState({ themeMode: 'light' });
+        useEtatAppli.setState({ modeTheme: 'light' });
       });
     });
 

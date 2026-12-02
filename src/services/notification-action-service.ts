@@ -17,7 +17,7 @@ import { ReminderRepository } from '@/repositories/reminder-repository';
 import { HabitUseCases } from '@/use-cases/habit-use-cases';
 import { NotificationService } from '@/services/notification-service';
 import { completeReminder, snoozeReminder } from '@/use-cases/reminder-use-cases';
-import { logger } from '@/utils/logger';
+import { journal } from '@/utils/journal';
 
 export { REMINDER_ACTION_TASK };
 
@@ -155,7 +155,7 @@ export async function handleBackgroundResponse(data: unknown): Promise<void> {
     try {
       await runHabitAction(habit);
     } catch (error) {
-      logger.error('[NotificationAction] Action de l habitude impossible', error);
+      journal.erreur('[NotificationAction] Action de l habitude impossible', error);
     }
     return;
   }
@@ -164,6 +164,6 @@ export async function handleBackgroundResponse(data: unknown): Promise<void> {
   try {
     await runReminderAction(request);
   } catch (error) {
-    logger.error('[NotificationAction] Action du rappel impossible', error);
+    journal.erreur('[NotificationAction] Action du rappel impossible', error);
   }
 }

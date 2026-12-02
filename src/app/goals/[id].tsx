@@ -22,7 +22,7 @@ import { GoalHabitsSection } from '@/features/goals/GoalHabitsSection';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 import { TaskRepository } from '@/repositories/task-repository';
 import { Task } from '@/domain/entities';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import {
   Spacing,
   Radius,
@@ -30,7 +30,7 @@ import {
 } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { useDateLocale, useT } from '@/i18n';
@@ -40,9 +40,9 @@ export default function GoalDetailScreen() {
   const dateLocale = useDateLocale();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeGoalDetailStyles);
+  const styles = useStylesDuTheme(makeGoalDetailStyles);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -80,7 +80,7 @@ export default function GoalDetailScreen() {
     if (!id) return;
     try {
       await GoalUseCases.linkTask(id, taskId);
-      showSnackbar(t('goalDetail.linked'));
+      afficherBandeau(t('goalDetail.linked'));
       setShowTaskPicker(false);
       loadData();
     } catch (e) {
@@ -92,7 +92,7 @@ export default function GoalDetailScreen() {
     if (!id) return;
     try {
       await GoalUseCases.unlinkTask(id, taskId);
-      showSnackbar(t('goalDetail.unlinked', { title }));
+      afficherBandeau(t('goalDetail.unlinked', { title }));
       loadData();
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
@@ -102,7 +102,7 @@ export default function GoalDetailScreen() {
   const handleToggleTask = async (taskId: string) => {
     try {
       const newStatus = await TaskUseCases.toggleComplete(taskId);
-      showSnackbar(newStatus === 'COMPLETED' ? t('goalDetail.taskDone') : t('tasks.reopened'));
+      afficherBandeau(newStatus === 'COMPLETED' ? t('goalDetail.taskDone') : t('tasks.reopened'));
       loadData();
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
@@ -112,13 +112,13 @@ export default function GoalDetailScreen() {
   const handleDelete = async () => {
     if (!id || !details) return;
     const result = await GoalUseCases.deleteGoal(id);
-    showSnackbar(t('goalDetail.deleted'), {
-      actionLabel: t('common.undo30'),
-      onAction: async () => {
+    afficherBandeau(t('goalDetail.deleted'), {
+      libelleAction: t('common.undo30'),
+      surAction: async () => {
         await result.undo();
         loadData();
       },
-      durationMs: 30000,
+      dureeMs: 30000,
     });
     router.back();
   };

@@ -29,7 +29,7 @@ import { PersonRepository } from '@/repositories/person-repository';
 import { Person } from '@/domain/entities';
 import { daysSinceLastInteraction, isPersonForgotten } from '@/domain/rules/person-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { TAB_BAR_TOTAL_HEIGHT } from '@/constants/theme';
 import { ThemePalette } from '@/constants/palettes';
 import { LoadingState, ErrorState, EmptyState } from '@/components/feedback/States';
@@ -47,7 +47,7 @@ export default function PeopleScreen() {
   const t = useT();
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makePeopleStyles);
+  const styles = useStylesDuTheme(makePeopleStyles);
 
   const [screenState, setScreenState] = useState<ScreenState>('loading');
   const [activeTab, setActiveTab] = useState<FilterTab>('all');

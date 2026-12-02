@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ThemePalette } from '@/constants/palettes';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
 interface BottomSheetProps {
@@ -27,7 +27,7 @@ export function BottomSheet({ visible, title, onClose, children, testID }: Botto
   const t = useT();
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeStyles);
+  const styles = useStylesDuTheme(makeStyles);
 
   return (
     <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>

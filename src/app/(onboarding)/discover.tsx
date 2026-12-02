@@ -14,14 +14,14 @@ import { Radius, Spacing, Typography } from '@/constants/theme';
 import { setDiscoverCardsY } from '@/features/mascot/onboarding-guide-state';
 import { GUIDE_ROOM, OnboardingFrame } from '@/features/onboarding/OnboardingFrame';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
-import { withAlpha } from '@/utils/color';
+import { avecOpacite } from '@/utils/couleur';
 
 export default function OnboardingDiscover() {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeOnboardingDiscoverStyles);
+  const styles = useStylesDuTheme(makeOnboardingDiscoverStyles);
 
   // Where each card is, for the guide that points at them
   const cardRefs = useRef<(React.ComponentRef<typeof View> | null)[]>([]);
@@ -68,7 +68,7 @@ export default function OnboardingDiscover() {
             accessible
             accessibilityLabel={`${title}. ${desc}`}
           >
-            <View style={[styles.icon, { backgroundColor: withAlpha(color, 0.16) }]}>
+            <View style={[styles.icon, { backgroundColor: avecOpacite(color, 0.16) }]}>
               <Ionicons name={definition.icon} size={22} color={color} />
             </View>
             <View style={styles.body}>

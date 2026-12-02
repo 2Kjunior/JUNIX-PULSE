@@ -37,7 +37,7 @@ import { haloColorsOf } from '@/constants/color-themes';
 import { darkPalette, lightPalette } from '@/constants/palettes';
 import { sampleAmbientPose } from '@/domain/rules/ambient-motion';
 import { useTheme } from '@/hooks/use-theme';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 
 const BOTH_MODES: readonly AmbientThemeMode[] = ['light', 'dark'];
 
@@ -168,12 +168,12 @@ export interface AmbientBackgroundProps {
 }
 
 function AmbientBackgroundComponent({ visible, revealed, showHalos = true }: AmbientBackgroundProps) {
-  const { mode, theme, isNeutral } = useTheme();
+  const { mode, theme, estNeutre } = useTheme();
   // The halos take the colours of the theme (sheet 042)
-  const colorChoice = useAppStore((state) => state.colorChoice);
+  const colorChoice = useEtatAppli((state) => state.choixCouleurs);
   const haloColors = useMemo(() => haloColorsOf(colorChoice), [colorChoice]);
   // The plain background of a light page: the gray-blue of Neutre, or the cream of Clair (sheet 041)
-  const lightBase = isNeutral ? theme.surface.base : lightPalette.surface.base;
+  const lightBase = estNeutre ? theme.surface.base : lightPalette.surface.base;
   const { width: screenWidth } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const [halos] = useState(selectHalos);

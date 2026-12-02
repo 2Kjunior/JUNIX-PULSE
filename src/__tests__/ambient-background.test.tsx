@@ -10,7 +10,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import { AmbientBackground } from '../components/ui/AmbientBackground';
 import { AMBIENT_GRADIENT_STOPS, AMBIENT_HALOS } from '../constants/ambient';
 import { sampleAmbientPose } from '../domain/rules/ambient-motion';
-import { useAppStore } from '../store/app-store';
+import { useEtatAppli } from '../store/etat-appli';
 
 describe('sampleAmbientPose', () => {
   const violet = AMBIENT_HALOS[0].motion;
@@ -78,7 +78,7 @@ describe('AmbientBackground', () => {
     });
     Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
     act(() => {
-      useAppStore.setState({ themeMode: 'dark' });
+      useEtatAppli.setState({ modeTheme: 'dark' });
     });
   });
 

@@ -10,7 +10,7 @@ import { WeeklyTimetableGrid } from '../components/schedule/WeeklyTimetableGrid'
 import { hapticForEvent } from '../domain/rules/haptic-rules';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { startActionHaptics } from '../services/haptic-service';
-import { useAppStore } from '../store/app-store';
+import { useEtatAppli } from '../store/etat-appli';
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(async () => undefined),
@@ -86,7 +86,7 @@ describe('swipe actions for screen readers', () => {
 
 describe('timetable grid', () => {
   it.each(['light', 'dark'] as const)('renders in %s mode', mode => {
-    act(() => useAppStore.setState({ themeMode: mode }));
+    act(() => useEtatAppli.setState({ modeTheme: mode }));
     let root: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       root = ReactTestRenderer.create(

@@ -10,13 +10,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 import { Button } from '@/components/ui/Button';
 
 export default function NotFoundScreen() {
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeNotFoundStyles);
+  const styles = useStylesDuTheme(makeNotFoundStyles);
   const t = useT();
 
   return (

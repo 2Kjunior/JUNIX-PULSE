@@ -7,12 +7,12 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
-import { useReduceTransparency } from '@/hooks/use-reduce-transparency';
+import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useTheme } from '@/hooks/use-theme';
 
 export function VividGlassFill() {
   const { palette } = useTheme();
-  const reduceTransparency = useReduceTransparency();
+  const reduceTransparency = useTransparenceReduite();
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">

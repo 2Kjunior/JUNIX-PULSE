@@ -29,7 +29,7 @@ import {
   SNAP_MINUTES,
 } from '@/domain/rules/planning-move-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 import { ringsAsAlarm } from '@/domain/rules/notification-level-rules';
 
@@ -94,7 +94,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
 }: DayTimeGridProps) {
   const t = useT();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makeDayGridStyles);
+  const styles = useStylesDuTheme(makeDayGridStyles);
   const [width, setWidth] = useState(0);
   const [lifted, setLifted] = useState(false);
 

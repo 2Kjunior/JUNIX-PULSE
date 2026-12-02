@@ -21,12 +21,12 @@ import {
 } from '@/domain/rules/mascot-preferences';
 import { resolveMascotMessage } from '@/domain/rules/mascot-message-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { MascotStateRepository } from '@/repositories/mascot-state-repository';
 import { resetBudget } from '@/services/mascot/mascot-budget-service';
 import { replayAllTours } from '@/services/mascot/mascot-tips-service';
 import { saveMascotSettings } from '@/services/mascot/mascot-settings-service';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { useLanguage, useT, type MessageKey } from '@/i18n';
 import { makeSettingsStyles } from '@/styles/settings/settings-styles';
 
@@ -98,11 +98,11 @@ function Pills<T extends string>({ choices, value, onSelect, styles }: PillsProp
 
 /** `showTitle` false inside its own settings page, which already says what it is. */
 export function MascotSettingsSection({ displayName, showTitle = true }: { displayName?: string; showTitle?: boolean }) {
-  const styles = useThemedStyles(makeSettingsStyles);
+  const styles = useStylesDuTheme(makeSettingsStyles);
   const { palette } = useTheme();
   const t = useT();
   const language = useLanguage();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { settings } = useMascotPreferences();
 
   const change = async (next: Partial<MascotSettings>) => {
@@ -110,7 +110,7 @@ export function MascotSettingsSection({ displayName, showTitle = true }: { displ
       await saveMascotSettings(next);
     } catch (e) {
       // Le Snackbar se voit partout, y compris sur le web où Alert n'affiche rien
-      showSnackbar(e instanceof Error ? t('mascotSettings.notSavedWith', { message: e.message }) : t('mascotSettings.notSaved'));
+      afficherBandeau(e instanceof Error ? t('mascotSettings.notSavedWith', { message: e.message }) : t('mascotSettings.notSaved'));
     }
   };
 
@@ -120,7 +120,7 @@ export function MascotSettingsSection({ displayName, showTitle = true }: { displ
       // The tour starts by itself a moment after the home screen shows
       router.push('/(tabs)' as never);
     } catch (e) {
-      showSnackbar(e instanceof Error ? t('mascotSettings.failedWith', { message: e.message }) : t('mascotSettings.failed'));
+      afficherBandeau(e instanceof Error ? t('mascotSettings.failedWith', { message: e.message }) : t('mascotSettings.failed'));
     }
   };
 
@@ -128,15 +128,15 @@ export function MascotSettingsSection({ displayName, showTitle = true }: { displ
     try {
       await MascotStateRepository.deleteByPrefix('tip:');
       await resetBudget();
-      showSnackbar(t('mascotSettings.forgotten'));
+      afficherBandeau(t('mascotSettings.forgotten'));
     } catch (e) {
-      showSnackbar(e instanceof Error ? t('mascotSettings.failedWith', { message: e.message }) : t('mascotSettings.failed'));
+      afficherBandeau(e instanceof Error ? t('mascotSettings.failedWith', { message: e.message }) : t('mascotSettings.failed'));
     }
   };
 
   const resetAll = async () => {
     await change(DEFAULT_MASCOT_SETTINGS);
-    showSnackbar(t('mascotSettings.resetDone'));
+    afficherBandeau(t('mascotSettings.resetDone'));
   };
 
   const present = settings.presence !== 'off';

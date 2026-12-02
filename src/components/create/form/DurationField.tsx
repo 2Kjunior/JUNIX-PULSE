@@ -14,7 +14,7 @@ import type { ThemePalette } from '@/constants/palettes';
 import { Spacing, Typography } from '@/constants/theme';
 import { DURATION_SHORTCUTS, durationParts, isShortcut, stepDuration } from '@/domain/rules/duration-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
 const OTHER = -1;
@@ -46,7 +46,7 @@ export function DurationField({
 }) {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeStyles);
+  const styles = useStylesDuTheme(makeStyles);
   const label = useDurationLabel();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value ?? 90);

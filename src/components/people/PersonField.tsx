@@ -11,7 +11,7 @@ import { takePickedPerson } from '@/features/people/picked-person';
 
 import type { Person } from '@/domain/entities';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 import { PersonRepository } from '@/repositories/person-repository';
 import { makeFormStyles } from '@/styles/common/form-styles';
@@ -35,8 +35,8 @@ interface PersonFieldProps {
 export function PersonField({ selectedIds, onChange, multiple = false, look = 'form' }: PersonFieldProps) {
   const t = useT();
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
-  const reminderStyles = useThemedStyles(makeNewReminderStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
+  const reminderStyles = useStylesDuTheme(makeNewReminderStyles);
   const [persons, setPersons] = useState<Person[]>([]);
   const [picking, setPicking] = useState(false);
 

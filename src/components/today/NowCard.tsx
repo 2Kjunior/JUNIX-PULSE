@@ -15,9 +15,9 @@ import type { ThemePalette } from '@/constants/palettes';
 import type { NowItem } from '@/domain/rules/now-rules';
 import { useNowSubtitle } from '@/features/now/use-now-actions';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
-import { hexToRgba } from '@/utils/color';
+import { hexVersRgba } from '@/utils/couleur';
 
 interface NowCardProps {
   item: NowItem;
@@ -37,7 +37,7 @@ interface NowCardProps {
 export function NowCard({ item, total, overloaded, lightenCount, onDone, onLater, onLighten, onOpenNow, onOpenItem }: NowCardProps) {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeNowCardStyles);
+  const styles = useStylesDuTheme(makeNowCardStyles);
   const subtitle = useNowSubtitle()(item);
   const late = item.kind === 'reminder' && item.overdue;
 
@@ -173,8 +173,8 @@ const makeNowCardStyles = (theme: ThemePalette) =>
       borderColor: theme.glass.control.borderColor,
     },
     actionDone: {
-      backgroundColor: hexToRgba(theme.success.default, theme.mode === 'light' ? 0.12 : 0.16),
-      borderColor: hexToRgba(theme.success.default, 0.45),
+      backgroundColor: hexVersRgba(theme.success.default, theme.mode === 'light' ? 0.12 : 0.16),
+      borderColor: hexVersRgba(theme.success.default, 0.45),
     },
     actionText: {
       ...Typography.labelLarge,

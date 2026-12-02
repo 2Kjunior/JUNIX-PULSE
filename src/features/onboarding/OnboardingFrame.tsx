@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import type { ThemePalette } from '@/constants/palettes';
 import { Radius, Spacing, Typography } from '@/constants/theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
 /** The room kept above the title for Pulse and a bubble of two lines. */
@@ -42,7 +42,7 @@ interface OnboardingFrameProps {
 export function OnboardingFrame({ step, onSkip, skipLabel, title, subtitle, children, cta, below, centered = false, guideRoom = 0, testID }: OnboardingFrameProps) {
   const t = useT();
   const insets = useSafeAreaInsets();
-  const styles = useThemedStyles(makeOnboardingFrameStyles);
+  const styles = useStylesDuTheme(makeOnboardingFrameStyles);
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined} testID={testID}>

@@ -29,7 +29,7 @@ import {
 import { t } from '@/i18n';
 import { createBackup, encryptBackup } from '@/services/backup-service';
 import { NotificationService } from '@/services/notification-service';
-import { logger } from '@/utils/logger';
+import { journal } from '@/utils/journal';
 
 const CONFIG_KEY = 'jp_auto_backup_v1';
 const STORE_OPTIONS: SecureStore.SecureStoreOptions = {
@@ -87,7 +87,7 @@ export async function syncAutoBackupTask(config?: AutoBackupConfig | null): Prom
       await BackgroundTask.unregisterTaskAsync(AUTO_BACKUP_TASK).catch(() => {});
     }
   } catch (error) {
-    logger.warn('[AutoBackup] Tâche de fond non mise à jour', error);
+    journal.avertir('[AutoBackup] Tâche de fond non mise à jour', error);
   }
 }
 
@@ -154,13 +154,13 @@ async function run({ force = false, background = false }: RunAutoBackupOptions):
       const toDelete = new Set(autoBackupFilesToDelete(files.map(entry => entry.name)));
       files.filter(entry => toDelete.has(entry.name)).forEach(entry => entry.delete());
     } catch (error) {
-      logger.warn('[AutoBackup] Anciennes sauvegardes non supprimées', error);
+      journal.avertir('[AutoBackup] Anciennes sauvegardes non supprimées', error);
     }
 
     await saveConfig({ ...config, lastSuccessAt: now, lastFailedAt: null });
     return 'done';
   } catch (error) {
-    logger.error('[AutoBackup] Sauvegarde automatique impossible', error);
+    journal.erreur('[AutoBackup] Sauvegarde automatique impossible', error);
     await saveConfig({ ...config, lastFailedAt: now }).catch(() => {});
     // Folder removed, access withdrawn, drive full...: said once, until a backup works again
     if (shouldWarnAutoBackupFailure(config.lastSuccessAt, config.lastFailedAt)) await warnFailure();

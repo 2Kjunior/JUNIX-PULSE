@@ -26,16 +26,16 @@ import { PersonUseCases } from '@/use-cases/person-use-cases';
 import { PersonRepository } from '@/repositories/person-repository';
 import { relationKeyOf } from '@/features/people/relation-label';
 import { leavePickedPerson } from '@/features/people/picked-person';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { Spacing, Radius, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
 import { DictatedInput } from '@/components/create/form/FormBricks';
 import { PersonTimeFields, PersonTimeValue } from '@/components/people/PersonTimeFields';
 import { MessageKey, useDateLocale, useLanguage, useT } from '@/i18n';
-import { withAlpha } from '@/utils/color';
+import { avecOpacite } from '@/utils/couleur';
 
 const RELATIONSHIP_OPTIONS: readonly MessageKey[] = [
   'rel.friend',
@@ -59,9 +59,9 @@ export default function NewPersonScreen() {
   const language = useLanguage();
   const dateLocale = useDateLocale();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeNewPersonStyles);
+  const styles = useStylesDuTheme(makeNewPersonStyles);
 
   // With an id, the same form edits a person (sheet 040); with pick, it was opened from "Avec qui ?"
   const params = useLocalSearchParams<{ id?: string; pick?: string }>();
@@ -115,7 +115,7 @@ export default function NewPersonScreen() {
       if (Platform.OS === 'android') {
         const { status } = await requestPermissionsAsync();
         if (status !== 'granted') {
-          showSnackbar(t('personNew.permissionNeeded'));
+          afficherBandeau(t('personNew.permissionNeeded'));
           setImporting(false);
           return;
         }
@@ -167,9 +167,9 @@ export default function NewPersonScreen() {
       }
 
       setImportedFromContacts(true);
-      showSnackbar(t('personNew.imported', { name: fullName || t('personNew.importedFallback') }));
+      afficherBandeau(t('personNew.imported', { name: fullName || t('personNew.importedFallback') }));
     } catch (e) {
-      showSnackbar(e instanceof Error ? e.message : t('personNew.addressBookError'));
+      afficherBandeau(e instanceof Error ? e.message : t('personNew.addressBookError'));
     } finally {
       setImporting(false);
     }
@@ -204,7 +204,7 @@ export default function NewPersonScreen() {
           timezone: timeInfo.timezone,
           availability: timeInfo.availability,
         });
-        showSnackbar(t('personEdit.saved'));
+        afficherBandeau(t('personEdit.saved'));
         router.back();
         return;
       }
@@ -223,10 +223,10 @@ export default function NewPersonScreen() {
       // Created from "Avec qui ?" of a form: it comes back ticked there (sheet 040)
       if (params.pick) leavePickedPerson(createdId);
 
-      showSnackbar(t('personNew.created'));
+      afficherBandeau(t('personNew.created'));
       router.back();
     } catch (e) {
-      showSnackbar(e instanceof Error ? e.message : t('personNew.createError'));
+      afficherBandeau(e instanceof Error ? e.message : t('personNew.createError'));
     } finally {
       setSaving(false);
     }
@@ -600,7 +600,7 @@ function makeNewPersonStyles(theme: ThemePalette) {
       width: 36,
       height: 36,
       borderRadius: Radius.full,
-      backgroundColor: isDark ? withAlpha(theme.primary.default, 0.12) : withAlpha(theme.primary.default, 0.12),
+      backgroundColor: isDark ? avecOpacite(theme.primary.default, 0.12) : avecOpacite(theme.primary.default, 0.12),
       alignItems: 'center',
       justifyContent: 'center',
     },

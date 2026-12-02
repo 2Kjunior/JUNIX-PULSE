@@ -12,7 +12,7 @@ import {
   TitleFontFamily,
 } from '@/constants/theme';
 import { ThemePalette, darkPalette } from '@/constants/palettes';
-import { withAlpha } from '@/utils/color';
+import { avecOpacite } from '@/utils/couleur';
 
 export function makePeopleStyles(theme: ThemePalette) {
   const isLight = theme.mode === 'light';
@@ -157,8 +157,8 @@ export function makePeopleStyles(theme: ThemePalette) {
         },
         default: {
           boxShadow: isLight
-            ? `0 8px 32px -4px ${withAlpha(theme.primary.default, 0.35)}`
-            : `0 8px 32px -4px ${withAlpha(theme.gradient.primary[0], 0.40)}`,
+            ? `0 8px 32px -4px ${avecOpacite(theme.primary.default, 0.35)}`
+            : `0 8px 32px -4px ${avecOpacite(theme.gradient.primary[0], 0.40)}`,
         },
       }),
     },

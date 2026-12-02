@@ -22,7 +22,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { HabitUseCases, HabitStats } from '@/use-cases/habit-use-cases';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import {
   Spacing,
   Radius,
@@ -30,7 +30,7 @@ import {
 } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { GlassFloatingActionButton } from '@/components/ui/GlassFloatingActionButton';
@@ -56,9 +56,9 @@ function resolveHabitColor(colorKey: string | undefined | null, palette: ThemePa
 export default function HabitsListScreen({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useT();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeHabitsStyles);
+  const styles = useStylesDuTheme(makeHabitsStyles);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -89,7 +89,7 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
   const handleToggleToday = async (item: HabitStats) => {
     try {
       const nowCompleted = await HabitUseCases.toggleHabitCompletion(item.habit.id);
-      showSnackbar(
+      afficherBandeau(
         nowCompleted
           ? t('home.habits.checked', { title: item.habit.title })
           : t('home.habits.unchecked', { title: item.habit.title })
@@ -113,13 +113,13 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
             try {
               const result = await HabitUseCases.deleteHabit(habitId);
               setStatsList(prev => prev.filter(s => s.habit.id !== habitId));
-              showSnackbar(t('habits.deletedNamed', { title }), {
-                actionLabel: t('taskDetail.undo'),
-                onAction: async () => {
+              afficherBandeau(t('habits.deletedNamed', { title }), {
+                libelleAction: t('taskDetail.undo'),
+                surAction: async () => {
                   await result.undo();
                   loadData();
                 },
-                durationMs: 5_000,
+                dureeMs: 5_000,
               });
             } catch (e) {
               GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('habits.deleteError'));
@@ -133,7 +133,7 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
   const handleResume = async (habitId: string, title: string) => {
     try {
       await HabitUseCases.resumeHabit(habitId);
-      showSnackbar(t('habits.resumedNamed', { title }));
+      afficherBandeau(t('habits.resumedNamed', { title }));
       loadData();
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));

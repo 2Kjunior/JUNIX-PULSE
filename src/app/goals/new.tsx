@@ -21,11 +21,11 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { format } from 'date-fns';
 
 import { GoalUseCases } from '@/use-cases/goal-use-cases';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { Spacing } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
 import { makeFormStyles } from '@/styles/common/form-styles';
 import { useDateLocale, useT } from '@/i18n';
@@ -34,10 +34,10 @@ export default function NewGoalScreen() {
   const t = useT();
   const dateLocale = useDateLocale();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
-  const styles = useThemedStyles(makeNewGoalStyles);
+  const formStyles = useStylesDuTheme(makeFormStyles);
+  const styles = useStylesDuTheme(makeNewGoalStyles);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -61,7 +61,7 @@ export default function NewGoalScreen() {
         deadline: deadline ? deadline.toISOString() : undefined,
       });
 
-      showSnackbar(t('goalNew.created', { title: title.trim() }));
+      afficherBandeau(t('goalNew.created', { title: title.trim() }));
       router.back();
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('goalNew.createError'));

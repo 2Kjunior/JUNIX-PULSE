@@ -17,9 +17,9 @@ import { tagColorValue } from '@/constants/tag-colors';
 import type { Tag } from '@/domain/entities';
 import { nextTagColor, sortTags, TAG_COLORS, TAG_NAME_MAX, type TagColor } from '@/domain/rules/tag-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { TagUseCases, type TagSaveResult } from '@/use-cases/tag-use-cases';
 
 import { TagDot } from './TagChip';
@@ -37,7 +37,7 @@ interface TagPickerProps {
 function ColorChoice({ value, onChange }: { value: TagColor; onChange: (color: TagColor) => void }) {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeTagPickerStyles);
+  const styles = useStylesDuTheme(makeTagPickerStyles);
   return (
     <View style={styles.colors} accessibilityRole="radiogroup">
       {TAG_COLORS.map(color => {
@@ -64,8 +64,8 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
   const t = useT();
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeTagPickerStyles);
-  const showSnackbar = useAppStore(state => state.showSnackbar);
+  const styles = useStylesDuTheme(makeTagPickerStyles);
+  const showSnackbar = useEtatAppli(state => state.afficherBandeau);
 
   const [newName, setNewName] = useState('');
   const [newColor, setNewColor] = useState<TagColor | null>(null);

@@ -28,7 +28,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { OrbMark } from '@/components/ui/OrbMark';
 import { ORB_RING, ORB_VIEWBOX } from '@/constants/orb-logo';
-import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion';
+import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
 import { useTheme } from '@/hooks/use-theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -45,8 +45,8 @@ interface PulseLogoProps {
 }
 
 export function PulseLogo({ size = 80, mode = 'static', onDrawComplete }: PulseLogoProps) {
-  const { isDark } = useTheme();
-  const reduceMotion = useSafeReducedMotion();
+  const { estSombre } = useTheme();
+  const reduceMotion = useMouvementReduit();
   const glowId = `glow${useId().replace(/[^A-Za-z0-9]/g, '')}`;
   const onDrawCompleteRef = useRef(onDrawComplete);
 
@@ -136,7 +136,7 @@ export function PulseLogo({ size = 80, mode = 'static', onDrawComplete }: PulseL
     opacity: glowOpacity.value / GLOW_MAX_OPACITY,
     r: ORB_RING.radius * glowScale.value,
   }));
-  const glowColor = isDark ? '#A078FF' : '#6B46C1';
+  const glowColor = estSombre ? '#A078FF' : '#6B46C1';
 
   return (
     <Animated.View style={[styles.container, { width: size, height: size }, logoStyle]}>
@@ -151,7 +151,7 @@ export function PulseLogo({ size = 80, mode = 'static', onDrawComplete }: PulseL
       </Svg>
       <OrbMark
         size={size}
-        variant={isDark ? 'dark' : 'light'}
+        variant={estSombre ? 'dark' : 'light'}
         progress={progress}
         label="Junix Pulse logo"
       />

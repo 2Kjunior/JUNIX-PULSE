@@ -24,14 +24,14 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { AppearanceMode, Settings } from '@/domain/entities';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { Spacing } from '@/constants/theme';
 import { Button } from '@/components/ui/Button';
 import { BackupPasswordModal } from '@/components/ui/BackupPasswordModal';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { LoadingState } from '@/components/feedback/States';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { getDatabase } from '@/database/sqlite';
 import { clearAllData } from '@/database/seed';
 import Constants from 'expo-constants';
@@ -59,7 +59,7 @@ import { refreshTodayWidget } from '@/widget/widget-task-handler';
 import { APP_LOCK_DELAYS_MINUTES } from '@/domain/rules/app-lock-rules';
 import { requestDeviceCalendarAccess } from '@/services/device-calendar-service';
 import { format } from 'date-fns';
-import { hexToRgba } from '@/utils/color';
+import { hexVersRgba } from '@/utils/couleur';
 import { emitMascotEvent } from '@/services/mascot/mascot-event-bus';
 import { SanctumAuthService } from '@/services/sanctum-auth-service';
 import { useDateLocale, useT, type MessageKey } from '@/i18n';
@@ -122,10 +122,10 @@ function pageOf(value: unknown): SettingsPage | null {
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { setOnboardingComplete, showSnackbar, themeMode, setThemeMode, setReduceTransparency, setAmbientBackground, setColorChoice, colorChoice, colorLibrary, setColorLibrary } = useAppStore();
+  const { changerAccueilTermine, afficherBandeau, modeTheme, changerModeTheme, changerTransparenceReduite, changerFondAmbiance, changerChoixCouleurs, choixCouleurs, bibliothequeCouleurs, changerBibliothequeCouleurs } = useEtatAppli();
   const { palette } = useTheme();
   const t = useT();
-  const styles = useThemedStyles(makeSettingsStyles);
+  const styles = useStylesDuTheme(makeSettingsStyles);
   // The summary, or one of its pages: each page is the same screen opened with its name
   const section = pageOf(useLocalSearchParams<{ section?: string }>().section);
   const openSection = (page: SettingsPage) => router.push({ pathname: '/settings', params: { section: page } });
@@ -135,7 +135,7 @@ export default function SettingsScreen() {
     else router.replace(section ? '/settings' : '/(tabs)');
   };
   const hubTint = (color: 'primary' | 'tertiary' | 'success' | 'error') =>
-    hexToRgba(palette[color].default, palette.mode === 'light' ? 0.14 : 0.18);
+    hexVersRgba(palette[color].default, palette.mode === 'light' ? 0.14 : 0.18);
 
 
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -147,7 +147,7 @@ export default function SettingsScreen() {
     await syncReminderNotifications();
     await syncDailyRecapNotifications();
     await loadSettings();
-    showSnackbar(t('settingsScreen.restoreDone'));
+    afficherBandeau(t('settingsScreen.restoreDone'));
   });
   const [editingName, setEditingName] = useState(false);
   const [displayNameInput, setDisplayNameInput] = useState('');
@@ -200,7 +200,7 @@ export default function SettingsScreen() {
     try {
       const result = await runAutoBackup({ force: true });
       await refreshAutoBackup();
-      showSnackbar(result === 'done' ? t('autoBackup.done') : t('autoBackup.failed'));
+      afficherBandeau(result === 'done' ? t('autoBackup.done') : t('autoBackup.failed'));
     } finally {
       setBackupRunning(false);
     }
@@ -218,7 +218,7 @@ export default function SettingsScreen() {
         displayName: displayNameInput.trim() || undefined,
         updatedAt: new Date().toISOString(),
       });
-      showSnackbar(t('settingsScreen.nameUpdated'));
+      afficherBandeau(t('settingsScreen.nameUpdated'));
       setEditingName(false);
       loadSettings();
     } catch (e) {
@@ -238,7 +238,7 @@ export default function SettingsScreen() {
       if (val) await NotificationService.requestPermissions();
       await syncDailyRecapNotifications();
       await syncReminderNotifications();
-      showSnackbar(val ? t('settingsScreen.notifOn') : t('settingsScreen.notifOff'));
+      afficherBandeau(val ? t('settingsScreen.notifOn') : t('settingsScreen.notifOff'));
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
     }
@@ -250,7 +250,7 @@ export default function SettingsScreen() {
     if (!granted) return;
     // Les notifications déjà programmées doivent l'être à nouveau pour en profiter
     await syncReminderNotifications({ force: true });
-    showSnackbar(t('settingsScreen.exactDone'));
+    afficherBandeau(t('settingsScreen.exactDone'));
   };
 
   const handleToggleNotificationSound = async (val: boolean) => {
@@ -262,7 +262,7 @@ export default function SettingsScreen() {
       setSettings(s => s ? { ...s, notificationSoundEnabled: val } : s);
       // Already scheduled reminders move to the channel with or without sound
       await syncReminderNotifications({ force: true });
-      showSnackbar(val ? t('settingsScreen.soundOn') : t('settingsScreen.soundOff'));
+      afficherBandeau(val ? t('settingsScreen.soundOn') : t('settingsScreen.soundOff'));
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
     }
@@ -297,7 +297,7 @@ export default function SettingsScreen() {
         return;
       }
       await saveAppLock(val, settings.appLockDelayMinutes);
-      showSnackbar(t(val ? 'appLock.on' : 'appLock.off'));
+      afficherBandeau(t(val ? 'appLock.on' : 'appLock.off'));
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
     }
@@ -348,8 +348,8 @@ export default function SettingsScreen() {
 
 
   const handleSelectAppearance = async (newMode: AppearanceMode) => {
-    const previousMode = themeMode;
-    setThemeMode(newMode);
+    const previousMode = modeTheme;
+    changerModeTheme(newMode);
     setSettings(s => s ? { ...s, appearanceMode: newMode } : s);
 
     try {
@@ -358,9 +358,9 @@ export default function SettingsScreen() {
         updatedAt: new Date().toISOString(),
       });
     } catch {
-      setThemeMode(previousMode);
+      changerModeTheme(previousMode);
       setSettings(s => s ? { ...s, appearanceMode: previousMode } : s);
-      showSnackbar(t('settingsScreen.appearanceFailed'));
+      afficherBandeau(t('settingsScreen.appearanceFailed'));
     }
   };
 
@@ -369,55 +369,55 @@ export default function SettingsScreen() {
   // The halos behind the pages (sheet 041)
   // The colour theme (sheet 042): the whole app changes at once, saved after
   const handleColorChoice = async (choice: ColorChoice) => {
-    const before = useAppStore.getState().colorChoice;
-    setColorChoice(choice);
+    const before = useEtatAppli.getState().choixCouleurs;
+    changerChoixCouleurs(choice);
     setSettings(s => (s ? { ...s, colorChoice: choice } : s));
     try {
       await SettingsRepository.update({ colorChoice: choice, updatedAt: new Date().toISOString() });
     } catch {
-      setColorChoice(before);
+      changerChoixCouleurs(before);
       setSettings(s => (s ? { ...s, colorChoice: before } : s));
-      showSnackbar(t('settingsScreen.appearanceFailed'));
+      afficherBandeau(t('settingsScreen.appearanceFailed'));
     }
   };
 
   // The user's own colours and themes (sheets 051 and 052), and the choice that goes with them
   const handleColorLibrary = async (library: ColorLibrary, choice?: ColorChoice) => {
-    const before = { library: useAppStore.getState().colorLibrary, choice: useAppStore.getState().colorChoice };
-    setColorLibrary(library);
-    if (choice) setColorChoice(choice);
+    const before = { library: useEtatAppli.getState().bibliothequeCouleurs, choice: useEtatAppli.getState().choixCouleurs };
+    changerBibliothequeCouleurs(library);
+    if (choice) changerChoixCouleurs(choice);
     setSettings(s => (s ? { ...s, colorLibrary: library, ...(choice ? { colorChoice: choice } : {}) } : s));
     try {
       await SettingsRepository.update({ colorLibrary: library, ...(choice ? { colorChoice: choice } : {}), updatedAt: new Date().toISOString() });
     } catch {
-      setColorLibrary(before.library);
-      setColorChoice(before.choice);
+      changerBibliothequeCouleurs(before.library);
+      changerChoixCouleurs(before.choice);
       setSettings(s => (s ? { ...s, colorLibrary: before.library, colorChoice: before.choice } : s));
-      showSnackbar(t('settingsScreen.colorsFailed'));
+      afficherBandeau(t('settingsScreen.colorsFailed'));
     }
   };
 
   const handleToggleAmbient = async (on: boolean) => {
-    setAmbientBackground(on);
+    changerFondAmbiance(on);
     setSettings(s => (s ? { ...s, ambientBackground: on } : s));
     try {
       await SettingsRepository.update({ ambientBackground: on, updatedAt: new Date().toISOString() });
     } catch {
-      setAmbientBackground(!on);
+      changerFondAmbiance(!on);
       setSettings(s => (s ? { ...s, ambientBackground: !on } : s));
-      showSnackbar(t('settingsScreen.appearanceFailed'));
+      afficherBandeau(t('settingsScreen.appearanceFailed'));
     }
   };
 
   const handleToggleGlass = async (glass: boolean) => {
-    setReduceTransparency(!glass);
+    changerTransparenceReduite(!glass);
     setSettings(s => (s ? { ...s, reduceTransparency: !glass } : s));
     try {
       await SettingsRepository.update({ reduceTransparency: !glass, updatedAt: new Date().toISOString() });
     } catch {
-      setReduceTransparency(glass);
+      changerTransparenceReduite(glass);
       setSettings(s => (s ? { ...s, reduceTransparency: glass } : s));
-      showSnackbar(t('settingsScreen.appearanceFailed'));
+      afficherBandeau(t('settingsScreen.appearanceFailed'));
     }
   };
 
@@ -429,7 +429,7 @@ export default function SettingsScreen() {
       });
       setSettings(s => s ? { ...s, morningBriefingHour: hour } : s);
       await syncDailyRecapNotifications();
-      showSnackbar(t('settingsScreen.morningSet', { hour }));
+      afficherBandeau(t('settingsScreen.morningSet', { hour }));
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
     }
@@ -443,7 +443,7 @@ export default function SettingsScreen() {
       });
       setSettings(s => s ? { ...s, endOfDayHour: hour } : s);
       await syncDailyRecapNotifications();
-      showSnackbar(t('settingsScreen.eveningSet', { hour }));
+      afficherBandeau(t('settingsScreen.eveningSet', { hour }));
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
     }
@@ -455,7 +455,7 @@ export default function SettingsScreen() {
       await SettingsRepository.update({ ...change, updatedAt: new Date().toISOString() });
       setSettings(s => (s ? { ...s, ...change } : s));
       await syncReminderNotifications();
-      showSnackbar(t('settingsScreen.nightSaved'));
+      afficherBandeau(t('settingsScreen.nightSaved'));
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
     }
@@ -477,7 +477,7 @@ export default function SettingsScreen() {
       await SettingsRepository.update({ soundPrefs, updatedAt: new Date().toISOString() });
       setSettings(s => (s ? { ...s, soundPrefs } : s));
       await syncReminderNotifications({ force: true });
-      showSnackbar(t('soundSettings.saved'));
+      afficherBandeau(t('soundSettings.saved'));
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
     }
@@ -497,7 +497,7 @@ export default function SettingsScreen() {
       // An Alarm by default needs exact alarms to ring at the minute (sheet 031)
       if (level === 'alarm') void offerExactAlarmsForAlarmLevel();
       await syncReminderNotifications();
-      showSnackbar(t('alertDefaults.saved'));
+      afficherBandeau(t('alertDefaults.saved'));
     } catch (e) {
       GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
     }
@@ -553,8 +553,8 @@ export default function SettingsScreen() {
           text: t('settingsScreen.restart'),
           onPress: async () => {
             await SettingsRepository.resetOnboarding(new Date().toISOString());
-            setOnboardingComplete(false);
-            showSnackbar(t('settingsScreen.resetDone'));
+            changerAccueilTermine(false);
+            afficherBandeau(t('settingsScreen.resetDone'));
             router.replace('/(onboarding)');
           },
         },
@@ -574,7 +574,7 @@ export default function SettingsScreen() {
           onPress: async () => {
             try {
               await clearAllData();
-              showSnackbar(t('settingsScreen.cleared'));
+              afficherBandeau(t('settingsScreen.cleared'));
             } catch (e) {
               GlassAlert.alert(t('common.error'), e instanceof Error ? e.message : t('common.genericError'));
             }
@@ -639,7 +639,7 @@ export default function SettingsScreen() {
         <View style={styles.profileLanguage}>
           <Text style={styles.rowLabel}>{t('language.label')}</Text>
           {/* No line under the choices: they speak for themselves (sheet 041) */}
-          <LanguagePicker onError={showSnackbar} showHint={false} />
+          <LanguagePicker onError={afficherBandeau} showHint={false} />
         </View>
       </GlowCard>
 
@@ -689,7 +689,7 @@ export default function SettingsScreen() {
         accessibilityLabel={t('settingsScreen.appearanceA11y')}
       >
         {APPEARANCE_OPTIONS.map(opt => {
-          const selected = (settings.appearanceMode ?? themeMode) === opt.value;
+          const selected = (settings.appearanceMode ?? modeTheme) === opt.value;
           return (
             <TouchableOpacity
               key={opt.value}
@@ -713,8 +713,8 @@ export default function SettingsScreen() {
 
       {/* The colour themes and the colours one by one (sheet 042); Neutre takes them too */}
       <ColorThemePicker
-        choice={settings.colorChoice ?? colorChoice}
-        library={settings.colorLibrary ?? colorLibrary ?? EMPTY_COLOR_LIBRARY}
+        choice={settings.colorChoice ?? choixCouleurs}
+        library={settings.colorLibrary ?? bibliothequeCouleurs ?? EMPTY_COLOR_LIBRARY}
         onChange={handleColorChoice}
         onLibraryChange={handleColorLibrary}
       />

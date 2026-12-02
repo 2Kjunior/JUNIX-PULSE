@@ -23,9 +23,9 @@ import {
 import type { ThemePalette } from '@/constants/palettes';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 
 type Slot = keyof ThemeColors;
 const SLOTS: readonly { slot: Slot; labelKey: MessageKey }[] = [
@@ -44,8 +44,8 @@ interface ThemeEditorPanelProps {
 export function ThemeEditorPanel({ initial, start, onSave }: ThemeEditorPanelProps) {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeStyles);
-  const mine = useAppStore(state => state.colorLibrary.colors);
+  const styles = useStylesDuTheme(makeStyles);
+  const mine = useEtatAppli(state => state.bibliothequeCouleurs.colors);
   const [name, setName] = useState(initial?.name ?? '');
   const [colors, setColors] = useState<ThemeColors>(() =>
     initial ? { primary: initial.primary, todo: initial.todo, moment: initial.moment } : start

@@ -23,7 +23,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
-import { closeScreen } from '@/utils/navigation';
+import { fermerEcran } from '@/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { format, isToday, isTomorrow, isPast, addHours } from 'date-fns';
 
@@ -33,9 +33,9 @@ import { Reminder, type Tag } from '@/domain/entities';
 import { TagSummary } from '@/components/tags/TagChip';
 import { TagRepository } from '@/repositories/tag-repository';
 import { tagsOf } from '@/domain/rules/tag-rules';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { TAB_BAR_TOTAL_HEIGHT } from '@/constants/theme';
 import { LoadingState, ErrorState, EmptyState } from '@/components/feedback/States';
 import { GlassFloatingActionButton } from '@/components/ui/GlassFloatingActionButton';
@@ -67,9 +67,9 @@ const ACTION_KEYS: Record<string, MessageKey | undefined> = {
 export default function RemindersListScreen({ hideBackButton = false }: { hideBackButton?: boolean }) {
   const t = useT();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeRemindersStyles);
+  const styles = useStylesDuTheme(makeRemindersStyles);
 
   const [state, setState] = useState<ScreenState>('loading');
   const [reminders, setReminders] = useState<Reminder[]>([]);
@@ -107,28 +107,28 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
     const result = await deleteReminder(reminder);
     setReminders(prev => prev.filter(r => r.id !== reminder.id));
 
-    showSnackbar(t('reminders.deleted'), {
-      actionLabel: t('common.undo30'),
-      onAction: async () => {
+    afficherBandeau(t('reminders.deleted'), {
+      libelleAction: t('common.undo30'),
+      surAction: async () => {
         await result.undo();
         load();
       },
-      durationMs: 30_000,
+      dureeMs: 30_000,
     });
-  }, [load, showSnackbar, t]);
+  }, [load, afficherBandeau, t]);
 
   const handleComplete = useCallback(async (reminder: Reminder) => {
     await completeReminder(reminder);
     setReminders(prev => prev.filter(r => r.id !== reminder.id));
-    showSnackbar(t('reminders.completed'));
-  }, [showSnackbar, t]);
+    afficherBandeau(t('reminders.completed'));
+  }, [afficherBandeau, t]);
 
   const handleQuickSnooze = useCallback(async (reminder: Reminder) => {
     const twoHoursLater = addHours(new Date(), 2);
     await snoozeReminder(reminder, { kind: 'custom', until: twoHoursLater });
-    showSnackbar(t('reminders.snoozed'));
+    afficherBandeau(t('reminders.snoozed'));
     load();
-  }, [showSnackbar, load, t]);
+  }, [afficherBandeau, load, t]);
 
   // Regroupement temporel selon les spécifications R-04
   const { sections, counts } = useMemo(() => {
@@ -220,7 +220,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
       <View style={styles.topBar}>
         {!hideBackButton && (
           <TouchableOpacity
-            onPress={() => closeScreen()}
+            onPress={() => fermerEcran()}
             style={styles.backBtn}
             accessibilityLabel={t('common.back')}
           >
@@ -396,7 +396,7 @@ function FilterChip({
   badgeColor?: string;
   onPress: () => void;
 }) {
-  const styles = useThemedStyles(makeRemindersStyles);
+  const styles = useStylesDuTheme(makeRemindersStyles);
 
   return (
     <TouchableOpacity
@@ -434,7 +434,7 @@ function ReminderCardR04({
 }) {
   const t = useT();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeRemindersStyles);
+  const styles = useStylesDuTheme(makeRemindersStyles);
   const priorityColor = palette.priority[reminder.priority];
   const d = new Date(reminder.scheduledAt);
   const timeStr = format(d, 'HH:mm');

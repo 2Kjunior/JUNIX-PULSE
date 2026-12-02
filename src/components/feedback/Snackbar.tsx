@@ -15,20 +15,20 @@ import {
 } from 'react-native';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
-import { useAppStore } from '@/store/app-store';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
+import { useEtatAppli } from '@/store/etat-appli';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function Snackbar() {
-  const { snackbar, hideSnackbar } = useAppStore();
-  const styles = useThemedStyles(makeSnackbarStyles);
+  const { bandeau, masquerBandeau } = useEtatAppli();
+  const styles = useStylesDuTheme(makeSnackbarStyles);
   const [translateY] = useState(() => new Animated.Value(100));
   const [opacity] = useState(() => new Animated.Value(0));
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const insets = useSafeAreaInsets();
 
   useEffect(() => {
-    if (snackbar?.visible) {
+    if (bandeau?.visible) {
       // Apparition
       Animated.parallel([
         Animated.timing(translateY, {
@@ -47,7 +47,7 @@ export function Snackbar() {
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
         dismiss();
-      }, snackbar.durationMs);
+      }, bandeau.dureeMs);
     } else {
       dismiss();
     }
@@ -56,7 +56,7 @@ export function Snackbar() {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs for each new message only; dismiss and the animated values do not change it
-  }, [snackbar]);
+  }, [bandeau]);
 
   function dismiss() {
     Animated.parallel([
@@ -70,10 +70,10 @@ export function Snackbar() {
         duration: 150,
         useNativeDriver: true,
       }),
-    ]).start(() => hideSnackbar());
+    ]).start(() => masquerBandeau());
   }
 
-  if (!snackbar) return null;
+  if (!bandeau) return null;
 
   const bottomOffset = insets.bottom + 80; // Au-dessus de la tab bar
 
@@ -88,23 +88,23 @@ export function Snackbar() {
         },
       ]}
       accessibilityLiveRegion="polite"
-      accessibilityLabel={snackbar.message}
+      accessibilityLabel={bandeau.message}
     >
       <Text style={styles.message} numberOfLines={2}>
-        {snackbar.message}
+        {bandeau.message}
       </Text>
-      {snackbar.actionLabel && snackbar.onAction && (
+      {bandeau.libelleAction && bandeau.surAction && (
         <TouchableOpacity
           onPress={() => {
             if (timerRef.current) clearTimeout(timerRef.current);
-            snackbar.onAction?.();
-            hideSnackbar();
+            bandeau.surAction?.();
+            masquerBandeau();
           }}
           style={styles.action}
           accessibilityRole="button"
-          accessibilityLabel={snackbar.actionLabel}
+          accessibilityLabel={bandeau.libelleAction}
         >
-          <Text style={styles.actionLabel}>{snackbar.actionLabel}</Text>
+          <Text style={styles.actionLabel}>{bandeau.libelleAction}</Text>
         </TouchableOpacity>
       )}
     </Animated.View>

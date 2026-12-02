@@ -19,7 +19,7 @@ import {
 import { SplashAnimation } from '../features/launch/SplashAnimation';
 import { SPLASH_HEARTBEAT, SPLASH_TIMINGS } from '../features/launch/splash-constants';
 import { PulseMascot } from '../features/mascot/PulseMascot';
-import { useAppStore } from '../store/app-store';
+import { useEtatAppli } from '../store/etat-appli';
 
 // The sound module cannot load in tests: a stand-in player, as in notification-sound-service.test.ts
 jest.mock('expo-audio', () => ({
@@ -144,7 +144,7 @@ describe('the launch animation', () => {
 describe('PulseLogo', () => {
   it('outlines the beat in white on the light theme, as on the validated drawing', () => {
     act(() => {
-      useAppStore.setState({ themeMode: 'light' });
+      useEtatAppli.setState({ modeTheme: 'light' });
     });
     let root!: ReactTestRenderer.ReactTestRenderer;
     act(() => {

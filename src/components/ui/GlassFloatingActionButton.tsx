@@ -39,9 +39,9 @@ import {
   TAB_BAR_TOTAL_HEIGHT,
 } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
-import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion';
-import { withAlpha } from '@/utils/color';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
+import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
+import { avecOpacite } from '@/utils/couleur';
 import type { TourStopId } from '@/domain/rules/mascot-tour-rules';
 import { TourTarget } from '@/features/mascot/TourTarget';
 
@@ -69,8 +69,8 @@ export function GlassFloatingActionButton({
   style,
   tourId,
 }: GlassFloatingActionButtonProps) {
-  const styles = useThemedStyles(makeGlassFabStyles);
-  const reduceMotion = useSafeReducedMotion();
+  const styles = useStylesDuTheme(makeGlassFabStyles);
+  const reduceMotion = useMouvementReduit();
 
   // Valeur d'expansion Reanimated : 1 = étendu (largeur ~176px), 0 = compact (cercle 52x52)
   const expandAnim = useSharedValue(reduceMotion ? 0 : 1);
@@ -204,8 +204,8 @@ export function makeGlassFabStyles(theme: ThemePalette) {
         },
         default: {
           boxShadow: isDark
-            ? `0 8px 24px -2px ${withAlpha(theme.gradient.primary[0], 0.45)}`
-            : `0 8px 20px -2px ${withAlpha(theme.primary.default, 0.25)}`,
+            ? `0 8px 24px -2px ${avecOpacite(theme.gradient.primary[0], 0.45)}`
+            : `0 8px 20px -2px ${avecOpacite(theme.primary.default, 0.25)}`,
         },
       }),
     },
@@ -216,8 +216,8 @@ export function makeGlassFabStyles(theme: ThemePalette) {
       borderWidth: 1,
       borderTopColor: isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.80)',
       borderLeftColor: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.50)',
-      borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.10)' : withAlpha(theme.primary.default, 0.35),
-      borderRightColor: isDark ? 'rgba(255, 255, 255, 0.10)' : withAlpha(theme.primary.default, 0.25),
+      borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.10)' : avecOpacite(theme.primary.default, 0.35),
+      borderRightColor: isDark ? 'rgba(255, 255, 255, 0.10)' : avecOpacite(theme.primary.default, 0.25),
     },
     gradient: {
       width: '100%',

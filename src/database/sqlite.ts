@@ -10,7 +10,7 @@
  */
 
 import * as SQLite from 'expo-sqlite';
-import { logger } from '../utils/logger';
+import { journal } from '../utils/journal';
 import { openAppDatabase } from './database-encryption';
 import { MIGRATIONS } from './migrations';
 
@@ -38,7 +38,7 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   await db.runAsync(
     `INSERT OR IGNORE INTO settings (id, timezone, created_at, updated_at)
      VALUES ('1', 'UTC', datetime('now'), datetime('now'))`
-  ).catch(error => logger.error('[Database] Ligne de réglages non créée', error));
+  ).catch(error => journal.erreur('[Database] Ligne de réglages non créée', error));
 
   dbInstance = db;
   return dbInstance;

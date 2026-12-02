@@ -12,7 +12,7 @@ import type { NotificationLevel } from '../domain/rules/notification-level-rules
 import type { AppLanguage } from '../domain/rules/language-rules';
 import { translate } from '../i18n/translate';
 import type { PhoneChannel } from '../../modules/junix-alarm';
-import { logger } from '../utils/logger';
+import { journal } from '../utils/journal';
 
 /** Whether this phone has the alarm of Junix. */
 export function nativeAlarmsOn(): boolean {
@@ -62,7 +62,7 @@ export async function pickPhoneSound(kind: 'ringtone' | 'music', _current: strin
     const picked = await JunixAlarm.pickMusic();
     return picked && picked.uri.startsWith('content://') ? { kind: picked.kind, uri: picked.uri, name: picked.name } : null;
   } catch (error) {
-    logger.warn('[AlarmBridge] Choix du son du téléphone impossible', error);
+    journal.avertir('[AlarmBridge] Choix du son du téléphone impossible', error);
     return null;
   }
 }
@@ -95,7 +95,7 @@ export function syncPhoneChannels(prefs: SoundPrefs | undefined, language: AppLa
   try {
     JunixAlarm.syncPhoneChannels(channels);
   } catch (error) {
-    logger.warn('[AlarmBridge] Canaux des musiques du téléphone', error);
+    journal.avertir('[AlarmBridge] Canaux des musiques du téléphone', error);
   }
 }
 
@@ -125,7 +125,7 @@ export async function handOverAlarms(group: 'reminder' | 'item' | 'habit', alarm
     await JunixAlarm.replaceGroup(group, alarms);
     return true;
   } catch (error) {
-    logger.warn('[AlarmBridge] Les alarmes restent des notifications', error);
+    journal.avertir('[AlarmBridge] Les alarmes restent des notifications', error);
     return false;
   }
 }

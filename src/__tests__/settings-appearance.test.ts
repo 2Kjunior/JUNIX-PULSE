@@ -8,13 +8,13 @@
  */
 
 import { AppearanceMode } from '../domain/entities';
-import { useAppStore } from '../store/app-store';
+import { useEtatAppli } from '../store/etat-appli';
 
 describe('Phase P4 — Section Apparence dans Réglages', () => {
   beforeEach(() => {
-    useAppStore.setState({
-      themeMode: 'dark',
-      snackbar: null,
+    useEtatAppli.setState({
+      modeTheme: 'dark',
+      bandeau: null,
     });
   });
 
@@ -24,22 +24,22 @@ describe('Phase P4 — Section Apparence dans Réglages', () => {
   });
 
   it('le store met à jour themeMode immédiatement', () => {
-    expect(useAppStore.getState().themeMode).toBe('dark');
+    expect(useEtatAppli.getState().modeTheme).toBe('dark');
 
-    useAppStore.getState().setThemeMode('light');
-    expect(useAppStore.getState().themeMode).toBe('light');
+    useEtatAppli.getState().changerModeTheme('light');
+    expect(useEtatAppli.getState().modeTheme).toBe('light');
 
-    useAppStore.getState().setThemeMode('system');
-    expect(useAppStore.getState().themeMode).toBe('system');
+    useEtatAppli.getState().changerModeTheme('system');
+    expect(useEtatAppli.getState().modeTheme).toBe('system');
   });
 
   it('la gestion d\'erreur rollback l\'état si la persistance échoue', async () => {
-    const previousMode = useAppStore.getState().themeMode; // 'dark'
+    const previousMode = useEtatAppli.getState().modeTheme; // 'dark'
     const newMode: AppearanceMode = 'light';
 
     // Simulation de l'action de sélection
-    useAppStore.getState().setThemeMode(newMode);
-    expect(useAppStore.getState().themeMode).toBe('light');
+    useEtatAppli.getState().changerModeTheme(newMode);
+    expect(useEtatAppli.getState().modeTheme).toBe('light');
 
     // Échec simulé de SettingsRepository.update
     const mockUpdate = jest.fn().mockRejectedValue(new Error('Erreur SQLite simulateur'));
@@ -48,11 +48,11 @@ describe('Phase P4 — Section Apparence dans Réglages', () => {
       await mockUpdate({ appearanceMode: newMode });
     } catch {
       // Rollback vers previousMode
-      useAppStore.getState().setThemeMode(previousMode);
-      useAppStore.getState().showSnackbar('Échec de la sauvegarde de l’apparence');
+      useEtatAppli.getState().changerModeTheme(previousMode);
+      useEtatAppli.getState().afficherBandeau('Échec de la sauvegarde de l’apparence');
     }
 
-    expect(useAppStore.getState().themeMode).toBe('dark');
-    expect(useAppStore.getState().snackbar?.message).toBe('Échec de la sauvegarde de l’apparence');
+    expect(useEtatAppli.getState().modeTheme).toBe('dark');
+    expect(useEtatAppli.getState().bandeau?.message).toBe('Échec de la sauvegarde de l’apparence');
   });
 });

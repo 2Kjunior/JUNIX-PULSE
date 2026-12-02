@@ -34,9 +34,9 @@ import { ShareItemCard } from '@/features/share/ShareItemCard';
 import { TagChip } from '@/components/tags/TagChip';
 import { TagRepository } from '@/repositories/tag-repository';
 import { tagsOf } from '@/domain/rules/tag-rules';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { ThemePalette } from '@/constants/palettes';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { ReminderBottomBar } from '@/components/reminders/ReminderBottomBar';
@@ -72,9 +72,9 @@ export default function ReminderDetailScreen() {
   const dateLocale = useDateLocale();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makeReminderDetailStyles);
+  const styles = useStylesDuTheme(makeReminderDetailStyles);
 
   const [state, setState] = useState<ScreenState>('loading');
   const [reminder, setReminder] = useState<Reminder | null>(null);
@@ -133,7 +133,7 @@ export default function ReminderDetailScreen() {
   async function handleComplete() {
     if (!reminder) return;
     await completeReminder(reminder);
-    showSnackbar(t('reminders.completed'));
+    afficherBandeau(t('reminders.completed'));
     router.back();
   }
 
@@ -156,19 +156,19 @@ export default function ReminderDetailScreen() {
     }
 
     await snoozeReminder(reminder, input);
-    showSnackbar(t('remDetail.snoozed', { label }));
+    afficherBandeau(t('remDetail.snoozed', { label }));
     router.back();
   }
 
   async function handleDelete() {
     if (!reminder) return;
     const result = await deleteReminder(reminder);
-    showSnackbar(t('reminders.deleted'), {
-      actionLabel: t('common.undo30'),
-      onAction: async () => {
+    afficherBandeau(t('reminders.deleted'), {
+      libelleAction: t('common.undo30'),
+      surAction: async () => {
         await result.undo();
       },
-      durationMs: 30_000,
+      dureeMs: 30_000,
     });
     router.back();
   }

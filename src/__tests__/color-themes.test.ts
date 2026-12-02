@@ -11,7 +11,7 @@ import {
 } from '../constants/color-themes';
 import { AMBIENT_HALOS } from '../constants/ambient';
 import { colorize, darkPalette, lightPalette, neutralOf } from '../constants/palettes';
-import { contrastRatio, mixHex } from '../utils/color';
+import { rapportContraste, melangerHex } from '../utils/couleur';
 import { MOOD_VISUALS, moodVisualOf } from '../features/mascot/mascot-visuals';
 
 describe('the colour themes (sheet 042)', () => {
@@ -33,18 +33,18 @@ describe('the colour themes (sheet 042)', () => {
     for (const id of SWATCH_IDS) {
       const swatch = SWATCHES[id];
       for (const background of lightBackgrounds) {
-        expect([id, contrastRatio(swatch.light.default, background) >= 4.5]).toEqual([id, true]);
+        expect([id, rapportContraste(swatch.light.default, background) >= 4.5]).toEqual([id, true]);
       }
       for (const background of darkBackgrounds) {
-        expect([id, contrastRatio(swatch.dark.default, background) >= 4.5]).toEqual([id, true]);
+        expect([id, rapportContraste(swatch.dark.default, background) >= 4.5]).toEqual([id, true]);
       }
       // A filled button: its text on both stops of the gradient
       for (const tone of [swatch.light, swatch.dark]) {
         for (const stop of tone.gradient) {
           const text = tone === swatch.light ? tone.on : '#FFFFFF';
-          expect([id, stop, contrastRatio(text, stop) >= 4.5]).toEqual([id, stop, true]);
+          expect([id, stop, rapportContraste(text, stop) >= 4.5]).toEqual([id, stop, true]);
         }
-        expect([id, contrastRatio(tone.onContainer, tone.container) >= 4.5]).toEqual([id, true]);
+        expect([id, rapportContraste(tone.onContainer, tone.container) >= 4.5]).toEqual([id, true]);
       }
     }
   });
@@ -78,12 +78,12 @@ describe('the colour themes (sheet 042)', () => {
       const dark = colorize(darkPalette, resolveThemeColors({ theme: id }));
       for (const background of [dark.surface.base, dark.surface.container, dark.surface.high]) {
         for (const text of [dark.onSurface.primary, dark.onSurface.variant, dark.primary.default, dark.tertiary.default, dark.family.moment]) {
-          expect([id, text, background, contrastRatio(text, background) >= 4.5]).toEqual([id, text, background, true]);
+          expect([id, text, background, rapportContraste(text, background) >= 4.5]).toEqual([id, text, background, true]);
         }
       }
     }
     expect(colorize(darkPalette, resolveThemeColors({ theme: 'ocean' })).surface.base).not.toBe(darkPalette.surface.base);
-    expect(mixHex('#141414', '#3B82F6', 0.06)).toBe('#161B22');
+    expect(melangerHex('#141414', '#3B82F6', 0.06)).toBe('#161B22');
   });
 
   it('keeps Pulse as before with Junix, and recolours only its violet and cyan otherwise', () => {

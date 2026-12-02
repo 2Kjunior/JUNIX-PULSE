@@ -8,8 +8,8 @@ import { levelOf, quietHoursOf } from '@/domain/rules/notification-level-rules';
 import { HabitRepository } from '@/repositories/habit-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { NotificationService } from '@/services/notification-service';
-import { useAppStore } from '@/store/app-store';
-import { logger } from '@/utils/logger';
+import { useEtatAppli } from '@/store/etat-appli';
+import { journal } from '@/utils/journal';
 import { deviceSoundFor, soundFor } from '@/domain/rules/sound-rules';
 import { alarmOf, splitAlarms } from '@/domain/rules/alarm-handover-rules';
 import { handOverAlarms, nativeAlarmsOn, phoneSoundOf, syncPhoneChannels } from '@/services/alarm-bridge';
@@ -30,7 +30,7 @@ async function sync(force: boolean): Promise<void> {
     const allPlanned = planHabitNotifications({
       habits: toPlan,
       now: new Date(),
-      language: useAppStore.getState().language,
+      language: useEtatAppli.getState().langue,
       quietHours: quietHoursOf(settings),
       alertDefaults: settings.alertLevels,
     });
@@ -41,7 +41,7 @@ async function sync(force: boolean): Promise<void> {
 
     // The Alarm level rings until a gesture, through the alarm of Junix (sheet 034); if Android
     // does not take them, they stay notifications
-    const language = useAppStore.getState().language;
+    const language = useEtatAppli.getState().langue;
     // A sound of the phone for the alarms (sheet 037); the sound of Junix stays its safety net
     const deviceUri = deviceSoundFor({ level: 'alarm', prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled })?.uri ?? '';
     // The musics of the phone of the ordinary notifications, their channels first (sheet 039)
@@ -83,7 +83,7 @@ async function sync(force: boolean): Promise<void> {
       await NotificationService.scheduleHabit({ ...item, soundOn: settings.notificationSoundEnabled, sound: soundOf(item.level), phone: phoneOf(item.level) });
     }
   } catch {
-    logger.error('[HabitNotificationService] Erreur lors de la synchronisation');
+    journal.erreur('[HabitNotificationService] Erreur lors de la synchronisation');
   }
 }
 

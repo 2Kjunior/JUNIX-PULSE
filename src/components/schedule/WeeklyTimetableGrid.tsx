@@ -38,13 +38,13 @@ import { useDateLocale, useT } from '@/i18n';
 import { PlanningBlock, PlanningBlockType } from '@/domain/entities';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Spacing, Radius } from '@/constants/theme';
 import { DraggableBlock } from '@/components/planning/DraggableBlock';
 import { PlanningCard } from '@/components/planning/PlanningCard';
 import { eventAccent, planningLook, taskAccent, type PlanningLook } from '@/constants/planning-look';
 import { columnsForOffset, MIN_CARD_HEIGHT, minutesForOffset, SNAP_MINUTES } from '@/domain/rules/planning-move-rules';
-import { withAlpha } from '@/utils/color';
+import { avecOpacite } from '@/utils/couleur';
 import {
   DEFAULT_WEEK_ZOOM,
   FIT_WEEK_ZOOM,
@@ -230,8 +230,8 @@ export function WeeklyTimetableGrid({
   looks,
   refreshControl,
 }: WeeklyTimetableGridProps) {
-  const { palette, isDark } = useTheme();
-  const styles = useThemedStyles(makeTimetableStyles);
+  const { palette, estSombre } = useTheme();
+  const styles = useStylesDuTheme(makeTimetableStyles);
   const t = useT();
   const dateLocale = useDateLocale();
   // While a card is lifted (sheet 026), the grid does not scroll sideways
@@ -351,66 +351,66 @@ export function WeeklyTimetableGrid({
     switch (type) {
       case 'WORK':
         return {
-          bg: isDark ? withAlpha(palette.primary.default, 0.20) : withAlpha(palette.primary.default, 0.15),
+          bg: estSombre ? avecOpacite(palette.primary.default, 0.20) : avecOpacite(palette.primary.default, 0.15),
           border: palette.primary.default, // #D0BCFF ou #6B46C1
           text: palette.primary.onContainer,
           accent: palette.primary.default,
-          badgeBg: isDark ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
+          badgeBg: estSombre ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
           icon: 'briefcase',
           isWork: true,
           isDashed: false,
         };
       case 'STUDY':
         return {
-          bg: withAlpha(palette.tertiary.default, isDark ? 0.18 : 0.12),
+          bg: avecOpacite(palette.tertiary.default, estSombre ? 0.18 : 0.12),
           border: palette.tertiary.default, // #7BD0FF ou #0E7490
           text: palette.tertiary.onContainer,
           accent: palette.tertiary.default,
-          badgeBg: isDark ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
+          badgeBg: estSombre ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
           icon: 'book',
           isWork: false,
           isDashed: false,
         };
       case 'REST':
         return {
-          bg: isDark ? 'rgba(76, 175, 80, 0.20)' : 'rgba(76, 175, 80, 0.14)',
+          bg: estSombre ? 'rgba(76, 175, 80, 0.20)' : 'rgba(76, 175, 80, 0.14)',
           border: '#4CAF50',
-          text: isDark ? '#A5D6A7' : '#1B5E20',
+          text: estSombre ? '#A5D6A7' : '#1B5E20',
           accent: '#4CAF50',
-          badgeBg: isDark ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
+          badgeBg: estSombre ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
           icon: 'cafe',
           isWork: false,
           isDashed: false,
         };
       case 'SPORT':
         return {
-          bg: isDark ? 'rgba(255, 152, 0, 0.20)' : 'rgba(255, 152, 0, 0.14)',
+          bg: estSombre ? 'rgba(255, 152, 0, 0.20)' : 'rgba(255, 152, 0, 0.14)',
           border: '#FF9800',
-          text: isDark ? '#FFCC80' : '#E65100',
+          text: estSombre ? '#FFCC80' : '#E65100',
           accent: '#FF9800',
-          badgeBg: isDark ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
+          badgeBg: estSombre ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
           icon: 'fitness',
           isWork: false,
           isDashed: false,
         };
       case 'HOUSE':
         return {
-          bg: isDark ? 'rgba(156, 39, 176, 0.20)' : 'rgba(156, 39, 176, 0.14)',
+          bg: estSombre ? 'rgba(156, 39, 176, 0.20)' : 'rgba(156, 39, 176, 0.14)',
           border: '#9C27B0',
-          text: isDark ? '#CE93D8' : '#4A148C',
+          text: estSombre ? '#CE93D8' : '#4A148C',
           accent: '#9C27B0',
-          badgeBg: isDark ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
+          badgeBg: estSombre ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
           icon: 'home',
           isWork: false,
           isDashed: false,
         };
       case 'FREE':
         return {
-          bg: isDark ? 'rgba(0, 188, 212, 0.18)' : 'rgba(0, 188, 212, 0.12)',
+          bg: estSombre ? 'rgba(0, 188, 212, 0.18)' : 'rgba(0, 188, 212, 0.12)',
           border: '#00BCD4',
-          text: isDark ? '#80DEEA' : '#006064',
+          text: estSombre ? '#80DEEA' : '#006064',
           accent: '#00BCD4',
-          badgeBg: isDark ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
+          badgeBg: estSombre ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
           icon: 'sparkles',
           isWork: false,
           isDashed: false,
@@ -418,11 +418,11 @@ export function WeeklyTimetableGrid({
       case 'OTHER':
       default:
         return {
-          bg: isDark ? 'rgba(148, 143, 154, 0.15)' : 'rgba(148, 143, 154, 0.10)',
+          bg: estSombre ? 'rgba(148, 143, 154, 0.15)' : 'rgba(148, 143, 154, 0.10)',
           border: palette.onSurface.variant,
-          text: isDark ? '#CAC4D0' : '#57534E',
+          text: estSombre ? '#CAC4D0' : '#57534E',
           accent: palette.onSurface.variant,
-          badgeBg: isDark ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
+          badgeBg: estSombre ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
           icon: 'ellipsis-horizontal',
           isWork: false,
           isDashed: true,

@@ -38,10 +38,10 @@ import { SuggestionUseCases } from '@/use-cases/suggestion-use-cases';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { seedDatabase } from '@/database/seed';
 import { Reminder, Task, Event, Suggestion } from '@/domain/entities';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { Spacing, TAB_BAR_TOTAL_HEIGHT } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { MascotBubble } from '@/features/mascot/MascotBubble';
@@ -85,9 +85,9 @@ export default function TodayScreen() {
   const t = useT();
   const dateLocale = useDateLocale();
   const insets = useSafeAreaInsets();
-  const { showSnackbar } = useAppStore();
+  const { afficherBandeau } = useEtatAppli();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeTodayStyles);
+  const styles = useStylesDuTheme(makeTodayStyles);
   const { width: windowWidth } = useWindowDimensions();
   const { urgentReminderId, birthdayPerson } = useMascotDayMood();
 
@@ -169,37 +169,37 @@ export default function TodayScreen() {
   const handleToggleHabit = async (habitItem: HabitStats) => {
     try {
       const isDone = await HabitUseCases.toggleHabitCompletion(habitItem.habit.id);
-      showSnackbar(
+      afficherBandeau(
         isDone
           ? t('home.habits.checked', { title: habitItem.habit.title })
           : t('home.habits.unchecked', { title: habitItem.habit.title })
       );
       load();
     } catch (err: unknown) {
-      showSnackbar(err instanceof Error ? err.message : t('home.habits.error'));
+      afficherBandeau(err instanceof Error ? err.message : t('home.habits.error'));
     }
   };
 
   const handleCompleteTask = async (task: Task) => {
     try {
       await TaskUseCases.toggleComplete(task.id);
-      showSnackbar(t('home.task.updated', { title: task.title }));
+      afficherBandeau(t('home.task.updated', { title: task.title }));
       load();
     } catch (err: unknown) {
-      showSnackbar(err instanceof Error ? err.message : t('home.task.error'));
+      afficherBandeau(err instanceof Error ? err.message : t('home.task.error'));
     }
   };
 
   const handleAcceptSuggestion = async (sugg: Suggestion) => {
     try {
       await SuggestionUseCases.acceptSuggestion(sugg.id);
-      showSnackbar(t('home.suggestion.applied', { title: sugg.title }));
+      afficherBandeau(t('home.suggestion.applied', { title: sugg.title }));
       load();
       // Certaines propositions mènent à l'écran où l'utilisateur décide (planning, objectif, rappels)
       const destination = suggestionDestination(sugg);
       if (destination) router.push(destination as never);
     } catch (err: unknown) {
-      showSnackbar(err instanceof Error ? err.message : t('home.suggestion.acceptError'));
+      afficherBandeau(err instanceof Error ? err.message : t('home.suggestion.acceptError'));
     }
   };
 
@@ -207,20 +207,20 @@ export default function TodayScreen() {
     try {
       await SuggestionUseCases.refuseSuggestion(sugg.id);
       await noteRefusal(sugg);
-      showSnackbar(t('home.suggestion.ignored'));
+      afficherBandeau(t('home.suggestion.ignored'));
       load();
     } catch (err: unknown) {
-      showSnackbar(err instanceof Error ? err.message : t('home.suggestion.ignoreError'));
+      afficherBandeau(err instanceof Error ? err.message : t('home.suggestion.ignoreError'));
     }
   };
 
   const handleLoadDemo = async () => {
     try {
       await seedDatabase();
-      showSnackbar(t('home.demo.done'));
+      afficherBandeau(t('home.demo.done'));
       await load();
     } catch (err: unknown) {
-      showSnackbar(err instanceof Error ? err.message : t('home.demo.error'));
+      afficherBandeau(err instanceof Error ? err.message : t('home.demo.error'));
     }
   };
 

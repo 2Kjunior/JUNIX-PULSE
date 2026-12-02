@@ -38,8 +38,8 @@ import {
   focusMinutesForTask,
 } from '@/domain/rules/focus-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
-import { useAppStore } from '@/store/app-store';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
+import { useEtatAppli } from '@/store/etat-appli';
 import { Button } from '@/components/ui/Button';
 import { Radius, Spacing, Typography, TitleFontFamily } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
@@ -63,9 +63,9 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 export default function FocusScreen() {
   const t = useT();
   const insets = useSafeAreaInsets();
-  const { palette, isDark } = useTheme();
-  const styles = useThemedStyles(makeFocusStyles);
-  const { showSnackbar } = useAppStore();
+  const { palette, estSombre } = useTheme();
+  const styles = useStylesDuTheme(makeFocusStyles);
+  const { afficherBandeau } = useEtatAppli();
 
   const params = useLocalSearchParams<{ taskId?: string; taskTitle?: string; minutes?: string; done?: string }>();
   // A task with a time to do it is done in sessions of 50 min (sheet 033); its Focus time so far
@@ -117,7 +117,7 @@ export default function FocusScreen() {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the timer follows the session state; the remaining seconds it reads change every second
-  }, [session.state, showSnackbar]);
+  }, [session.state, afficherBandeau]);
 
   // The end of a session of a task (sheet 033): its Focus time is kept, then the person says whether
   // the task is done. It is never ticked by itself: a session over is not the work over
@@ -133,7 +133,7 @@ export default function FocusScreen() {
     void addFocusMinutes(session.durationMinutes).catch(() => {});
     emitMascotEvent({ type: 'FOCUS_COMPLETED', durationMinutes: session.durationMinutes });
     if (!session.taskId) {
-      showSnackbar(t('focus.done'));
+      afficherBandeau(t('focus.done'));
       return;
     }
     const taskId = session.taskId;
@@ -159,7 +159,7 @@ export default function FocusScreen() {
         onPress: async () => {
           const task = await TaskRepository.findById(taskId);
           if (task && task.status !== 'COMPLETED') await TaskUseCases.toggleComplete(taskId);
-          showSnackbar(t('focus.taskTicked'));
+          afficherBandeau(t('focus.taskTicked'));
           // Back to where Focus was opened from; opened from a link, to the To do list
           if (router.canGoBack()) router.back();
           else router.replace('/(tabs)/tasks' as never);
@@ -281,7 +281,7 @@ export default function FocusScreen() {
               cx={CIRCLE_SIZE / 2}
               cy={CIRCLE_SIZE / 2}
               r={RADIUS}
-              stroke={isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)'}
+              stroke={estSombre ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)'}
               strokeWidth={STROKE_WIDTH}
               fill="transparent"
             />

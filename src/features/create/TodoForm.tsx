@@ -51,11 +51,11 @@ import { alertTimeRefused, taskStatusAfterEdit, type SimpleRecurrence } from '@/
 import { loadTodoForEdit, type TodoEditTarget } from '@/features/create/edit-loaders';
 import { offerExactAlarmsForConfirmation } from '@/features/reminders/offer-exact-alarms';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useLanguage, useT, type MessageKey } from '@/i18n';
 import { PersonRepository } from '@/repositories/person-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { makeFormStyles } from '@/styles/common/form-styles';
 import { createReminder, updateReminder } from '@/use-cases/reminder-use-cases';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
@@ -103,8 +103,8 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
   const language = useLanguage();
   const dateLocale = useDateLocale();
   const { palette } = useTheme();
-  const formStyles = useThemedStyles(makeFormStyles);
-  const { showSnackbar } = useAppStore();
+  const formStyles = useStylesDuTheme(makeFormStyles);
+  const { afficherBandeau } = useEtatAppli();
   // The colour of the card (sheet 043): the form takes it too, as a preview
   const [color, setColor] = useState<ColorId | null>(null);
   const accent = itemColorOf(palette, color, 'todo');
@@ -158,7 +158,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
       .then(values => {
         if (!active) return;
         if (!values) {
-          showSnackbar(t(editing.kind === 'reminder' ? 'remDetail.notFound' : 'taskDetail.notFound'));
+          afficherBandeau(t(editing.kind === 'reminder' ? 'remDetail.notFound' : 'taskDetail.notFound'));
           router.back();
           return;
         }
@@ -181,7 +181,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
       })
       .catch(() => {
         if (!active) return;
-        showSnackbar(t('common.loadError'));
+        afficherBandeau(t('common.loadError'));
         router.back();
       });
     return () => {
@@ -289,7 +289,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
     }
     const scheduledAt = alertMoment(day, alertTime, new Date());
     if (alert && alertTimeRefused(savedRef.current.scheduledAt, scheduledAt, new Date())) {
-      showSnackbar(t('remNew.mustBeFuture'));
+      afficherBandeau(t('remNew.mustBeFuture'));
       return;
     }
     setSaving(true);
@@ -312,7 +312,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
           estimatedMinutes: estimatedMinutes ?? null,
           color,
         });
-        showSnackbar(t('remEdit.updated'));
+        afficherBandeau(t('remEdit.updated'));
       } else if (editing?.kind === 'task') {
         await TaskUseCases.updateTask({
           id: editing.id,
@@ -327,7 +327,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
           tagIds,
           status: savedRef.current.status ? taskStatusAfterEdit(savedRef.current.status, day) : undefined,
         });
-        showSnackbar(t('taskDetail.updated'));
+        afficherBandeau(t('taskDetail.updated'));
       } else if (alert) {
         const settings = await SettingsRepository.get();
         await createReminder({
@@ -345,7 +345,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
           estimatedMinutes,
           color: color ?? undefined,
         });
-        showSnackbar(t('remNew.created'));
+        afficherBandeau(t('remNew.created'));
       } else {
         await TaskUseCases.createTask({
           title: title.trim(),
@@ -359,11 +359,11 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
           personIds,
           tagIds,
         });
-        showSnackbar(t('taskNew.created'));
+        afficherBandeau(t('taskNew.created'));
       }
       router.back();
     } catch (e) {
-      showSnackbar(e instanceof Error ? e.message : t(editing ? 'taskDetail.saveError' : 'taskNew.createError'));
+      afficherBandeau(e instanceof Error ? e.message : t(editing ? 'taskDetail.saveError' : 'taskNew.createError'));
     } finally {
       setSaving(false);
     }

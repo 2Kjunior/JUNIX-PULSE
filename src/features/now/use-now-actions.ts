@@ -9,12 +9,12 @@ import { useCallback } from 'react';
 import { GlassAlert } from '@/components/feedback/GlassAlert';
 import type { NowItem } from '@/domain/rules/now-rules';
 import { useDateLocale, useT } from '@/i18n';
-import { useAppStore } from '@/store/app-store';
+import { useEtatAppli } from '@/store/etat-appli';
 import { NowUseCases } from '@/use-cases/now-use-cases';
 
 export function useNowActions(onChanged: () => void) {
   const t = useT();
-  const showSnackbar = useAppStore(state => state.showSnackbar);
+  const showSnackbar = useEtatAppli(state => state.afficherBandeau);
 
   const done = useCallback(
     async (item: NowItem) => {
@@ -55,12 +55,12 @@ export function useNowActions(onChanged: () => void) {
               try {
                 const result = await NowUseCases.lighten();
                 showSnackbar(t(result.count === 1 ? 'now.lightenedOne' : 'now.lightenedMany', { count: result.count }), {
-                  actionLabel: t('common.undo30'),
-                  onAction: async () => {
+                  libelleAction: t('common.undo30'),
+                  surAction: async () => {
                     await result.undo();
                     onChanged();
                   },
-                  durationMs: 30000,
+                  dureeMs: 30000,
                 });
               } catch {
                 showSnackbar(t('now.error'));

@@ -17,8 +17,8 @@ import { Button, type ButtonVariant } from '@/components/ui/Button';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
-import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
 export interface GlassAlertButton {
@@ -111,9 +111,9 @@ function variantOf(button: GlassAlertButton, isMain: boolean): ButtonVariant {
 
 /** Mounted once at the root of the app. While `paused` (app locked), alerts wait in line. */
 export function GlassAlertHost({ paused = false }: { paused?: boolean }) {
-  const styles = useThemedStyles(makeGlassAlertStyles);
+  const styles = useStylesDuTheme(makeGlassAlertStyles);
   const t = useT();
-  const reduceMotion = useSafeReducedMotion();
+  const reduceMotion = useMouvementReduit();
   const [current, setCurrent] = useState<AlertRequest | null>(queue[0] ?? null);
   // The last alert stays drawn while the window fades out
   const [lastShown, setLastShown] = useState<AlertRequest | null>(queue[0] ?? null);

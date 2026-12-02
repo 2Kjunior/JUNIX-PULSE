@@ -17,9 +17,9 @@ import type { ThemePalette } from '@/constants/palettes';
 import { ITEM_FAMILY_DEFINITIONS, itemFamilyColor, type ItemFamily } from '@/constants/item-kinds';
 import { newItemRoute, type NewItemKind } from '@/features/create/new-item-route';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useT, type MessageKey } from '@/i18n';
-import { hexToRgba } from '@/utils/color';
+import { hexVersRgba } from '@/utils/couleur';
 
 interface NewItemChooserProps {
   visible: boolean;
@@ -53,7 +53,7 @@ export function NewItemChooser({ visible, onClose, date = null, hour = null, wit
   const locale = useDateLocale();
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeNewItemChooserStyles);
+  const styles = useStylesDuTheme(makeNewItemChooserStyles);
   const close = () => {
     onClose();
   };
@@ -99,7 +99,7 @@ export function NewItemChooser({ visible, onClose, date = null, hour = null, wit
               accessibilityLabel={`${t('create.capture.title')}. ${t('create.capture.desc')}`}
               testID="new-item-capture"
             >
-              <View style={[styles.icon, { backgroundColor: hexToRgba(palette.primary.default, 0.16) }]}>
+              <View style={[styles.icon, { backgroundColor: hexVersRgba(palette.primary.default, 0.16) }]}>
                 <Ionicons name="sparkles-outline" size={20} color={palette.primary.default} />
               </View>
               <View style={styles.choiceText}>
@@ -124,13 +124,13 @@ export function NewItemChooser({ visible, onClose, date = null, hour = null, wit
                   accessibilityLabel={`${t(choice.question)}, ${t(family.labelKey)}. ${t(choice.rule)}`}
                   testID={`new-item-${choice.family}`}
                 >
-                  <View style={[styles.icon, { backgroundColor: hexToRgba(color, 0.16) }]}>
+                  <View style={[styles.icon, { backgroundColor: hexVersRgba(color, 0.16) }]}>
                     <Ionicons name={family.icon} size={20} color={color} />
                   </View>
                   <View style={styles.choiceText}>
                     <View style={styles.questionRow}>
                       <Text style={styles.question}>{t(choice.question)}</Text>
-                      <Text style={[styles.type, { color, backgroundColor: hexToRgba(color, 0.14) }]}>{t(family.labelKey)}</Text>
+                      <Text style={[styles.type, { color, backgroundColor: hexVersRgba(color, 0.14) }]}>{t(family.labelKey)}</Text>
                     </View>
                     <Text style={styles.rule}>{t(choice.rule)}</Text>
                     <Text style={styles.example}>{t(choice.example)}</Text>
@@ -216,7 +216,7 @@ const makeNewItemChooserStyles = (theme: ThemePalette) =>
       borderBottomRightRadius: 0,
     },
     captureChoice: {
-      borderColor: hexToRgba(theme.primary.default, 0.45),
+      borderColor: hexVersRgba(theme.primary.default, 0.45),
     },
     icon: {
       width: 40,

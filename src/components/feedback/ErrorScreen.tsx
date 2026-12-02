@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
 export interface ErrorScreenProps {
@@ -22,7 +22,7 @@ export interface ErrorScreenProps {
 
 export function ErrorScreen({ title, body, detail, onRetry }: ErrorScreenProps) {
   const { palette } = useTheme();
-  const styles = useThemedStyles(makeErrorScreenStyles);
+  const styles = useStylesDuTheme(makeErrorScreenStyles);
   const t = useT();
 
   return (

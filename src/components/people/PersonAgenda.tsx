@@ -14,7 +14,7 @@ import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { ThemePalette } from '@/constants/palettes';
 import { PERSON_AGENDA_PREVIEW, PersonAgendaItem, PersonAgendaKind } from '@/domain/rules/person-link-rules';
 import { useTheme } from '@/hooks/use-theme';
-import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { MessageKey, useDateLocale, useT } from '@/i18n';
 
 const KIND_ICON: Record<PersonAgendaKind, 'notifications-outline' | 'checkbox-outline' | 'calendar-outline'> = {
@@ -46,7 +46,7 @@ export function PersonAgenda({ personId, firstName, items, onFollowUp }: PersonA
   const t = useT();
   const dateLocale = useDateLocale();
   const { theme } = useTheme();
-  const styles = useThemedStyles(makePersonAgendaStyles);
+  const styles = useStylesDuTheme(makePersonAgendaStyles);
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? items : items.slice(0, PERSON_AGENDA_PREVIEW);
 
