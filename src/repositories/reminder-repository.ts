@@ -8,7 +8,7 @@ import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
 import { AlertLevel, Reminder, ReminderChecklistItem, RecurrenceRule } from '../domain/entities';
 import { chosenLevelOf } from '../domain/rules/notification-level-rules';
-import { swatchOf, type SwatchId } from '../constants/color-themes';
+import { swatchOf, type ColorId } from '../constants/color-themes';
 
 // ─── Types de paramètres ──────────────────────────────────────────────────────
 
@@ -26,7 +26,7 @@ export interface CreateReminderParams {
   /** Its time to do it, in minutes (sheet 033). */
   estimatedMinutes?: number | null;
   /** The colour of its card (sheet 043). */
-  color?: SwatchId | null;
+  color?: ColorId | null;
   recurrenceRuleId?: string;
   createdAt: string;
   updatedAt: string;
@@ -49,7 +49,7 @@ export interface UpdateReminderParams {
   /** null: no time to do it (sheet 033). */
   estimatedMinutes?: number | null;
   /** null: the colour of its family (sheet 043). */
-  color?: SwatchId | null;
+  color?: ColorId | null;
   notificationId?: string | null;
   snoozedUntil?: string | null;
   updatedAt: string;

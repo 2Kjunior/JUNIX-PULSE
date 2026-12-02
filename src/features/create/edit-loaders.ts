@@ -11,7 +11,7 @@ import { EventRepository } from '@/repositories/event-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TagRepository } from '@/repositories/tag-repository';
 import { TaskRepository } from '@/repositories/task-repository';
-import type { SwatchId } from '@/constants/color-themes';
+import type { ColorId } from '@/constants/color-themes';
 
 /** A "To do" opened to be changed: a reminder (it rings) or a task (it does not). */
 export interface TodoEditTarget {
@@ -35,7 +35,7 @@ export interface TodoEditValues {
   dueDate: string | undefined;
   estimatedMinutes: number | undefined;
   /** The colour of its card (sheet 043), null for its family's. */
-  color: SwatchId | null;
+  color: ColorId | null;
   personIds: string[];
   tagIds: string[];
   /** The saved alert time of a reminder, to tell whether the person moved it. */
@@ -116,7 +116,7 @@ export interface MomentEditValues {
   /** Normale when none was chosen (sheet 032). */
   priority: ReminderPriority;
   /** The colour of its card (sheet 043), null for its family's. */
-  color: SwatchId | null;
+  color: ColorId | null;
   personIds: string[];
   tagIds: string[];
 }

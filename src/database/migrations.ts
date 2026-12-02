@@ -740,5 +740,13 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE events ADD COLUMN color TEXT;
     `,
   },
+  {
+    version: 46,
+    name: 'add_color_library',
+    sql: `
+      -- Les couleurs et les themes de l utilisateur (fiches 051 et 052). Vide : aucun, comme avant.
+      ALTER TABLE settings ADD COLUMN color_library TEXT;
+    `,
+  },
 ];
 

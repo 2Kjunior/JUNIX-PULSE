@@ -6,7 +6,7 @@
 
 import { create } from 'zustand';
 import { AppearanceMode } from '@/domain/entities';
-import { DEFAULT_COLOR_CHOICE, type ColorChoice } from '@/constants/color-themes';
+import { DEFAULT_COLOR_CHOICE, EMPTY_COLOR_LIBRARY, type ColorChoice, type ColorLibrary } from '@/constants/color-themes';
 import type { AppLanguage, LanguageSetting } from '@/domain/rules/language-rules';
 
 // ─── Snackbar (undo de suppression, confirmations) ────────────────────────────
@@ -44,6 +44,9 @@ interface AppStore {
   /** The colour theme and the colours changed by hand (sheet 042). */
   colorChoice: ColorChoice;
   setColorChoice: (choice: ColorChoice) => void;
+  /** The user's own colours and themes (sheets 051 and 052). */
+  colorLibrary: ColorLibrary;
+  setColorLibrary: (library: ColorLibrary) => void;
 
   // Langue : le choix de la personne, et la langue qui en résulte (celle du téléphone sur « auto »)
   languageSetting: LanguageSetting;
@@ -84,6 +87,8 @@ export const useAppStore = create<AppStore>((set) => ({
   setAmbientBackground: (on) => set({ ambientBackground: on }),
   colorChoice: DEFAULT_COLOR_CHOICE,
   setColorChoice: (choice) => set({ colorChoice: choice }),
+  colorLibrary: EMPTY_COLOR_LIBRARY,
+  setColorLibrary: (library) => set({ colorLibrary: library }),
 
   // Langue
   languageSetting: 'auto',

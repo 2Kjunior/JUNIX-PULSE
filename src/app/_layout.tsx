@@ -246,6 +246,7 @@ export default function RootLayout() {
         useAppStore.getState().setReduceTransparency(settings.reduceTransparency);
         useAppStore.getState().setAmbientBackground(settings.ambientBackground !== false);
         if (settings.colorChoice) useAppStore.getState().setColorChoice(settings.colorChoice);
+        if (settings.colorLibrary) useAppStore.getState().setColorLibrary(settings.colorLibrary);
 
         // 3. Initialiser les notifications (handler + canal Android)
         //    Isolé pour ne jamais bloquer le démarrage si expo-notifications est limité dans Expo Go

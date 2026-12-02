@@ -11,7 +11,7 @@
 import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
-import { DEFAULT_COLOR_CHOICE, resolveThemeColors, SWATCHES, type ColorChoice } from '@/constants/color-themes';
+import { DEFAULT_COLOR_CHOICE, resolveThemeColors, swatchFor, type ColorChoice } from '@/constants/color-themes';
 import { mixHex, withAlpha } from '@/utils/color';
 
 import { widgetMascotSvg } from './widget-mascot-svg';
@@ -92,7 +92,7 @@ interface TodayWidgetProps {
 export function widgetColorsOf(theme: WidgetTheme, choice: ColorChoice = DEFAULT_COLOR_CHOICE) {
   const base = THEMES[theme];
   const colors = resolveThemeColors(choice);
-  const main = SWATCHES[colors.primary];
+  const main = swatchFor(colors.primary);
   const tone = main[theme].default;
   const violet = colors.primary === 'violet';
   return {
@@ -101,7 +101,7 @@ export function widgetColorsOf(theme: WidgetTheme, choice: ColorChoice = DEFAULT
     border: withAlpha(tone, theme === 'dark' ? 0.28 : 0.22) as Rgba,
     glassBorder: theme === 'dark' ? base.glassBorder : (withAlpha(tone, 0.16) as Rgba),
     brand: tone as Hex,
-    accent: SWATCHES[colors.todo][theme].default as Hex,
+    accent: swatchFor(colors.todo)[theme].default as Hex,
     track: theme === 'dark' ? base.track : (withAlpha(tone, 0.14) as Rgba),
     chip: withAlpha(tone, theme === 'dark' ? 0.16 : 0.1) as Rgba,
     button: (violet ? ['#7C3AED', '#4F46E5'] : main.dark.gradient) as readonly [string, string],

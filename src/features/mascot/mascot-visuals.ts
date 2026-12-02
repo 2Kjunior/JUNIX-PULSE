@@ -5,7 +5,7 @@
  * Everything here is pure, so the pose logic is unit tested without a renderer.
  */
 
-import { isDefaultColorChoice, resolveThemeColors, SWATCHES, type ColorChoice } from '@/constants/color-themes';
+import { isDefaultColorChoice, resolveThemeColors, swatchFor, type ColorChoice } from '@/constants/color-themes';
 import type { GuidePointAt, GuidePose } from '@/domain/rules/mascot-guide-rules';
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 import type { MascotReactionLevel } from '@/domain/rules/mascot-reaction-rules';
@@ -62,8 +62,8 @@ export function moodVisualOf(mood: MascotMood, choice: ColorChoice): MoodVisual 
   const visual = MOOD_VISUALS[mood];
   if (isDefaultColorChoice(choice)) return visual;
   const colors = resolveThemeColors(choice);
-  const main = SWATCHES[colors.primary];
-  const todo = SWATCHES[colors.todo];
+  const main = swatchFor(colors.primary);
+  const todo = swatchFor(colors.todo);
   const swap: Record<string, string> = {
     '#8B3DF0': main.halo.dark,
     '#4a1fa8': main.light.onContainer,

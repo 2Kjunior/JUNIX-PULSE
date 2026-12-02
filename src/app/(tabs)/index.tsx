@@ -61,13 +61,13 @@ import { NewItemChooser } from '@/components/create/NewItemChooser';
 import { isDayOverloaded, nowQueue, tasksToLighten } from '@/domain/rules/now-rules';
 import { useNowActions } from '@/features/now/use-now-actions';
 import { makeTodayStyles } from '@/styles/tabs/today-styles';
-import type { SwatchId } from '@/constants/color-themes';
+import type { ColorId } from '@/constants/color-themes';
 
 type ScreenState = 'loading' | 'content' | 'error';
 
 /** The colour chosen for the card of a feed item (sheet 043), if any. */
-function cardColorOf(item: TimelineItem): SwatchId | undefined {
-  return (item.raw as { color?: SwatchId } | undefined)?.color;
+function cardColorOf(item: TimelineItem): ColorId | undefined {
+  return (item.raw as { color?: ColorId } | undefined)?.color;
 }
 
 interface TimelineItem {

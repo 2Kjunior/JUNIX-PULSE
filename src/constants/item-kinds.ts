@@ -14,7 +14,7 @@ import type { Ionicons } from '@expo/vector-icons';
 
 import type { ThemePalette } from '@/constants/palettes';
 import type { MessageKey } from '@/i18n';
-import { SWATCHES, type SwatchId } from './color-themes';
+import { swatchFor, type ColorId } from './color-themes';
 
 export const ITEM_FAMILIES = ['todo', 'moment'] as const;
 export type ItemFamily = (typeof ITEM_FAMILIES)[number];
@@ -114,10 +114,10 @@ export function itemFamilyColor(palette: Pick<ThemePalette, 'mode'> & { family?:
  */
 export function itemColorOf(
   palette: Pick<ThemePalette, 'mode'> & { family?: ThemePalette['family'] },
-  color: SwatchId | null | undefined,
+  color: ColorId | null | undefined,
   family: ItemFamily
 ): string {
-  return color ? SWATCHES[color][palette.mode === 'light' ? 'light' : 'dark'].default : itemFamilyColor(palette, family);
+  return color ? swatchFor(color)[palette.mode === 'light' ? 'light' : 'dark'].default : itemFamilyColor(palette, family);
 }
 
 /** The colour of a kind is the colour of its family. */

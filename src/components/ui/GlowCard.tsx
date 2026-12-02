@@ -37,7 +37,7 @@ import { useSwipeAccessibilityProps } from '@/components/ui/swipe-accessibility'
 import { useCardMenu } from '@/components/ui/CardMenu';
 import { useReduceTransparency } from '@/hooks/use-reduce-transparency';
 import { useTheme } from '@/hooks/use-theme';
-import { resolveThemeColors, SWATCHES } from '@/constants/color-themes';
+import { resolveThemeColors, swatchFor } from '@/constants/color-themes';
 import { useAppStore } from '@/store/app-store';
 import { hexToRgba } from '@/utils/color';
 
@@ -157,7 +157,7 @@ function GlowCardInner({
   const accentHex = accentColor
     ? accentColor
     : tone === 'primary' && mainColor !== 'violet'
-      ? isDark ? SWATCHES[mainColor].halo.dark : SWATCHES[mainColor].light.default
+      ? isDark ? swatchFor(mainColor).halo.dark : swatchFor(mainColor).light.default
       : isDark ? Glow[tone] : GlowLight[tone];
   const hasGlow = tone !== 'neutral' || Boolean(accentColor);
   const radius = size === 'hero' ? GlowCardTokens.radiusHero : GlowCardTokens.radiusList;

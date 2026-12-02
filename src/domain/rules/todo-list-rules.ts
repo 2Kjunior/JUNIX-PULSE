@@ -6,7 +6,7 @@
 
 import type { Reminder, ReminderPriority, Task } from '../entities';
 import { ringsAsAlarm } from './notification-level-rules';
-import type { SwatchId } from '../../constants/color-themes';
+import type { ColorId } from '../../constants/color-themes';
 
 export type TodoFilter = 'all' | 'alert' | 'noAlert';
 export const TODO_FILTERS: readonly TodoFilter[] = ['all', 'alert', 'noAlert'];
@@ -37,7 +37,7 @@ export interface TodoEntry {
   estimatedMinutes?: number;
   focusMinutes?: number;
   /** The colour chosen for its card (sheet 043). */
-  color?: SwatchId;
+  color?: ColorId;
 }
 
 export interface TodoSection {

@@ -14,7 +14,7 @@
  * - Les priorités ont des clés UPPERCASE qui correspondent aux enums métier.
  */
 
-import { SWATCHES, type ThemeColors } from './color-themes';
+import { swatchFor, type ThemeColors } from './color-themes';
 import { mixHex, withAlpha } from '@/utils/color';
 
 // ─── Type structurel ─────────────────────────────────────────────────────────
@@ -255,10 +255,10 @@ export const darkPalette: ThemePalette = {
  */
 export function colorize(palette: ThemePalette, colors: ThemeColors): ThemePalette {
   const mode = palette.mode;
-  const main = SWATCHES[colors.primary];
+  const main = swatchFor(colors.primary);
   const primary = main[mode];
-  const todo = SWATCHES[colors.todo][mode];
-  const moment = SWATCHES[colors.moment][mode];
+  const todo = swatchFor(colors.todo)[mode];
+  const moment = swatchFor(colors.moment)[mode];
   const glassPrimary = main.glassPrimary ?? [withAlpha(main.dark.gradient[0], 0.9), withAlpha(main.dark.gradient[1], 0.84)];
   return {
     ...palette,

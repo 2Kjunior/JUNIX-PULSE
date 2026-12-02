@@ -65,7 +65,7 @@ import { SanctumAuthService } from '@/services/sanctum-auth-service';
 import { useDateLocale, useT, type MessageKey } from '@/i18n';
 import { LanguagePicker } from '@/components/settings/LanguagePicker';
 import { ColorThemePicker } from '@/components/settings/ColorThemePicker';
-import type { ColorChoice } from '@/constants/color-themes';
+import { EMPTY_COLOR_LIBRARY, type ColorChoice, type ColorLibrary } from '@/constants/color-themes';
 import { AlertDefaultsSetting } from '@/components/settings/AlertDefaultsSetting';
 import { SoundSetting } from '@/components/settings/SoundSetting';
 import {
@@ -122,7 +122,7 @@ function pageOf(value: unknown): SettingsPage | null {
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { setOnboardingComplete, showSnackbar, themeMode, setThemeMode, setReduceTransparency, setAmbientBackground, setColorChoice, colorChoice } = useAppStore();
+  const { setOnboardingComplete, showSnackbar, themeMode, setThemeMode, setReduceTransparency, setAmbientBackground, setColorChoice, colorChoice, colorLibrary, setColorLibrary } = useAppStore();
   const { palette } = useTheme();
   const t = useT();
   const styles = useThemedStyles(makeSettingsStyles);
@@ -378,6 +378,22 @@ export default function SettingsScreen() {
       setColorChoice(before);
       setSettings(s => (s ? { ...s, colorChoice: before } : s));
       showSnackbar(t('settingsScreen.appearanceFailed'));
+    }
+  };
+
+  // The user's own colours and themes (sheets 051 and 052), and the choice that goes with them
+  const handleColorLibrary = async (library: ColorLibrary, choice?: ColorChoice) => {
+    const before = { library: useAppStore.getState().colorLibrary, choice: useAppStore.getState().colorChoice };
+    setColorLibrary(library);
+    if (choice) setColorChoice(choice);
+    setSettings(s => (s ? { ...s, colorLibrary: library, ...(choice ? { colorChoice: choice } : {}) } : s));
+    try {
+      await SettingsRepository.update({ colorLibrary: library, ...(choice ? { colorChoice: choice } : {}), updatedAt: new Date().toISOString() });
+    } catch {
+      setColorLibrary(before.library);
+      setColorChoice(before.choice);
+      setSettings(s => (s ? { ...s, colorLibrary: before.library, colorChoice: before.choice } : s));
+      showSnackbar(t('settingsScreen.colorsFailed'));
     }
   };
 
@@ -696,7 +712,12 @@ export default function SettingsScreen() {
       </View>
 
       {/* The colour themes and the colours one by one (sheet 042); Neutre takes them too */}
-      <ColorThemePicker choice={settings.colorChoice ?? colorChoice} onChange={handleColorChoice} />
+      <ColorThemePicker
+        choice={settings.colorChoice ?? colorChoice}
+        library={settings.colorLibrary ?? colorLibrary ?? EMPTY_COLOR_LIBRARY}
+        onChange={handleColorChoice}
+        onLibraryChange={handleColorLibrary}
+      />
 
       {/* The ambient background and the glass, with the theme (sheet 041); both are off in Neutre */}
       {settings.appearanceMode !== 'neutral' ? (

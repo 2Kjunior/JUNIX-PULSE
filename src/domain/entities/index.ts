@@ -31,7 +31,7 @@ import type { AlertDefaults } from '../rules/notification-level-rules';
 import type { PlanningPrefs } from '../rules/planning-settings-rules';
 import type { SoundPrefs } from '../rules/sound-rules';
 import type { TagColor } from '../rules/tag-rules';
-import type { ColorChoice, SwatchId } from '../../constants/color-themes';
+import type { ColorChoice, ColorId, ColorLibrary } from '../../constants/color-themes';
 
 export * from '../enums';
 
@@ -64,7 +64,7 @@ export interface Reminder {
   /** Its time to do it (sheet 033): it fills this time in the Planning. Absent is a point. */
   estimatedMinutes?: number;
   /** The colour of its card (sheet 043); absent is the colour of its family. */
-  color?: SwatchId;
+  color?: ColorId;
   recurrenceRuleId?: string;
   notificationId?: string;     // ID fourni par expo-notifications (pour annulation)
   snoozedUntil?: string;       // ISO 8601 si snooze actif
@@ -95,7 +95,7 @@ export interface Task {
   /** The Focus minutes already done for it (sheet 033): "1 h 40 sur 5 h". */
   focusMinutes?: number;
   /** The colour of its card (sheet 043); absent is the colour of its family. */
-  color?: SwatchId;
+  color?: ColorId;
   priority: ReminderPriority;
   goalId?: string;
   personId?: string;
@@ -147,7 +147,7 @@ export interface Event {
   /** How much it matters (sheet 032): it chooses how it rings. Absent is Normale. */
   priority?: ReminderPriority;
   /** The colour of its card (sheet 043); absent is the colour of its family. */
-  color?: SwatchId;
+  color?: ColorId;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;
@@ -338,6 +338,8 @@ export interface Settings {
   ambientBackground?: boolean;
   /** The colour theme, and the colours changed by hand (sheet 042); Junix at first. */
   colorChoice?: ColorChoice;
+  /** The user's own colours and themes (sheets 051 and 052); none at first. */
+  colorLibrary?: ColorLibrary;
   /** The view the Planning opens on, the first day of the week and the step of a move (sheet 028). */
   planningPrefs?: PlanningPrefs;
   /** The sound of each level, and whether moments keep the sound of their tone (sheet 031). */

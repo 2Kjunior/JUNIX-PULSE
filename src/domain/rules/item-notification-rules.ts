@@ -20,7 +20,7 @@ import {
   notificationLevelFor,
   QuietHours,
 } from './notification-level-rules';
-import type { SwatchId } from '../../constants/color-themes';
+import type { ColorId } from '../../constants/color-themes';
 
 export const ITEM_IDENTIFIER_PREFIX = 'item-';
 export const TASK_EVE_HOUR = 18;
@@ -47,7 +47,7 @@ export interface PlannedItemNotification {
   /** Haute: it insists, with a longer vibration (sheet 032). */
   insists?: boolean;
   /** The colour chosen for its card (sheet 043): the notification takes it. */
-  color?: SwatchId;
+  color?: ColorId;
 }
 
 export interface ItemPlanInput {

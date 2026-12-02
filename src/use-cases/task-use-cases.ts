@@ -13,7 +13,7 @@ import { resolveTaskReopenStatus } from '../domain/rules/task-rules';
 import { t } from '../i18n';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { syncItemNotifications } from '../services/item-notification-service';
-import type { SwatchId } from '@/constants/color-themes';
+import type { ColorId } from '@/constants/color-themes';
 
 // ─── Interfaces d'entrée ──────────────────────────────────────────────────────
 
@@ -25,7 +25,7 @@ export interface CreateTaskInput {
   dueDate?: string;            // YYYY-MM-DD, à rendre au plus tard ce jour-là
   estimatedMinutes?: number;   // 15, 30, 60...
   /** The colour of its card (sheet 043); absent is the colour of its family. */
-  color?: SwatchId;
+  color?: ColorId;
   priority?: ReminderPriority;
   goalId?: string;
   personId?: string;
@@ -49,7 +49,7 @@ export interface UpdateTaskInput {
   /** null takes its time off. */
   estimatedMinutes?: number | null;
   /** The colour of its card (sheet 043): null is its family's, undefined keeps it. */
-  color?: SwatchId | null;
+  color?: ColorId | null;
   priority?: ReminderPriority;
   goalId?: string;
   /** null takes the person off the task. */

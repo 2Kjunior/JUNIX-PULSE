@@ -2,22 +2,24 @@
  * CardColorField: the colour of one card (study 001, 16.11; sheet 043), under « Plus d'options ».
  *
  * The first circle is the colour of its family (« À faire » or « Moment », from the theme); then the
- * 8 colours of the themes. The card, the Planning and the notification take the chosen one.
+ * 14 colours of the themes, then the user's own (sheet 051). The card, the Planning and the
+ * notification take the chosen one. A colour removed from « Mes couleurs » stays on its cards.
  */
 
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SWATCH_IDS, SWATCHES, type SwatchId } from '@/constants/color-themes';
+import { colorLabel, swatchFor, SWATCH_IDS, type ColorId } from '@/constants/color-themes';
 import { itemFamilyColor, type ItemFamily } from '@/constants/item-kinds';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { useAppStore } from '@/store/app-store';
 
 interface CardColorFieldProps {
   family: ItemFamily;
   /** null: the colour of the family. */
-  value: SwatchId | null;
-  onChange: (value: SwatchId | null) => void;
+  value: ColorId | null;
+  onChange: (value: ColorId | null) => void;
 }
 
 export function CardColorField({ family, value, onChange }: CardColorFieldProps) {
@@ -25,6 +27,9 @@ export function CardColorField({ family, value, onChange }: CardColorFieldProps)
   const { palette } = useTheme();
   const familyColor = itemFamilyColor(palette, family);
   const ring = palette.onSurface.primary;
+  const mine = useAppStore(state => state.colorLibrary.colors);
+  const ids: ColorId[] = [...SWATCH_IDS, ...mine];
+  if (value && !ids.includes(value)) ids.push(value);
 
   return (
     <View style={styles.root}>
@@ -42,9 +47,9 @@ export function CardColorField({ family, value, onChange }: CardColorFieldProps)
             <Ionicons name={value === null ? 'checkmark' : 'sparkles-outline'} size={16} color={palette.mode === 'light' ? '#FFFFFF' : palette.surface.base} />
           </View>
         </TouchableOpacity>
-        {SWATCH_IDS.map(id => {
+        {ids.map(id => {
           const selected = value === id;
-          const tone = SWATCHES[id][palette.mode];
+          const tone = swatchFor(id)[palette.mode];
           return (
             <TouchableOpacity
               key={id}
@@ -52,7 +57,7 @@ export function CardColorField({ family, value, onChange }: CardColorFieldProps)
               onPress={() => onChange(id)}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              accessibilityLabel={t(SWATCHES[id].labelKey)}
+              accessibilityLabel={colorLabel(id, t)}
               testID={`card-color-${id}`}
             >
               <View style={[styles.circle, { backgroundColor: tone.default }, selected && { borderWidth: 2, borderColor: ring }]}>

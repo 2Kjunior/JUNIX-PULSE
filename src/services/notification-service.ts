@@ -10,7 +10,7 @@
 import type { DailyRecapKind, DailyRecapNotification } from "@/domain/rules/daily-recap-rules";
 import { t } from "@/i18n";
 import { logger } from "@/utils/logger";
-import { resolveThemeColors, SWATCHES, type SwatchId } from "@/constants/color-themes";
+import { resolveThemeColors, swatchFor, type ColorId } from "@/constants/color-themes";
 import { useAppStore } from "@/store/app-store";
 import { expectAppLockReturn } from "@/services/app-lock-service";
 import {
@@ -33,11 +33,11 @@ import {
  * The accent of a notification (its icon and title on Android) in the main colour of the theme
  * (sheet 042). Violet keeps the colour declared in app.json, as before.
  */
-function themeAccent(cardColor?: SwatchId): { color?: string } {
+function themeAccent(cardColor?: ColorId): { color?: string } {
   // The colour chosen for the card wins (sheet 043)
-  if (cardColor) return { color: SWATCHES[cardColor].halo.dark };
+  if (cardColor) return { color: swatchFor(cardColor).halo.dark };
   const main = resolveThemeColors(useAppStore.getState().colorChoice).primary;
-  return main === "violet" ? {} : { color: SWATCHES[main].halo.dark };
+  return main === "violet" ? {} : { color: swatchFor(main).halo.dark };
 }
 
 type NotificationsType = typeof import("expo-notifications");
@@ -85,7 +85,7 @@ const FOCUS_END_IDENTIFIER = "focus-end";
 export interface ScheduleReminderParams {
   id: string; // ID du rappel Junix Pulse
   /** The colour chosen for its card (sheet 043). */
-  color?: SwatchId;
+  color?: ColorId;
   /** Le son des notifications est coupé dans les réglages : canal silencieux. */
   silent?: boolean;
   /** Identifiant de la notification : un rappel récurrent en planifie plusieurs. */
@@ -119,7 +119,7 @@ function phoneData(phone: PhoneSound | undefined): Record<string, string> {
 export interface ScheduleItemParams {
   identifier: string;
   /** The colour chosen for its card (sheet 043). */
-  color?: SwatchId;
+  color?: ColorId;
   itemType: "TASK" | "EVENT";
   itemId: string;
   title: string;

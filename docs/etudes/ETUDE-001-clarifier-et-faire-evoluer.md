@@ -726,3 +726,15 @@ Fiches prévues : 044 (les 5 écrans), 045 (la visite des onglets), 046 (les sec
 Demande : la dictée n'entend pas tout et enlève des mots, alors que Claude et ChatGPT sont très précis. Leur voix part vers de gros modèles sur leurs serveurs ; Junix garde la voix sur le téléphone. Trois voies proposées : 1) mieux régler le moteur du téléphone (gratuit, hors ligne) ; 2) Whisper sur le téléphone (plus précis, mais une bibliothèque et un APK plus gros) ; 3) Whisper sur internet (casse la promesse hors ligne). Choix de l'utilisateur : la voie 1 d'abord (« Oui, fiche 048 »).
 
 **Fiche 048 faite (30 novembre 2026)** : écoute continue (une pause ne coupe plus, fin seule après 6 s de silence), indices donnés au moteur (prénoms des Personnes, puis les mots de Junix), Android 13+. À essayer sur le téléphone ; si ce n'est pas assez, maquette de la voie 2.
+
+**Fiche 048 essayée sur le téléphone (2 décembre 2026)** : « ça écoute mieux, et c'est plus précis ». La voie Whisper n'est pas nécessaire pour l'instant.
+
+### 16.15 Plus de couleurs : décisions du 2 décembre 2026
+
+Demande, avant la traduction du code : un thème qui va avec le rouge ou une de ses nuances, et plus de couleurs dans « Personnaliser », des tons plutôt masculins et plutôt féminins qui vont avec le projet. Fait sans maquette, à la demande de l'utilisateur (« Tu finis, on réalise l'APK pour les tests, puis on commit »).
+
+**Fiche 049 faite (2 décembre 2026)** : 14 couleurs au lieu de 8 (Rubis, Marine, Kaki et Bronze, plus profonds ; Magenta et Lavande, plus doux), 9 thèmes au lieu de 6 (Rubis, Nuit, Orchidée). Le rouge d'« urgent » ne change pas. L'appli ne nomme pas les couleurs « masculines » ou « féminines » : chacun choisit.
+
+**Maquettes 050 à 052 validées (2 décembre 2026)** : l'utilisateur trouvait la page Thème trop chargée et voulait un bouton « + » qui ouvre le reste ; puis ses propres couleurs, « comme dans un code » (#…) avec une image colorée où cliquer, et pareil pour les thèmes. Maquette d'abord, validée (« Oui, on valide »).
+
+**Fiches 050 à 052 faites (2 décembre 2026)**, en une fiche commune : la page montre 3 thèmes, « +6 » et « Personnaliser les couleurs », le reste dans une fenêtre du bas ; « Mes couleurs » (16 au plus) avec code, carré, barre et aperçu clair / sombre ; « Mes thèmes » (12 au plus). Junix ne refuse aucune couleur : il la fonce ou l'éclaircit juste assez pour 4,5:1. Changement par rapport à la maquette : une couleur retirée de la liste **reste sur ses cartes** (la maquette disait qu'elle reprendrait la couleur de sa famille). Migration 46 additive (`settings.color_library`). À essayer sur le téléphone, puis commit des fiches 049 à 052 avec l'accord de l'utilisateur.

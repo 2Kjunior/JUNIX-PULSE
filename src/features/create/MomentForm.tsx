@@ -36,7 +36,7 @@ import {
   type MoreFieldId,
 } from '@/constants/item-forms';
 import { itemColorOf } from '@/constants/item-kinds';
-import type { SwatchId } from '@/constants/color-themes';
+import type { ColorId } from '@/constants/color-themes';
 import { CardColorField } from '@/components/create/form/CardColorField';
 import { MOMENT_KIND_LOOKS } from '@/constants/moment-kinds';
 import { Spacing } from '@/constants/theme';
@@ -78,7 +78,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
   const formStyles = useThemedStyles(makeFormStyles);
   const { showSnackbar, userTimezone } = useAppStore();
   // The colour of the card (sheet 043): the form takes it too, as a preview
-  const [color, setColor] = useState<SwatchId | null>(null);
+  const [color, setColor] = useState<ColorId | null>(null);
   const accent = itemColorOf(palette, color, 'moment');
 
   const [title, setTitle] = useState('');

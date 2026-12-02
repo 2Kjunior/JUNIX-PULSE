@@ -42,7 +42,7 @@ import {
   type MoreFieldId,
 } from '@/constants/item-forms';
 import { itemColorOf } from '@/constants/item-kinds';
-import type { SwatchId } from '@/constants/color-themes';
+import type { ColorId } from '@/constants/color-themes';
 import { CardColorField } from '@/components/create/form/CardColorField';
 import { Radius, Spacing } from '@/constants/theme';
 import type { Person, Reminder, ReminderPriority, TaskStatus } from '@/domain/entities';
@@ -106,7 +106,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
   const formStyles = useThemedStyles(makeFormStyles);
   const { showSnackbar } = useAppStore();
   // The colour of the card (sheet 043): the form takes it too, as a preview
-  const [color, setColor] = useState<SwatchId | null>(null);
+  const [color, setColor] = useState<ColorId | null>(null);
   const accent = itemColorOf(palette, color, 'todo');
 
   const today = format(new Date(), 'yyyy-MM-dd');

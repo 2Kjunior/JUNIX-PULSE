@@ -11,7 +11,7 @@ import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { syncItemNotifications } from '../services/item-notification-service';
 import { meetingWindow } from '../domain/rules/person-link-rules';
 import { recordLinkedInteraction } from './person-use-cases';
-import type { SwatchId } from '@/constants/color-themes';
+import type { ColorId } from '@/constants/color-themes';
 
 export interface CreateEventInput {
   title: string;
@@ -29,7 +29,7 @@ export interface CreateEventInput {
   /** It chooses how it rings (sheet 032). */
   priority?: ReminderPriority;
   /** The colour of its card (sheet 043); absent is the colour of its family. */
-  color?: SwatchId;
+  color?: ColorId;
   personIds?: string[];
   /** Its coloured tags. */
   tagIds?: string[];
@@ -50,7 +50,7 @@ export interface UpdateEventInput {
   /** It chooses how it rings (sheet 032). */
   priority?: ReminderPriority;
   /** The colour of its card (sheet 043): null is its family's, undefined keeps it. */
-  color?: SwatchId | null;
+  color?: ColorId | null;
   personIds?: string[];
   /** Its coloured tags: replaces the ones it had. */
   tagIds?: string[];

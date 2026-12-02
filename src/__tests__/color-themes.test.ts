@@ -104,3 +104,27 @@ describe('the colour themes (sheet 042)', () => {
     expect(parseColorChoice(null)).toEqual(DEFAULT_COLOR_CHOICE);
   });
 });
+
+describe('more colours and themes (sheet 049)', () => {
+  it('offers 14 colours and 9 themes, among them Rubis, Nuit and Orchidée', () => {
+    expect(SWATCH_IDS).toHaveLength(14);
+    expect(COLOR_THEME_IDS).toHaveLength(9);
+    expect(resolveThemeColors({ theme: 'ruby' })).toEqual({ primary: 'ruby', todo: 'navy', moment: 'amber' });
+    expect(resolveThemeColors({ theme: 'night' }).primary).toBe('navy');
+    expect(resolveThemeColors({ theme: 'orchid' }).primary).toBe('magenta');
+    expect(parseColorChoice('{"theme":"ruby","todo":"lavender"}')).toEqual({ theme: 'ruby', todo: 'lavender' });
+  });
+
+  it('keeps the ruby apart from the urgent red, which stays the same in the Rubis theme', () => {
+    expect(SWATCHES.ruby.light.default).not.toBe(lightPalette.error.default);
+    const ruby = colorize(lightPalette, resolveThemeColors({ theme: 'ruby' }));
+    expect(ruby.primary.default).toBe(SWATCHES.ruby.light.default);
+    expect(ruby.error).toEqual(lightPalette.error);
+    expect(ruby.priority).toEqual(lightPalette.priority);
+  });
+
+  it('gives every colour its own tone', () => {
+    const tones = SWATCH_IDS.map(id => SWATCHES[id].light.default);
+    expect(new Set(tones).size).toBe(SWATCH_IDS.length);
+  });
+});
