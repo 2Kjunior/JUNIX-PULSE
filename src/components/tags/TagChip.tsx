@@ -5,9 +5,9 @@
 
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
-import { tagColorValue } from '@/constants/tag-colors';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { valeurCouleurEtiquette } from '@/constants/couleurs-etiquettes';
 import type { Tag } from '@/domain/entities';
 import { cardTags } from '@/domain/rules/tag-rules';
 import { useTheme } from '@/hooks/use-theme';
@@ -18,7 +18,7 @@ export function TagDot({ color, size = 8 }: { color: Tag['color']; size?: number
   const { palette } = useTheme();
   return (
     <View
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: tagColorValue(palette, color) }}
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: valeurCouleurEtiquette(palette, color) }}
       importantForAccessibility="no"
     />
   );
@@ -58,23 +58,23 @@ export function TagSummary({ tags }: { tags: readonly Tag[] }) {
   );
 }
 
-const makeTagChipStyles = (theme: ThemePalette) =>
+const makeTagChipStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     pill: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 5,
       maxWidth: 160,
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 3,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     text: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
       flexShrink: 1,
     },
     summary: {
@@ -83,7 +83,7 @@ const makeTagChipStyles = (theme: ThemePalette) =>
       gap: 4,
     },
     more: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
     },
   });

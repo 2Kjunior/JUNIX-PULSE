@@ -7,8 +7,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -28,7 +28,7 @@ export function ErrorScreen({ title, body, detail, onRetry }: ErrorScreenProps) 
   return (
     <View style={styles.container} accessibilityRole="alert">
       <View style={styles.iconCircle}>
-        <Ionicons name="alert-circle-outline" size={40} color={palette.error.default} />
+        <Ionicons name="alert-circle-outline" size={40} color={palette.erreur.defaut} />
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.body}>{body}</Text>
@@ -38,39 +38,39 @@ export function ErrorScreen({ title, body, detail, onRetry }: ErrorScreenProps) 
   );
 }
 
-const makeErrorScreenStyles = (theme: ThemePalette) =>
+const makeErrorScreenStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      padding: Spacing.xl,
-      gap: Spacing.md,
+      padding: Espacement.xl,
+      gap: Espacement.md,
       backgroundColor: theme.surface.base,
     },
     iconCircle: {
       width: 72,
       height: 72,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.glass.control.backgroundColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     title: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       textAlign: 'center',
     },
     body: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
     },
     detail: {
-      ...Typography.bodySmall,
-      color: theme.error.default,
+      ...Typographie.corpsPetit,
+      color: theme.erreur.defaut,
       textAlign: 'center',
     },
   });

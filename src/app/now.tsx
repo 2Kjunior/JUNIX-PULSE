@@ -13,8 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorState, LoadingState } from '@/components/feedback/States';
 import { DeadlineBadge } from '@/components/tasks/DeadlineBadge';
 import { GlowCard } from '@/components/ui/GlowCard';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { PulseMascot } from '@/features/mascot/PulseMascot';
 import { useNowActions, useNowSubtitle } from '@/features/now/use-now-actions';
 import { useTheme } from '@/hooks/use-theme';
@@ -70,7 +70,7 @@ export default function NowScreen() {
   const late = current?.kind === 'reminder' && current.overdue;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + Spacing.md, paddingBottom: insets.bottom + Spacing.lg }]}>
+    <View style={[styles.container, { paddingTop: insets.top + Espacement.md, paddingBottom: insets.bottom + Espacement.lg }]}>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.closeBtn}
@@ -79,7 +79,7 @@ export default function NowScreen() {
           accessibilityLabel={t('common.close')}
           testID="now-close"
         >
-          <Ionicons name="close" size={24} color={palette.onSurface.primary} />
+          <Ionicons name="close" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} accessibilityRole="header">
           {t('now.title')}
@@ -105,9 +105,9 @@ export default function NowScreen() {
                   <Ionicons
                     name={current.kind === 'reminder' ? 'notifications-outline' : 'checkbox-outline'}
                     size={16}
-                    color={late ? palette.priority.HIGH : palette.primary.default}
+                    color={late ? palette.priorite.HIGH : palette.principal.defaut}
                   />
-                  <Text style={[styles.kind, late && { color: palette.priority.HIGH }]}>{subtitleOf(current)}</Text>
+                  <Text style={[styles.kind, late && { color: palette.priorite.HIGH }]}>{subtitleOf(current)}</Text>
                 </View>
                 <Text style={styles.title} accessibilityRole="header">
                   {current.title}
@@ -123,7 +123,7 @@ export default function NowScreen() {
                   accessibilityRole="link"
                 >
                   <Text style={styles.openText}>{t('common.edit')}</Text>
-                  <Ionicons name="chevron-forward" size={14} color={palette.primary.default} />
+                  <Ionicons name="chevron-forward" size={14} color={palette.principal.defaut} />
                 </TouchableOpacity>
               </View>
             </GlowCard>
@@ -137,8 +137,8 @@ export default function NowScreen() {
               accessibilityLabel={`${t('now.done')} : ${current.title}`}
               testID="now-full-done"
             >
-              <Ionicons name="checkmark" size={22} color={palette.success.default} />
-              <Text style={[styles.bigText, { color: palette.success.default }]}>{t('now.done')}</Text>
+              <Ionicons name="checkmark" size={22} color={palette.succes.defaut} />
+              <Text style={[styles.bigText, { color: palette.succes.defaut }]}>{t('now.done')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.bigBtn}
@@ -147,7 +147,7 @@ export default function NowScreen() {
               accessibilityLabel={t(current.kind === 'reminder' ? 'now.laterReminderA11y' : 'now.laterTaskA11y')}
               testID="now-full-later"
             >
-              <Ionicons name="time-outline" size={22} color={palette.onSurface.primary} />
+              <Ionicons name="time-outline" size={22} color={palette.texte.principal} />
               <Text style={styles.bigText}>{t('now.later')}</Text>
             </TouchableOpacity>
             {queue.length > 1 && (
@@ -159,7 +159,7 @@ export default function NowScreen() {
                 testID="now-skip"
               >
                 <Text style={styles.secondaryText}>{t('now.skip')}</Text>
-                <Ionicons name="play-skip-forward-outline" size={16} color={palette.onSurface.variant} />
+                <Ionicons name="play-skip-forward-outline" size={16} color={palette.texte.variante} />
               </TouchableOpacity>
             )}
           </View>
@@ -169,17 +169,17 @@ export default function NowScreen() {
   );
 }
 
-const makeNowStyles = (theme: ThemePalette) =>
+const makeNowStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: theme.surface.base,
-      paddingHorizontal: Spacing.lg,
+      paddingHorizontal: Espacement.lg,
     },
     header: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     closeBtn: {
       width: 44,
@@ -187,18 +187,18 @@ const makeNowStyles = (theme: ThemePalette) =>
       borderRadius: 22,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.glass.control.backgroundColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
     },
     headerTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
       flex: 1,
       textAlign: 'center',
     },
     position: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
       minWidth: 44,
       textAlign: 'right',
     },
@@ -207,21 +207,21 @@ const makeNowStyles = (theme: ThemePalette) =>
       justifyContent: 'center',
     },
     cardInner: {
-      gap: Spacing.md,
-      paddingVertical: Spacing.lg,
+      gap: Espacement.md,
+      paddingVertical: Espacement.lg,
     },
     kindRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     kind: {
-      ...Typography.labelLarge,
-      color: theme.primary.default,
+      ...Typographie.etiquetteGrande,
+      color: theme.principal.defaut,
     },
     title: {
-      ...Typography.displayMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.affichageMoyen,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     openLink: {
@@ -232,65 +232,65 @@ const makeNowStyles = (theme: ThemePalette) =>
       minHeight: 44,
     },
     openText: {
-      ...Typography.labelLarge,
-      color: theme.primary.default,
+      ...Typographie.etiquetteGrande,
+      color: theme.principal.defaut,
     },
     actions: {
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     bigBtn: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
       minHeight: 56,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     doneBtn: {
-      backgroundColor: hexVersRgba(theme.success.default, theme.mode === 'light' ? 0.12 : 0.16),
-      borderColor: hexVersRgba(theme.success.default, 0.45),
+      backgroundColor: hexVersRgba(theme.succes.defaut, theme.mode === 'light' ? 0.12 : 0.16),
+      borderColor: hexVersRgba(theme.succes.defaut, 0.45),
     },
     bigText: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     skipBtn: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       minHeight: 44,
     },
     secondaryBtn: {
       minHeight: 44,
-      paddingHorizontal: Spacing.lg,
+      paddingHorizontal: Espacement.lg,
       justifyContent: 'center',
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
     },
     secondaryText: {
-      ...Typography.labelLarge,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteGrande,
+      color: theme.texte.variante,
     },
     empty: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     emptyTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
       textAlign: 'center',
     },
     emptyBody: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
       maxWidth: 300,
     },

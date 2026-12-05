@@ -17,7 +17,7 @@ export function VividGlassFill() {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <LinearGradient
-        colors={(reduceTransparency ? palette.gradient.primary : palette.gradient.glassPrimary) as unknown as readonly [string, string, ...string[]]}
+        colors={(reduceTransparency ? palette.degrade.principal : palette.degrade.verrePrincipal) as unknown as readonly [string, string, ...string[]]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}

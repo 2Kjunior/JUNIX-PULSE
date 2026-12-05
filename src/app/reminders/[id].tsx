@@ -29,7 +29,7 @@ import {
   SnoozeInput,
 } from '@/use-cases/reminder-use-cases';
 import { Reminder, ReminderChecklistItem, Person, type Tag } from '@/domain/entities';
-import { KINDS_WITH_SUBTASKS } from '@/constants/item-kinds';
+import { SORTES_AVEC_SOUS_TACHES } from '@/constants/familles';
 import { ShareItemCard } from '@/features/share/ShareItemCard';
 import { TagChip } from '@/components/tags/TagChip';
 import { TagRepository } from '@/repositories/tag-repository';
@@ -37,7 +37,7 @@ import { tagsOf } from '@/domain/rules/tag-rules';
 import { useEtatAppli } from '@/store/etat-appli';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
-import { ThemePalette } from '@/constants/palettes';
+import { PaletteTheme } from '@/constants/palettes';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { ReminderBottomBar } from '@/components/reminders/ReminderBottomBar';
 import { GlowCard } from '@/components/ui/GlowCard';
@@ -56,15 +56,15 @@ const PRIORITY_LABELS: Record<string, MessageKey> = {
 };
 
 const getActionConfig = (
-  theme: ThemePalette,
+  theme: PaletteTheme,
   t: TFunction
 ): Record<string, { label: string; icon: keyof typeof Ionicons.glyphMap; color: string }> => ({
-  CALL: { label: t('people.call'), icon: 'call-outline', color: theme.primary.default },
-  MESSAGE: { label: t('reminders.action.MESSAGE'), icon: 'chatbubble-outline', color: theme.tertiary.default },
+  CALL: { label: t('people.call'), icon: 'call-outline', color: theme.principal.defaut },
+  MESSAGE: { label: t('reminders.action.MESSAGE'), icon: 'chatbubble-outline', color: theme.tertiaire.defaut },
   EMAIL: { label: t('reminders.action.EMAIL'), icon: 'mail-outline', color: theme.mode === 'light' ? '#0284C7' : '#38BDF8' },
   MEET: { label: t('reminders.action.MEET'), icon: 'people-outline', color: theme.mode === 'light' ? '#D97706' : '#F59E0B' },
-  TASK: { label: t('remDetail.actionTask'), icon: 'checkmark-outline', color: theme.success.default },
-  NONE: { label: '', icon: 'remove-outline', color: theme.onSurface.variant },
+  TASK: { label: t('remDetail.actionTask'), icon: 'checkmark-outline', color: theme.succes.defaut },
+  NONE: { label: '', icon: 'remove-outline', color: theme.texte.variante },
 });
 
 export default function ReminderDetailScreen() {
@@ -196,7 +196,7 @@ export default function ReminderDetailScreen() {
 
   const scheduledDate = new Date(reminder.scheduledAt);
   const dateStr = format(scheduledDate, t('remNew.dateLabel'), { locale: dateLocale });
-  const priorityColor = theme.priority[reminder.priority as keyof typeof theme.priority] ?? theme.priority.NORMAL;
+  const priorityColor = theme.priorite[reminder.priority as keyof typeof theme.priorite] ?? theme.priorite.NORMAL;
   const actionConfigs = getActionConfig(theme, t);
   const actionInfo = reminder.actionType ? actionConfigs[reminder.actionType] : null;
 
@@ -209,7 +209,7 @@ export default function ReminderDetailScreen() {
           style={styles.navBtn}
           accessibilityLabel={t('common.back')}
         >
-          <Ionicons name="chevron-back" size={22} color={theme.onSurface.primary} />
+          <Ionicons name="chevron-back" size={22} color={theme.texte.principal} />
         </TouchableOpacity>
 
         <Text style={styles.navTitle}>{t('remDetail.title')}</Text>
@@ -243,7 +243,7 @@ export default function ReminderDetailScreen() {
             {/* Badge récurrence */}
             {reminder.recurrenceRuleId && (
               <View style={styles.metaPill}>
-                <Ionicons name="repeat-outline" size={13} color={theme.tertiary.default} />
+                <Ionicons name="repeat-outline" size={13} color={theme.tertiaire.defaut} />
                 <Text style={styles.metaPillText}>{t('remDetail.recurring')}</Text>
               </View>
             )}
@@ -254,13 +254,13 @@ export default function ReminderDetailScreen() {
 
           {/* Date et heure */}
           <View style={styles.timeRow}>
-            <Ionicons name="time-outline" size={16} color={theme.primary.default} />
+            <Ionicons name="time-outline" size={16} color={theme.principal.defaut} />
             <Text style={styles.timeText}>{dateStr}</Text>
           </View>
           {/* Rappel à confirmer : visible, pour savoir qu'il sonnera de nouveau */}
           {reminder.requiresConfirmation && (
             <View style={styles.timeRow}>
-              <Ionicons name="repeat-outline" size={16} color={theme.primary.default} />
+              <Ionicons name="repeat-outline" size={16} color={theme.principal.defaut} />
               <Text style={styles.timeText}>{t('confirmReminder.badge')}</Text>
             </View>
           )}
@@ -333,7 +333,7 @@ export default function ReminderDetailScreen() {
                       <PersonAvatar name={item.displayName} size={36} />
                       <Text style={styles.actionCardLabel}>{item.displayName}</Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color={theme.onSurface.disabled} />
+                    <Ionicons name="chevron-forward" size={16} color={theme.texte.desactive} />
                   </TouchableOpacity>
                 ))}
               </View>
@@ -346,7 +346,7 @@ export default function ReminderDetailScreen() {
           <GlowCard tone="neutral">
           <View style={styles.notesCardInner}>
             <View style={styles.notesHeader}>
-              <Ionicons name="document-text-outline" size={16} color={theme.onSurface.variant} />
+              <Ionicons name="document-text-outline" size={16} color={theme.texte.variante} />
               <Text style={styles.sectionTitle}>{t('remDetail.notes')}</Text>
             </View>
             <Text style={styles.notesText}>{reminder.notes}</Text>
@@ -355,11 +355,11 @@ export default function ReminderDetailScreen() {
         ) : null}
 
         {/* ─── Checklist / Sous-éléments ──────────────────────────────────────── */}
-        {KINDS_WITH_SUBTASKS.includes('reminder') && checklist.length > 0 && (
+        {SORTES_AVEC_SOUS_TACHES.includes('reminder') && checklist.length > 0 && (
           <GlowCard tone="neutral">
           <View style={styles.checklistCardInner}>
             <View style={styles.notesHeader}>
-              <Ionicons name="checkbox-outline" size={16} color={theme.onSurface.variant} />
+              <Ionicons name="checkbox-outline" size={16} color={theme.texte.variante} />
               <Text style={styles.sectionTitle}>{t('remDetail.checklist')}</Text>
             </View>
             {checklist.map(item => (
@@ -372,7 +372,7 @@ export default function ReminderDetailScreen() {
                 <Ionicons
                   name={item.isCompleted ? 'checkmark-circle' : 'ellipse-outline'}
                   size={20}
-                  color={item.isCompleted ? theme.success.default : theme.onSurface.disabled}
+                  color={item.isCompleted ? theme.succes.defaut : theme.texte.desactive}
                 />
                 <Text
                   style={[

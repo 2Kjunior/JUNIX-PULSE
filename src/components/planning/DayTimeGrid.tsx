@@ -14,9 +14,9 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import { GlowCard } from '@/components/ui/GlowCard';
-import { planningLook, taskAccent, eventAccent } from '@/constants/planning-look';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Spacing, TAB_BAR_TOTAL_HEIGHT, Typography } from '@/constants/theme';
+import { allurePlanning, accentTache, accentMoment } from '@/constants/allure-planning';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
 import type { Event, Reminder, Task } from '@/domain/entities';
 import type { DeviceEvent } from '@/domain/rules/device-calendar-rules';
 import {
@@ -35,7 +35,7 @@ import { ringsAsAlarm } from '@/domain/rules/notification-level-rules';
 
 import { DraggableBlock } from './DraggableBlock';
 import { PlanningCard } from './PlanningCard';
-import { itemColorOf } from '@/constants/item-kinds';
+import { couleurCarte } from '@/constants/familles';
 
 const HOURS_WIDTH = 52;
 /** Under this width a card shows its badge as an icon and its time under the title. */
@@ -138,12 +138,12 @@ export const DayTimeGrid = memo(function DayTimeGrid({
   const now = new Date();
   const nowTop = isToday(date) ? ((minutesOfDay(now) - first * 60) / 60) * DAY_HOUR_HEIGHT : null;
   const quarter = (DAY_HOUR_HEIGHT * step) / 60;
-  const taskColor = taskAccent(theme);
+  const taskColor = accentTache(theme);
 
   return (
     <ScrollView
       scrollEnabled={!lifted}
-      contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_TOTAL_HEIGHT + 110 }]}
+      contentContainerStyle={[styles.content, { paddingBottom: HAUTEUR_BARRE_ONGLETS + 110 }]}
       showsVerticalScrollIndicator={false}
     >
       {/* The summary and the legend, as on the earlier Day view */}
@@ -158,11 +158,11 @@ export const DayTimeGrid = memo(function DayTimeGrid({
         </View>
         <View style={styles.legendRow}>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: eventAccent(theme) }]} />
+            <View style={[styles.legendDot, { backgroundColor: accentMoment(theme) }]} />
             <Text style={styles.legendText}>{t('search.type.event')}</Text>
           </View>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: theme.primary.default }]} />
+            <View style={[styles.legendDot, { backgroundColor: theme.principal.defaut }]} />
             <Text style={styles.legendText}>{t('search.type.reminder')}</Text>
           </View>
           <View style={styles.legendItem}>
@@ -186,17 +186,17 @@ export const DayTimeGrid = memo(function DayTimeGrid({
                 index={index}
                 tone="success"
                 intensity="soft"
-                accentColor={task.color ? itemColorOf(theme, task.color, 'todo') : undefined}
+                accentColor={task.color ? couleurCarte(theme, task.color, 'todo') : undefined}
                 style={styles.taskMiniCard}
                 contentStyle={styles.taskMiniInner}
                 onPress={() => onOpenTask(task)}
                 accessibilityLabel={t('timetable.taskA11y', { title: task.title, done: task.status === 'COMPLETED' ? t('timetable.doneSuffix') : '' })}
               >
                 <View style={styles.taskMiniContent}>
-                  <Ionicons name={task.status === 'COMPLETED' ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={task.color ? itemColorOf(theme, task.color, 'todo') : taskColor} />
+                  <Ionicons name={task.status === 'COMPLETED' ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={task.color ? couleurCarte(theme, task.color, 'todo') : taskColor} />
                   <Text style={styles.taskMiniTitle} numberOfLines={1}>{task.title}</Text>
                   {task.estimatedMinutes ? (
-                    <Text style={[styles.taskMiniDuration, { color: task.color ? itemColorOf(theme, task.color, 'todo') : taskColor }]}>{task.estimatedMinutes}m</Text>
+                    <Text style={[styles.taskMiniDuration, { color: task.color ? couleurCarte(theme, task.color, 'todo') : taskColor }]}>{task.estimatedMinutes}m</Text>
                   ) : null}
                 </View>
               </GlowCard>
@@ -211,7 +211,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
                 accessibilityLabel={device.title}
               >
                 <View style={styles.taskMiniContent}>
-                  <Ionicons name="phone-portrait-outline" size={16} color={theme.success.default} />
+                  <Ionicons name="phone-portrait-outline" size={16} color={theme.succes.defaut} />
                   <Text style={styles.taskMiniTitle} numberOfLines={1}>{device.title}</Text>
                 </View>
               </GlowCard>
@@ -248,7 +248,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
               accessibilityLabel={t('timetable.freeA11y', { hour })}
             >
               <Text style={styles.freeSlotText} numberOfLines={1}>{t('timetable.free')}</Text>
-              <Ionicons name="add" size={14} color={theme.primary.default} />
+              <Ionicons name="add" size={14} color={theme.principal.defaut} />
             </TouchableOpacity>
           ))}
 
@@ -259,10 +259,10 @@ export const DayTimeGrid = memo(function DayTimeGrid({
               const columnWidth = (width - 2) / box.columns;
               const look =
                 card.kind === 'event'
-                  ? planningLook(theme, 'event', { momentKind: card.event.momentKind })
+                  ? allurePlanning(theme, 'event', { sorteMoment: card.event.momentKind })
                   : card.kind === 'reminder'
-                    ? planningLook(theme, 'reminder', { priority: card.reminder.priority })
-                    : planningLook(theme, 'device');
+                    ? allurePlanning(theme, 'reminder', { priorite: card.reminder.priority })
+                    : allurePlanning(theme, 'device');
               const title = card.kind === 'event' ? card.event.title : card.kind === 'reminder' ? card.reminder.title : card.device.title;
               const time =
                 card.kind === 'event'
@@ -332,50 +332,50 @@ export const DayTimeGrid = memo(function DayTimeGrid({
   );
 });
 
-function makeDayGridStyles(theme: ThemePalette) {
+function makeDayGridStyles(theme: PaletteTheme) {
   const isLight = theme.mode === 'light';
   return StyleSheet.create({
-    content: { paddingHorizontal: Spacing.md, paddingTop: Spacing.xs },
+    content: { paddingHorizontal: Espacement.md, paddingTop: Espacement.xs },
     summaryBar: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       flexWrap: 'wrap',
-      gap: Spacing.xs,
-      backgroundColor: isLight ? theme.surface.container : 'rgba(26, 30, 46, 0.85)',
-      borderRadius: Radius.lg,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm + 2,
+      gap: Espacement.xs,
+      backgroundColor: isLight ? theme.surface.conteneur : 'rgba(26, 30, 46, 0.85)',
+      borderRadius: Rayon.lg,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.sm + 2,
       borderWidth: 1,
-      borderColor: isLight ? theme.outline.variant : 'rgba(208, 188, 255, 0.16)',
-      marginBottom: Spacing.md,
+      borderColor: isLight ? theme.contour.variante : 'rgba(208, 188, 255, 0.16)',
+      marginBottom: Espacement.md,
     },
     summaryInfo: { gap: 2 },
-    summaryTitle: { ...Typography.titleMedium, color: theme.onSurface.primary, fontWeight: '700' },
-    summarySub: { ...Typography.labelSmall, color: theme.onSurface.variant, fontSize: 10 },
-    legendRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+    summaryTitle: { ...Typographie.titreMoyen, color: theme.texte.principal, fontWeight: '700' },
+    summarySub: { ...Typographie.etiquettePetite, color: theme.texte.variante, fontSize: 10 },
+    legendRow: { flexDirection: 'row', alignItems: 'center', gap: Espacement.sm },
     legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     legendDot: { width: 6, height: 6, borderRadius: 3 },
-    legendText: { ...Typography.labelSmall, color: theme.onSurface.variant, fontSize: 10 },
-    tasksSection: { marginBottom: Spacing.md, gap: Spacing.xs },
+    legendText: { ...Typographie.etiquettePetite, color: theme.texte.variante, fontSize: 10 },
+    tasksSection: { marginBottom: Espacement.md, gap: Espacement.xs },
     tasksHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
-    tasksTitle: { ...Typography.labelMedium, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
-    tasksRow: { paddingVertical: 4, gap: Spacing.sm },
+    tasksTitle: { ...Typographie.etiquetteMoyenne, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
+    tasksRow: { paddingVertical: 4, gap: Espacement.sm },
     taskMiniCard: { minWidth: 140, maxWidth: 220 },
-    taskMiniInner: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
+    taskMiniInner: { paddingHorizontal: Espacement.md, paddingVertical: Espacement.sm },
     taskMiniContent: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    taskMiniTitle: { ...Typography.bodySmall, color: theme.onSurface.primary, fontWeight: '600', flexShrink: 1 },
-    taskMiniDuration: { ...Typography.labelSmall, fontSize: 10, fontWeight: '600' },
+    taskMiniTitle: { ...Typographie.corpsPetit, color: theme.texte.principal, fontWeight: '600', flexShrink: 1 },
+    taskMiniDuration: { ...Typographie.etiquettePetite, fontSize: 10, fontWeight: '600' },
     grid: { flexDirection: 'row' },
-    hourText: { ...Typography.labelMedium, color: theme.onSurface.variant, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: -2 },
-    hourTextCurrent: { color: theme.primary.default, fontWeight: '800' },
+    hourText: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: -2 },
+    hourTextCurrent: { color: theme.principal.defaut, fontWeight: '800' },
     area: { flex: 1, position: 'relative' },
     hourLine: {
       position: 'absolute',
       left: 0,
       right: 0,
       height: 1,
-      backgroundColor: isLight ? theme.outline.variant : 'rgba(255, 255, 255, 0.08)',
+      backgroundColor: isLight ? theme.contour.variante : 'rgba(255, 255, 255, 0.08)',
     },
     freeSlot: {
       position: 'absolute',
@@ -385,29 +385,29 @@ function makeDayGridStyles(theme: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.sm,
-      borderRadius: Radius.md,
+      paddingHorizontal: Espacement.sm,
+      borderRadius: Rayon.md,
       borderWidth: 1,
       borderStyle: 'dashed',
-      borderColor: isLight ? theme.outline.variant : 'rgba(255, 255, 255, 0.08)',
-      backgroundColor: isLight ? theme.surface.high : 'rgba(255, 255, 255, 0.015)',
+      borderColor: isLight ? theme.contour.variante : 'rgba(255, 255, 255, 0.08)',
+      backgroundColor: isLight ? theme.surface.haut : 'rgba(255, 255, 255, 0.015)',
     },
-    freeSlotText: { ...Typography.labelSmall, color: theme.onSurface.disabled, fontSize: 11, flexShrink: 1 },
+    freeSlotText: { ...Typographie.etiquettePetite, color: theme.texte.desactive, fontSize: 11, flexShrink: 1 },
     cardBox: { position: 'absolute' },
     nowLineContainer: { position: 'absolute', left: 0, right: 0, zIndex: 60, flexDirection: 'row', alignItems: 'center' },
     nowBadge: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      backgroundColor: theme.primary.default,
-      borderRadius: Radius.full,
+      backgroundColor: theme.principal.defaut,
+      borderRadius: Rayon.plein,
       paddingHorizontal: 6,
       paddingVertical: 2,
       marginRight: 4,
     },
     nowPulseDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: '#FFFFFF' },
-    nowBadgeText: { ...Typography.labelSmall, color: '#FFFFFF', fontWeight: '800', fontSize: 9 },
-    nowLine: { flex: 1, height: 2, backgroundColor: theme.primary.default },
-    hint: { ...Typography.labelSmall, color: theme.onSurface.variant, textAlign: 'center', marginTop: Spacing.md },
+    nowBadgeText: { ...Typographie.etiquettePetite, color: '#FFFFFF', fontWeight: '800', fontSize: 9 },
+    nowLine: { flex: 1, height: 2, backgroundColor: theme.principal.defaut },
+    hint: { ...Typographie.etiquettePetite, color: theme.texte.variante, textAlign: 'center', marginTop: Espacement.md },
   });
 }

@@ -18,7 +18,7 @@ import { isAppLockDelay } from '../domain/rules/app-lock-rules';
 import { alertDefaultsOf, alertDefaultsText } from '../domain/rules/notification-level-rules';
 import { planningPrefsOf, planningPrefsText } from '../domain/rules/planning-settings-rules';
 import { soundPrefsOf, soundPrefsText } from '../domain/rules/sound-rules';
-import { parseColorChoice, parseColorLibrary } from '../constants/color-themes';
+import { lireChoixCouleurs, lireBibliotheque } from '../constants/themes-couleurs';
 
 const VALID_APPEARANCE_MODES: ReadonlySet<AppearanceMode> = new Set(['system', 'light', 'dark', 'neutral']);
 const VALID_MASCOT_PRESENCE: ReadonlySet<string> = new Set<MascotPresence>(['full', 'discreet', 'off']);
@@ -61,9 +61,9 @@ function rowToSettings(row: Record<string, unknown>): Settings {
     // On unless switched off (sheet 041): empty for the settings made before
     ambientBackground: (row.ambient_background as number | null | undefined) !== 0,
     // Junix unless chosen (sheet 042): empty for the settings made before
-    colorChoice: parseColorChoice(row.color_theme as string | null | undefined),
+    colorChoice: lireChoixCouleurs(row.color_theme as string | null | undefined),
     // None unless made (sheets 051 and 052): empty for the settings made before
-    colorLibrary: parseColorLibrary(row.color_library as string | null | undefined),
+    colorLibrary: lireBibliotheque(row.color_library as string | null | undefined),
     appearanceDark: row.appearance_dark !== undefined ? (row.appearance_dark as number) === 1 : true,
     mascotPresence: validOr(row.mascot_presence, VALID_MASCOT_PRESENCE, DEFAULT_MASCOT_SETTINGS.presence),
     mascotAddress: validOr(row.mascot_address, VALID_MASCOT_ADDRESS, DEFAULT_MASCOT_SETTINGS.address),

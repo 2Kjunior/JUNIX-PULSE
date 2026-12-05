@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
 
-import { Radius } from '@/constants/theme';
+import { Rayon } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 
@@ -35,15 +35,15 @@ export function HeaderIconButton({
       style={{
         width: 44,
         height: 44,
-        borderRadius: Radius.full,
+        borderRadius: Rayon.plein,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: palette.glass.control.backgroundColor,
+        backgroundColor: palette.verre.controle.backgroundColor,
         borderWidth: 1,
-        borderColor: palette.glass.control.borderColor,
+        borderColor: palette.verre.controle.borderColor,
       }}
     >
-      <Ionicons name={icon} size={20} color={color ?? palette.onSurface.variant} />
+      <Ionicons name={icon} size={20} color={color ?? palette.texte.variante} />
     </TouchableOpacity>
   );
 }

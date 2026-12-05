@@ -15,9 +15,9 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 // The ScrollView of the gestures: a scroll cancels the tap of a card under the finger (sheet 031)
 import { ScrollView } from 'react-native-gesture-handler';
 
-import type { PlanningKind, PlanningLook } from '@/constants/planning-look';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Spacing, TAB_BAR_TOTAL_HEIGHT, Typography } from '@/constants/theme';
+import type { SortePlanning, AllurePlanning } from '@/constants/allure-planning';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
 import type { Event, Reminder, Task } from '@/domain/entities';
 import { dayDots, dayKey, monthGrid, monthStrip, type WeekStart } from '@/domain/rules/planning-move-rules';
 import { useTheme } from '@/hooks/use-theme';
@@ -30,11 +30,11 @@ import { PlanningCard } from './PlanningCard';
 
 export interface MonthItem {
   key: string;
-  kind: PlanningKind;
+  kind: SortePlanning;
   title: string;
   /** HH:mm (or HH:mm – HH:mm), or null for a thing without a time. */
   time: string | null;
-  look: PlanningLook;
+  look: AllurePlanning;
   place?: string | null;
   done?: boolean;
   /** Its day, YYYY-MM-DD. */
@@ -175,7 +175,7 @@ export const MonthView = memo(function MonthView({
   return (
     <ScrollView
       scrollEnabled={!lifted}
-      contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_TOTAL_HEIGHT + 110 }]}
+      contentContainerStyle={[styles.content, { paddingBottom: HAUTEUR_BARRE_ONGLETS + 110 }]}
       showsVerticalScrollIndicator={false}
     >
       {/* The strip of months, as the strip of days of the Day view */}
@@ -212,7 +212,7 @@ export const MonthView = memo(function MonthView({
           {days.slice(row * 7, row * 7 + 7).map(day => {
             const key = dayKey(day);
             const things = byDay.get(key) ?? [];
-            const { dots, more } = dayDots(things.map(thing => thing.look.color));
+            const { dots, more } = dayDots(things.map(thing => thing.look.couleur));
             const inMonth = isSameMonth(day, month);
             const isSelected = isSameDay(day, selected);
             const today = isToday(day);
@@ -246,10 +246,10 @@ export const MonthView = memo(function MonthView({
           {lifted && (
             <>
               <View pointerEvents="none" style={[styles.edge, styles.edgeLeft, edge === -1 && styles.edgeActive]}>
-                <Ionicons name="chevron-back" size={16} color={edge === -1 ? theme.primary.default : theme.onSurface.variant} />
+                <Ionicons name="chevron-back" size={16} color={edge === -1 ? theme.principal.defaut : theme.texte.variante} />
               </View>
               <View pointerEvents="none" style={[styles.edge, styles.edgeRight, edge === 1 && styles.edgeActive]}>
-                <Ionicons name="chevron-forward" size={16} color={edge === 1 ? theme.primary.default : theme.onSurface.variant} />
+                <Ionicons name="chevron-forward" size={16} color={edge === 1 ? theme.principal.defaut : theme.texte.variante} />
               </View>
             </>
           )}
@@ -260,7 +260,7 @@ export const MonthView = memo(function MonthView({
         <Text style={styles.dayTitle} numberOfLines={1}>{format(selected, 'EEEE d MMMM', { locale: dateLocale })}</Text>
         <TouchableOpacity style={styles.openDay} onPress={() => onOpenDay(selected)} accessibilityRole="button" accessibilityLabel={t('planning.openDay')}>
           <Text style={styles.openDayText}>{t('planning.openDay')}</Text>
-          <Ionicons name="chevron-forward" size={14} color={theme.primary.default} />
+          <Ionicons name="chevron-forward" size={14} color={theme.principal.defaut} />
         </TouchableOpacity>
       </View>
 
@@ -300,49 +300,49 @@ export const MonthView = memo(function MonthView({
   );
 });
 
-function makeMonthStyles(theme: ThemePalette) {
+function makeMonthStyles(theme: PaletteTheme) {
   const isLight = theme.mode === 'light';
   return StyleSheet.create({
-    content: { paddingHorizontal: Spacing.md, paddingTop: Spacing.xs },
-    strip: { gap: Spacing.xs, paddingBottom: Spacing.sm },
+    content: { paddingHorizontal: Espacement.md, paddingTop: Espacement.xs },
+    strip: { gap: Espacement.xs, paddingBottom: Espacement.sm },
     monthPill: {
       minWidth: 76,
       minHeight: 44,
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: Radius.lg,
+      borderRadius: Rayon.lg,
       borderWidth: 1,
-      borderColor: theme.glass.card.borderColor,
-      backgroundColor: theme.glass.card.backgroundColor,
+      borderColor: theme.verre.carte.borderColor,
+      backgroundColor: theme.verre.carte.backgroundColor,
     },
-    monthPillActive: { backgroundColor: theme.primary.default, borderColor: theme.primary.default },
-    monthPillToday: { borderColor: theme.primary.default },
-    monthPillText: { ...Typography.labelMedium, color: theme.onSurface.variant, fontWeight: '700', letterSpacing: 0.5 },
+    monthPillActive: { backgroundColor: theme.principal.defaut, borderColor: theme.principal.defaut },
+    monthPillToday: { borderColor: theme.principal.defaut },
+    monthPillText: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante, fontWeight: '700', letterSpacing: 0.5 },
     monthPillTextActive: { color: isLight ? '#FFFFFF' : '#141317' },
     card: {
-      backgroundColor: theme.glass.card.backgroundColor,
-      borderColor: theme.glass.card.borderColor,
+      backgroundColor: theme.verre.carte.backgroundColor,
+      borderColor: theme.verre.carte.borderColor,
       borderWidth: 1,
-      borderRadius: Radius.lg,
-      padding: Spacing.xs,
+      borderRadius: Rayon.lg,
+      padding: Espacement.xs,
     },
     weekRow: { flexDirection: 'row' },
-    weekday: { flex: 1, textAlign: 'center', ...Typography.labelSmall, color: theme.onSurface.variant, fontWeight: '700', paddingVertical: 4 },
+    weekday: { flex: 1, textAlign: 'center', ...Typographie.etiquettePetite, color: theme.texte.variante, fontWeight: '700', paddingVertical: 4 },
     grid: { position: 'relative' },
     gridRow: { flexDirection: 'row' },
     cell: { flex: 1, minWidth: 0, height: CELL_HEIGHT, alignItems: 'center', paddingTop: 3 },
     dayCircle: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-    dayCircleToday: { borderWidth: 1.5, borderColor: theme.primary.default },
-    dayCircleSelected: { backgroundColor: theme.primary.default, borderColor: theme.primary.default },
-    dayNumber: { ...Typography.bodySmall, color: theme.onSurface.primary, fontWeight: '600', fontVariant: ['tabular-nums'] },
-    dayOutside: { color: theme.onSurface.disabled },
-    dayToday: { color: theme.primary.default, fontWeight: '800' },
+    dayCircleToday: { borderWidth: 1.5, borderColor: theme.principal.defaut },
+    dayCircleSelected: { backgroundColor: theme.principal.defaut, borderColor: theme.principal.defaut },
+    dayNumber: { ...Typographie.corpsPetit, color: theme.texte.principal, fontWeight: '600', fontVariant: ['tabular-nums'] },
+    dayOutside: { color: theme.texte.desactive },
+    dayToday: { color: theme.principal.defaut, fontWeight: '800' },
     daySelectedText: { color: isLight ? '#FFFFFF' : '#141317', fontWeight: '800' },
     dots: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 4, height: 10 },
     dot: { width: 6, height: 6, borderRadius: 3 },
     dotOutside: { opacity: 0.4 },
-    more: { fontSize: 8, fontWeight: '700', color: theme.onSurface.variant },
+    more: { fontSize: 8, fontWeight: '700', color: theme.texte.variante },
     edge: {
       position: 'absolute',
       top: 0,
@@ -350,21 +350,21 @@ function makeMonthStyles(theme: ThemePalette) {
       width: EDGE_WIDTH - 6,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
       borderStyle: 'dashed',
-      borderColor: theme.outline.variant,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderColor: theme.contour.variante,
+      backgroundColor: theme.verre.controle.backgroundColor,
     },
     edgeLeft: { left: 0 },
     edgeRight: { right: 0 },
-    edgeActive: { borderColor: theme.primary.default, backgroundColor: theme.glass.controlActive },
-    dayHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Spacing.md, gap: Spacing.sm },
-    dayTitle: { ...Typography.titleMedium, color: theme.onSurface.primary, fontWeight: '700', flexShrink: 1 },
-    openDay: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, paddingHorizontal: Spacing.xs },
-    openDayText: { ...Typography.labelMedium, color: theme.primary.default, fontWeight: '700' },
-    empty: { ...Typography.bodySmall, color: theme.onSurface.variant, marginTop: Spacing.sm },
-    list: { gap: Spacing.sm, marginTop: Spacing.xs },
-    hint: { ...Typography.labelSmall, color: theme.onSurface.variant, textAlign: 'center', marginTop: Spacing.sm },
+    edgeActive: { borderColor: theme.principal.defaut, backgroundColor: theme.verre.controleActif },
+    dayHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Espacement.md, gap: Espacement.sm },
+    dayTitle: { ...Typographie.titreMoyen, color: theme.texte.principal, fontWeight: '700', flexShrink: 1 },
+    openDay: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, paddingHorizontal: Espacement.xs },
+    openDayText: { ...Typographie.etiquetteMoyenne, color: theme.principal.defaut, fontWeight: '700' },
+    empty: { ...Typographie.corpsPetit, color: theme.texte.variante, marginTop: Espacement.sm },
+    list: { gap: Espacement.sm, marginTop: Espacement.xs },
+    hint: { ...Typographie.etiquettePetite, color: theme.texte.variante, textAlign: 'center', marginTop: Espacement.sm },
   });
 }

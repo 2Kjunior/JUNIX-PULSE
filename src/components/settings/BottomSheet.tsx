@@ -9,8 +9,8 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { ThemePalette } from '@/constants/palettes';
-import { Spacing, Typography } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Espacement, Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -38,7 +38,7 @@ export function BottomSheet({ visible, title, onClose, children, testID }: Botto
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
         />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.lg }]} accessibilityViewIsModal testID={testID}>
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + Espacement.lg }]} accessibilityViewIsModal testID={testID}>
           <View style={styles.handle} />
           <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header">
@@ -51,7 +51,7 @@ export function BottomSheet({ visible, title, onClose, children, testID }: Botto
               accessibilityLabel={t('common.close')}
               testID={testID ? `${testID}-close` : undefined}
             >
-              <Ionicons name="close" size={22} color={palette.onSurface.variant} />
+              <Ionicons name="close" size={22} color={palette.texte.variante} />
             </TouchableOpacity>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -63,7 +63,7 @@ export function BottomSheet({ visible, title, onClose, children, testID }: Botto
   );
 }
 
-function makeStyles(theme: ThemePalette) {
+function makeStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     overlay: {
       flex: 1,
@@ -72,30 +72,30 @@ function makeStyles(theme: ThemePalette) {
     },
     sheet: {
       maxHeight: '88%',
-      backgroundColor: theme.surface.container,
+      backgroundColor: theme.surface.conteneur,
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,
       borderWidth: 1,
-      borderColor: theme.glass.nav.borderColor,
-      paddingHorizontal: Spacing.lg,
-      paddingTop: Spacing.sm,
+      borderColor: theme.verre.navigation.borderColor,
+      paddingHorizontal: Espacement.lg,
+      paddingTop: Espacement.sm,
     },
     handle: {
       alignSelf: 'center',
       width: 40,
       height: 4,
       borderRadius: 2,
-      backgroundColor: theme.outline.variant,
-      marginBottom: Spacing.sm,
+      backgroundColor: theme.contour.variante,
+      marginBottom: Espacement.sm,
     },
     header: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: Spacing.sm,
+      marginBottom: Espacement.sm,
     },
     title: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       flex: 1,
     },
     close: {
@@ -103,7 +103,7 @@ function makeStyles(theme: ThemePalette) {
       height: 44,
       alignItems: 'center',
       justifyContent: 'center',
-      marginRight: -Spacing.sm,
+      marginRight: -Espacement.sm,
     },
   });
 }

@@ -39,7 +39,7 @@ import { SettingsRepository } from '@/repositories/settings-repository';
 import { seedDatabase } from '@/database/seed';
 import { Reminder, Task, Event, Suggestion } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
-import { Spacing, TAB_BAR_TOTAL_HEIGHT } from '@/constants/theme';
+import { Espacement, HAUTEUR_BARRE_ONGLETS } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
@@ -56,18 +56,18 @@ import { useVisibleProposal } from '@/features/mascot/use-mascot-visible-proposa
 import { suggestionDestination } from '@/domain/rules/mascot-suggestion-rules';
 import { useMascotDayMood } from '@/features/mascot/use-mascot-day-mood';
 import { NowCard } from '@/components/today/NowCard';
-import { ITEM_KIND_DEFINITIONS, itemColorOf, itemKindLook } from '@/constants/item-kinds';
+import { DEFINITIONS_SORTES, couleurCarte, allureSorte } from '@/constants/familles';
 import { NewItemChooser } from '@/components/create/NewItemChooser';
 import { isDayOverloaded, nowQueue, tasksToLighten } from '@/domain/rules/now-rules';
 import { useNowActions } from '@/features/now/use-now-actions';
 import { makeTodayStyles } from '@/styles/tabs/today-styles';
-import type { ColorId } from '@/constants/color-themes';
+import type { IdCouleur } from '@/constants/themes-couleurs';
 
 type ScreenState = 'loading' | 'content' | 'error';
 
 /** The colour chosen for the card of a feed item (sheet 043), if any. */
-function cardColorOf(item: TimelineItem): ColorId | undefined {
-  return (item.raw as { color?: ColorId } | undefined)?.color;
+function cardColorOf(item: TimelineItem): IdCouleur | undefined {
+  return (item.raw as { color?: IdCouleur } | undefined)?.color;
 }
 
 interface TimelineItem {
@@ -319,13 +319,13 @@ export default function TodayScreen() {
       style={styles.container}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top + Spacing.lg, paddingBottom: TAB_BAR_TOTAL_HEIGHT + 80 },
+        { paddingTop: insets.top + Espacement.lg, paddingBottom: HAUTEUR_BARRE_ONGLETS + 80 },
       ]}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          tintColor={palette.primary.default}
+          tintColor={palette.principal.defaut}
         />
       }
       showsVerticalScrollIndicator={false}
@@ -390,10 +390,10 @@ export default function TodayScreen() {
             accessibilityLabel={t('home.remindersA11y', { count: dueTodayReminders.length })}
           >
             <View style={styles.waveCardHeader}>
-              <View style={[styles.waveIconCircle, { backgroundColor: palette.primary.container }]}>
-                <Ionicons name="notifications" size={18} color={palette.primary.default} />
+              <View style={[styles.waveIconCircle, { backgroundColor: palette.principal.conteneur }]}>
+                <Ionicons name="notifications" size={18} color={palette.principal.defaut} />
               </View>
-              <Ionicons name="chevron-forward" size={14} color={palette.onSurface.variant} />
+              <Ionicons name="chevron-forward" size={14} color={palette.texte.variante} />
             </View>
             <Text style={styles.waveCardNumber}>{dueTodayReminders.length}</Text>
             <Text style={styles.waveCardLabel}>{t('home.reminders')}</Text>
@@ -413,10 +413,10 @@ export default function TodayScreen() {
             accessibilityLabel={t('home.tasksA11y', { count: openTasksCount })}
           >
             <View style={styles.waveCardHeader}>
-              <View style={[styles.waveIconCircle, { backgroundColor: palette.tertiary.container }]}>
-                <Ionicons name="checkmark-done" size={18} color={palette.tertiary.default} />
+              <View style={[styles.waveIconCircle, { backgroundColor: palette.tertiaire.conteneur }]}>
+                <Ionicons name="checkmark-done" size={18} color={palette.tertiaire.defaut} />
               </View>
-              <Ionicons name="chevron-forward" size={14} color={palette.onSurface.variant} />
+              <Ionicons name="chevron-forward" size={14} color={palette.texte.variante} />
             </View>
             <Text style={styles.waveCardNumber}>{openTasksCount}</Text>
             <Text style={styles.waveCardLabel}>{t('home.tasks')}</Text>
@@ -437,7 +437,7 @@ export default function TodayScreen() {
               <View style={[styles.waveIconCircle, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}>
                 <Ionicons name="calendar" size={18} color="#F59E0B" />
               </View>
-              <Ionicons name="chevron-forward" size={14} color={palette.onSurface.variant} />
+              <Ionicons name="chevron-forward" size={14} color={palette.texte.variante} />
             </View>
             <Text style={styles.waveCardNumber}>{events.length}</Text>
             <Text style={styles.waveCardLabel}>{t('home.calendar')}</Text>
@@ -457,12 +457,12 @@ export default function TodayScreen() {
             accessibilityLabel={t('home.peopleA11y')}
           >
             <View style={styles.waveCardHeader}>
-              <View style={[styles.waveIconCircle, { backgroundColor: palette.success.container }]}>
-                <Ionicons name="people" size={18} color={palette.success.default} />
+              <View style={[styles.waveIconCircle, { backgroundColor: palette.succes.conteneur }]}>
+                <Ionicons name="people" size={18} color={palette.succes.defaut} />
               </View>
-              <Ionicons name="chevron-forward" size={14} color={palette.onSurface.variant} />
+              <Ionicons name="chevron-forward" size={14} color={palette.texte.variante} />
             </View>
-            <Text style={[styles.waveCardNumber, { fontSize: 18, marginTop: Spacing.sm }]}>
+            <Text style={[styles.waveCardNumber, { fontSize: 18, marginTop: Espacement.sm }]}>
               {t('home.people')}
             </Text>
             <Text style={styles.waveCardLabel}>{t('home.sanctuary')}</Text>
@@ -485,10 +485,10 @@ export default function TodayScreen() {
           accessibilityLabel={t('home.quickAddA11y')}
         >
           <View style={styles.quickAddLeft}>
-            <Ionicons name="add-circle" size={24} color={palette.primary.default} />
+            <Ionicons name="add-circle" size={24} color={palette.principal.defaut} />
             <Text style={styles.quickAddText}>{t('home.quickAdd')}</Text>
           </View>
-          <Ionicons name="arrow-forward" size={16} color={palette.primary.default} />
+          <Ionicons name="arrow-forward" size={16} color={palette.principal.defaut} />
         </TouchableOpacity>
         </TourTarget>
 
@@ -504,7 +504,7 @@ export default function TodayScreen() {
             >
               <View style={styles.demoHeader}>
                 <View style={styles.demoBadge}>
-                  <Ionicons name="sparkles" size={13} color={palette.primary.default} />
+                  <Ionicons name="sparkles" size={13} color={palette.principal.defaut} />
                   <Text style={styles.demoBadgeText}>{t('home.demo.badge')}</Text>
                 </View>
               </View>
@@ -516,7 +516,7 @@ export default function TodayScreen() {
                 activeOpacity={0.85}
               >
                 <LinearGradient
-                  colors={palette.gradient.primary as unknown as readonly [string, string, ...string[]]}
+                  colors={palette.degrade.principal as unknown as readonly [string, string, ...string[]]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.demoBtnGradient}
@@ -535,7 +535,7 @@ export default function TodayScreen() {
           <View style={styles.sectionBlock}>
             <MascotBubble
               text={timeMessage.text}
-              maxWidth={Math.min(windowWidth - Spacing.lg * 2, 560)}
+              maxWidth={Math.min(windowWidth - Espacement.lg * 2, 560)}
               tailSide="top"
               actions={[{ label: t('common.close'), onPress: dismissTimeMessage, primary: true }]}
             />
@@ -547,7 +547,7 @@ export default function TodayScreen() {
               suggestion={proposal}
               displayName={displayName}
               preferences={mascotPreferences}
-              maxWidth={Math.min(windowWidth - Spacing.lg * 2, 560)}
+              maxWidth={Math.min(windowWidth - Espacement.lg * 2, 560)}
               tailSide="top"
               onAccept={() => handleAcceptSuggestion(proposal)}
               onRefuse={() => handleRefuseSuggestion(proposal)}
@@ -559,7 +559,7 @@ export default function TodayScreen() {
         <View style={styles.sectionBlock}>
           <TourTarget id="timeline">
           <View style={styles.blockTitleRow}>
-            <Ionicons name="time-outline" size={16} color={palette.onSurface.variant} />
+            <Ionicons name="time-outline" size={16} color={palette.texte.variante} />
             <Text style={styles.blockTitle}>{t('home.timeline.title', { count: timelineItems.length })}</Text>
           </View>
           </TourTarget>
@@ -598,7 +598,7 @@ export default function TodayScreen() {
                 }
                 intensity="soft"
                 // The colour chosen for the card (sheet 043); an urgent one stays red
-                accentColor={item.priority !== 'URGENT' && cardColorOf(item) ? itemColorOf(palette, cardColorOf(item), ITEM_KIND_DEFINITIONS[item.type].family) : undefined}
+                accentColor={item.priority !== 'URGENT' && cardColorOf(item) ? couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille) : undefined}
                 onPress={() => {
                   if (item.type === 'reminder') {
                     router.push({ pathname: '/reminders/[id]', params: { id: (item.raw as Reminder).id } });
@@ -608,25 +608,25 @@ export default function TodayScreen() {
                     router.push(`/tasks/${(item.raw as Task).id}`);
                   }
                 }}
-                accessibilityLabel={`${item.title}, ${t(itemKindLook(item.type).labelKey)}${itemKindLook(item.type).withAlert ? `, ${t('itemFamily.withAlert')}` : ''}`}
+                accessibilityLabel={`${item.title}, ${t(allureSorte(item.type).cleLibelle)}${allureSorte(item.type).avecAlerte ? `, ${t('itemFamily.withAlert')}` : ''}`}
               >
                 <View style={styles.timelineCard}>
                   <View style={styles.timelineTimeCol}>
-                    <Text style={[styles.timelineTimeText, { color: itemColorOf(palette, cardColorOf(item), ITEM_KIND_DEFINITIONS[item.type].family) }]}>
+                    <Text style={[styles.timelineTimeText, { color: couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille) }]}>
                       {item.time || t('home.timeline.today')}
                     </Text>
                     {/* La famille, reconnaissable partout : son icône, sa couleur et son nom, et la cloche si ça sonne */}
                     <View style={styles.timelineKind}>
                       <Ionicons
-                        name={itemKindLook(item.type).icon}
+                        name={allureSorte(item.type).icone}
                         size={10}
-                        color={itemColorOf(palette, cardColorOf(item), ITEM_KIND_DEFINITIONS[item.type].family)}
+                        color={couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille)}
                       />
-                      <Text style={[styles.timelineTypeTag, { color: itemColorOf(palette, cardColorOf(item), ITEM_KIND_DEFINITIONS[item.type].family) }]}>
-                        {t(itemKindLook(item.type).labelKey)}
+                      <Text style={[styles.timelineTypeTag, { color: couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille) }]}>
+                        {t(allureSorte(item.type).cleLibelle)}
                       </Text>
-                      {itemKindLook(item.type).withAlert && (
-                        <Ionicons name="notifications" size={9} color={itemColorOf(palette, cardColorOf(item), ITEM_KIND_DEFINITIONS[item.type].family)} />
+                      {allureSorte(item.type).avecAlerte && (
+                        <Ionicons name="notifications" size={9} color={couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille)} />
                       )}
                     </View>
                   </View>
@@ -660,14 +660,14 @@ export default function TodayScreen() {
                       <Ionicons
                         name={item.isCompleted ? 'checkmark-circle' : 'ellipse-outline'}
                         size={22}
-                        color={item.isCompleted ? palette.success.default : palette.onSurface.variant}
+                        color={item.isCompleted ? palette.succes.defaut : palette.texte.variante}
                       />
                     </TouchableOpacity>
                   )}
 
                   {/* Flèche de détail pour rappels et agenda */}
                   {item.type !== 'task' && (
-                    <Ionicons name="chevron-forward" size={16} color={palette.onSurface.variant} />
+                    <Ionicons name="chevron-forward" size={16} color={palette.texte.variante} />
                   )}
                 </View>
               </GlowCard>
@@ -712,7 +712,7 @@ export default function TodayScreen() {
                   <Ionicons
                     name={item.completedToday ? 'checkmark-circle' : 'ellipse-outline'}
                     size={22}
-                    color={item.completedToday ? palette.success.default : palette.onSurface.variant}
+                    color={item.completedToday ? palette.succes.defaut : palette.texte.variante}
                   />
                   <View style={styles.cardBody}>
                     <Text
@@ -724,7 +724,7 @@ export default function TodayScreen() {
                       {item.habit.title}
                     </Text>
                     <View style={styles.streakRow}>
-                      <Ionicons name="flame" size={13} color={palette.priority.HIGH} />
+                      <Ionicons name="flame" size={13} color={palette.priorite.HIGH} />
                       <Text style={styles.cardSubtitle}>
                         {t(item.currentStreak > 1 ? 'home.habits.streakMany' : 'home.habits.streakOne', {
                           count: item.currentStreak,

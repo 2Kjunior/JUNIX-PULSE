@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
-import { Spacing } from '@/constants/theme';
+import { Espacement } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useLanguage, useT } from '@/i18n';
@@ -32,7 +32,7 @@ export function DeadlineField({ value, onChange }: DeadlineFieldProps) {
 
   return (
     // Set apart from the planned day above it: two different dates
-    <View style={{ gap: 6, marginTop: Spacing.sm }}>
+    <View style={{ gap: 6, marginTop: Espacement.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={formStyles.chipText}>{t('deadline.label')}</Text>
         <DeadlineBadge dueDate={value} />
@@ -45,7 +45,7 @@ export function DeadlineField({ value, onChange }: DeadlineFieldProps) {
           accessibilityLabel={value ? t('deadline.change') : t('deadline.add')}
           testID="deadline-field"
         >
-          <Ionicons name="hourglass-outline" size={14} color={value ? palette.primary.default : palette.onSurface.variant} />
+          <Ionicons name="hourglass-outline" size={14} color={value ? palette.principal.defaut : palette.texte.variante} />
           <Text style={[formStyles.chipText, !!value && formStyles.chipTextActive]}>
             {value ? format(new Date(`${value}T12:00:00`), t('form.dateFormat'), { locale: dateLocale }) : t('deadline.add')}
           </Text>
@@ -58,7 +58,7 @@ export function DeadlineField({ value, onChange }: DeadlineFieldProps) {
             accessibilityLabel={t('deadline.remove')}
             testID="deadline-remove"
           >
-            <Ionicons name="close" size={14} color={palette.onSurface.variant} />
+            <Ionicons name="close" size={14} color={palette.texte.variante} />
           </TouchableOpacity>
         )}
       </View>

@@ -16,7 +16,7 @@ import { TaskRepository } from '@/repositories/task-repository';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 import { Task, Subtask, TaskStatus } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
-import { Spacing, Radius, Typography } from '@/constants/theme';
+import { Espacement, Rayon, Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
@@ -51,11 +51,11 @@ export default function TaskDetailScreen() {
   const [newSubtaskInput, setNewSubtaskInput] = useState('');
 
   const statusLabels: Record<TaskStatus, { label: string; color: string; icon: keyof typeof Ionicons.glyphMap }> = useMemo(() => ({
-    INBOX: { label: t('taskDetail.status.INBOX'), color: theme.onSurface.variant, icon: 'file-tray-outline' },
-    SCHEDULED: { label: t('taskDetail.status.SCHEDULED'), color: theme.primary.default, icon: 'calendar-outline' },
-    IN_PROGRESS: { label: t('taskDetail.status.IN_PROGRESS'), color: theme.tertiary.default, icon: 'time-outline' },
-    COMPLETED: { label: t('taskDetail.status.COMPLETED'), color: theme.success.default, icon: 'checkmark-circle-outline' },
-    POSTPONED: { label: t('taskDetail.status.POSTPONED'), color: theme.priority.HIGH, icon: 'arrow-forward-circle-outline' },
+    INBOX: { label: t('taskDetail.status.INBOX'), color: theme.texte.variante, icon: 'file-tray-outline' },
+    SCHEDULED: { label: t('taskDetail.status.SCHEDULED'), color: theme.principal.defaut, icon: 'calendar-outline' },
+    IN_PROGRESS: { label: t('taskDetail.status.IN_PROGRESS'), color: theme.tertiaire.defaut, icon: 'time-outline' },
+    COMPLETED: { label: t('taskDetail.status.COMPLETED'), color: theme.succes.defaut, icon: 'checkmark-circle-outline' },
+    POSTPONED: { label: t('taskDetail.status.POSTPONED'), color: theme.priorite.HIGH, icon: 'arrow-forward-circle-outline' },
   }), [theme, t]);
 
   const load = useCallback(async () => {
@@ -168,7 +168,7 @@ export default function TaskDetailScreen() {
     <KeyboardAvoidingView style={[styles.container, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.headerBtn} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('common.back')}>
-          <Ionicons name="chevron-back" size={24} color={theme.onSurface.primary} />
+          <Ionicons name="chevron-back" size={24} color={theme.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('taskDetail.title')}</Text>
         <View style={{ flexDirection: 'row' }}>
@@ -179,16 +179,16 @@ export default function TaskDetailScreen() {
             accessibilityLabel={t('common.edit')}
             testID="task-edit"
           >
-            <Ionicons name="create-outline" size={20} color={theme.onSurface.primary} />
+            <Ionicons name="create-outline" size={20} color={theme.texte.principal} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.headerBtn} onPress={handleDelete} accessibilityRole="button" accessibilityLabel={t('taskDetail.deleteA11y')}>
-            <Ionicons name="trash-outline" size={20} color={theme.error.default} />
+            <Ionicons name="trash-outline" size={20} color={theme.erreur.defaut} />
           </TouchableOpacity>
         </View>
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.xxxl }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Espacement.xxxl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -213,22 +213,22 @@ export default function TaskDetailScreen() {
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
-              backgroundColor: theme.surface.container,
-              padding: Spacing.md,
-              borderRadius: Radius.lg,
+              backgroundColor: theme.surface.conteneur,
+              padding: Espacement.md,
+              borderRadius: Rayon.lg,
               borderWidth: 1,
-              borderColor: theme.outline.variant,
+              borderColor: theme.contour.variante,
             }}
             // Its next session, with the Focus time already done (sheet 033)
             onPress={() => openFocusForTask(task)}
             accessibilityRole="button"
             accessibilityLabel={t('taskDetail.focusA11y')}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-              <Ionicons name="timer-outline" size={20} color={theme.tertiary.default} />
-              <Text style={{ ...Typography.labelLarge, color: theme.onSurface.primary }}>{t('taskDetail.focusLabel')}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
+              <Ionicons name="timer-outline" size={20} color={theme.tertiaire.defaut} />
+              <Text style={{ ...Typographie.etiquetteGrande, color: theme.texte.principal }}>{t('taskDetail.focusLabel')}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={theme.onSurface.inactive} />
+            <Ionicons name="chevron-forward" size={16} color={theme.texte.inactif} />
           </TouchableOpacity>
         )}
 
@@ -238,23 +238,23 @@ export default function TaskDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel={`${task.title}. ${t('common.edit')}`}
           style={{
-            backgroundColor: theme.surface.container,
-            padding: Spacing.lg,
-            borderRadius: Radius.lg,
+            backgroundColor: theme.surface.conteneur,
+            padding: Espacement.lg,
+            borderRadius: Rayon.lg,
             borderWidth: 1,
-            borderColor: theme.outline.variant,
-            gap: Spacing.sm,
+            borderColor: theme.contour.variante,
+            gap: Espacement.sm,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm }}>
-            <Text style={{ ...Typography.titleLarge, color: theme.onSurface.primary, flex: 1 }}>{task.title}</Text>
-            <Ionicons name="create-outline" size={18} color={theme.onSurface.variant} />
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: Espacement.sm }}>
+            <Text style={{ ...Typographie.titreGrand, color: theme.texte.principal, flex: 1 }}>{task.title}</Text>
+            <Ionicons name="create-outline" size={18} color={theme.texte.variante} />
           </View>
-          {task.description ? <Text style={{ ...Typography.bodyMedium, color: theme.onSurface.variant }}>{task.description}</Text> : null}
+          {task.description ? <Text style={{ ...Typographie.corpsMoyen, color: theme.texte.variante }}>{task.description}</Text> : null}
           {facts.map(fact => (
-            <View key={fact.icon} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-              <Ionicons name={fact.icon} size={16} color={theme.onSurface.variant} />
-              <Text style={{ ...Typography.bodyMedium, color: theme.onSurface.primary }}>{fact.text}</Text>
+            <View key={fact.icon} style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
+              <Ionicons name={fact.icon} size={16} color={theme.texte.variante} />
+              <Text style={{ ...Typographie.corpsMoyen, color: theme.texte.principal }}>{fact.text}</Text>
             </View>
           ))}
         </TouchableOpacity>
@@ -287,7 +287,7 @@ export default function TaskDetailScreen() {
                     <Ionicons
                       name={s.isCompleted ? 'checkmark-circle' : 'ellipse-outline'}
                       size={20}
-                      color={s.isCompleted ? theme.success.default : theme.onSurface.disabled}
+                      color={s.isCompleted ? theme.succes.defaut : theme.texte.desactive}
                     />
                   </TouchableOpacity>
                   <Text style={[styles.subtaskTitle, s.isCompleted && styles.subtaskTitleCompleted]}>{s.title}</Text>
@@ -297,7 +297,7 @@ export default function TaskDetailScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={t('taskDetail.deleteSubtaskA11y', { title: s.title })}
                   >
-                    <Ionicons name="close" size={18} color={theme.onSurface.disabled} />
+                    <Ionicons name="close" size={18} color={theme.texte.desactive} />
                   </TouchableOpacity>
                 </View>
               </GlowCard>
@@ -310,7 +310,7 @@ export default function TaskDetailScreen() {
               value={newSubtaskInput}
               onChangeText={setNewSubtaskInput}
               placeholder={t('taskDetail.addSubtaskPlaceholder')}
-              placeholderTextColor={theme.onSurface.disabled}
+              placeholderTextColor={theme.texte.desactive}
               onSubmitEditing={handleAddSubtask}
               returnKeyType="done"
             />
@@ -320,7 +320,7 @@ export default function TaskDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('taskDetail.addSubtaskA11y')}
             >
-              <Ionicons name="add" size={20} color={theme.primary.on} />
+              <Ionicons name="add" size={20} color={theme.principal.texteSur} />
             </TouchableOpacity>
           </View>
         </View>

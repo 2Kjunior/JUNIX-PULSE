@@ -10,8 +10,8 @@ import React from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet } from 'react-native';
 
 import { GlowCard } from '@/components/ui/GlowCard';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Spacing } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Espacement } from '@/constants/theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
 export interface GlassDialogProps {
@@ -46,12 +46,12 @@ export function GlassDialog({ visible, onDismiss, busy = false, children, testID
   );
 }
 
-const makeGlassDialogStyles = (theme: ThemePalette) =>
+const makeGlassDialogStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
       justifyContent: 'center',
-      padding: Spacing.lg,
+      padding: Espacement.lg,
       backgroundColor: theme.mode === 'light' ? 'rgba(20, 16, 40, 0.42)' : 'rgba(0, 0, 0, 0.62)',
     },
     // Phone width; on a tablet or the web, a readable window rather than a band
@@ -62,12 +62,12 @@ const makeGlassDialogStyles = (theme: ThemePalette) =>
     },
     // Under the glass, a nearly solid backing: what is behind never shows through the words
     backing: {
-      borderRadius: Radius.xl,
+      borderRadius: Rayon.xl,
       backgroundColor: theme.mode === 'light' ? 'rgba(255, 255, 255, 0.94)' : 'rgba(22, 20, 34, 0.94)',
     },
     content: {
-      gap: Spacing.md,
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.lg,
+      gap: Espacement.md,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.lg,
     },
   });

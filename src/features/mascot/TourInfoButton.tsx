@@ -21,7 +21,7 @@ export function TourInfoButton({ tour }: { tour: TourId }) {
       accessibilityLabel={t('tour.replayA11y')}
       testID={`tour-info-${tour}`}
     >
-      <Ionicons name="information-circle-outline" size={16} color={palette.onSurface.variant} />
+      <Ionicons name="information-circle-outline" size={16} color={palette.texte.variante} />
     </TouchableOpacity>
   );
 }

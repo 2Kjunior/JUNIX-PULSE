@@ -12,8 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { GlassDialog } from '@/components/feedback/GlassDialog';
 import { Button } from '@/components/ui/Button';
-import type { ThemePalette } from '@/constants/palettes';
-import { Spacing, Typography } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Espacement, Typographie } from '@/constants/theme';
 import type { AlertLevel } from '@/domain/entities';
 import { ALERT_FAMILIES, type AlertDefaults, type AlertFamily } from '@/domain/rules/notification-level-rules';
 import { useTheme } from '@/hooks/use-theme';
@@ -71,10 +71,10 @@ export function AlertDefaultsSetting({
             accessibilityLabel={`${t(FAMILIES[family].labelKey)}, ${levelName(value[family])}`}
             testID={`alert-default-row-${family}`}
           >
-            <Ionicons name={FAMILIES[family].icon} size={18} color={palette.onSurface.variant} />
+            <Ionicons name={FAMILIES[family].icon} size={18} color={palette.texte.variante} />
             <Text style={styles.label}>{t(FAMILIES[family].labelKey)}</Text>
-            <Text style={[styles.value, alarm && { color: palette.error.default }]}>{levelName(value[family])}</Text>
-            <Ionicons name="chevron-forward" size={16} color={palette.onSurface.disabled} />
+            <Text style={[styles.value, alarm && { color: palette.erreur.defaut }]}>{levelName(value[family])}</Text>
+            <Ionicons name="chevron-forward" size={16} color={palette.texte.desactive} />
           </TouchableOpacity>
         );
       })}
@@ -98,10 +98,10 @@ export function AlertDefaultsSetting({
                     <Ionicons
                       name={on ? 'checkmark-circle' : 'ellipse-outline'}
                       size={22}
-                      color={on ? palette.primary.default : palette.onSurface.disabled}
+                      color={on ? palette.principal.defaut : palette.texte.desactive}
                     />
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.choiceLabel, on && { color: palette.primary.default }]}>{t(level.labelKey)}</Text>
+                      <Text style={[styles.choiceLabel, on && { color: palette.principal.defaut }]}>{t(level.labelKey)}</Text>
                       <Text style={styles.choiceHint}>{t(level.hintKey)}</Text>
                     </View>
                   </TouchableOpacity>
@@ -121,19 +121,19 @@ export function AlertDefaultsSetting({
   );
 }
 
-function makeStyles(theme: ThemePalette) {
+function makeStyles(theme: PaletteTheme) {
   return StyleSheet.create({
-    row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 52, paddingVertical: Spacing.sm },
-    line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.outline.variant },
-    label: { ...Typography.bodyLarge, flex: 1, color: theme.onSurface.primary },
-    value: { ...Typography.bodyMedium, color: theme.onSurface.variant },
-    title: { ...Typography.titleMedium, color: theme.onSurface.primary, marginBottom: Spacing.sm },
-    list: { marginBottom: Spacing.md },
-    choice: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 60, paddingVertical: Spacing.xs },
-    choiceLabel: { ...Typography.bodyLarge, color: theme.onSurface.primary },
-    choiceHint: { ...Typography.bodyMedium, color: theme.onSurface.variant },
-    note: { ...Typography.bodyMedium, color: theme.onSurface.variant, marginBottom: Spacing.md },
-    actions: { flexDirection: 'row', gap: Spacing.sm },
+    row: { flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 52, paddingVertical: Espacement.sm },
+    line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.contour.variante },
+    label: { ...Typographie.corpsGrand, flex: 1, color: theme.texte.principal },
+    value: { ...Typographie.corpsMoyen, color: theme.texte.variante },
+    title: { ...Typographie.titreMoyen, color: theme.texte.principal, marginBottom: Espacement.sm },
+    list: { marginBottom: Espacement.md },
+    choice: { flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 60, paddingVertical: Espacement.xs },
+    choiceLabel: { ...Typographie.corpsGrand, color: theme.texte.principal },
+    choiceHint: { ...Typographie.corpsMoyen, color: theme.texte.variante },
+    note: { ...Typographie.corpsMoyen, color: theme.texte.variante, marginBottom: Espacement.md },
+    actions: { flexDirection: 'row', gap: Espacement.sm },
     action: { flex: 1 },
   });
 }

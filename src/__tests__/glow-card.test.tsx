@@ -12,11 +12,11 @@ import React from 'react';
 import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { GlowCard, GlowLight } from '../components/ui/GlowCard';
-import { Glow, type GlowTone } from '../constants/theme';
+import { Lueur, type TonLueur } from '../constants/theme';
 import { useEtatAppli } from '../store/etat-appli';
 
 describe('Phase P5 Lot 1 — GlowCard', () => {
-  const tones: GlowTone[] = ['neutral', 'info', 'primary', 'attention', 'urgent', 'success'];
+  const tones: TonLueur[] = ['neutral', 'info', 'primary', 'attention', 'urgent', 'success'];
 
   beforeEach(() => {
     act(() => {
@@ -35,12 +35,12 @@ describe('Phase P5 Lot 1 — GlowCard', () => {
     });
 
     it('Glow contient les 6 tones originaux pour le mode sombre', () => {
-      expect(Glow.neutral).toBe('transparent');
-      expect(Glow.info).toBe('#38BDF8');
-      expect(Glow.primary).toBe('#A855F7');
-      expect(Glow.attention).toBe('#FBBF24');
-      expect(Glow.urgent).toBe('#FFB4AB');
-      expect(Glow.success).toBe('#6DD58C');
+      expect(Lueur.neutral).toBe('transparent');
+      expect(Lueur.info).toBe('#38BDF8');
+      expect(Lueur.primary).toBe('#A855F7');
+      expect(Lueur.attention).toBe('#FBBF24');
+      expect(Lueur.urgent).toBe('#FFB4AB');
+      expect(Lueur.success).toBe('#6DD58C');
     });
   });
 

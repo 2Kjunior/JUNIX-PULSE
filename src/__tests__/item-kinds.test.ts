@@ -4,66 +4,66 @@
  * other family; a kind shows with its family's look, and a bell when it rings.
  */
 
-import { darkPalette, lightPalette } from '@/constants/palettes';
+import { paletteSombre, paletteClaire } from '@/constants/palettes';
 import {
-  ITEM_FAMILIES,
-  ITEM_FAMILY_COLORS,
-  ITEM_FAMILY_DEFINITIONS,
-  ITEM_KIND_DEFINITIONS,
-  ITEM_KINDS,
-  itemFamilyColor,
-  itemKindColor,
-  itemKindLook,
-} from '@/constants/item-kinds';
+  FAMILLES,
+  COULEURS_FAMILLES,
+  DEFINITIONS_FAMILLES,
+  DEFINITIONS_SORTES,
+  SORTES,
+  couleurFamille,
+  couleurSorte,
+  allureSorte,
+} from '@/constants/familles';
 import { translate } from '@/i18n/translate';
 import { rapportContraste } from '@/utils/couleur';
 
 describe('registry of item kinds', () => {
   it('describes every kind under its own name, in its family', () => {
-    for (const kind of ITEM_KINDS) {
-      expect(ITEM_KIND_DEFINITIONS[kind].kind).toBe(kind);
+    for (const kind of SORTES) {
+      expect(DEFINITIONS_SORTES[kind].sorte).toBe(kind);
     }
-    expect(ITEM_KIND_DEFINITIONS.reminder.family).toBe('todo');
-    expect(ITEM_KIND_DEFINITIONS.task.family).toBe('todo');
-    expect(ITEM_KIND_DEFINITIONS.event.family).toBe('moment');
+    expect(DEFINITIONS_SORTES.reminder.famille).toBe('todo');
+    expect(DEFINITIONS_SORTES.task.famille).toBe('todo');
+    expect(DEFINITIONS_SORTES.event.famille).toBe('moment');
   });
 
   it('names each family and says what it is for, in French and English', () => {
-    for (const family of ITEM_FAMILIES) {
-      const { labelKey, taglineKey } = ITEM_FAMILY_DEFINITIONS[family];
+    for (const family of FAMILLES) {
+      const { cleLibelle, cleSousTitre } = DEFINITIONS_FAMILLES[family];
       for (const language of ['fr', 'en'] as const) {
-        expect(translate(language, labelKey)).not.toBe(labelKey);
-        expect(translate(language, taglineKey)).not.toBe(taglineKey);
+        expect(translate(language, cleLibelle)).not.toBe(cleLibelle);
+        expect(translate(language, cleSousTitre)).not.toBe(cleSousTitre);
       }
     }
-    expect(translate('fr', ITEM_FAMILY_DEFINITIONS.todo.labelKey)).toBe('À faire');
-    expect(translate('fr', ITEM_FAMILY_DEFINITIONS.moment.labelKey)).toBe('Moment');
+    expect(translate('fr', DEFINITIONS_FAMILLES.todo.cleLibelle)).toBe('À faire');
+    expect(translate('fr', DEFINITIONS_FAMILLES.moment.cleLibelle)).toBe('Moment');
   });
 
   it('knows what each kind can do', () => {
-    expect(ITEM_KIND_DEFINITIONS.reminder).toMatchObject({ checkable: true, ringsByDefault: true, hasTimeRange: false });
-    expect(ITEM_KIND_DEFINITIONS.task).toMatchObject({ checkable: true, ringsByDefault: false, hasTimeRange: false });
-    expect(ITEM_KIND_DEFINITIONS.event).toMatchObject({ checkable: false, hasTimeRange: true });
+    expect(DEFINITIONS_SORTES.reminder).toMatchObject({ seCoche: true, sonneParDefaut: true, aDebutEtFin: false });
+    expect(DEFINITIONS_SORTES.task).toMatchObject({ seCoche: true, sonneParDefaut: false, aDebutEtFin: false });
+    expect(DEFINITIONS_SORTES.event).toMatchObject({ seCoche: false, aDebutEtFin: true });
   });
 
   it('shows a reminder as something to do with a bell, a task without, an event as a moment', () => {
-    expect(itemKindLook('reminder')).toEqual({ icon: 'checkbox-outline', labelKey: 'itemFamily.todo', withAlert: true });
-    expect(itemKindLook('task')).toEqual({ icon: 'checkbox-outline', labelKey: 'itemFamily.todo', withAlert: false });
-    expect(itemKindLook('event')).toEqual({ icon: 'calendar-outline', labelKey: 'itemFamily.moment', withAlert: false });
+    expect(allureSorte('reminder')).toEqual({ icone: 'checkbox-outline', cleLibelle: 'itemFamily.todo', avecAlerte: true });
+    expect(allureSorte('task')).toEqual({ icone: 'checkbox-outline', cleLibelle: 'itemFamily.todo', avecAlerte: false });
+    expect(allureSorte('event')).toEqual({ icone: 'calendar-outline', cleLibelle: 'itemFamily.moment', avecAlerte: false });
   });
 
   it.each([
-    ['dark', darkPalette],
-    ['light', lightPalette],
+    ['dark', paletteSombre],
+    ['light', paletteClaire],
   ] as const)('gives each family a colour readable on every %s surface, different from the other', (mode, palette) => {
-    const colors = ITEM_FAMILIES.map(family => itemFamilyColor(palette, family));
-    expect(new Set(colors).size).toBe(ITEM_FAMILIES.length);
-    for (const family of ITEM_FAMILIES) {
-      for (const surface of [palette.surface.base, palette.surface.container, palette.surface.high]) {
-        expect(rapportContraste(ITEM_FAMILY_COLORS[mode][family], surface)).toBeGreaterThanOrEqual(3);
+    const colors = FAMILLES.map(family => couleurFamille(palette, family));
+    expect(new Set(colors).size).toBe(FAMILLES.length);
+    for (const family of FAMILLES) {
+      for (const surface of [palette.surface.base, palette.surface.conteneur, palette.surface.haut]) {
+        expect(rapportContraste(COULEURS_FAMILLES[mode][family], surface)).toBeGreaterThanOrEqual(3);
       }
     }
     // Reminders and tasks share the colour of their family
-    expect(itemKindColor(palette, 'reminder')).toBe(itemKindColor(palette, 'task'));
+    expect(couleurSorte(palette, 'reminder')).toBe(couleurSorte(palette, 'task'));
   });
 });

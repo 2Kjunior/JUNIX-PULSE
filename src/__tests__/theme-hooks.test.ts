@@ -9,7 +9,7 @@
 
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
-import { darkPalette, lightPalette } from '../constants/palettes';
+import { paletteSombre, paletteClaire } from '../constants/palettes';
 import { useTheme } from '../hooks/use-theme';
 import { useStylesDuTheme } from '../hooks/use-styles-du-theme';
 import { useEtatAppli } from '../store/etat-appli';
@@ -78,8 +78,8 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
 
       expect(result.current.mode).toBe('dark');
       expect(result.current.estSombre).toBe(true);
-      expect(result.current.theme).toBe(darkPalette);
-      expect(result.current.surface.base).toBe(darkPalette.surface.base);
+      expect(result.current.theme).toBe(paletteSombre);
+      expect(result.current.surface.base).toBe(paletteSombre.surface.base);
     });
 
     it('en mode "light", retourne la lightPalette même si le système est sombre', () => {
@@ -92,8 +92,8 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
 
       expect(result.current.mode).toBe('light');
       expect(result.current.estSombre).toBe(false);
-      expect(result.current.theme).toBe(lightPalette);
-      expect(result.current.surface.base).toBe(lightPalette.surface.base);
+      expect(result.current.theme).toBe(paletteClaire);
+      expect(result.current.surface.base).toBe(paletteClaire.surface.base);
     });
 
     it('en mode "system", suit le système d\'exploitation', () => {
@@ -104,12 +104,12 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
       mockColorScheme.mockReturnValue('light');
       const { result, rerender } = renderHook(() => useTheme());
       expect(result.current.mode).toBe('light');
-      expect(result.current.theme).toBe(lightPalette);
+      expect(result.current.theme).toBe(paletteClaire);
 
       mockColorScheme.mockReturnValue('dark');
       rerender();
       expect(result.current.mode).toBe('dark');
-      expect(result.current.theme).toBe(darkPalette);
+      expect(result.current.theme).toBe(paletteSombre);
     });
 
     it('en mode "system" avec système null/unspecified, repli sur "dark"', () => {
@@ -121,7 +121,7 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
       const { result } = renderHook(() => useTheme());
       expect(result.current.mode).toBe('dark');
       expect(result.current.estSombre).toBe(true);
-      expect(result.current.theme).toBe(darkPalette);
+      expect(result.current.theme).toBe(paletteSombre);
     });
   });
 
@@ -137,8 +137,8 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
 
       const { result } = renderHook(() => useStylesDuTheme(makeStyles));
 
-      expect(makeStyles).toHaveBeenCalledWith(lightPalette);
-      expect(result.current.container.backgroundColor).toBe(lightPalette.surface.base);
+      expect(makeStyles).toHaveBeenCalledWith(paletteClaire);
+      expect(result.current.container.backgroundColor).toBe(paletteClaire.surface.base);
     });
 
     it('recalcule les styles lorsque le thème change', () => {
@@ -146,18 +146,18 @@ describe('Phase P3 — Hooks de thème et Zustand store', () => {
         useEtatAppli.setState({ modeTheme: 'dark' });
       });
 
-      const makeStyles = (t: typeof darkPalette) => ({
+      const makeStyles = (t: typeof paletteSombre) => ({
         bg: t.surface.base,
       });
 
       const { result, rerender } = renderHook(() => useStylesDuTheme(makeStyles));
-      expect(result.current.bg).toBe(darkPalette.surface.base);
+      expect(result.current.bg).toBe(paletteSombre.surface.base);
 
       act(() => {
         useEtatAppli.setState({ modeTheme: 'light' });
       });
       rerender();
-      expect(result.current.bg).toBe(lightPalette.surface.base);
+      expect(result.current.bg).toBe(paletteClaire.surface.base);
     });
   });
 });

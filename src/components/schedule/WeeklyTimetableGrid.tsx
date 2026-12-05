@@ -36,13 +36,13 @@ import { format, isToday } from 'date-fns';
 import { useDateLocale, useT } from '@/i18n';
 
 import { PlanningBlock, PlanningBlockType } from '@/domain/entities';
-import type { ThemePalette } from '@/constants/palettes';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
-import { Spacing, Radius } from '@/constants/theme';
+import { Espacement, Rayon } from '@/constants/theme';
 import { DraggableBlock } from '@/components/planning/DraggableBlock';
 import { PlanningCard } from '@/components/planning/PlanningCard';
-import { eventAccent, planningLook, taskAccent, type PlanningLook } from '@/constants/planning-look';
+import { accentMoment, allurePlanning, accentTache, type AllurePlanning } from '@/constants/allure-planning';
 import { columnsForOffset, MIN_CARD_HEIGHT, minutesForOffset, SNAP_MINUTES } from '@/domain/rules/planning-move-rules';
 import { avecOpacite } from '@/utils/couleur';
 import {
@@ -74,7 +74,7 @@ export interface WeeklyTimetableGridProps {
   /** The step of a move, in minutes (Planning settings, sheet 028). */
   step?: number;
   /** The look of each moment and reminder, by id: the GlowCard and the colours of the Day view (sheet 028). */
-  looks?: Readonly<Record<string, PlanningLook>>;
+  looks?: Readonly<Record<string, AllurePlanning>>;
   /** Pull to refresh, on the grid's own vertical scroll (sheet 047: the page no longer scrolls). */
   refreshControl?: ReactElement<RefreshControlProps>;
 }
@@ -351,10 +351,10 @@ export function WeeklyTimetableGrid({
     switch (type) {
       case 'WORK':
         return {
-          bg: estSombre ? avecOpacite(palette.primary.default, 0.20) : avecOpacite(palette.primary.default, 0.15),
-          border: palette.primary.default, // #D0BCFF ou #6B46C1
-          text: palette.primary.onContainer,
-          accent: palette.primary.default,
+          bg: estSombre ? avecOpacite(palette.principal.defaut, 0.20) : avecOpacite(palette.principal.defaut, 0.15),
+          border: palette.principal.defaut, // #D0BCFF ou #6B46C1
+          text: palette.principal.texteSurConteneur,
+          accent: palette.principal.defaut,
           badgeBg: estSombre ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
           icon: 'briefcase',
           isWork: true,
@@ -362,10 +362,10 @@ export function WeeklyTimetableGrid({
         };
       case 'STUDY':
         return {
-          bg: avecOpacite(palette.tertiary.default, estSombre ? 0.18 : 0.12),
-          border: palette.tertiary.default, // #7BD0FF ou #0E7490
-          text: palette.tertiary.onContainer,
-          accent: palette.tertiary.default,
+          bg: avecOpacite(palette.tertiaire.defaut, estSombre ? 0.18 : 0.12),
+          border: palette.tertiaire.defaut, // #7BD0FF ou #0E7490
+          text: palette.tertiaire.texteSurConteneur,
+          accent: palette.tertiaire.defaut,
           badgeBg: estSombre ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
           icon: 'book',
           isWork: false,
@@ -419,9 +419,9 @@ export function WeeklyTimetableGrid({
       default:
         return {
           bg: estSombre ? 'rgba(148, 143, 154, 0.15)' : 'rgba(148, 143, 154, 0.10)',
-          border: palette.onSurface.variant,
+          border: palette.texte.variante,
           text: estSombre ? '#CAC4D0' : '#57534E',
-          accent: palette.onSurface.variant,
+          accent: palette.texte.variante,
           badgeBg: estSombre ? 'rgba(15, 14, 17, 0.7)' : 'rgba(255, 255, 255, 0.85)',
           icon: 'ellipsis-horizontal',
           isWork: false,
@@ -578,7 +578,7 @@ export function WeeklyTimetableGrid({
           accessibilityLabel={t('weekGrid.zoomOut')}
           testID="week-zoom-out"
         >
-          <Ionicons name="remove" size={18} color={zoom === 0 ? palette.onSurface.disabled : palette.onSurface.primary} />
+          <Ionicons name="remove" size={18} color={zoom === 0 ? palette.texte.desactive : palette.texte.principal} />
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.toolButton}
@@ -589,7 +589,7 @@ export function WeeklyTimetableGrid({
           accessibilityLabel={t('weekGrid.zoomIn')}
           testID="week-zoom-in"
         >
-          <Ionicons name="add" size={18} color={zoom === WEEK_ZOOM_LEVELS.length - 1 ? palette.onSurface.disabled : palette.onSurface.primary} />
+          <Ionicons name="add" size={18} color={zoom === WEEK_ZOOM_LEVELS.length - 1 ? palette.texte.desactive : palette.texte.principal} />
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.toolPill, zoom === FIT_WEEK_ZOOM && styles.toolPillActive]}
@@ -608,7 +608,7 @@ export function WeeklyTimetableGrid({
             accessibilityRole="button"
             testID="week-now"
           >
-            <View style={[styles.nowDot, { backgroundColor: palette.error.default }]} />
+            <View style={[styles.nowDot, { backgroundColor: palette.erreur.defaut }]} />
             <Text style={styles.toolPillText}>{t('weekGrid.now')}</Text>
           </TouchableOpacity>
         ) : null}
@@ -618,7 +618,7 @@ export function WeeklyTimetableGrid({
       {bandItems.length > 0 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.band} accessibilityLabel={t('weekGrid.thisWeek')}>
           {bandItems.map(item => {
-            const color = (looks?.[item.id] ?? planningLook(palette, 'event')).color;
+            const color = (looks?.[item.id] ?? allurePlanning(palette, 'event')).couleur;
             const day = displayedDays[item.dayIndex];
             return (
               <TouchableOpacity
@@ -648,7 +648,7 @@ export function WeeklyTimetableGrid({
       <View style={styles.gridCard}>
         <View style={styles.headRow}>
           <View style={[styles.cornerCell, { width: TIME_COL_WIDTH }]}>
-            <Ionicons name="time-outline" size={16} color={palette.onSurface.variant} />
+            <Ionicons name="time-outline" size={16} color={palette.texte.variante} />
           </View>
           <View style={styles.headClip}>
             <Animated.View style={[{ width: daysWidth }, daysRowStyle]}>
@@ -665,10 +665,10 @@ export function WeeklyTimetableGrid({
                     accessibilityRole="button"
                     accessibilityLabel={d.full}
                   >
-                    <Text style={[styles.dayHeaderName, d.isCurrentDay && { color: palette.primary.default, fontWeight: '800' }]} numberOfLines={1}>
+                    <Text style={[styles.dayHeaderName, d.isCurrentDay && { color: palette.principal.defaut, fontWeight: '800' }]} numberOfLines={1}>
                       {dayWidth < 48 ? d.label.slice(0, 1) : d.label}
                     </Text>
-                    <Text style={[styles.dayHeaderDate, d.isCurrentDay && { color: palette.primary.default, fontWeight: '800' }]}>
+                    <Text style={[styles.dayHeaderDate, d.isCurrentDay && { color: palette.principal.defaut, fontWeight: '800' }]}>
                       {d.dateNum}
                     </Text>
                   </TouchableOpacity>
@@ -711,7 +711,7 @@ export function WeeklyTimetableGrid({
                 const isHighlight = hour === 9 || hour === 14 || hour === 17;
                 return (
                   <View key={hour} style={[styles.timeCell, { height: hourHeight }]}>
-                    <Text style={[styles.timeLabel, isHighlight && { color: palette.primary.default, fontWeight: '700' }]}>
+                    <Text style={[styles.timeLabel, isHighlight && { color: palette.principal.defaut, fontWeight: '700' }]}>
                       {String(hour).padStart(2, '0')}:00
                     </Text>
                   </View>
@@ -810,7 +810,7 @@ export function WeeklyTimetableGrid({
                             {positionedForeground.map((item, itemIdx) => {
                               const { block } = item;
                               const isReminder = block.scheduleId === 'reminder';
-                              const look = looks?.[block.id] ?? planningLook(palette, isReminder ? 'reminder' : 'event');
+                              const look = looks?.[block.id] ?? allurePlanning(palette, isReminder ? 'reminder' : 'event');
                               return (
                                 <DraggableBlock
                                   key={`fg-${block.id}-${d.num}-${item.colIndex}-${itemIdx}`}
@@ -818,7 +818,7 @@ export function WeeklyTimetableGrid({
                                     styles.blockBox,
                                     { top: item.topPx + 1, height: item.heightPx, left: item.leftPx, width: item.widthPx },
                                     // Reached from the band: it shines a moment
-                                    flashId === block.id && { borderWidth: 2, borderColor: palette.onSurface.primary, borderRadius: Radius.md },
+                                    flashId === block.id && { borderWidth: 2, borderColor: palette.texte.principal, borderRadius: Rayon.md },
                                   ]}
                                   onPress={() => onSelectBlock ? onSelectBlock(block) : onAddBlock(d.num)}
                                   movable={!!onMoveBlock && (block.scheduleId === 'event' || isReminder)}
@@ -850,7 +850,7 @@ export function WeeklyTimetableGrid({
                             {d.isCurrentDay && nowMinutes >= startHour * 60 && nowMinutes <= (startHour + totalHours) * 60 ? (
                               <View
                                 pointerEvents="none"
-                                style={[styles.nowLine, { top: ((nowMinutes - startHour * 60) / 60) * hourHeight, backgroundColor: palette.error.default }]}
+                                style={[styles.nowLine, { top: ((nowMinutes - startHour * 60) / 60) * hourHeight, backgroundColor: palette.erreur.defaut }]}
                               />
                             ) : null}
                           </View>
@@ -868,18 +868,18 @@ export function WeeklyTimetableGrid({
       {/* ─── Synthèse hebdomadaire compacte & sobre ─────────────────────────── */}
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
-          <View style={[styles.summaryDot, { backgroundColor: eventAccent(palette) }]} />
-          <Text style={[styles.summaryText, { color: palette.onSurface.variant }]}>{t('search.filter.events')}</Text>
+          <View style={[styles.summaryDot, { backgroundColor: accentMoment(palette) }]} />
+          <Text style={[styles.summaryText, { color: palette.texte.variante }]}>{t('search.filter.events')}</Text>
         </View>
         <View style={styles.summaryItem}>
-          <View style={[styles.summaryDot, { backgroundColor: palette.primary.default }]} />
-          <Text style={[styles.summaryText, { color: palette.onSurface.variant }]}>{t('tab.reminders')}</Text>
+          <View style={[styles.summaryDot, { backgroundColor: palette.principal.defaut }]} />
+          <Text style={[styles.summaryText, { color: palette.texte.variante }]}>{t('tab.reminders')}</Text>
         </View>
         <View style={styles.summaryItem}>
-          <View style={[styles.summaryDot, { backgroundColor: taskAccent(palette) }]} />
-          <Text style={[styles.summaryText, { color: palette.onSurface.variant }]}>{t('tab.tasks')}</Text>
+          <View style={[styles.summaryDot, { backgroundColor: accentTache(palette) }]} />
+          <Text style={[styles.summaryText, { color: palette.texte.variante }]}>{t('tab.tasks')}</Text>
         </View>
-        <Text style={[styles.summaryTotalText, { color: palette.primary.default }]}>
+        <Text style={[styles.summaryTotalText, { color: palette.principal.defaut }]}>
           {stats.totalHours > 0 ? t('weekGrid.busyHours', { hours: stats.totalHours }) : t('weekGrid.freeWeek')}
         </Text>
       </View>
@@ -889,7 +889,7 @@ export function WeeklyTimetableGrid({
 
 // ─── STYLES DU COMPOSANT STITCH ───────────────────────────────────────────────
 
-const makeTimetableStyles = (theme: ThemePalette) => {
+const makeTimetableStyles = (theme: PaletteTheme) => {
   const isDark = theme.mode === 'dark';
   const line = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(76, 52, 120, 0.12)';
   const faintLine = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(76, 52, 120, 0.07)';
@@ -898,14 +898,14 @@ const makeTimetableStyles = (theme: ThemePalette) => {
     // The view fills the page (sheet 047): the grid scrolls inside its frame, not the page
     wrapper: {
       flex: 1,
-      paddingHorizontal: Spacing.md,
-      paddingTop: Spacing.sm,
+      paddingHorizontal: Espacement.md,
+      paddingTop: Espacement.sm,
     },
     toolbar: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
-      marginBottom: Spacing.xs,
+      gap: Espacement.xs,
+      marginBottom: Espacement.xs,
     },
     toolButton: {
       width: 36,
@@ -913,32 +913,32 @@ const makeTimetableStyles = (theme: ThemePalette) => {
       borderRadius: 18,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.glass.control.backgroundColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     toolPill: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
       minHeight: 36,
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
       borderRadius: 18,
-      backgroundColor: theme.glass.control.backgroundColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     toolPillActive: {
-      backgroundColor: theme.glass.controlActive,
-      borderColor: theme.primary.default,
+      backgroundColor: theme.verre.controleActif,
+      borderColor: theme.principal.defaut,
     },
     toolPillText: {
       fontSize: 12,
       fontWeight: '600',
-      color: theme.onSurface.primary,
+      color: theme.texte.principal,
     },
     toolPillTextActive: {
-      color: theme.primary.default,
+      color: theme.principal.defaut,
     },
     nowDot: {
       width: 8,
@@ -946,19 +946,19 @@ const makeTimetableStyles = (theme: ThemePalette) => {
       borderRadius: 4,
     },
     band: {
-      gap: Spacing.xs,
-      paddingBottom: Spacing.xs,
+      gap: Espacement.xs,
+      paddingBottom: Espacement.xs,
     },
     bandChip: {
       maxWidth: 150,
       minHeight: 44,
       justifyContent: 'center',
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 4,
-      borderRadius: Radius.md,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.md,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     bandChipTop: {
       flexDirection: 'row',
@@ -973,16 +973,16 @@ const makeTimetableStyles = (theme: ThemePalette) => {
     bandWhen: {
       fontSize: 10,
       fontWeight: '600',
-      color: theme.onSurface.variant,
+      color: theme.texte.variante,
     },
     bandLabel: {
       fontSize: 12,
       fontWeight: '700',
-      color: theme.onSurface.primary,
+      color: theme.texte.principal,
     },
     headRow: {
       flexDirection: 'row',
-      backgroundColor: theme.glass.nav.backgroundColor,
+      backgroundColor: theme.verre.navigation.backgroundColor,
       borderBottomWidth: 1,
       borderBottomColor: line,
       zIndex: 2,
@@ -1016,10 +1016,10 @@ const makeTimetableStyles = (theme: ThemePalette) => {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: Spacing.sm,
-      paddingHorizontal: Spacing.sm,
-      marginTop: Spacing.sm,
-      borderRadius: Radius.md,
+      paddingVertical: Espacement.sm,
+      paddingHorizontal: Espacement.sm,
+      marginTop: Espacement.sm,
+      borderRadius: Rayon.md,
     },
     summaryItem: {
       flexDirection: 'row',
@@ -1041,10 +1041,10 @@ const makeTimetableStyles = (theme: ThemePalette) => {
     },
     gridCard: {
       flex: 1,
-      borderRadius: Radius.lg,
-      backgroundColor: theme.glass.card.backgroundColor,
+      borderRadius: Rayon.lg,
+      backgroundColor: theme.verre.carte.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.card.borderColor,
+      borderColor: theme.verre.carte.borderColor,
       overflow: 'hidden',
     },
     dayHeaderRow: {
@@ -1065,18 +1065,18 @@ const makeTimetableStyles = (theme: ThemePalette) => {
       borderRightColor: line,
     },
     dayHeaderCellActive: {
-      backgroundColor: theme.glass.controlActive,
+      backgroundColor: theme.verre.controleActif,
     },
     dayHeaderName: {
       fontSize: 10,
       fontWeight: '700',
-      color: theme.onSurface.variant,
+      color: theme.texte.variante,
       letterSpacing: 0.5,
     },
     dayHeaderDate: {
       fontSize: 14,
       fontWeight: '700',
-      color: theme.onSurface.primary,
+      color: theme.texte.principal,
       marginTop: 1,
     },
     allDayRow: {
@@ -1084,7 +1084,7 @@ const makeTimetableStyles = (theme: ThemePalette) => {
       borderBottomWidth: 1,
       borderBottomColor: line,
       paddingVertical: 4,
-      backgroundColor: theme.glass.control.backgroundColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
     },
     allDayGutter: {
       flexDirection: 'row',
@@ -1095,7 +1095,7 @@ const makeTimetableStyles = (theme: ThemePalette) => {
     allDayGutterText: {
       fontSize: 9,
       fontWeight: '600',
-      color: theme.onSurface.variant,
+      color: theme.texte.variante,
     },
     allDayCell: {
       paddingHorizontal: 2,
@@ -1103,9 +1103,9 @@ const makeTimetableStyles = (theme: ThemePalette) => {
       alignItems: 'center',
     },
     allDayTaskPill: {
-      backgroundColor: theme.tertiary.default + '29',
+      backgroundColor: theme.tertiaire.defaut + '29',
       borderWidth: 1,
-      borderColor: theme.tertiary.default,
+      borderColor: theme.tertiaire.defaut,
       borderRadius: 8,
       paddingHorizontal: 4,
       paddingVertical: 2,
@@ -1115,13 +1115,13 @@ const makeTimetableStyles = (theme: ThemePalette) => {
     allDayTaskPillText: {
       fontSize: 8.5,
       fontWeight: '700',
-      color: isDark ? theme.tertiary.default : theme.tertiary.onContainer,
+      color: isDark ? theme.tertiaire.defaut : theme.tertiaire.texteSurConteneur,
     },
     gridBody: {
       flexDirection: 'row',
     },
     timeGutter: {
-      backgroundColor: theme.glass.nav.backgroundColor,
+      backgroundColor: theme.verre.navigation.backgroundColor,
       borderRightWidth: 1,
       borderRightColor: line,
     },
@@ -1135,7 +1135,7 @@ const makeTimetableStyles = (theme: ThemePalette) => {
     timeLabel: {
       fontSize: 10,
       fontWeight: '500',
-      color: theme.onSurface.variant,
+      color: theme.texte.variante,
       fontVariant: ['tabular-nums'],
     },
     daysContainer: {
@@ -1157,7 +1157,7 @@ const makeTimetableStyles = (theme: ThemePalette) => {
       position: 'absolute',
       left: 2,
       right: 2,
-      borderRadius: Radius.sm,
+      borderRadius: Rayon.sm,
       borderWidth: 1,
       borderStyle: 'dashed',
       padding: 3,
@@ -1177,7 +1177,7 @@ const makeTimetableStyles = (theme: ThemePalette) => {
     },
     blockCard: {
       position: 'absolute',
-      borderRadius: Radius.sm + 2,
+      borderRadius: Rayon.sm + 2,
       padding: 3,
       borderWidth: 1.5,
       justifyContent: 'space-between',
@@ -1215,7 +1215,7 @@ const makeTimetableStyles = (theme: ThemePalette) => {
       right: 0,
       width: 28,
       height: 28,
-      borderRadius: Radius.sm,
+      borderRadius: Rayon.sm,
     },
     topSpecularHighlight: {
       position: 'absolute',

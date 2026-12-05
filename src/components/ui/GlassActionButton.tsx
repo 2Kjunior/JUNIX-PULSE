@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleProp, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 
-import { Radius, Typography } from '@/constants/theme';
+import { Rayon, Typographie } from '@/constants/theme';
 import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -43,7 +43,7 @@ export function GlassActionButton({
         styles.base,
         stacked ? styles.stacked : styles.inline,
         {
-          backgroundColor: reduceTransparency ? palette.surface.high : palette.glass.control.backgroundColor,
+          backgroundColor: reduceTransparency ? palette.surface.haut : palette.verre.controle.backgroundColor,
           borderColor: color + '66',
         },
         style,
@@ -74,7 +74,7 @@ export function GlassActionButton({
       )}
       <Ionicons name={icon} size={stacked ? 22 : 18} color={color} />
       <Text
-        style={[styles.label, { color: palette.onSurface.primary }]}
+        style={[styles.label, { color: palette.texte.principal }]}
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.85}
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: Radius.lg,
+    borderRadius: Rayon.lg,
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     height: 1,
   },
   label: {
-    ...Typography.labelSmall,
+    ...Typographie.etiquettePetite,
     fontWeight: '700',
     flexShrink: 1,
   },

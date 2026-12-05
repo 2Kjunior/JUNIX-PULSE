@@ -16,28 +16,28 @@ import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import {
-  colorLabel,
-  COLOR_THEME_IDS,
-  COLOR_THEMES,
-  customThemeChoice,
-  DEFAULT_COLOR_CHOICE,
-  isDefaultColorChoice,
-  resolveThemeColors,
-  swatchFor,
-  SWATCH_GROUPS,
-  withCustomColor,
-  withCustomTheme,
-  withoutCustomColor,
-  withoutCustomTheme,
-  type ColorChoice,
-  type ColorId,
-  type ColorLibrary,
-  type CustomTheme,
-  type HexColor,
-  type ThemeColors,
-} from '@/constants/color-themes';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+  libelleCouleur,
+  IDS_THEMES,
+  THEMES_COULEURS,
+  choixThemePerso,
+  CHOIX_COULEURS_DEFAUT,
+  estChoixParDefaut,
+  couleursDuChoix,
+  pastillePour,
+  GROUPES_PASTILLES,
+  avecCouleurPerso,
+  avecThemePerso,
+  sansCouleurPerso,
+  sansThemePerso,
+  type ChoixCouleurs,
+  type IdCouleur,
+  type BibliothequeCouleurs,
+  type ThemePerso,
+  type CouleurHex,
+  type CouleursTheme,
+} from '@/constants/themes-couleurs';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { quickThemes, type QuickTheme } from '@/domain/rules/color-picker-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -46,7 +46,7 @@ import { BottomSheet } from './BottomSheet';
 import { ColorPickerPanel, colorPickerTitleKey } from './ColorPickerPanel';
 import { ThemeEditorPanel } from './ThemeEditorPanel';
 
-type Slot = keyof ThemeColors;
+type Slot = keyof CouleursTheme;
 
 const SLOTS: readonly { slot: Slot; labelKey: MessageKey }[] = [
   { slot: 'primary', labelKey: 'settingsScreen.mainColor' },
@@ -57,23 +57,23 @@ const SLOTS: readonly { slot: Slot; labelKey: MessageKey }[] = [
 type Sheet = 'themes' | 'customize' | 'picker' | 'editor' | null;
 
 interface ColorThemePickerProps {
-  choice: ColorChoice;
-  library: ColorLibrary;
-  onChange: (choice: ColorChoice) => void;
-  onLibraryChange: (library: ColorLibrary, choice?: ColorChoice) => void;
+  choice: ChoixCouleurs;
+  library: BibliothequeCouleurs;
+  onChange: (choice: ChoixCouleurs) => void;
+  onLibraryChange: (library: BibliothequeCouleurs, choice?: ChoixCouleurs) => void;
 }
 
 /** One colour changed by hand; back to the theme's own colour, it is no longer an exception. */
-export function withSlot(choice: ColorChoice, slot: Slot, color: ColorId): ColorChoice {
-  const next: { -readonly [K in keyof ColorChoice]: ColorChoice[K] } = { ...choice, [slot]: color };
-  const theme = COLOR_THEMES[choice.theme as keyof typeof COLOR_THEMES];
+export function withSlot(choice: ChoixCouleurs, slot: Slot, color: IdCouleur): ChoixCouleurs {
+  const next: { -readonly [K in keyof ChoixCouleurs]: ChoixCouleurs[K] } = { ...choice, [slot]: color };
+  const theme = THEMES_COULEURS[choice.theme as keyof typeof THEMES_COULEURS];
   if (theme && theme[slot] === color) delete next[slot];
   return next;
 }
 
 /** The choice once a colour of the user is changed: every slot that used it takes the new one. */
-function replaceColor(choice: ColorChoice, from: HexColor, to: HexColor): ColorChoice {
-  const next: { -readonly [K in keyof ColorChoice]: ColorChoice[K] } = { ...choice };
+function replaceColor(choice: ChoixCouleurs, from: CouleurHex, to: CouleurHex): ChoixCouleurs {
+  const next: { -readonly [K in keyof ChoixCouleurs]: ChoixCouleurs[K] } = { ...choice };
   for (const { slot } of SLOTS) if (next[slot] === from) next[slot] = to;
   return next;
 }
@@ -84,13 +84,13 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
   const styles = useStylesDuTheme(makeColorThemePickerStyles);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [slot, setSlot] = useState<Slot>('primary');
-  const [editingColor, setEditingColor] = useState<HexColor | undefined>();
-  const [editingTheme, setEditingTheme] = useState<CustomTheme | undefined>();
+  const [editingColor, setEditingColor] = useState<CouleurHex | undefined>();
+  const [editingTheme, setEditingTheme] = useState<ThemePerso | undefined>();
   // A long press on one of the user's colours or themes: its « Modifier » and « Retirer »
-  const [menuColor, setMenuColor] = useState<HexColor | null>(null);
-  const [menuTheme, setMenuTheme] = useState<CustomTheme | null>(null);
-  const colors = resolveThemeColors(choice);
-  const tone = (id: ColorId) => swatchFor(id)[palette.mode];
+  const [menuColor, setMenuColor] = useState<CouleurHex | null>(null);
+  const [menuTheme, setMenuTheme] = useState<ThemePerso | null>(null);
+  const colors = couleursDuChoix(choice);
+  const tone = (id: IdCouleur) => pastillePour(id)[palette.mode];
   const { shown, more } = quickThemes(choice, library);
 
   const title: MessageKey =
@@ -112,8 +112,8 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
 
   const themeTile = (item: QuickTheme, compact: boolean) => {
     const id = item.kind === 'junix' ? item.id : item.theme.id;
-    const trio: ThemeColors = item.kind === 'junix' ? COLOR_THEMES[item.id] : item.theme;
-    const label = item.kind === 'junix' ? t(COLOR_THEMES[item.id].labelKey) : item.theme.name;
+    const trio: CouleursTheme = item.kind === 'junix' ? THEMES_COULEURS[item.id] : item.theme;
+    const label = item.kind === 'junix' ? t(THEMES_COULEURS[item.id].cleLibelle) : item.theme.name;
     const selected = choice.theme === id;
     return (
       <TouchableOpacity
@@ -121,7 +121,7 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
         style={[styles.tile, compact ? styles.tileQuarter : styles.tileThird, selected && styles.tileActive]}
         onPress={() => {
           setMenuTheme(null);
-          onChange(item.kind === 'junix' ? { theme: item.id } : customThemeChoice(item.theme));
+          onChange(item.kind === 'junix' ? { theme: item.id } : choixThemePerso(item.theme));
         }}
         onLongPress={item.kind === 'mine' ? () => setMenuTheme(item.theme) : undefined}
         accessibilityRole="radio"
@@ -131,7 +131,7 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
       >
         <View style={styles.dots}>
           {[trio.primary, trio.todo, trio.moment].map((swatch, index) => (
-            <View key={index} style={[styles.dot, { backgroundColor: tone(swatch).default }]} />
+            <View key={index} style={[styles.dot, { backgroundColor: tone(swatch).defaut }]} />
           ))}
         </View>
         <Text style={[styles.tileText, selected && styles.tileTextActive]} numberOfLines={1}>
@@ -141,7 +141,7 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
     );
   };
 
-  const swatchButton = (id: ColorId, onLongPress?: () => void) => {
+  const swatchButton = (id: IdCouleur, onLongPress?: () => void) => {
     const selected = colors[slot] === id;
     return (
       <TouchableOpacity
@@ -154,11 +154,11 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
         onLongPress={onLongPress}
         accessibilityRole="radio"
         accessibilityState={{ selected }}
-        accessibilityLabel={colorLabel(id, t)}
+        accessibilityLabel={libelleCouleur(id, t)}
         testID={`color-${slot}-${id}`}
       >
-        <View style={[styles.swatch, { backgroundColor: tone(id).default }, selected && styles.swatchActive]}>
-          {selected ? <Ionicons name="checkmark" size={18} color={tone(id).on} /> : null}
+        <View style={[styles.swatch, { backgroundColor: tone(id).defaut }, selected && styles.swatchActive]}>
+          {selected ? <Ionicons name="checkmark" size={18} color={tone(id).texteSur} /> : null}
         </View>
       </TouchableOpacity>
     );
@@ -167,19 +167,19 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
   const menu = (onEdit: () => void, onRemove: () => void, testID: string) => (
     <View style={styles.menu} testID={testID}>
       <TouchableOpacity style={styles.menuButton} onPress={onEdit} accessibilityRole="button" testID={`${testID}-edit`}>
-        <Ionicons name="create-outline" size={18} color={palette.primary.default} />
+        <Ionicons name="create-outline" size={18} color={palette.principal.defaut} />
         <Text style={styles.menuText}>{t('colorMenu.edit')}</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.menuButton} onPress={onRemove} accessibilityRole="button" testID={`${testID}-remove`}>
-        <Ionicons name="trash-outline" size={18} color={palette.error.default} />
-        <Text style={[styles.menuText, { color: palette.error.default }]}>{t('colorMenu.remove')}</Text>
+        <Ionicons name="trash-outline" size={18} color={palette.erreur.defaut} />
+        <Text style={[styles.menuText, { color: palette.erreur.defaut }]}>{t('colorMenu.remove')}</Text>
       </TouchableOpacity>
     </View>
   );
 
-  const reset = !isDefaultColorChoice(choice) ? (
-    <TouchableOpacity style={styles.reset} onPress={() => onChange(DEFAULT_COLOR_CHOICE)} accessibilityRole="button" testID="color-reset">
-      <Ionicons name="refresh" size={16} color={palette.primary.default} />
+  const reset = !estChoixParDefaut(choice) ? (
+    <TouchableOpacity style={styles.reset} onPress={() => onChange(CHOIX_COULEURS_DEFAUT)} accessibilityRole="button" testID="color-reset">
+      <Ionicons name="refresh" size={16} color={palette.principal.defaut} />
       <Text style={styles.resetText}>{t('settingsScreen.resetColors')}</Text>
     </TouchableOpacity>
   ) : null;
@@ -196,8 +196,8 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
           accessibilityLabel={t('settingsScreen.moreThemes', { count: shown.length + more })}
           testID="color-theme-more"
         >
-          <Ionicons name="add" size={20} color={palette.primary.default} />
-          <Text style={[styles.tileText, { color: palette.primary.default }]}>{`+${more}`}</Text>
+          <Ionicons name="add" size={20} color={palette.principal.defaut} />
+          <Text style={[styles.tileText, { color: palette.principal.defaut }]}>{`+${more}`}</Text>
         </TouchableOpacity>
       </View>
 
@@ -205,10 +205,10 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
         <Text style={styles.slotLabel}>{t('settingsScreen.customizeColors')}</Text>
         <View style={styles.dots}>
           {SLOTS.map(({ slot: each }) => (
-            <View key={each} style={[styles.dot, { backgroundColor: tone(colors[each]).default }]} />
+            <View key={each} style={[styles.dot, { backgroundColor: tone(colors[each]).defaut }]} />
           ))}
         </View>
-        <Ionicons name="chevron-forward" size={18} color={palette.onSurface.variant} />
+        <Ionicons name="chevron-forward" size={18} color={palette.texte.variante} />
       </TouchableOpacity>
       {reset}
 
@@ -223,20 +223,20 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
         {sheet === 'themes' ? (
           <View testID="themes-panel">
             <View style={styles.preview}>
-              <View style={[styles.chip, { backgroundColor: tone(colors.primary).gradient[0] }]}>
-                <Text style={[styles.chipText, { color: palette.mode === 'light' ? tone(colors.primary).on : '#FFFFFF' }]}>
+              <View style={[styles.chip, { backgroundColor: tone(colors.primary).degrade[0] }]}>
+                <Text style={[styles.chipText, { color: palette.mode === 'light' ? tone(colors.primary).texteSur : '#FFFFFF' }]}>
                   {t('settingsScreen.sampleButton')}
                 </Text>
               </View>
-              <View style={[styles.tag, { borderColor: tone(colors.todo).default }]}>
-                <Text style={[styles.tagText, { color: tone(colors.todo).default }]}>{t('settingsScreen.todoColor')}</Text>
+              <View style={[styles.tag, { borderColor: tone(colors.todo).defaut }]}>
+                <Text style={[styles.tagText, { color: tone(colors.todo).defaut }]}>{t('settingsScreen.todoColor')}</Text>
               </View>
-              <View style={[styles.tag, { borderColor: tone(colors.moment).default }]}>
-                <Text style={[styles.tagText, { color: tone(colors.moment).default }]}>{t('settingsScreen.momentColor')}</Text>
+              <View style={[styles.tag, { borderColor: tone(colors.moment).defaut }]}>
+                <Text style={[styles.tagText, { color: tone(colors.moment).defaut }]}>{t('settingsScreen.momentColor')}</Text>
               </View>
             </View>
             <View style={styles.grid} accessibilityRole="radiogroup">
-              {COLOR_THEME_IDS.map(id => themeTile({ kind: 'junix', id }, false))}
+              {IDS_THEMES.map(id => themeTile({ kind: 'junix', id }, false))}
             </View>
             <Text style={[styles.label, styles.labelApart]}>{t('settingsScreen.myThemes')}</Text>
             <View style={styles.grid} accessibilityRole="radiogroup">
@@ -250,8 +250,8 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
                 accessibilityRole="button"
                 testID="color-theme-create"
               >
-                <Ionicons name="add" size={20} color={palette.primary.default} />
-                <Text style={[styles.tileText, { color: palette.primary.default }]}>{t('settingsScreen.createTheme')}</Text>
+                <Ionicons name="add" size={20} color={palette.principal.defaut} />
+                <Text style={[styles.tileText, { color: palette.principal.defaut }]}>{t('settingsScreen.createTheme')}</Text>
               </TouchableOpacity>
             </View>
             {menuTheme
@@ -264,7 +264,7 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
                     const removed = menuTheme;
                     setMenuTheme(null);
                     // The choice keeps its three colours: the app does not change under the user
-                    onLibraryChange(withoutCustomTheme(library, removed.id));
+                    onLibraryChange(sansThemePerso(library, removed.id));
                   },
                   'theme-menu'
                 )
@@ -282,7 +282,7 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
                 return (
                   <TouchableOpacity
                     key={each}
-                    style={[styles.tab, selected && { backgroundColor: tone(colors[each]).gradient[0], borderColor: tone(colors[each]).gradient[0] }]}
+                    style={[styles.tab, selected && { backgroundColor: tone(colors[each]).degrade[0], borderColor: tone(colors[each]).degrade[0] }]}
                     onPress={() => {
                       setMenuColor(null);
                       setSlot(each);
@@ -298,10 +298,10 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
                 );
               })}
             </View>
-            {SWATCH_GROUPS.map(group => (
-              <View key={group.labelKey}>
-                <Text style={styles.group}>{t(group.labelKey)}</Text>
-                <View style={styles.swatches} accessibilityRole="radiogroup" accessibilityLabel={t(group.labelKey)}>
+            {GROUPES_PASTILLES.map(group => (
+              <View key={group.cleLibelle}>
+                <Text style={styles.group}>{t(group.cleLibelle)}</Text>
+                <View style={styles.swatches} accessibilityRole="radiogroup" accessibilityLabel={t(group.cleLibelle)}>
                   {group.ids.map(id => swatchButton(id))}
                 </View>
               </View>
@@ -320,7 +320,7 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
                 testID="color-new"
               >
                 <View style={[styles.swatch, styles.swatchAdd]}>
-                  <Ionicons name="add" size={18} color={palette.primary.default} />
+                  <Ionicons name="add" size={18} color={palette.principal.defaut} />
                 </View>
               </TouchableOpacity>
             </View>
@@ -334,7 +334,7 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
                     const removed = menuColor;
                     setMenuColor(null);
                     // A card or a theme that uses it keeps it: it only leaves the list
-                    onLibraryChange(withoutCustomColor(library, removed));
+                    onLibraryChange(sansCouleurPerso(library, removed));
                   },
                   'color-menu'
                 )
@@ -349,13 +349,13 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
             initial={editingColor}
             onSave={hex => {
               if (editingColor) {
-                const list = withoutCustomColor(library, editingColor);
+                const list = sansCouleurPerso(library, editingColor);
                 const index = library.colors.indexOf(editingColor);
                 const colorsInOrder = [...list.colors];
                 colorsInOrder.splice(Math.max(0, index), 0, hex);
                 onLibraryChange({ ...library, colors: colorsInOrder.filter((c, i, all) => all.indexOf(c) === i) }, replaceColor(choice, editingColor, hex));
               } else {
-                onLibraryChange(withCustomColor(library, hex), withSlot(choice, slot, hex));
+                onLibraryChange(avecCouleurPerso(library, hex), withSlot(choice, slot, hex));
               }
               open('customize');
             }}
@@ -367,7 +367,7 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
             initial={editingTheme}
             start={colors}
             onSave={theme => {
-              onLibraryChange(withCustomTheme(library, theme), customThemeChoice(theme));
+              onLibraryChange(avecThemePerso(library, theme), choixThemePerso(theme));
               open(null);
             }}
           />
@@ -377,37 +377,37 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
   );
 }
 
-function makeColorThemePickerStyles(theme: ThemePalette) {
-  const line = theme.mode === 'light' ? theme.outline.variant : 'rgba(255, 255, 255, 0.10)';
+function makeColorThemePickerStyles(theme: PaletteTheme) {
+  const line = theme.mode === 'light' ? theme.contour.variante : 'rgba(255, 255, 255, 0.10)';
   return StyleSheet.create({
     root: {
-      paddingTop: Spacing.md,
-      marginTop: Spacing.md,
+      paddingTop: Espacement.md,
+      marginTop: Espacement.md,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: line,
     },
     label: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       fontWeight: '600',
-      marginBottom: Spacing.sm,
+      marginBottom: Espacement.sm,
     },
     labelApart: {
-      marginTop: Spacing.lg,
+      marginTop: Espacement.lg,
     },
     grid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     tile: {
       minHeight: 56,
       alignItems: 'center',
       justifyContent: 'center',
       gap: 4,
-      paddingVertical: Spacing.sm,
+      paddingVertical: Espacement.sm,
       paddingHorizontal: 2,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1.5,
       borderColor: line,
     },
@@ -421,11 +421,11 @@ function makeColorThemePickerStyles(theme: ThemePalette) {
     },
     tileMore: {
       borderStyle: 'dashed',
-      borderColor: theme.primary.default,
+      borderColor: theme.principal.defaut,
     },
     tileActive: {
       borderWidth: 2,
-      borderColor: theme.primary.default,
+      borderColor: theme.principal.defaut,
     },
     dots: {
       flexDirection: 'row',
@@ -437,88 +437,88 @@ function makeColorThemePickerStyles(theme: ThemePalette) {
       borderRadius: 6,
     },
     tileText: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
     },
     tileTextActive: {
-      color: theme.onSurface.primary,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     slotRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
       minHeight: 48,
-      marginTop: Spacing.sm,
+      marginTop: Espacement.sm,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: line,
     },
     slotLabel: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
       flex: 1,
     },
     preview: {
       flexDirection: 'row',
       alignItems: 'center',
       flexWrap: 'wrap',
-      gap: Spacing.sm,
-      padding: Spacing.sm,
-      borderRadius: Radius.md,
+      gap: Espacement.sm,
+      padding: Espacement.sm,
+      borderRadius: Rayon.md,
       borderWidth: 1,
       borderColor: line,
-      marginBottom: Spacing.md,
+      marginBottom: Espacement.md,
     },
     chip: {
-      borderRadius: Radius.sm,
-      paddingHorizontal: Spacing.md,
+      borderRadius: Rayon.sm,
+      paddingHorizontal: Espacement.md,
       paddingVertical: 6,
     },
     chipText: {
-      ...Typography.labelMedium,
+      ...Typographie.etiquetteMoyenne,
       fontWeight: '600',
     },
     tag: {
-      borderRadius: Radius.sm,
+      borderRadius: Rayon.sm,
       borderWidth: 1,
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 4,
     },
     tagText: {
-      ...Typography.labelMedium,
+      ...Typographie.etiquetteMoyenne,
     },
     tabs: {
       flexDirection: 'row',
-      gap: Spacing.xs,
-      marginBottom: Spacing.sm,
+      gap: Espacement.xs,
+      marginBottom: Espacement.sm,
     },
     tab: {
       flex: 1,
       minHeight: 40,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
       borderColor: line,
       paddingHorizontal: 4,
     },
     tabText: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
     },
     tabTextActive: {
       color: '#FFFFFF',
       fontWeight: '700',
     },
     group: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
-      marginTop: Spacing.sm,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
+      marginTop: Espacement.sm,
     },
     groupMine: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
-      marginTop: Spacing.md,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
+      marginTop: Espacement.md,
     },
     swatches: {
       flexDirection: 'row',
@@ -540,16 +540,16 @@ function makeColorThemePickerStyles(theme: ThemePalette) {
     swatchAdd: {
       borderWidth: 1.5,
       borderStyle: 'dashed',
-      borderColor: theme.primary.default,
+      borderColor: theme.principal.defaut,
     },
     swatchActive: {
       borderWidth: 2,
-      borderColor: theme.onSurface.primary,
+      borderColor: theme.texte.principal,
     },
     menu: {
       flexDirection: 'row',
-      gap: Spacing.sm,
-      marginTop: Spacing.sm,
+      gap: Espacement.sm,
+      marginTop: Espacement.sm,
     },
     menuButton: {
       flex: 1,
@@ -558,30 +558,30 @@ function makeColorThemePickerStyles(theme: ThemePalette) {
       justifyContent: 'center',
       gap: 6,
       minHeight: 44,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
       borderColor: line,
     },
     menuText: {
-      ...Typography.labelLarge,
-      color: theme.primary.default,
+      ...Typographie.etiquetteGrande,
+      color: theme.principal.defaut,
     },
     hint: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
-      marginTop: Spacing.sm,
-      marginBottom: Spacing.sm,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
+      marginTop: Espacement.sm,
+      marginBottom: Espacement.sm,
     },
     reset: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
       minHeight: 44,
-      marginTop: Spacing.xs,
+      marginTop: Espacement.xs,
     },
     resetText: {
-      ...Typography.labelLarge,
-      color: theme.primary.default,
+      ...Typographie.etiquetteGrande,
+      color: theme.principal.defaut,
       fontWeight: '600',
     },
   });

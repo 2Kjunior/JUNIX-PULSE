@@ -15,8 +15,8 @@ import { tourTargetIf } from '@/features/mascot/TourTarget';
 import { useDurationLabel } from '@/components/create/form/DurationField';
 import { openFocusForTask } from '@/features/focus/open-focus';
 import { useSwipeAccessibilityProps } from '@/components/ui/swipe-accessibility';
-import { itemColorOf } from '@/constants/item-kinds';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { couleurCarte } from '@/constants/familles';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { Tag } from '@/domain/entities';
 import type { TodoEntry } from '@/domain/rules/todo-list-rules';
 import { useTheme } from '@/hooks/use-theme';
@@ -40,7 +40,7 @@ export function TodoRow({
   const locale = useDateLocale();
   const { palette } = useTheme();
   // The colour chosen for its card, or the colour of « À faire » (sheet 043)
-  const accent = itemColorOf(palette, entry.color, 'todo');
+  const accent = couleurCarte(palette, entry.color, 'todo');
   // The actions of the swipe, also by a long press, "⋯" and the screen reader (sheet 024)
   const openMenu = useCardMenu(entry.title);
   const swipeAccessibility = useSwipeAccessibilityProps();
@@ -58,7 +58,7 @@ export function TodoRow({
         ? t('reminders.section.tomorrow')
         : format(when, 'EEE d MMM', { locale });
   const whenLabel = rings && when ? (isToday(when) ? format(when, 'HH:mm') : `${dayLabel} · ${format(when, 'HH:mm')}`) : dayLabel;
-  const dot = entry.priority === 'URGENT' ? palette.priority.URGENT : entry.priority === 'HIGH' ? palette.priority.HIGH : null;
+  const dot = entry.priority === 'URGENT' ? palette.priorite.URGENT : entry.priority === 'HIGH' ? palette.priorite.HIGH : null;
 
   return (
     <Pressable
@@ -71,14 +71,14 @@ export function TodoRow({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: Spacing.sm,
+        gap: Espacement.sm,
         minHeight: 60,
-        paddingVertical: Spacing.sm,
-        paddingHorizontal: Spacing.md,
-        borderRadius: Radius.lg,
+        paddingVertical: Espacement.sm,
+        paddingHorizontal: Espacement.md,
+        borderRadius: Rayon.lg,
         borderWidth: 1,
-        borderColor: palette.outline.variant,
-        backgroundColor: palette.surface.container,
+        borderColor: palette.contour.variante,
+        backgroundColor: palette.surface.conteneur,
         opacity: entry.done ? 0.6 : 1,
       }}
     >
@@ -95,9 +95,9 @@ export function TodoRow({
           style={{
             width: 24,
             height: 24,
-            borderRadius: Radius.sm,
+            borderRadius: Rayon.sm,
             borderWidth: 2,
-            borderColor: canToggle ? accent : palette.onSurface.disabled,
+            borderColor: canToggle ? accent : palette.texte.desactive,
             backgroundColor: entry.done ? accent : 'transparent',
             alignItems: 'center',
             justifyContent: 'center',
@@ -111,8 +111,8 @@ export function TodoRow({
         <Text
           numberOfLines={2}
           style={{
-            ...Typography.bodyLarge,
-            color: palette.onSurface.primary,
+            ...Typographie.corpsGrand,
+            color: palette.texte.principal,
             textDecorationLine: entry.done ? 'line-through' : 'none',
           }}
         >
@@ -120,8 +120,8 @@ export function TodoRow({
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           {/* An Alarm shows its alarm clock (sheet 031) */}
-          <Ionicons name={rings ? (entry.alarm ? 'alarm' : 'notifications') : 'calendar-outline'} size={13} color={rings ? accent : palette.onSurface.variant} />
-          <Text style={{ ...Typography.labelMedium, color: palette.onSurface.variant }} numberOfLines={1}>
+          <Ionicons name={rings ? (entry.alarm ? 'alarm' : 'notifications') : 'calendar-outline'} size={13} color={rings ? accent : palette.texte.variante} />
+          <Text style={{ ...Typographie.etiquetteMoyenne, color: palette.texte.variante }} numberOfLines={1}>
             {whenLabel}
           </Text>
           {dot ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} /> : null}
@@ -146,7 +146,7 @@ export function TodoRow({
               }}
             >
               <Ionicons name="play" size={11} color={accent} />
-              <Text style={{ ...Typography.labelMedium, color: accent }}>
+              <Text style={{ ...Typographie.etiquetteMoyenne, color: accent }}>
                 {t('todoTab.focus')} · {durationLabel(entry.estimatedMinutes)}
               </Text>
             </TouchableOpacity>

@@ -1,4 +1,4 @@
-import { KINDS_WITH_SUBTASKS } from '../constants/item-kinds';
+import { SORTES_AVEC_SOUS_TACHES } from '../constants/familles';
 import { translate } from '../i18n/translate';
 
 describe('one vocabulary everywhere (study 001, 15.1)', () => {
@@ -18,6 +18,6 @@ describe('one vocabulary everywhere (study 001, 15.1)', () => {
   });
 
   it('keeps the subtasks for the tasks only', () => {
-    expect(KINDS_WITH_SUBTASKS).toEqual(['task']);
+    expect(SORTES_AVEC_SOUS_TACHES).toEqual(['task']);
   });
 });

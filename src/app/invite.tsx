@@ -13,9 +13,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SwitchRow } from '@/components/create/form/FormBricks';
 import { Button } from '@/components/ui/Button';
 import { GlowCard } from '@/components/ui/GlowCard';
-import { itemFamilyColor } from '@/constants/item-kinds';
-import { momentKindLook } from '@/constants/moment-kinds';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { couleurFamille } from '@/constants/familles';
+import { allureMoment } from '@/constants/sortes-moments';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { Person } from '@/domain/entities';
 import { findInvite, inviteWhen, parseInviteParams, receivedKind, type Invite } from '@/domain/rules/invite-rules';
 import { useTheme } from '@/hooks/use-theme';
@@ -66,52 +66,52 @@ export default function InviteScreen() {
   };
 
   const kind = invite ? receivedKind(invite, new Date()) : null;
-  const color = itemFamilyColor(palette, kind === 'event' ? 'moment' : 'todo');
-  const look = invite?.kind === 'event' && invite.momentKind ? momentKindLook(invite.momentKind) : null;
+  const color = couleurFamille(palette, kind === 'event' ? 'moment' : 'todo');
+  const look = invite?.kind === 'event' && invite.momentKind ? allureMoment(invite.momentKind) : null;
   const when = invite ? inviteWhen(invite, language) : '';
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.surface.base, paddingTop: insets.top }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.sm, minHeight: 56 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: Espacement.sm, minHeight: 56 }}>
         <TouchableOpacity
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)' as never))}
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Ionicons name="chevron-back" size={24} color={palette.onSurface.primary} />
+          <Ionicons name="chevron-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
-        <Text style={{ ...Typography.titleLarge, color: palette.onSurface.primary, flex: 1 }} accessibilityRole="header">
+        <Text style={{ ...Typographie.titreGrand, color: palette.texte.principal, flex: 1 }} accessibilityRole="header">
           {t('invite.title')}
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.md, paddingBottom: insets.bottom + Spacing.xxl }}>
+      <ScrollView contentContainerStyle={{ padding: Espacement.lg, gap: Espacement.md, paddingBottom: insets.bottom + Espacement.xxl }}>
         {!fromLink ? (
-          <View style={{ gap: Spacing.xs }}>
-            <Text style={{ ...Typography.bodyMedium, color: palette.onSurface.variant }}>{t('invite.pasteHint')}</Text>
+          <View style={{ gap: Espacement.xs }}>
+            <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.variante }}>{t('invite.pasteHint')}</Text>
             <TextInput
               value={pasted}
               onChangeText={setPasted}
               placeholder={t('invite.pastePlaceholder')}
-              placeholderTextColor={palette.onSurface.disabled}
+              placeholderTextColor={palette.texte.desactive}
               multiline
               accessibilityLabel={t('invite.pastePlaceholder')}
               testID="invite-paste"
               style={{
-                ...Typography.bodyMedium,
-                color: palette.onSurface.primary,
+                ...Typographie.corpsMoyen,
+                color: palette.texte.principal,
                 minHeight: 96,
-                padding: Spacing.md,
-                borderRadius: Radius.md,
+                padding: Espacement.md,
+                borderRadius: Rayon.md,
                 borderWidth: 1,
-                borderColor: palette.outline.variant,
-                backgroundColor: palette.surface.container,
+                borderColor: palette.contour.variante,
+                backgroundColor: palette.surface.conteneur,
                 textAlignVertical: 'top',
               }}
             />
             {pasted && !fromPaste ? (
-              <Text style={{ ...Typography.bodySmall, color: palette.error.default }}>{t('invite.notFound')}</Text>
+              <Text style={{ ...Typographie.corpsPetit, color: palette.erreur.defaut }}>{t('invite.notFound')}</Text>
             ) : null}
           </View>
         ) : null}
@@ -119,34 +119,34 @@ export default function InviteScreen() {
         {invite && kind ? (
           <>
             <GlowCard tone="neutral">
-              <View style={{ gap: Spacing.sm }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
-                  <Ionicons name={look?.icon ?? (kind === 'event' ? 'calendar-outline' : kind === 'reminder' ? 'notifications' : 'checkbox-outline')} size={16} color={color} />
-                  <Text style={{ ...Typography.labelMedium, color }}>
-                    {look && invite.momentKind !== 'other' ? t(look.labelKey) : t(KIND_NAMES[kind])}
+              <View style={{ gap: Espacement.sm }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.xs }}>
+                  <Ionicons name={look?.icone ?? (kind === 'event' ? 'calendar-outline' : kind === 'reminder' ? 'notifications' : 'checkbox-outline')} size={16} color={color} />
+                  <Text style={{ ...Typographie.etiquetteMoyenne, color }}>
+                    {look && invite.momentKind !== 'other' ? t(look.cleLibelle) : t(KIND_NAMES[kind])}
                   </Text>
                 </View>
-                <Text style={{ ...Typography.titleLarge, color: palette.onSurface.primary }}>{invite.title}</Text>
-                {when ? <Text style={{ ...Typography.bodyMedium, color: palette.onSurface.primary }}>{when}</Text> : null}
-                {invite.place ? <Text style={{ ...Typography.bodyMedium, color: palette.onSurface.variant }}>{invite.place}</Text> : null}
+                <Text style={{ ...Typographie.titreGrand, color: palette.texte.principal }}>{invite.title}</Text>
+                {when ? <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.principal }}>{when}</Text> : null}
+                {invite.place ? <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.variante }}>{invite.place}</Text> : null}
                 {invite.from ? (
-                  <Text style={{ ...Typography.bodySmall, color: palette.onSurface.variant }}>{t('invite.fromName', { name: invite.from })}</Text>
+                  <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>{t('invite.fromName', { name: invite.from })}</Text>
                 ) : null}
                 {kind !== invite.kind ? (
-                  <Text style={{ ...Typography.bodySmall, color: palette.onSurface.variant }}>{t('invite.pastReminder')}</Text>
+                  <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>{t('invite.pastReminder')}</Text>
                 ) : null}
               </View>
             </GlowCard>
 
             {invite.from && sender ? (
-              <Text style={{ ...Typography.bodySmall, color: palette.onSurface.variant }}>{t('invite.senderKnown', { name: sender.displayName })}</Text>
+              <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>{t('invite.senderKnown', { name: sender.displayName })}</Text>
             ) : invite.from ? (
               <SwitchRow
                 label={t('invite.addSender', { name: invite.from })}
                 hint={t('invite.addSenderHint')}
                 value={addSender}
                 onChange={setAddSender}
-                accent={palette.primary.default}
+                accent={palette.principal.defaut}
                 testID="invite-add-sender"
               />
             ) : null}

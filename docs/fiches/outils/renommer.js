@@ -150,6 +150,10 @@ function findDeclarations(file, name) {
 const pending = new Map(); // "file#start" -> { start, length, newText, oldProp, newProp, oldLocal, newLocal }
 function addEdit(file, start, length, prefix, name, suffix) {
   const key = `${file}#${start}`;
+  if (protectedSpans.has(key) && prefix !== `${protectedSpans.get(key)}: `) {
+    problems.push(`${relOf(file)} : « ${protectedSpans.get(key)} » est protégé (rangé en JSON), le renommage « ${name} » le toucherait`);
+    return;
+  }
   const edit = { start, length, newText: prefix + name + suffix };
   if (suffix.startsWith(': ')) Object.assign(edit, { newProp: name, oldLocal: suffix.slice(2) }); // the property was renamed
   else if (prefix.endsWith(': ')) Object.assign(edit, { oldProp: prefix.slice(0, -2), newLocal: name }); // the local was renamed
@@ -177,6 +181,43 @@ function applyEdits(byFile) {
   }
 }
 
+// Protected names: « <!-- proteges: chemin --> » then « | Type.propriete | pourquoi | ». The
+// properties of a shape saved as JSON (settings, backups) keep their name, or the saved data
+// would no longer be read. Every place that is one of them is refused, except a shorthand
+// `{ primary }` whose local is renamed (it becomes `{ primary: principale }`: the key stays).
+const protectedSpans = new Map(); // "file#start" -> the protected name
+for (const m of sheet.matchAll(/<!-- proteges: (.+?) -->\n+((?:\|.*\|\n?)+)/g)) {
+  const file = abs(m[1].trim());
+  const source = service.getProgram().getSourceFile(file);
+  for (const line of m[2].trim().split('\n')) {
+    const cell = line.split('|')[1]?.trim().replace(/^`|`$/g, '');
+    if (!cell || !cell.includes('.') || /^-+$/.test(cell)) continue;
+    const [owner, prop] = cell.split('.');
+    let position = null;
+    const visit = node => {
+      if (position !== null) return;
+      if ((ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) && node.name.text === owner) {
+        const inner = n => {
+          if (position === null && ts.isPropertySignature(n) && ts.isIdentifier(n.name) && n.name.text === prop) position = n.name.getStart(source);
+          ts.forEachChild(n, inner);
+        };
+        inner(node);
+        return;
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+    if (position === null) {
+      problems.push(`${m[1]} : protégé introuvable « ${cell} »`);
+      continue;
+    }
+    for (const loc of service.findRenameLocations(file, position, false, false, { providePrefixAndSuffixTextForRename: false }) || []) {
+      protectedSpans.set(`${loc.fileName.replace(/\\/g, '/')}#${loc.textSpan.start}`, prop);
+    }
+  }
+}
+if (problems.length) fail();
+
 // Renames inside jest.mock factories, which the compiler does not tie to the mocked module
 const mockRenames = []; // { module: absolute path without extension, from, to }
 
@@ -188,8 +229,9 @@ for (const row of nameRows) {
   }
   // Every declaration of this name in this file, all found on the same, unchanged program: the
   // edits are gathered and written at the end in one go (one build of the project, not one per name)
-  const positions = findDeclarations(file, row.from);
-  if (!positions.length) problems.push(`${row.file} : aucune déclaration « ${row.from} »`);
+  // A protected property bearing the same name as a local is left alone; the local is renamed
+  const positions = findDeclarations(file, row.from).filter(p => !protectedSpans.has(`${file}#${p}`));
+  if (!positions.length) problems.push(`${row.file} : aucune déclaration « ${row.from} » (hors noms protégés)`);
   for (const position of positions) {
     const info = service.getRenameInfo(file, position, { allowRenameOfImportPath: false });
     if (!info.canRename) {

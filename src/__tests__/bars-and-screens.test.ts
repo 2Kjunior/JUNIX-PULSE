@@ -8,55 +8,55 @@
 
 import { makeCalendarStyles } from '../styles/tabs/calendar-styles';
 import { makePulseStyles } from '../styles/tabs/pulse-styles';
-import { darkPalette, lightPalette } from '../constants/palettes';
+import { paletteSombre, paletteClaire } from '../constants/palettes';
 
 describe('Lot 7 — Barres et composition d\'écran (DEF-16, U-06)', () => {
   describe('Calendar Styles (DEF-16)', () => {
     it('définit todayBtnDisabled avec une bordure visible et un fond thématique en mode sombre', () => {
-      const darkStyles = makeCalendarStyles(darkPalette);
+      const darkStyles = makeCalendarStyles(paletteSombre);
       expect(darkStyles.todayBtnDisabled).toBeDefined();
-      expect(darkStyles.todayBtnDisabled.borderColor).toBe(darkPalette.outline.default);
+      expect(darkStyles.todayBtnDisabled.borderColor).toBe(paletteSombre.contour.defaut);
       expect(darkStyles.todayBtnDisabled.opacity).toBeGreaterThanOrEqual(0.7);
       expect(darkStyles.todayBtnDisabled.backgroundColor).not.toBe('transparent');
     });
 
     it('définit todayBtnDisabled avec une bordure visible et un fond thématique en mode clair', () => {
-      const lightStyles = makeCalendarStyles(lightPalette);
+      const lightStyles = makeCalendarStyles(paletteClaire);
       expect(lightStyles.todayBtnDisabled).toBeDefined();
-      expect(lightStyles.todayBtnDisabled.borderColor).toBe(lightPalette.outline.default);
+      expect(lightStyles.todayBtnDisabled.borderColor).toBe(paletteClaire.contour.defaut);
       expect(lightStyles.todayBtnDisabled.opacity).toBeGreaterThanOrEqual(0.7);
-      expect(lightStyles.todayBtnDisabled.backgroundColor).toBe(lightPalette.surface.container);
+      expect(lightStyles.todayBtnDisabled.backgroundColor).toBe(paletteClaire.surface.conteneur);
     });
 
     it('associe todayBtnTextDisabled à la couleur onSurface.disabled', () => {
-      const darkStyles = makeCalendarStyles(darkPalette);
-      const lightStyles = makeCalendarStyles(lightPalette);
-      expect(darkStyles.todayBtnTextDisabled.color).toBe(darkPalette.onSurface.disabled);
-      expect(lightStyles.todayBtnTextDisabled.color).toBe(lightPalette.onSurface.disabled);
+      const darkStyles = makeCalendarStyles(paletteSombre);
+      const lightStyles = makeCalendarStyles(paletteClaire);
+      expect(darkStyles.todayBtnTextDisabled.color).toBe(paletteSombre.texte.desactive);
+      expect(lightStyles.todayBtnTextDisabled.color).toBe(paletteClaire.texte.desactive);
     });
   });
 
   describe('Pulse Styles (DEF-16)', () => {
     it('utilise les jetons theme.glass.card en mode sombre pour moduleCard et statCell', () => {
-      const darkStyles = makePulseStyles(darkPalette);
-      expect(darkStyles.moduleCard.backgroundColor).toBe(darkPalette.glass.card.backgroundColor);
-      expect(darkStyles.moduleCard.borderColor).toBe(darkPalette.glass.card.borderColor);
-      expect(darkStyles.statCell.backgroundColor).toBe(darkPalette.glass.card.backgroundColor);
-      expect(darkStyles.statCell.borderColor).toBe(darkPalette.glass.card.borderColor);
+      const darkStyles = makePulseStyles(paletteSombre);
+      expect(darkStyles.moduleCard.backgroundColor).toBe(paletteSombre.verre.carte.backgroundColor);
+      expect(darkStyles.moduleCard.borderColor).toBe(paletteSombre.verre.carte.borderColor);
+      expect(darkStyles.statCell.backgroundColor).toBe(paletteSombre.verre.carte.backgroundColor);
+      expect(darkStyles.statCell.borderColor).toBe(paletteSombre.verre.carte.borderColor);
     });
 
     it('utilise aussi les jetons theme.glass.card en mode clair pour moduleCard et statCell', () => {
-      const lightStyles = makePulseStyles(lightPalette);
-      expect(lightStyles.moduleCard.backgroundColor).toBe(lightPalette.glass.card.backgroundColor);
-      expect(lightStyles.moduleCard.borderColor).toBe(lightPalette.glass.card.borderColor);
-      expect(lightStyles.statCell.backgroundColor).toBe(lightPalette.glass.card.backgroundColor);
-      expect(lightStyles.statCell.borderColor).toBe(lightPalette.glass.card.borderColor);
+      const lightStyles = makePulseStyles(paletteClaire);
+      expect(lightStyles.moduleCard.backgroundColor).toBe(paletteClaire.verre.carte.backgroundColor);
+      expect(lightStyles.moduleCard.borderColor).toBe(paletteClaire.verre.carte.borderColor);
+      expect(lightStyles.statCell.backgroundColor).toBe(paletteClaire.verre.carte.backgroundColor);
+      expect(lightStyles.statCell.borderColor).toBe(paletteClaire.verre.carte.borderColor);
     });
 
     it('harmonise refuseBtn et emptyCard avec les jetons thématiques', () => {
-      const darkStyles = makePulseStyles(darkPalette);
-      expect(darkStyles.refuseBtn.borderColor).toBe(darkPalette.outline.default);
-      expect(darkStyles.emptyCard.borderColor).toBe(darkPalette.outline.default);
+      const darkStyles = makePulseStyles(paletteSombre);
+      expect(darkStyles.refuseBtn.borderColor).toBe(paletteSombre.contour.defaut);
+      expect(darkStyles.emptyCard.borderColor).toBe(paletteSombre.contour.defaut);
     });
   });
 });

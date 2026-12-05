@@ -8,7 +8,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
 import { SwitchRow } from '@/components/create/form/FormBricks';
-import { Spacing, Typography } from '@/constants/theme';
+import { Espacement, Typographie } from '@/constants/theme';
 import { parseReminderTime } from '@/domain/rules/habit-notification-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguage, useT } from '@/i18n';
@@ -24,13 +24,13 @@ export function HabitReminderField({ value, onChange }: { value?: string; onChan
   const time = parseReminderTime(value) ?? parseReminderTime(DEFAULT_TIME)!;
 
   return (
-    <View style={{ gap: Spacing.xs, marginTop: Spacing.sm }} testID="habit-reminder">
+    <View style={{ gap: Espacement.xs, marginTop: Espacement.sm }} testID="habit-reminder">
       <SwitchRow
         label={t('habitReminder.label')}
         hint={t('habitReminder.hint')}
         value={Boolean(value)}
         onChange={on => onChange(on ? (value ?? DEFAULT_TIME) : undefined)}
-        accent={palette.primary.default}
+        accent={palette.principal.defaut}
         testID="habit-reminder-switch"
       />
       {value ? (
@@ -39,11 +39,11 @@ export function HabitReminderField({ value, onChange }: { value?: string; onChan
           accessibilityRole="button"
           accessibilityLabel={t('habitReminder.at', { time: value })}
           testID="habit-reminder-time"
-          style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}
+          style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}
         >
-          <Ionicons name="time-outline" size={18} color={palette.primary.default} />
-          <Text style={{ ...Typography.bodyLarge, color: palette.onSurface.primary }}>{t('habitReminder.at', { time: value })}</Text>
-          <Ionicons name="chevron-forward" size={16} color={palette.onSurface.variant} />
+          <Ionicons name="time-outline" size={18} color={palette.principal.defaut} />
+          <Text style={{ ...Typographie.corpsGrand, color: palette.texte.principal }}>{t('habitReminder.at', { time: value })}</Text>
+          <Ionicons name="chevron-forward" size={16} color={palette.texte.variante} />
         </TouchableOpacity>
       ) : null}
       <DateTimePickerModal

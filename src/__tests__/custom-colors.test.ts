@@ -1,78 +1,78 @@
 import {
-  customThemeChoice,
-  EMPTY_COLOR_LIBRARY,
-  haloColorsOf,
-  MAX_CUSTOM_COLORS,
-  newCustomThemeId,
-  normalizeHex,
-  parseColorChoice,
-  parseColorLibrary,
-  resolveThemeColors,
-  swatchFor,
-  swatchFromHex,
-  swatchOf,
-  SWATCHES,
-  withCustomColor,
-  withCustomTheme,
-  withoutCustomColor,
-  withoutCustomTheme,
-  type CustomTheme,
-  type HexColor,
-} from '../constants/color-themes';
-import { colorize, darkPalette, lightPalette, neutralOf } from '../constants/palettes';
+  choixThemePerso,
+  BIBLIOTHEQUE_VIDE,
+  halosDuChoix,
+  MAX_COULEURS_PERSO,
+  nouvelIdThemePerso,
+  normaliserHex,
+  lireChoixCouleurs,
+  lireBibliotheque,
+  couleursDuChoix,
+  pastillePour,
+  pastilleDepuisHex,
+  couleurDeCarte,
+  PASTILLES,
+  avecCouleurPerso,
+  avecThemePerso,
+  sansCouleurPerso,
+  sansThemePerso,
+  type ThemePerso,
+  type CouleurHex,
+} from '../constants/themes-couleurs';
+import { colorer, paletteSombre, paletteClaire, neutreDe } from '../constants/palettes';
 import { hexToHsv, hsvToHex, quickThemes, readabilityOf } from '../domain/rules/color-picker-rules';
 import { rapportContraste } from '../utils/couleur';
 
 // Pale, dark, grey, saturated and in-between colours, the hard cases first
-const SAMPLES: HexColor[] = [
+const SAMPLES: CouleurHex[] = [
   '#FFFFFF', '#000000', '#FFFF00', '#00FFFF', '#FF0000', '#0000FF', '#808080', '#C2185B', '#00695C',
   '#FDE68A', '#1E1B4B', '#7FFFD4', '#FFC0CB', '#2E2E2E', '#F5F5DC', '#6B8E23', '#FF7F50', '#4B0082',
 ];
 
 describe('the colours of the user (sheet 051)', () => {
   it('reads a code with or without #, in any case, and refuses anything else', () => {
-    expect(normalizeHex('c2185b')).toBe('#C2185B');
-    expect(normalizeHex(' #c2185b ')).toBe('#C2185B');
-    expect(normalizeHex('#C2185')).toBeUndefined();
-    expect(normalizeHex('#GGGGGG')).toBeUndefined();
-    expect(normalizeHex(42)).toBeUndefined();
-    expect(swatchOf('#00695c')).toBe('#00695C');
-    expect(swatchOf('violet')).toBe('violet');
-    expect(swatchOf('gold')).toBeUndefined();
+    expect(normaliserHex('c2185b')).toBe('#C2185B');
+    expect(normaliserHex(' #c2185b ')).toBe('#C2185B');
+    expect(normaliserHex('#C2185')).toBeUndefined();
+    expect(normaliserHex('#GGGGGG')).toBeUndefined();
+    expect(normaliserHex(42)).toBeUndefined();
+    expect(couleurDeCarte('#00695c')).toBe('#00695C');
+    expect(couleurDeCarte('violet')).toBe('violet');
+    expect(couleurDeCarte('gold')).toBeUndefined();
   });
 
   it('makes every colour readable (4.5:1) on every surface, like the 14 of Junix', () => {
-    const neutral = neutralOf(lightPalette);
-    const lightBackgrounds = [lightPalette.surface.base, lightPalette.surface.container, '#FFFFFF', neutral.surface.base];
+    const neutral = neutreDe(paletteClaire);
+    const lightBackgrounds = [paletteClaire.surface.base, paletteClaire.surface.conteneur, '#FFFFFF', neutral.surface.base];
     for (const hex of SAMPLES) {
-      const swatch = swatchFromHex(hex);
+      const swatch = pastilleDepuisHex(hex);
       for (const background of lightBackgrounds) {
-        expect([hex, background, rapportContraste(swatch.light.default, background) >= 4.5]).toEqual([hex, background, true]);
+        expect([hex, background, rapportContraste(swatch.light.defaut, background) >= 4.5]).toEqual([hex, background, true]);
       }
       // The dark grays tinted with this very colour, as the app paints them
-      const dark = colorize(darkPalette, { primary: hex, todo: hex, moment: hex });
-      for (const background of [darkPalette.surface.base, darkPalette.surface.high, dark.surface.base, dark.surface.container, dark.surface.high]) {
-        expect([hex, background, rapportContraste(swatch.dark.default, background) >= 4.5]).toEqual([hex, background, true]);
+      const dark = colorer(paletteSombre, { primary: hex, todo: hex, moment: hex });
+      for (const background of [paletteSombre.surface.base, paletteSombre.surface.haut, dark.surface.base, dark.surface.conteneur, dark.surface.haut]) {
+        expect([hex, background, rapportContraste(swatch.dark.defaut, background) >= 4.5]).toEqual([hex, background, true]);
       }
-      for (const stop of swatch.light.gradient) {
+      for (const stop of swatch.light.degrade) {
         expect([hex, stop, rapportContraste('#FFFFFF', stop) >= 4.5]).toEqual([hex, stop, true]);
       }
-      expect([hex, rapportContraste(swatch.light.onContainer, swatch.light.container) >= 4.5]).toEqual([hex, true]);
-      expect([hex, rapportContraste(swatch.dark.onContainer, swatch.dark.container) >= 4.5]).toEqual([hex, true]);
-      expect([hex, rapportContraste(swatch.dark.on, swatch.dark.default) >= 4.5]).toEqual([hex, true]);
+      expect([hex, rapportContraste(swatch.light.texteSurConteneur, swatch.light.conteneur) >= 4.5]).toEqual([hex, true]);
+      expect([hex, rapportContraste(swatch.dark.texteSurConteneur, swatch.dark.conteneur) >= 4.5]).toEqual([hex, true]);
+      expect([hex, rapportContraste(swatch.dark.texteSur, swatch.dark.defaut) >= 4.5]).toEqual([hex, true]);
     }
   });
 
   it('keeps a colour already readable, and says what it changed', () => {
-    expect(swatchFromHex('#B3192E').light.default).toBe('#B3192E');
+    expect(pastilleDepuisHex('#B3192E').light.defaut).toBe('#B3192E');
     expect(readabilityOf('#FFFF00')).toBe('darkened');
     expect(readabilityOf('#1E1B4B')).toBe('lightened');
     expect(readabilityOf('#808080')).toBe('both');
   });
 
   it('gives the 14 of Junix as written, and the others made once', () => {
-    expect(swatchFor('ruby')).toBe(SWATCHES.ruby);
-    expect(swatchFor('#C2185B')).toBe(swatchFor('#C2185B'));
+    expect(pastillePour('ruby')).toBe(PASTILLES.ruby);
+    expect(pastillePour('#C2185B')).toBe(pastillePour('#C2185B'));
   });
 
   it('goes from the square and the bar to the code, and back', () => {
@@ -83,36 +83,36 @@ describe('the colours of the user (sheet 051)', () => {
   });
 
   it('keeps the list in order, without double, and within the limit', () => {
-    let library = withCustomColor(EMPTY_COLOR_LIBRARY, '#C2185B');
-    library = withCustomColor(library, '#00695C');
-    library = withCustomColor(library, '#C2185B');
+    let library = avecCouleurPerso(BIBLIOTHEQUE_VIDE, '#C2185B');
+    library = avecCouleurPerso(library, '#00695C');
+    library = avecCouleurPerso(library, '#C2185B');
     expect(library.colors).toEqual(['#C2185B', '#00695C']);
-    expect(withoutCustomColor(library, '#C2185B').colors).toEqual(['#00695C']);
-    for (let index = 0; index < 30; index += 1) library = withCustomColor(library, hsvToHex({ h: index * 10, s: 0.8, v: 0.7 }));
-    expect(library.colors).toHaveLength(MAX_CUSTOM_COLORS);
+    expect(sansCouleurPerso(library, '#C2185B').colors).toEqual(['#00695C']);
+    for (let index = 0; index < 30; index += 1) library = avecCouleurPerso(library, hsvToHex({ h: index * 10, s: 0.8, v: 0.7 }));
+    expect(library.colors).toHaveLength(MAX_COULEURS_PERSO);
   });
 
   it('lets a card keep a colour removed from the list', () => {
-    expect(swatchOf('#C2185B')).toBe('#C2185B');
+    expect(couleurDeCarte('#C2185B')).toBe('#C2185B');
   });
 });
 
 describe('the themes of the user (sheet 052)', () => {
-  const theme: CustomTheme = { id: 'mine:abc', name: 'Framboise', primary: '#C2185B', todo: '#00695C', moment: 'amber' };
+  const theme: ThemePerso = { id: 'mine:abc', name: 'Framboise', primary: '#C2185B', todo: '#00695C', moment: 'amber' };
 
   it('applies a theme by its three colours, which stay even if it is removed', () => {
-    const choice = customThemeChoice(theme);
-    expect(resolveThemeColors(choice)).toEqual({ primary: '#C2185B', todo: '#00695C', moment: 'amber' });
-    expect(parseColorChoice(JSON.stringify(choice))).toEqual(choice);
-    expect(haloColorsOf(choice)).toHaveLength(4);
+    const choice = choixThemePerso(theme);
+    expect(couleursDuChoix(choice)).toEqual({ primary: '#C2185B', todo: '#00695C', moment: 'amber' });
+    expect(lireChoixCouleurs(JSON.stringify(choice))).toEqual(choice);
+    expect(halosDuChoix(choice)).toHaveLength(4);
   });
 
   it('adds, replaces and removes a theme', () => {
-    let library = withCustomTheme(EMPTY_COLOR_LIBRARY, theme);
-    library = withCustomTheme(library, { ...theme, name: 'Mûre' });
+    let library = avecThemePerso(BIBLIOTHEQUE_VIDE, theme);
+    library = avecThemePerso(library, { ...theme, name: 'Mûre' });
     expect(library.themes).toEqual([{ ...theme, name: 'Mûre' }]);
-    expect(withoutCustomTheme(library, 'mine:abc').themes).toEqual([]);
-    expect(newCustomThemeId(0, 0.5)).toMatch(/^mine:[0-9a-z]+$/);
+    expect(sansThemePerso(library, 'mine:abc').themes).toEqual([]);
+    expect(nouvelIdThemePerso(0, 0.5)).toMatch(/^mine:[0-9a-z]+$/);
   });
 
   it('reads the saved library, dropping only what is damaged', () => {
@@ -120,19 +120,19 @@ describe('the themes of the user (sheet 052)', () => {
       colors: ['#c2185b', 'nope', '#C2185B', '#00695C'],
       themes: [theme, { id: 'mine:x', name: '', primary: 'violet', todo: 'cyan', moment: 'amber' }, { id: 'bad', name: 'A' }],
     });
-    expect(parseColorLibrary(raw)).toEqual({ colors: ['#C2185B', '#00695C'], themes: [theme] });
-    expect(parseColorLibrary('not json')).toEqual(EMPTY_COLOR_LIBRARY);
-    expect(parseColorLibrary(null)).toEqual(EMPTY_COLOR_LIBRARY);
+    expect(lireBibliotheque(raw)).toEqual({ colors: ['#C2185B', '#00695C'], themes: [theme] });
+    expect(lireBibliotheque('not json')).toEqual(BIBLIOTHEQUE_VIDE);
+    expect(lireBibliotheque(null)).toEqual(BIBLIOTHEQUE_VIDE);
   });
 
   it('shows 3 themes on the page, the one in use first, and counts the others', () => {
-    expect(quickThemes({ theme: 'junix' }, EMPTY_COLOR_LIBRARY)).toEqual({
+    expect(quickThemes({ theme: 'junix' }, BIBLIOTHEQUE_VIDE)).toEqual({
       shown: [{ kind: 'junix', id: 'junix' }, { kind: 'junix', id: 'ruby' }, { kind: 'junix', id: 'ocean' }],
       more: 6,
     });
-    expect(quickThemes({ theme: 'night' }, EMPTY_COLOR_LIBRARY).shown[0]).toEqual({ kind: 'junix', id: 'night' });
-    const library = withCustomTheme(EMPTY_COLOR_LIBRARY, theme);
-    const mine = quickThemes(customThemeChoice(theme), library);
+    expect(quickThemes({ theme: 'night' }, BIBLIOTHEQUE_VIDE).shown[0]).toEqual({ kind: 'junix', id: 'night' });
+    const library = avecThemePerso(BIBLIOTHEQUE_VIDE, theme);
+    const mine = quickThemes(choixThemePerso(theme), library);
     expect(mine.shown[0]).toEqual({ kind: 'mine', theme });
     expect(mine.more).toBe(7);
   });

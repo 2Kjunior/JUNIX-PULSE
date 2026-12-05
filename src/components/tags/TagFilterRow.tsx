@@ -5,8 +5,8 @@
 
 import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import type { Tag } from '@/domain/entities';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -66,37 +66,37 @@ export function TagFilterRow({ tags, selectedId, onSelect }: TagFilterRowProps) 
   );
 }
 
-const makeTagFilterStyles = (theme: ThemePalette) =>
+const makeTagFilterStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     scroll: {
       flexGrow: 0,
-      marginTop: Spacing.sm,
+      marginTop: Espacement.sm,
     },
     row: {
-      gap: Spacing.sm,
-      paddingHorizontal: Spacing.lg,
+      gap: Espacement.sm,
+      paddingHorizontal: Espacement.lg,
     },
     pill: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
       minHeight: 36,
-      paddingHorizontal: Spacing.md,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      paddingHorizontal: Espacement.md,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     pillActive: {
-      backgroundColor: theme.glass.controlActive,
-      borderColor: theme.primary.default,
+      backgroundColor: theme.verre.controleActif,
+      borderColor: theme.principal.defaut,
     },
     text: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
     },
     textActive: {
-      color: theme.onSurface.primary,
+      color: theme.texte.principal,
       fontWeight: '600',
     },
   });

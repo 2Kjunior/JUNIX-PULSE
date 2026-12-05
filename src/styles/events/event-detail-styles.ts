@@ -5,13 +5,13 @@
 
 import { StyleSheet } from 'react-native';
 import {
-  Spacing,
-  Radius,
-  Typography,
+  Espacement,
+  Rayon,
+  Typographie,
 } from '@/constants/theme';
-import { ThemePalette, darkPalette } from '@/constants/palettes';
+import { PaletteTheme, paletteSombre } from '@/constants/palettes';
 
-export function makeEventDetailStyles(theme: ThemePalette) {
+export function makeEventDetailStyles(theme: PaletteTheme) {
   const isLight = theme.mode === 'light';
 
   return StyleSheet.create({
@@ -23,98 +23,98 @@ export function makeEventDetailStyles(theme: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.md,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.md,
       borderBottomWidth: 1,
-      borderBottomColor: theme.outline.variant,
+      borderBottomColor: theme.contour.variante,
     },
     headerBtn: {
-      padding: Spacing.xs,
+      padding: Espacement.xs,
     },
     headerTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       flex: 1,
       textAlign: 'center',
     },
     content: {
-      padding: Spacing.lg,
-      gap: Spacing.xl,
+      padding: Espacement.lg,
+      gap: Espacement.xl,
     },
     cardInner: {
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     cardHeader: {
       flexDirection: 'row',
       alignItems: 'flex-start',
       justifyContent: 'space-between',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     eventTitle: {
-      ...Typography.headlineMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.enteteMoyen,
+      color: theme.texte.principal,
       flex: 1,
     },
     typeBadge: {
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 2,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
     },
     typeBadgeBusy: {
-      backgroundColor: isLight ? theme.primary.container : theme.primary.container,
+      backgroundColor: isLight ? theme.principal.conteneur : theme.principal.conteneur,
     },
     typeBadgeFree: {
-      backgroundColor: theme.surface.high,
+      backgroundColor: theme.surface.haut,
     },
     typeText: {
-      ...Typography.labelSmall,
+      ...Typographie.etiquettePetite,
     },
     infoRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
-      backgroundColor: theme.surface.high,
-      padding: Spacing.md,
-      borderRadius: Radius.md,
+      gap: Espacement.md,
+      backgroundColor: theme.surface.haut,
+      padding: Espacement.md,
+      borderRadius: Rayon.md,
       borderWidth: isLight ? 1 : 0,
-      borderColor: isLight ? theme.outline.variant : 'transparent',
+      borderColor: isLight ? theme.contour.variante : 'transparent',
     },
     infoTitle: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
     },
     infoSub: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
       marginTop: 2,
     },
     linkSub: {
-      ...Typography.labelSmall,
-      color: theme.primary.default,
+      ...Typographie.etiquettePetite,
+      color: theme.principal.defaut,
       marginTop: 2,
     },
     notesBox: {
-      backgroundColor: theme.surface.high,
-      borderRadius: Radius.md,
-      padding: Spacing.md,
+      backgroundColor: theme.surface.haut,
+      borderRadius: Rayon.md,
+      padding: Espacement.md,
       borderWidth: isLight ? 1 : 0,
-      borderColor: isLight ? theme.outline.variant : 'transparent',
+      borderColor: isLight ? theme.contour.variante : 'transparent',
     },
     notesTitle: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
       marginBottom: 2,
     },
     notesText: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsPetit,
+      color: theme.texte.principal,
     },
     section: {
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     sectionTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
     },
     sectionHeader: {
       flexDirection: 'row',
@@ -126,46 +126,46 @@ export function makeEventDetailStyles(theme: ThemePalette) {
       alignItems: 'center',
       gap: 4,
       minHeight: 44,
-      paddingHorizontal: Spacing.xs,
+      paddingHorizontal: Espacement.xs,
     },
     sectionActionText: {
-      ...Typography.labelMedium,
-      color: theme.primary.default,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.principal.defaut,
       fontWeight: '600',
     },
     personRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.md,
-      padding: Spacing.md,
-      gap: Spacing.md,
-      marginBottom: Spacing.xs,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.md,
+      padding: Espacement.md,
+      gap: Espacement.md,
+      marginBottom: Espacement.xs,
       borderWidth: isLight ? 1 : 0,
-      borderColor: isLight ? theme.outline.variant : 'transparent',
+      borderColor: isLight ? theme.contour.variante : 'transparent',
     },
     personAvatar: {
       width: 40,
       height: 40,
       borderRadius: 20,
-      backgroundColor: isLight ? theme.primary.container : theme.primary.container,
+      backgroundColor: isLight ? theme.principal.conteneur : theme.principal.conteneur,
       alignItems: 'center',
       justifyContent: 'center',
     },
     personAvatarText: {
-      ...Typography.titleMedium,
-      color: isLight ? theme.primary.onContainer : theme.primary.onContainer,
+      ...Typographie.titreMoyen,
+      color: isLight ? theme.principal.texteSurConteneur : theme.principal.texteSurConteneur,
     },
     personName: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
     },
     personRelation: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
     },
   });
 }
 
 /** Rétrocompatibilité */
-export const styles = makeEventDetailStyles(darkPalette);
+export const styles = makeEventDetailStyles(paletteSombre);

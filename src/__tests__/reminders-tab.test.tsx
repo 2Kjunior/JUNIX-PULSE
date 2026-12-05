@@ -8,7 +8,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import RemindersListScreen from '../app/reminders/index';
 import { GlassFloatingActionButton } from '../components/ui/GlassFloatingActionButton';
-import { TAB_BAR_TOTAL_HEIGHT } from '../constants/theme';
+import { HAUTEUR_BARRE_ONGLETS } from '../constants/theme';
 import { ReminderRepository } from '../repositories/reminder-repository';
 import { SettingsRepository } from '../repositories/settings-repository';
 
@@ -99,7 +99,7 @@ describe('RemindersListScreen', () => {
       const renderer = await renderScreen(true);
       const list = renderer.root.findByType(SectionList);
       expect(StyleSheet.flatten(list.props.contentContainerStyle).paddingBottom).toBe(
-        TAB_BAR_TOTAL_HEIGHT + 104
+        HAUTEUR_BARRE_ONGLETS + 104
       );
     });
   });

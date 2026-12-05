@@ -5,16 +5,16 @@
 
 import { StyleSheet, Platform } from 'react-native';
 import {
-  Spacing,
-  Radius,
-  Typography,
-  FontFamily,
-  TitleFontFamily,
+  Espacement,
+  Rayon,
+  Typographie,
+  Police,
+  PoliceTitres,
 } from '@/constants/theme';
-import { ThemePalette, darkPalette } from '@/constants/palettes';
+import { PaletteTheme, paletteSombre } from '@/constants/palettes';
 import { avecOpacite } from '@/utils/couleur';
 
-export function makeTasksStyles(theme: ThemePalette) {
+export function makeTasksStyles(theme: PaletteTheme) {
   const isLight = theme.mode === 'light';
 
   return StyleSheet.create({
@@ -26,40 +26,40 @@ export function makeTasksStyles(theme: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
     },
     title: {
-      ...Typography.headlineLarge,
-      fontFamily: TitleFontFamily?.bold ?? FontFamily?.bold,
-      color: theme.onSurface.primary,
+      ...Typographie.enteteGrand,
+      fontFamily: PoliceTitres?.bold ?? Police?.bold,
+      color: theme.texte.principal,
       fontWeight: '700',
       letterSpacing: -0.5,
     },
     subtitle: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       marginTop: 2,
     },
     settingsBtn: {
       width: 44,
       height: 44,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
       alignItems: 'center',
       justifyContent: 'center',
     },
 
     list: {
-      paddingHorizontal: Spacing.lg,
-      gap: Spacing.sm,
+      paddingHorizontal: Espacement.lg,
+      gap: Espacement.sm,
     },
     taskRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     taskRowCompleted: {
       opacity: 0.55,
@@ -75,28 +75,28 @@ export function makeTasksStyles(theme: ThemePalette) {
       gap: 6,
     },
     taskTitle: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
       fontWeight: '600',
       fontSize: 15,
     },
     taskTitleCompleted: {
       textDecorationLine: 'line-through',
-      color: theme.onSurface.disabled,
+      color: theme.texte.desactive,
     },
     // ─── Mini-jauge de progression des sous-tâches ─────────────────────────────
     progressTrack: {
       height: 3,
-      backgroundColor: isLight ? theme.outline.variant : 'rgba(255, 255, 255, 0.08)',
-      borderRadius: Radius.full,
+      backgroundColor: isLight ? theme.contour.variante : 'rgba(255, 255, 255, 0.08)',
+      borderRadius: Rayon.plein,
       overflow: 'hidden',
       marginTop: 2,
       marginBottom: 2,
     },
     progressFill: {
       height: '100%',
-      backgroundColor: theme.primary.default,
-      borderRadius: Radius.full,
+      backgroundColor: theme.principal.defaut,
+      borderRadius: Rayon.plein,
     },
     metaRow: {
       flexDirection: 'row',
@@ -107,25 +107,25 @@ export function makeTasksStyles(theme: ThemePalette) {
     metaPill: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: isLight ? theme.surface.container : 'rgba(255, 255, 255, 0.05)',
-      borderRadius: Radius.full,
-      paddingHorizontal: Spacing.sm,
+      backgroundColor: isLight ? theme.surface.conteneur : 'rgba(255, 255, 255, 0.05)',
+      borderRadius: Rayon.plein,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 3,
       borderWidth: 1,
-      borderColor: isLight ? theme.outline.variant : 'rgba(255, 255, 255, 0.09)',
+      borderColor: isLight ? theme.contour.variante : 'rgba(255, 255, 255, 0.09)',
       gap: 4,
     },
     metaPillOverdue: {
-      backgroundColor: isLight ? theme.error.container : 'rgba(147, 0, 10, 0.22)',
-      borderColor: theme.error.default + '55',
+      backgroundColor: isLight ? theme.erreur.conteneur : 'rgba(147, 0, 10, 0.22)',
+      borderColor: theme.erreur.defaut + '55',
     },
     metaPillText: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
       fontSize: 11,
     },
     metaPillTextOverdue: {
-      color: theme.error.default,
+      color: theme.erreur.defaut,
       fontWeight: '600',
     },
     priorityDot: {
@@ -135,10 +135,10 @@ export function makeTasksStyles(theme: ThemePalette) {
     },
     floatingCtaContainer: {
       position: 'absolute',
-      right: Spacing.lg,
+      right: Espacement.lg,
       ...Platform.select({
         ios: {
-          shadowColor: theme.shadow.color,
+          shadowColor: theme.ombre.couleur,
           shadowOffset: { width: 0, height: 6 },
           shadowOpacity: isLight ? 0.25 : 0.45,
           shadowRadius: 18,
@@ -148,21 +148,21 @@ export function makeTasksStyles(theme: ThemePalette) {
         },
         default: {
           boxShadow: isLight
-            ? `0 8px 24px -4px ${avecOpacite(theme.primary.default, 0.35)}`
-            : `0 8px 32px -4px ${avecOpacite(theme.gradient.primary[0], 0.40)}`,
+            ? `0 8px 24px -4px ${avecOpacite(theme.principal.defaut, 0.35)}`
+            : `0 8px 32px -4px ${avecOpacite(theme.degrade.principal[0], 0.40)}`,
         },
       }),
     },
     floatingCta: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      borderRadius: Radius.full,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
+      borderRadius: Rayon.plein,
       gap: 6,
     },
     floatingCtaText: {
-      ...Typography.labelLarge,
+      ...Typographie.etiquetteGrande,
       color: '#FFFFFF',
       fontWeight: '700',
     },
@@ -170,4 +170,4 @@ export function makeTasksStyles(theme: ThemePalette) {
 }
 
 /** Rétrocompatibilité */
-export const styles = makeTasksStyles(darkPalette);
+export const styles = makeTasksStyles(paletteSombre);

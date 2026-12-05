@@ -7,8 +7,8 @@
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import type { LanguageSetting } from '@/domain/rules/language-rules';
 import { useT } from '@/i18n';
 import type { MessageKey } from '@/i18n';
@@ -66,23 +66,23 @@ export function LanguagePicker({ onError, testIDPrefix = 'language', showHint = 
   );
 }
 
-const makeLanguagePickerStyles = (theme: ThemePalette) =>
+const makeLanguagePickerStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
-    wrap: { gap: Spacing.sm },
-    row: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
+    wrap: { gap: Espacement.sm },
+    row: { flexDirection: 'row', gap: Espacement.sm, flexWrap: 'wrap' },
     pill: {
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.sm,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.sm,
       minHeight: 40,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.surface.container,
+      backgroundColor: theme.surface.conteneur,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
-    pillActive: { backgroundColor: theme.primary.container, borderColor: theme.primary.default },
-    pillText: { ...Typography.labelMedium, color: theme.onSurface.variant },
-    pillTextActive: { color: theme.primary.onContainer, fontWeight: '700' },
-    hint: { ...Typography.labelSmall, color: theme.onSurface.variant },
+    pillActive: { backgroundColor: theme.principal.conteneur, borderColor: theme.principal.defaut },
+    pillText: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante },
+    pillTextActive: { color: theme.principal.texteSurConteneur, fontWeight: '700' },
+    hint: { ...Typographie.etiquettePetite, color: theme.texte.variante },
   });

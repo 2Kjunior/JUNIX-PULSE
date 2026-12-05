@@ -42,7 +42,7 @@ import { PEEK_DELAY_MS, PEEK_OPEN_MS } from '@/domain/rules/gesture-tip-rules';
 import { Ionicons } from '@expo/vector-icons';
 import { GlassActionButton } from '@/components/ui/GlassActionButton';
 import { SwipeAccessibilityContext } from '@/components/ui/swipe-accessibility';
-import { Spacing } from '@/constants/theme';
+import { Espacement } from '@/constants/theme';
 
 // ─── Types publics ────────────────────────────────────────────────────────────
 
@@ -307,7 +307,7 @@ export function makeStandardRightActions({
   deleteLabel = 'Supprimer',
   editLabel = 'Modifier',
 }: {
-  palette: import('@/constants/palettes').ThemePalette;
+  palette: import('@/constants/palettes').PaletteTheme;
   onDelete?: () => void;
   onEdit?: () => void;
   deleteLabel?: string;
@@ -320,7 +320,7 @@ export function makeStandardRightActions({
       key: 'edit',
       icon: 'pencil-outline',
       label: editLabel,
-      color: palette.primary.default,
+      color: palette.principal.defaut,
       onPress: onEdit,
     });
   }
@@ -330,7 +330,7 @@ export function makeStandardRightActions({
       key: 'delete',
       icon: 'trash-outline',
       label: deleteLabel,
-      color: palette.error.default,
+      color: palette.erreur.defaut,
       onPress: onDelete,
     });
   }
@@ -349,15 +349,15 @@ const styles = StyleSheet.create({
   },
   actionsLeft: {
     justifyContent: 'flex-start',
-    paddingRight: Spacing.sm,
+    paddingRight: Espacement.sm,
   },
   actionsRight: {
     justifyContent: 'flex-end',
-    paddingLeft: Spacing.sm,
+    paddingLeft: Espacement.sm,
   },
   actionButtonWrapper: {
     width: ACTION_BUTTON_WIDTH,
-    paddingHorizontal: Spacing.xs,
+    paddingHorizontal: Espacement.xs,
     alignSelf: 'stretch',
   },
 });

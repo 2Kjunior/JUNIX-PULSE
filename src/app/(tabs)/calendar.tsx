@@ -42,7 +42,7 @@ import { Event, Reminder, Task, PlanningBlock } from '@/domain/entities';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import {
-  TAB_BAR_TOTAL_HEIGHT,
+  HAUTEUR_BARRE_ONGLETS,
 } from '@/constants/theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { GlassFloatingActionButton } from '@/components/ui/GlassFloatingActionButton';
@@ -57,9 +57,9 @@ import { dayFromKey, dayKey, monthGridRange, sameDayInMonth } from '@/domain/rul
 import { NewItemChooser } from '@/components/create/NewItemChooser';
 import { WeeklyTimetableGrid } from '@/components/schedule/WeeklyTimetableGrid';
 import { makeCalendarStyles } from '@/styles/tabs/calendar-styles';
-import { momentKindColor } from '@/constants/moment-kinds';
-import { itemColorOf } from '@/constants/item-kinds';
-import { planningLook } from '@/constants/planning-look';
+import { couleurMoment } from '@/constants/sortes-moments';
+import { couleurCarte } from '@/constants/familles';
+import { allurePlanning } from '@/constants/allure-planning';
 import { useDateLocale, useT } from '@/i18n';
 
 type ScreenState = 'loading' | 'content' | 'error';
@@ -152,7 +152,7 @@ export default function CalendarScreen() {
             endTime: format(end, 'HH:mm'),
             // The colour of its type (sheet 023); "Autre" keeps the amber of the moments
             // The colour chosen for its card wins (sheet 043)
-            color: e.color ? itemColorOf(theme, e.color, 'moment') : momentKindColor(theme, e.momentKind),
+            color: e.color ? couleurCarte(theme, e.color, 'moment') : couleurMoment(theme, e.momentKind),
             createdAt: e.createdAt,
             updatedAt: e.updatedAt,
           });
@@ -176,7 +176,7 @@ export default function CalendarScreen() {
             startTime: format(s, 'HH:mm'),
             endTime: format(end, 'HH:mm'),
             fillsTime: Boolean(r.estimatedMinutes),
-            color: r.priority === 'URGENT' ? theme.priority.HIGH : r.color ? itemColorOf(theme, r.color, 'todo') : r.priority === 'HIGH' ? theme.priority.HIGH : theme.tertiary.default,
+            color: r.priority === 'URGENT' ? theme.priorite.HIGH : r.color ? couleurCarte(theme, r.color, 'todo') : r.priority === 'HIGH' ? theme.priorite.HIGH : theme.tertiaire.defaut,
             createdAt: r.createdAt,
             updatedAt: r.updatedAt,
           });
@@ -195,7 +195,7 @@ export default function CalendarScreen() {
           dayOfWeek: e.startAt.getDay(),
           startTime: format(e.startAt, 'HH:mm'),
           endTime: format(e.endAt, 'HH:mm'),
-          color: theme.success.default,
+          color: theme.succes.defaut,
           createdAt: e.startAt.toISOString(),
           updatedAt: e.startAt.toISOString(),
         }));
@@ -233,7 +233,7 @@ export default function CalendarScreen() {
             kind: 'event',
             title: e.title,
             time: `${format(at, 'HH:mm')} – ${format(new Date(e.endAt), 'HH:mm')}`,
-            look: planningLook(theme, 'event', { momentKind: e.momentKind }),
+            look: allurePlanning(theme, 'event', { sorteMoment: e.momentKind }),
             place: e.location,
             day: dayKey(at),
             event: e,
@@ -247,14 +247,14 @@ export default function CalendarScreen() {
             kind: 'reminder',
             title: r.title,
             time: format(at, 'HH:mm'),
-            look: planningLook(theme, 'reminder', { priority: r.priority }),
+            look: allurePlanning(theme, 'reminder', { priorite: r.priority }),
             day: dayKey(at),
             reminder: r,
           });
         }
         for (const task of activeTasks) {
           if (!task.scheduledDate || task.status === 'COMPLETED' || task.scheduledDate < range.from || task.scheduledDate > range.to) continue;
-          items.push({ key: `t-${task.id}`, kind: 'task', title: task.title, time: null, look: planningLook(theme, 'task'), day: task.scheduledDate, task });
+          items.push({ key: `t-${task.id}`, kind: 'task', title: task.title, time: null, look: allurePlanning(theme, 'task'), day: task.scheduledDate, task });
         }
         for (const d of monthDevice) {
           items.push({
@@ -262,7 +262,7 @@ export default function CalendarScreen() {
             kind: 'device',
             title: d.title,
             time: d.allDay ? null : format(d.startAt, 'HH:mm'),
-            look: planningLook(theme, 'device'),
+            look: allurePlanning(theme, 'device'),
             place: d.location,
             day: dayKey(d.startAt),
           });
@@ -333,9 +333,9 @@ export default function CalendarScreen() {
   const dragTip = useGestureTip('planDrag', movableCount);
   // The Week view draws its moments and reminders as the Day view does (sheet 028)
   const weekLooks = useMemo(() => {
-    const looks: Record<string, ReturnType<typeof planningLook>> = {};
-    weekEventsById.forEach((e, id) => (looks[id] = planningLook(theme, 'event', { momentKind: e.momentKind })));
-    weekRemindersById.forEach((r, id) => (looks[id] = planningLook(theme, 'reminder', { priority: r.priority })));
+    const looks: Record<string, ReturnType<typeof allurePlanning>> = {};
+    weekEventsById.forEach((e, id) => (looks[id] = allurePlanning(theme, 'event', { sorteMoment: e.momentKind })));
+    weekRemindersById.forEach((r, id) => (looks[id] = allurePlanning(theme, 'reminder', { priorite: r.priority })));
     return looks;
   }, [weekEventsById, weekRemindersById, theme]);
   // The Month view has its own tip, the first time it shows something to move (sheet 028)
@@ -429,7 +429,7 @@ export default function CalendarScreen() {
             accessibilityRole="button"
             accessibilityLabel={t(viewMode === 'month' ? 'planning.prevMonthA11y' : 'calendar.prevWeekA11y')}
           >
-            <Ionicons name="chevron-back" size={18} color={theme.onSurface.primary} />
+            <Ionicons name="chevron-back" size={18} color={theme.texte.principal} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -438,7 +438,7 @@ export default function CalendarScreen() {
             accessibilityRole="button"
             accessibilityLabel={t(viewMode === 'month' ? 'planning.nextMonthA11y' : 'calendar.nextWeekA11y')}
           >
-            <Ionicons name="chevron-forward" size={18} color={theme.onSurface.primary} />
+            <Ionicons name="chevron-forward" size={18} color={theme.texte.principal} />
           </TouchableOpacity>
 
           <SettingsButton />
@@ -525,9 +525,9 @@ export default function CalendarScreen() {
       {/* Rendu conditionnel selon le mode choisi */}
       {viewMode === 'week' ? (
         // The Week fills the page (sheet 047): its grid scrolls inside, the days and hours stay in view
-        <View style={{ flex: 1, paddingBottom: TAB_BAR_TOTAL_HEIGHT + 8 }}>
+        <View style={{ flex: 1, paddingBottom: HAUTEUR_BARRE_ONGLETS + 8 }}>
           <WeeklyTimetableGrid
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary.default} />}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.principal.defaut} />}
             step={prefs.dragStep}
             looks={weekLooks}
             blocks={allWeeklyBlocks}
@@ -610,16 +610,16 @@ export default function CalendarScreen() {
       ) : (
         /* Agenda synthétique */
         <ScrollView
-          contentContainerStyle={[styles.list, { paddingBottom: TAB_BAR_TOTAL_HEIGHT + 104 }]}
+          contentContainerStyle={[styles.list, { paddingBottom: HAUTEUR_BARRE_ONGLETS + 104 }]}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary.default} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.principal.defaut} />
           }
           showsVerticalScrollIndicator={false}
         >
         {!hasItems ? (
           <View style={styles.emptyCard}>
             <View style={styles.emptyIconCircle}>
-              <Ionicons name="calendar-outline" size={32} color={theme.primary.default} />
+              <Ionicons name="calendar-outline" size={32} color={theme.principal.defaut} />
             </View>
             <Text style={styles.emptyTitle}>{t('calendar.empty.title')}</Text>
             <Text style={styles.emptyDescription}>{t('calendar.empty.desc')}</Text>
@@ -630,7 +630,7 @@ export default function CalendarScreen() {
             {events.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Ionicons name="calendar-outline" size={16} color={theme.primary.default} />
+                  <Ionicons name="calendar-outline" size={16} color={theme.principal.defaut} />
                   <Text style={styles.sectionTitle}>{t('calendar.events', { count: events.length })}</Text>
                 </View>
                 {events.map((e, idx) => tourTargetIf(idx === 0, 'planList', (
@@ -656,7 +656,7 @@ export default function CalendarScreen() {
                       <Text style={styles.eventTitle}>{e.title}</Text>
                       {!!e.location && (
                         <View style={styles.metaRow}>
-                          <Ionicons name="location-outline" size={13} color={theme.onSurface.variant} />
+                          <Ionicons name="location-outline" size={13} color={theme.texte.variante} />
                           <Text style={styles.eventLocation} numberOfLines={1}>
                             {e.location}
                           </Text>
@@ -664,7 +664,7 @@ export default function CalendarScreen() {
                       )}
                       {!!e.travelBufferMinutes && e.travelBufferMinutes > 0 && (
                         <View style={styles.metaRow}>
-                          <Ionicons name="car-outline" size={13} color={theme.tertiary.default} />
+                          <Ionicons name="car-outline" size={13} color={theme.tertiaire.defaut} />
                           <Text style={styles.eventBufferText}>
                             {t('calendar.travel', { minutes: e.travelBufferMinutes })}
                           </Text>
@@ -692,7 +692,7 @@ export default function CalendarScreen() {
             {deviceEvents.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Ionicons name="phone-portrait-outline" size={16} color={theme.success.default} />
+                  <Ionicons name="phone-portrait-outline" size={16} color={theme.succes.defaut} />
                   <Text style={styles.sectionTitle}>{t('deviceCalendar.section', { count: deviceEvents.length })}</Text>
                 </View>
                 {deviceEvents.map((e, idx) => (
@@ -714,7 +714,7 @@ export default function CalendarScreen() {
                         <Text style={styles.eventTitle}>{e.title}</Text>
                         {!!e.location && (
                           <View style={styles.metaRow}>
-                            <Ionicons name="location-outline" size={13} color={theme.onSurface.variant} />
+                            <Ionicons name="location-outline" size={13} color={theme.texte.variante} />
                             <Text style={styles.eventLocation} numberOfLines={1}>
                               {e.location}
                             </Text>
@@ -731,7 +731,7 @@ export default function CalendarScreen() {
             {reminders.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Ionicons name="notifications-outline" size={16} color={theme.priority.HIGH} />
+                  <Ionicons name="notifications-outline" size={16} color={theme.priorite.HIGH} />
                   <Text style={styles.sectionTitle}>{t('calendar.reminders', { count: reminders.length })}</Text>
                 </View>
                 {reminders.map((r, idx) => tourTargetIf(idx === 0 && events.length === 0, 'planList', (
@@ -745,7 +745,7 @@ export default function CalendarScreen() {
                   >
                   <View style={styles.itemRow}>
                     <View style={styles.reminderIconCircle}>
-                      <Ionicons name="notifications" size={16} color={theme.priority.HIGH} />
+                      <Ionicons name="notifications" size={16} color={theme.priorite.HIGH} />
                     </View>
                     <View style={styles.itemBody}>
                       <Text style={styles.itemTitle}>{r.title}</Text>
@@ -753,7 +753,7 @@ export default function CalendarScreen() {
                         {format(new Date(r.scheduledAt), 'HH:mm')}
                       </Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color={theme.onSurface.disabled} />
+                    <Ionicons name="chevron-forward" size={16} color={theme.texte.desactive} />
                   </View>
                   </GlowCard>
                 )))}
@@ -764,7 +764,7 @@ export default function CalendarScreen() {
             {tasks.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Ionicons name="checkbox-outline" size={16} color={theme.tertiary.default} />
+                  <Ionicons name="checkbox-outline" size={16} color={theme.tertiaire.defaut} />
                   <Text style={styles.sectionTitle}>{t('calendar.tasks', { count: tasks.length })}</Text>
                 </View>
                 {tasks.map((task, idx) => (
@@ -777,18 +777,18 @@ export default function CalendarScreen() {
                   >
                   <View style={styles.itemRow}>
                     <View style={styles.taskIconCircle}>
-                      <Ionicons name="checkbox-outline" size={16} color={theme.tertiary.default} />
+                      <Ionicons name="checkbox-outline" size={16} color={theme.tertiaire.defaut} />
                     </View>
                     <View style={styles.itemBody}>
                       <Text style={styles.itemTitle}>{task.title}</Text>
                       {task.estimatedMinutes && (
                         <View style={styles.metaRow}>
-                          <Ionicons name="time-outline" size={13} color={theme.onSurface.variant} />
+                          <Ionicons name="time-outline" size={13} color={theme.texte.variante} />
                           <Text style={styles.itemTime}>{t('tasks.minutes', { minutes: task.estimatedMinutes })}</Text>
                         </View>
                       )}
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color={theme.onSurface.disabled} />
+                    <Ionicons name="chevron-forward" size={16} color={theme.texte.desactive} />
                   </View>
                   </GlowCard>
                 ))}

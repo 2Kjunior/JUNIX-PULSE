@@ -9,8 +9,8 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
@@ -46,7 +46,7 @@ export function OnboardingFrame({ step, onSkip, skipLabel, title, subtitle, chil
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined} testID={testID}>
-      <View style={[styles.top, { paddingTop: insets.top + Spacing.md }]}>
+      <View style={[styles.top, { paddingTop: insets.top + Espacement.md }]}>
         <View
           style={styles.bar}
           accessible
@@ -76,7 +76,7 @@ export function OnboardingFrame({ step, onSkip, skipLabel, title, subtitle, chil
         {children}
       </ScrollView>
 
-      <View style={[styles.bottom, { paddingBottom: insets.bottom + Spacing.lg }]}>
+      <View style={[styles.bottom, { paddingBottom: insets.bottom + Espacement.lg }]}>
         <Button
           label={cta.label}
           onPress={cta.onPress}
@@ -93,7 +93,7 @@ export function OnboardingFrame({ step, onSkip, skipLabel, title, subtitle, chil
   );
 }
 
-function makeOnboardingFrameStyles(theme: ThemePalette) {
+function makeOnboardingFrameStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     root: {
       flex: 1,
@@ -102,9 +102,9 @@ function makeOnboardingFrameStyles(theme: ThemePalette) {
     top: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
-      paddingHorizontal: Spacing.xl,
-      paddingBottom: Spacing.md,
+      gap: Espacement.md,
+      paddingHorizontal: Espacement.xl,
+      paddingBottom: Espacement.md,
     },
     bar: {
       flex: 1,
@@ -115,54 +115,54 @@ function makeOnboardingFrameStyles(theme: ThemePalette) {
       flex: 1,
       height: 4,
       borderRadius: 2,
-      backgroundColor: theme.outline.variant,
+      backgroundColor: theme.contour.variante,
     },
     segmentOn: {
-      backgroundColor: theme.primary.default,
+      backgroundColor: theme.principal.defaut,
     },
     skip: {
       minHeight: 44,
       justifyContent: 'center',
-      paddingLeft: Spacing.sm,
+      paddingLeft: Espacement.sm,
     },
     skipText: {
-      ...Typography.labelLarge,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteGrande,
+      color: theme.texte.variante,
     },
     scroll: {
       flex: 1,
     },
     content: {
-      paddingHorizontal: Spacing.xl,
-      paddingBottom: Spacing.lg,
-      gap: Spacing.md,
+      paddingHorizontal: Espacement.xl,
+      paddingBottom: Espacement.lg,
+      gap: Espacement.md,
     },
     contentCentered: {
       flexGrow: 1,
       justifyContent: 'center',
     },
     title: {
-      ...Typography.displayMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.affichageMoyen,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     subtitle: {
-      ...Typography.bodyLarge,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsGrand,
+      color: theme.texte.variante,
     },
     textCentered: {
       textAlign: 'center',
     },
     bottom: {
-      paddingHorizontal: Spacing.xl,
-      paddingTop: Spacing.md,
+      paddingHorizontal: Espacement.xl,
+      paddingTop: Espacement.md,
     },
     cta: {
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
     },
     below: {
       alignItems: 'center',
-      marginTop: Spacing.sm,
+      marginTop: Espacement.sm,
     },
   });
 }

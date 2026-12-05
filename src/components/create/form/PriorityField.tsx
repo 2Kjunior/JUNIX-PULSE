@@ -9,7 +9,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ChoiceChips, FieldLabel, type Choice } from '@/components/create/form/FormBricks';
-import { Spacing } from '@/constants/theme';
+import { Espacement } from '@/constants/theme';
 import type { MomentKind, ReminderPriority, Settings } from '@/domain/entities';
 import { MOMENT_KIND_TONES, momentKindOf } from '@/domain/rules/moment-kind-rules';
 import { notificationLevelFor, type NotificationMoment } from '@/domain/rules/notification-level-rules';
@@ -71,10 +71,10 @@ export function PriorityField({
   // An alarm with a sound of the phone (sheet 037): its name, and it is heard from the phone
   const phone = level ? deviceSoundFor({ level, tone, prefs: settings?.soundPrefs, soundOn: settings ? settings.notificationSoundEnabled : true }) : undefined;
   const soundName = phone ? phone.name || '…' : sound && sound !== 'none' ? t(SOUNDS[sound].labelKey) : '';
-  const lineColor = alarm ? palette.error.default : palette.onSurface.variant;
+  const lineColor = alarm ? palette.erreur.defaut : palette.texte.variante;
 
   return (
-    <View style={{ gap: Spacing.xs }}>
+    <View style={{ gap: Espacement.xs }}>
       <FieldLabel label={t('itemForm.priority')} />
       <ChoiceChips
         options={options}
@@ -100,7 +100,7 @@ export function PriorityField({
               accessibilityRole="button"
               accessibilityLabel={t('soundSettings.play', { sound: soundName })}
             >
-              <Ionicons name="play-circle-outline" size={24} color={alarm ? palette.error.default : accent} />
+              <Ionicons name="play-circle-outline" size={24} color={alarm ? palette.erreur.defaut : accent} />
             </TouchableOpacity>
           )}
         </View>

@@ -11,9 +11,9 @@ import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { GlowCard } from '@/components/ui/GlowCard';
-import type { PlanningLook } from '@/constants/planning-look';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Typography } from '@/constants/theme';
+import type { AllurePlanning } from '@/constants/allure-planning';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -23,7 +23,7 @@ export const ONE_LINE_HEIGHT = 60;
 export const DETAILS_HEIGHT = 104;
 
 export interface PlanningCardProps {
-  look: PlanningLook;
+  look: AllurePlanning;
   title: string;
   time: string;
   place?: string | null;
@@ -69,11 +69,11 @@ export const PlanningCard = memo(function PlanningCard({
   const oneLine = sized && height < ONE_LINE_HEIGHT;
   const details = !sized || height >= DETAILS_HEIGHT;
   const badge = (
-    <View style={[styles.badge, { backgroundColor: look.color + (theme.mode === 'light' ? '1F' : '26') }]}>
-      <Ionicons name={look.icon} size={11} color={look.color} />
+    <View style={[styles.badge, { backgroundColor: look.couleur + (theme.mode === 'light' ? '1F' : '26') }]}>
+      <Ionicons name={look.icone} size={11} color={look.couleur} />
       {!narrow && (
-        <Text style={[styles.badgeText, { color: look.color }]} numberOfLines={1}>
-          {t(look.labelKey).toUpperCase()}
+        <Text style={[styles.badgeText, { color: look.couleur }]} numberOfLines={1}>
+          {t(look.cleLibelle).toUpperCase()}
         </Text>
       )}
     </View>
@@ -81,7 +81,7 @@ export const PlanningCard = memo(function PlanningCard({
 
   return (
     <GlowCard
-      tone={look.tone}
+      tone={look.ton}
       intensity={done ? 'soft' : 'default'}
       index={index}
       fill={sized}
@@ -90,16 +90,16 @@ export const PlanningCard = memo(function PlanningCard({
     >
       {tiny ? (
         <View style={styles.tinyContent}>
-          <Ionicons name={done ? 'checkmark-circle' : look.icon} size={13} color={look.color} />
+          <Ionicons name={done ? 'checkmark-circle' : look.icone} size={13} color={look.couleur} />
           <Text style={[styles.tinyTitle, done && styles.done]} numberOfLines={!sized ? 2 : height > 80 ? 4 : height < ONE_LINE_HEIGHT ? 1 : 2}>
             {title}
           </Text>
         </View>
       ) : oneLine ? (
         <View style={styles.row}>
-          <Ionicons name={done ? 'checkmark-circle' : look.icon} size={13} color={look.color} />
-          {!narrow && <Text style={[styles.time, { color: look.color }]}>{time}</Text>}
-          {alarm && <Ionicons name="alarm" size={12} color={look.color} accessibilityLabel={t('alertLevel.alarm')} />}
+          <Ionicons name={done ? 'checkmark-circle' : look.icone} size={13} color={look.couleur} />
+          {!narrow && <Text style={[styles.time, { color: look.couleur }]}>{time}</Text>}
+          {alarm && <Ionicons name="alarm" size={12} color={look.couleur} accessibilityLabel={t('alertLevel.alarm')} />}
           <Text style={[styles.title, done && styles.done]} numberOfLines={1}>{title}</Text>
         </View>
       ) : (
@@ -107,7 +107,7 @@ export const PlanningCard = memo(function PlanningCard({
           <View style={styles.head}>
             {badge}
             {!narrow && <Text style={styles.headTime} numberOfLines={1}>{time}</Text>}
-            {alarm && <Ionicons name="alarm" size={12} color={look.color} accessibilityLabel={t('alertLevel.alarm')} />}
+            {alarm && <Ionicons name="alarm" size={12} color={look.couleur} accessibilityLabel={t('alertLevel.alarm')} />}
           </View>
           <Text style={[styles.title, done && styles.done]} numberOfLines={narrow || !sized || height >= DETAILS_HEIGHT ? 2 : 1}>
             {title}
@@ -115,16 +115,16 @@ export const PlanningCard = memo(function PlanningCard({
           {narrow && <Text style={styles.headTime} numberOfLines={1}>{time}</Text>}
           {details && !!place && (
             <View style={styles.meta}>
-              <Ionicons name="location-outline" size={13} color={theme.onSurface.variant} />
+              <Ionicons name="location-outline" size={13} color={theme.texte.variante} />
               <Text style={styles.metaText} numberOfLines={1}>{place}</Text>
             </View>
           )}
           {details && !place && !!note && <Text style={styles.metaText} numberOfLines={1}>{note}</Text>}
           {details && showOptions && (
             <View style={styles.footer} importantForAccessibility="no-hide-descendants">
-              <View style={[styles.options, { backgroundColor: look.color + '1A' }]}>
-                <Ionicons name="timer-outline" size={12} color={look.color} />
-                <Text style={[styles.optionsText, { color: look.color }]}>{t('planning.options')}</Text>
+              <View style={[styles.options, { backgroundColor: look.couleur + '1A' }]}>
+                <Ionicons name="timer-outline" size={12} color={look.couleur} />
+                <Text style={[styles.optionsText, { color: look.couleur }]}>{t('planning.options')}</Text>
               </View>
             </View>
           )}
@@ -134,7 +134,7 @@ export const PlanningCard = memo(function PlanningCard({
   );
 });
 
-function makePlanningCardStyles(theme: ThemePalette) {
+function makePlanningCardStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     fill: { flex: 1 },
     sized: { paddingHorizontal: 10, paddingVertical: 7, flex: 1 },
@@ -142,18 +142,18 @@ function makePlanningCardStyles(theme: ThemePalette) {
     row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     tiny: { paddingHorizontal: 5, paddingVertical: 5, flex: 1 },
     tinyContent: { gap: 2 },
-    tinyTitle: { ...Typography.labelSmall, fontSize: 10, lineHeight: 12, color: theme.onSurface.primary, fontWeight: '700' },
+    tinyTitle: { ...Typographie.etiquettePetite, fontSize: 10, lineHeight: 12, color: theme.texte.principal, fontWeight: '700' },
     head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 3 },
-    badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.sm, paddingHorizontal: 6, paddingVertical: 2, flexShrink: 1 },
-    badgeText: { ...Typography.labelSmall, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 },
-    headTime: { ...Typography.labelSmall, fontSize: 10, color: theme.onSurface.variant, fontVariant: ['tabular-nums'] },
+    badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Rayon.sm, paddingHorizontal: 6, paddingVertical: 2, flexShrink: 1 },
+    badgeText: { ...Typographie.etiquettePetite, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 },
+    headTime: { ...Typographie.etiquettePetite, fontSize: 10, color: theme.texte.variante, fontVariant: ['tabular-nums'] },
     time: { fontSize: 11, fontWeight: '700', fontVariant: ['tabular-nums'] },
-    title: { ...Typography.titleMedium, fontSize: 14, color: theme.onSurface.primary, fontWeight: '700', flexShrink: 1 },
-    done: { textDecorationLine: 'line-through', color: theme.onSurface.variant },
+    title: { ...Typographie.titreMoyen, fontSize: 14, color: theme.texte.principal, fontWeight: '700', flexShrink: 1 },
+    done: { textDecorationLine: 'line-through', color: theme.texte.variante },
     meta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
-    metaText: { ...Typography.bodySmall, fontSize: 11, color: theme.onSurface.variant, flexShrink: 1 },
+    metaText: { ...Typographie.corpsPetit, fontSize: 11, color: theme.texte.variante, flexShrink: 1 },
     footer: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 'auto', paddingTop: 4 },
-    options: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 3, minHeight: 24 },
-    optionsText: { ...Typography.labelSmall, fontSize: 10, fontWeight: '600' },
+    options: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Rayon.plein, paddingHorizontal: 8, paddingVertical: 3, minHeight: 24 },
+    optionsText: { ...Typographie.etiquettePetite, fontSize: 10, fontWeight: '600' },
   });
 }

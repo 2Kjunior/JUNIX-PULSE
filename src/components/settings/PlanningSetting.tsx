@@ -25,7 +25,7 @@ export function PlanningSetting({ value, onChange }: { value: PlanningPrefs; onC
         options={steps}
         value={`${value.dragStep}` as `${DragStep}`}
         onChange={step => onChange({ ...value, dragStep: Number(step) as DragStep })}
-        accent={palette.primary.default}
+        accent={palette.principal.defaut}
         testIDPrefix="planning-drag-step"
       />
     </View>

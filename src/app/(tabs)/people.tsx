@@ -30,8 +30,8 @@ import { Person } from '@/domain/entities';
 import { daysSinceLastInteraction, isPersonForgotten } from '@/domain/rules/person-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
-import { TAB_BAR_TOTAL_HEIGHT } from '@/constants/theme';
-import { ThemePalette } from '@/constants/palettes';
+import { HAUTEUR_BARRE_ONGLETS } from '@/constants/theme';
+import { PaletteTheme } from '@/constants/palettes';
 import { LoadingState, ErrorState, EmptyState } from '@/components/feedback/States';
 import { PillTopBar } from '@/components/ui/PillTopBar';
 import { GlowCard } from '@/components/ui/GlowCard';
@@ -117,9 +117,9 @@ export default function PeopleScreen() {
 
       {/* ─── Liste principale ─────────────────────────────────────────────────── */}
       <ScrollView
-        contentContainerStyle={[styles.list, { paddingBottom: TAB_BAR_TOTAL_HEIGHT + 104 }]}
+        contentContainerStyle={[styles.list, { paddingBottom: HAUTEUR_BARRE_ONGLETS + 104 }]}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary.default} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.principal.defaut} />
         }
         showsVerticalScrollIndicator={false}
       >
@@ -166,7 +166,7 @@ function PersonCardR09({
   styles,
 }: {
   person: Person;
-  theme: ThemePalette;
+  theme: PaletteTheme;
   styles: ReturnType<typeof makePeopleStyles>;
 }) {
   const t = useT();
@@ -224,7 +224,7 @@ function PersonCardR09({
 
           {isForgotten && (
             <View style={styles.forgottenBadge}>
-              <Ionicons name="alert-circle-outline" size={12} color={theme.priority.HIGH} />
+              <Ionicons name="alert-circle-outline" size={12} color={theme.priorite.HIGH} />
               <Text style={styles.forgottenText}>{t('people.followUp')}</Text>
             </View>
           )}
@@ -240,7 +240,7 @@ function PersonCardR09({
                 accessibilityLabel={t('people.call')}
                 hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               >
-                <Ionicons name="call-outline" size={16} color={theme.primary.default} />
+                <Ionicons name="call-outline" size={16} color={theme.principal.defaut} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -249,12 +249,12 @@ function PersonCardR09({
                 accessibilityLabel={t('people.sendMessage')}
                 hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               >
-                <Ionicons name="chatbubble-outline" size={16} color={theme.tertiary.default} />
+                <Ionicons name="chatbubble-outline" size={16} color={theme.tertiaire.defaut} />
               </TouchableOpacity>
             </View>
           ) : null}
 
-          <Ionicons name="chevron-forward" size={16} color={theme.onSurface.disabled} />
+          <Ionicons name="chevron-forward" size={16} color={theme.texte.desactive} />
         </View>
       </View>
     </GlowCard>

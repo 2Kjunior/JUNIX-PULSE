@@ -10,8 +10,8 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { computeGuidePlacement, GuideDirection, GuidePlacement, GuideStep } from '@/domain/rules/mascot-guide-rules';
 import type { MascotMessageId } from '@/domain/rules/mascot-message-catalog';
 import { resolveMascotMessage } from '@/domain/rules/mascot-message-rules';
@@ -296,7 +296,7 @@ function MascotLab() {
             }}
           />
         </View>
-        <Text style={[styles.note, { color: palette.onSurface.inactive }]}>
+        <Text style={[styles.note, { color: palette.texte.inactif }]}>
           Mouvement réduit du téléphone : {reducedMotion ? 'activé, fondu seulement' : 'désactivé'}.
         </Text>
       </ScrollView>
@@ -313,29 +313,29 @@ export default function MascotLabRoute() {
   return <MascotLab />;
 }
 
-function makeStyles(theme: ThemePalette) {
+function makeStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.surface.base },
     content: { paddingHorizontal: 16, gap: 12 },
-    title: { ...Typography.displayMedium, color: theme.onSurface.primary },
-    note: { ...Typography.bodySmall, color: theme.onSurface.variant },
-    section: { ...Typography.headlineMedium, color: theme.onSurface.primary, marginTop: 20 },
+    title: { ...Typographie.affichageMoyen, color: theme.texte.principal },
+    note: { ...Typographie.corpsPetit, color: theme.texte.variante },
+    section: { ...Typographie.enteteMoyen, color: theme.texte.principal, marginTop: 20 },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
     rowWrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 8 },
     cell: { alignItems: 'center', gap: 4, padding: 4 },
-    caption: { ...Typography.labelSmall, color: theme.onSurface.variant },
+    caption: { ...Typographie.etiquettePetite, color: theme.texte.variante },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, flexShrink: 1 },
     chip: {
       paddingHorizontal: 14,
       paddingVertical: 8,
       borderRadius: 999,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
-    chipSelected: { backgroundColor: theme.primary.container, borderColor: theme.primary.default },
-    chipLabel: { ...Typography.labelMedium, color: theme.onSurface.variant },
-    chipLabelSelected: { color: theme.primary.onContainer },
+    chipSelected: { backgroundColor: theme.principal.conteneur, borderColor: theme.principal.defaut },
+    chipLabel: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante },
+    chipLabelSelected: { color: theme.principal.texteSurConteneur },
     bubbleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   });
 }

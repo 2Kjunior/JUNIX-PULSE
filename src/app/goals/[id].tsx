@@ -24,11 +24,11 @@ import { TaskRepository } from '@/repositories/task-repository';
 import { Task } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import {
-  Spacing,
-  Radius,
-  Typography,
+  Espacement,
+  Rayon,
+  Typographie,
 } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
@@ -136,14 +136,14 @@ export default function GoalDetailScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + Spacing.md }]}>
+      <View style={[styles.header, { paddingTop: insets.top + Espacement.md }]}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel={t('goalDetail.backA11y')}
         >
-          <Ionicons name="arrow-back" size={24} color={palette.onSurface.primary} />
+          <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {goal.title}
@@ -154,7 +154,7 @@ export default function GoalDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('goalDetail.deleteA11y')}
         >
-          <Ionicons name="trash-outline" size={22} color={palette.error.default} />
+          <Ionicons name="trash-outline" size={22} color={palette.erreur.defaut} />
         </TouchableOpacity>
       </View>
 
@@ -171,7 +171,7 @@ export default function GoalDetailScreen() {
           <View style={styles.metaRow}>
             {goal.deadline && (
               <View style={styles.metaItem}>
-                <Ionicons name="calendar-outline" size={16} color={palette.onSurface.variant} />
+                <Ionicons name="calendar-outline" size={16} color={palette.texte.variante} />
                 <Text style={styles.metaText}>
                   {format(new Date(goal.deadline), 'd MMMM yyyy', { locale: dateLocale })}
                 </Text>
@@ -181,7 +181,7 @@ export default function GoalDetailScreen() {
               <Text
                 style={[
                   styles.daysBadge,
-                  isOverdue && { color: palette.error.default },
+                  isOverdue && { color: palette.erreur.defaut },
                 ]}
               >
                 {isOverdue
@@ -209,7 +209,7 @@ export default function GoalDetailScreen() {
                 styles.fill,
                 {
                   width: `${progress ?? 0}%`,
-                  backgroundColor: progress === 100 ? palette.success.default : palette.primary.default,
+                  backgroundColor: progress === 100 ? palette.succes.defaut : palette.principal.defaut,
                 },
               ]}
             />
@@ -217,7 +217,7 @@ export default function GoalDetailScreen() {
 
           {progress === 100 && (
             <View style={styles.completedBadge}>
-              <Ionicons name="trophy-outline" size={16} color={palette.success.default} />
+              <Ionicons name="trophy-outline" size={16} color={palette.succes.defaut} />
               <Text style={styles.completedBadgeText}>{t('goalDetail.complete')}</Text>
             </View>
           )}
@@ -242,7 +242,7 @@ export default function GoalDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('goalDetail.linkA11y')}
             >
-              <Ionicons name="add" size={18} color={palette.primary.default} />
+              <Ionicons name="add" size={18} color={palette.principal.defaut} />
               <Text style={styles.linkBtnText}>{t('goalDetail.link')}</Text>
             </TouchableOpacity>
           </View>
@@ -265,7 +265,7 @@ export default function GoalDetailScreen() {
                     accessibilityLabel={t('goalDetail.linkTaskA11y', { title: task.title })}
                   >
                     <Text style={styles.pickerItemText}>{task.title}</Text>
-                    <Ionicons name="link" size={18} color={palette.primary.default} />
+                    <Ionicons name="link" size={18} color={palette.principal.defaut} />
                   </TouchableOpacity>
                 ))
               )}
@@ -297,7 +297,7 @@ export default function GoalDetailScreen() {
                           : 'ellipse-outline'
                       }
                       size={22}
-                      color={task.status === 'COMPLETED' ? palette.success.default : palette.onSurface.disabled}
+                      color={task.status === 'COMPLETED' ? palette.succes.defaut : palette.texte.desactive}
                     />
                   </TouchableOpacity>
                   <Text
@@ -314,7 +314,7 @@ export default function GoalDetailScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={t('goalDetail.unlinkA11y', { title: task.title })}
                   >
-                    <Ionicons name="unlink-outline" size={20} color={palette.onSurface.disabled} />
+                    <Ionicons name="unlink-outline" size={20} color={palette.texte.desactive} />
                   </TouchableOpacity>
                 </View>
               </GlowCard>
@@ -330,100 +330,100 @@ export default function GoalDetailScreen() {
   );
 }
 
-const makeGoalDetailStyles = (theme: ThemePalette) =>
+const makeGoalDetailStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.surface.base },
     header: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingBottom: Spacing.md,
-      backgroundColor: theme.surface.container,
+      paddingHorizontal: Espacement.lg,
+      paddingBottom: Espacement.md,
+      backgroundColor: theme.surface.conteneur,
       borderBottomWidth: 1,
-      borderBottomColor: theme.outline.variant,
+      borderBottomColor: theme.contour.variante,
     },
-    backBtn: { padding: Spacing.xs },
+    backBtn: { padding: Espacement.xs },
     headerTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       flex: 1,
       textAlign: 'center',
-      marginHorizontal: Spacing.sm,
+      marginHorizontal: Espacement.sm,
     },
-    deleteBtn: { padding: Spacing.xs, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-    content: { padding: Spacing.lg, paddingBottom: 60 },
+    deleteBtn: { padding: Espacement.xs, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    content: { padding: Espacement.lg, paddingBottom: 60 },
     topCardSpacing: {
-      marginBottom: Spacing.lg,
+      marginBottom: Espacement.lg,
     },
-    title: { ...Typography.headlineMedium, color: theme.onSurface.primary },
-    desc: { ...Typography.bodyMedium, color: theme.onSurface.variant, marginTop: Spacing.xs },
-    metaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.md },
+    title: { ...Typographie.enteteMoyen, color: theme.texte.principal },
+    desc: { ...Typographie.corpsMoyen, color: theme.texte.variante, marginTop: Espacement.xs },
+    metaRow: { flexDirection: 'row', alignItems: 'center', gap: Espacement.md, marginTop: Espacement.md },
     metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    metaText: { ...Typography.bodySmall, color: theme.onSurface.variant },
-    daysBadge: { ...Typography.labelMedium, color: theme.primary.default, fontWeight: '600' },
+    metaText: { ...Typographie.corpsPetit, color: theme.texte.variante },
+    daysBadge: { ...Typographie.etiquetteMoyenne, color: theme.principal.defaut, fontWeight: '600' },
     progressCardSpacing: {
-      marginBottom: Spacing.xl,
+      marginBottom: Espacement.xl,
     },
-    progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs },
-    progressTitle: { ...Typography.titleMedium, color: theme.onSurface.primary },
-    progressPercent: { ...Typography.titleLarge, color: theme.primary.default },
-    track: { height: 10, backgroundColor: theme.surface.high, borderRadius: Radius.full, overflow: 'hidden', marginVertical: Spacing.xs },
-    fill: { height: '100%', borderRadius: Radius.full },
-    progressSub: { ...Typography.bodySmall, color: theme.onSurface.variant, marginTop: Spacing.xs },
-    section: { marginBottom: Spacing.xl },
-    sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
-    sectionTitle: { ...Typography.titleMedium, color: theme.onSurface.primary },
+    progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Espacement.xs },
+    progressTitle: { ...Typographie.titreMoyen, color: theme.texte.principal },
+    progressPercent: { ...Typographie.titreGrand, color: theme.principal.defaut },
+    track: { height: 10, backgroundColor: theme.surface.haut, borderRadius: Rayon.plein, overflow: 'hidden', marginVertical: Espacement.xs },
+    fill: { height: '100%', borderRadius: Rayon.plein },
+    progressSub: { ...Typographie.corpsPetit, color: theme.texte.variante, marginTop: Espacement.xs },
+    section: { marginBottom: Espacement.xl },
+    sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Espacement.md },
+    sectionTitle: { ...Typographie.titreMoyen, color: theme.texte.principal },
     linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    linkBtnText: { ...Typography.labelMedium, color: theme.primary.default, fontWeight: '600' },
+    linkBtnText: { ...Typographie.etiquetteMoyenne, color: theme.principal.defaut, fontWeight: '600' },
     pickerBox: {
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.md,
-      padding: Spacing.md,
-      marginBottom: Spacing.md,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.md,
+      padding: Espacement.md,
+      marginBottom: Espacement.md,
       borderWidth: 1,
-      borderColor: theme.primary.default + '40',
+      borderColor: theme.principal.defaut + '40',
     },
-    pickerTitle: { ...Typography.labelMedium, color: theme.onSurface.primary, marginBottom: Spacing.xs },
-    pickerEmpty: { ...Typography.bodySmall, color: theme.onSurface.variant },
+    pickerTitle: { ...Typographie.etiquetteMoyenne, color: theme.texte.principal, marginBottom: Espacement.xs },
+    pickerEmpty: { ...Typographie.corpsPetit, color: theme.texte.variante },
     pickerItem: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingVertical: Spacing.sm,
+      paddingVertical: Espacement.sm,
       borderBottomWidth: 1,
-      borderBottomColor: theme.outline.variant,
+      borderBottomColor: theme.contour.variante,
     },
-    pickerItemText: { ...Typography.bodyMedium, color: theme.onSurface.primary },
-    emptyText: { ...Typography.bodySmall, color: theme.onSurface.variant, fontStyle: 'italic' },
+    pickerItemText: { ...Typographie.corpsMoyen, color: theme.texte.principal },
+    emptyText: { ...Typographie.corpsPetit, color: theme.texte.variante, fontStyle: 'italic' },
     taskCardSpacing: {
-      marginBottom: Spacing.xs,
+      marginBottom: Espacement.xs,
     },
     taskRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     taskCheckBtn: {
       padding: 2,
     },
-    taskTitle: { flex: 1, ...Typography.bodyMedium, color: theme.onSurface.primary },
+    taskTitle: { flex: 1, ...Typographie.corpsMoyen, color: theme.texte.principal },
     completedBadge: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      backgroundColor: theme.success.container,
-      paddingHorizontal: Spacing.sm,
+      backgroundColor: theme.succes.conteneur,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 4,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       alignSelf: 'flex-start',
       marginTop: 6,
       borderWidth: 1,
-      borderColor: theme.success.default + '4D',
+      borderColor: theme.succes.defaut + '4D',
     },
     completedBadgeText: {
-      ...Typography.labelSmall,
-      color: theme.success.default,
+      ...Typographie.etiquettePetite,
+      color: theme.succes.defaut,
       fontWeight: '700',
     },
   });

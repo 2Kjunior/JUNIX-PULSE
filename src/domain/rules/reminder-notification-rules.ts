@@ -18,7 +18,7 @@ import {
   notificationLevelFor,
   QuietHours,
 } from './notification-level-rules';
-import type { ColorId } from '../../constants/color-themes';
+import type { IdCouleur } from '../../constants/themes-couleurs';
 
 export const MAX_RECURRING_OCCURRENCES = 14;
 /** A reminder to confirm rings again this many times, this many minutes apart. */
@@ -40,7 +40,7 @@ export interface PlannedReminderNotification {
   /** Haute: it insists, with a longer vibration (sheet 032). */
   insists?: boolean;
   /** The colour chosen for its card (sheet 043): the notification takes it. */
-  color?: ColorId;
+  color?: IdCouleur;
 }
 
 export interface ReminderToPlan {

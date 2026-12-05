@@ -8,12 +8,12 @@ import * as Reanimated from 'react-native-reanimated';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { AmbientBackground } from '../components/ui/AmbientBackground';
-import { AMBIENT_GRADIENT_STOPS, AMBIENT_HALOS } from '../constants/ambient';
+import { AMBIANCE_ARRETS_DEGRADE, HALOS_AMBIANCE } from '../constants/ambiance';
 import { sampleAmbientPose } from '../domain/rules/ambient-motion';
 import { useEtatAppli } from '../store/etat-appli';
 
 describe('sampleAmbientPose', () => {
-  const violet = AMBIENT_HALOS[0].motion;
+  const violet = HALOS_AMBIANCE[0].mouvement;
 
   it('starts at the first keyframe', () => {
     expect(sampleAmbientPose(violet, 0)).toEqual({ x: 0, y: 0, scale: 1 });
@@ -35,14 +35,14 @@ describe('sampleAmbientPose', () => {
   });
 
   it('applies the head start of the halo', () => {
-    const cyan = AMBIENT_HALOS[1].motion;
+    const cyan = HALOS_AMBIANCE[1].mouvement;
     expect(sampleAmbientPose(cyan, 0)).toEqual(sampleAmbientPose({ ...cyan, phaseMs: 0 }, 9000));
   });
 
   it('stays inside the amplitudes of every halo over a whole cycle', () => {
-    for (const { motion } of AMBIENT_HALOS) {
-      for (let elapsed = 0; elapsed < motion.durationMs; elapsed += 250) {
-        const pose = sampleAmbientPose(motion, elapsed);
+    for (const { mouvement } of HALOS_AMBIANCE) {
+      for (let elapsed = 0; elapsed < mouvement.durationMs; elapsed += 250) {
+        const pose = sampleAmbientPose(mouvement, elapsed);
         expect(Math.abs(pose.x)).toBeLessThanOrEqual(14);
         expect(Math.abs(pose.y)).toBeLessThanOrEqual(14);
         expect(pose.scale).toBeGreaterThanOrEqual(0.92);
@@ -54,12 +54,12 @@ describe('sampleAmbientPose', () => {
 
 describe('AMBIENT_HALOS', () => {
   it('declares 4 halos with different cycles', () => {
-    const durations = AMBIENT_HALOS.map((halo) => halo.motion.durationMs);
+    const durations = HALOS_AMBIANCE.map((halo) => halo.mouvement.durationMs);
     expect(durations).toEqual([24000, 28000, 32000, 20000]);
   });
 
   it('ends the gradient fully transparent', () => {
-    expect(AMBIENT_GRADIENT_STOPS[AMBIENT_GRADIENT_STOPS.length - 1].opacity).toBe(0);
+    expect(AMBIANCE_ARRETS_DEGRADE[AMBIANCE_ARRETS_DEGRADE.length - 1].opacite).toBe(0);
   });
 });
 

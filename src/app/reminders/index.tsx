@@ -36,7 +36,7 @@ import { tagsOf } from '@/domain/rules/tag-rules';
 import { useEtatAppli } from '@/store/etat-appli';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
-import { TAB_BAR_TOTAL_HEIGHT } from '@/constants/theme';
+import { HAUTEUR_BARRE_ONGLETS } from '@/constants/theme';
 import { LoadingState, ErrorState, EmptyState } from '@/components/feedback/States';
 import { GlassFloatingActionButton } from '@/components/ui/GlassFloatingActionButton';
 import { GlowCard } from '@/components/ui/GlowCard';
@@ -169,7 +169,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
         title: t('reminders.section.missed'),
         subtitle: t('reminders.section.missedSub'),
         icon: 'alert-circle',
-        iconColor: palette.error.default,
+        iconColor: palette.erreur.defaut,
         key: 'missed',
         data: missed,
       });
@@ -180,7 +180,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
         title: t('reminders.section.tonight'),
         subtitle: t('reminders.section.tonightSub'),
         icon: 'moon-outline',
-        iconColor: palette.tertiary.default,
+        iconColor: palette.tertiaire.defaut,
         key: 'tonight',
         data: tonight,
       });
@@ -202,7 +202,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
         title: t('reminders.section.upcoming'),
         subtitle: t('reminders.section.upcomingSub'),
         icon: 'calendar-outline',
-        iconColor: palette.primary.default,
+        iconColor: palette.principal.defaut,
         key: 'upcoming',
         data: upcoming,
       });
@@ -224,7 +224,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
             style={styles.backBtn}
             accessibilityLabel={t('common.back')}
           >
-            <Ionicons name="chevron-back" size={22} color={palette.onSurface.primary} />
+            <Ionicons name="chevron-back" size={22} color={palette.texte.principal} />
           </TouchableOpacity>
         )}
 
@@ -243,7 +243,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
           onPress={() => router.push('/settings')}
           accessibilityLabel={t('common.settings')}
         >
-          <Ionicons name="options-outline" size={20} color={palette.onSurface.variant} />
+          <Ionicons name="options-outline" size={20} color={palette.texte.variante} />
         </TouchableOpacity>
       </View>
 
@@ -268,7 +268,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
           <FilterChip
             label={t('reminders.filter.missed', { count: counts.missed })}
             active={activeFilter === 'MISSED'}
-            badgeColor={counts.missed > 0 ? palette.error.default : undefined}
+            badgeColor={counts.missed > 0 ? palette.erreur.defaut : undefined}
             onPress={() => setActiveFilter('MISSED')}
           />
         </ScrollView>
@@ -289,7 +289,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
           keyExtractor={item => item.id}
           contentContainerStyle={[
             styles.listContent,
-            { paddingBottom: hideBackButton ? TAB_BAR_TOTAL_HEIGHT + 104 : insets.bottom + 90 },
+            { paddingBottom: hideBackButton ? HAUTEUR_BARRE_ONGLETS + 104 : insets.bottom + 90 },
           ]}
           stickySectionHeadersEnabled={false}
           refreshControl={
@@ -300,7 +300,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
                 await load();
                 setRefreshing(false);
               }}
-              tintColor={palette.primary.default}
+              tintColor={palette.principal.defaut}
             />
           }
           renderSectionHeader={({ section }) => (
@@ -323,14 +323,14 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
                 key: 'snooze',
                 icon: 'time-outline',
                 label: '+2h',
-                color: palette.tertiary.default,
+                color: palette.tertiaire.defaut,
                 onPress: () => handleQuickSnooze(item),
               },
               {
                 key: 'delete',
                 icon: 'trash-outline',
                 label: t('common.delete'),
-                color: palette.error.default,
+                color: palette.erreur.defaut,
                 onPress: () => handleDelete(item),
               },
             ];
@@ -339,7 +339,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
                 key: 'complete',
                 icon: 'checkmark-circle-outline',
                 label: t('tasks.complete'),
-                color: palette.success.default,
+                color: palette.succes.defaut,
                 onPress: () => handleComplete(item),
               },
             ];
@@ -361,7 +361,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
           }}
           ListFooterComponent={
             <View style={styles.nightModeCard}>
-              <Ionicons name="bed-outline" size={20} color={palette.tertiary.default} />
+              <Ionicons name="bed-outline" size={20} color={palette.tertiaire.defaut} />
               <View style={styles.nightModeTextCol}>
                 <Text style={styles.nightModeTitle}>{t('reminders.nightTitle')}</Text>
                 <Text style={styles.nightModeDesc}>{t('reminders.nightDesc')}</Text>
@@ -435,7 +435,7 @@ function ReminderCardR04({
   const t = useT();
   const { palette } = useTheme();
   const styles = useStylesDuTheme(makeRemindersStyles);
-  const priorityColor = palette.priority[reminder.priority];
+  const priorityColor = palette.priorite[reminder.priority];
   const d = new Date(reminder.scheduledAt);
   const timeStr = format(d, 'HH:mm');
   const actionKey = reminder.actionType ? ACTION_KEYS[reminder.actionType] : undefined;
@@ -458,7 +458,7 @@ function ReminderCardR04({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('reminders.markDoneA11y')}
         >
-          <Ionicons name="ellipse-outline" size={22} color={palette.onSurface.variant} />
+          <Ionicons name="ellipse-outline" size={22} color={palette.texte.variante} />
         </TouchableOpacity>
 
         {/* Détails du rappel */}
@@ -471,7 +471,7 @@ function ReminderCardR04({
           <View style={styles.metaRow}>
             {/* Heure */}
             <View style={styles.metaPill}>
-              <Ionicons name="time-outline" size={12} color={palette.primary.default} />
+              <Ionicons name="time-outline" size={12} color={palette.principal.defaut} />
               <Text style={styles.metaPillText}>{timeStr}</Text>
             </View>
 
@@ -495,7 +495,7 @@ function ReminderCardR04({
             {/* Récurrence */}
             {reminder.recurrenceRuleId ? (
               <View style={styles.metaPill}>
-                <Ionicons name="repeat-outline" size={12} color={palette.tertiary.default} />
+                <Ionicons name="repeat-outline" size={12} color={palette.tertiaire.defaut} />
               </View>
             ) : null}
 

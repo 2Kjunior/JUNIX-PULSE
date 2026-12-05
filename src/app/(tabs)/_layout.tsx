@@ -7,8 +7,8 @@
  * - Label qui fade-in/fade-out selon l'état actif
  * - Légère élévation 3D avec ombre portée
  */
-import { GlowCardTokens, Radius, Spacing } from "@/constants/theme";
-import type { ThemePalette } from "@/constants/palettes";
+import { MesuresCarteLumineuse, Rayon, Espacement } from "@/constants/theme";
+import type { PaletteTheme } from "@/constants/palettes";
 import { useTransparenceReduite } from "@/hooks/use-transparence-reduite";
 import { useTheme } from "@/hooks/use-theme";
 import { useStylesDuTheme } from "@/hooks/use-styles-du-theme";
@@ -147,7 +147,7 @@ function TabItem({ tab, focused, onPress }: TabItemProps) {
           <Ionicons
             name={focused ? tab.iconFocused : tab.icon}
             size={focused ? 22 : 21}
-            color={focused ? palette.primary.default : palette.onSurface.inactive}
+            color={focused ? palette.principal.defaut : palette.texte.inactif}
           />
         </Animated.View>
 
@@ -213,7 +213,7 @@ function CustomTabBar({ state, navigateToTab }: CustomTabBarProps) {
           {/* Android affiche un simple voile sans BlurTargetView : la barre y reste translucide sans flou */}
           {!reduceTransparency && Platform.OS !== "android" && (
             <BlurView
-              intensity={GlowCardTokens.glass.blurIntensity}
+              intensity={MesuresCarteLumineuse.verre.intensiteFlou}
               tint={estSombre ? "dark" : "light"}
               style={StyleSheet.absoluteFill}
               pointerEvents="none"
@@ -282,20 +282,20 @@ export default function TabsLayout() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const makeTabsLayoutStyles = (theme: ThemePalette) =>
+const makeTabsLayoutStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     outerContainer: {
       position: "absolute",
       bottom: 0,
       left: 0,
       right: 0,
-      paddingHorizontal: Spacing.md,
+      paddingHorizontal: Espacement.md,
       backgroundColor: "transparent",
       alignItems: "center",
     },
     gradientBorder: {
       width: "100%",
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       padding: 1.2,
       // Ombre portée sur iOS ; pas d'elevation Android, elle se verrait à travers le verre
       shadowColor: "#000",
@@ -307,17 +307,17 @@ const makeTabsLayoutStyles = (theme: ThemePalette) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-around",
-      backgroundColor: theme.glass.nav.backgroundColor,
-      borderRadius: Radius.full,
+      backgroundColor: theme.verre.navigation.backgroundColor,
+      borderRadius: Rayon.plein,
       paddingVertical: 8,
       paddingHorizontal: 4,
       borderWidth: 1,
-      borderColor: theme.glass.nav.borderColor,
+      borderColor: theme.verre.navigation.borderColor,
       overflow: "hidden",
     },
     tabBarInnerOpaque: {
-      backgroundColor: theme.surface.container,
-      borderColor: theme.outline.variant,
+      backgroundColor: theme.surface.conteneur,
+      borderColor: theme.contour.variante,
     },
     tabItem: {
       flex: 1,
@@ -329,17 +329,17 @@ const makeTabsLayoutStyles = (theme: ThemePalette) =>
       justifyContent: "center",
       paddingVertical: 4,
       paddingHorizontal: 2,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       position: "relative",
       minHeight: 48,
       width: "100%",
     },
     activeCapsule: {
       ...StyleSheet.absoluteFill,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       overflow: "hidden",
       borderWidth: 1,
-      borderColor: theme.primary.default + "52",
+      borderColor: theme.principal.defaut + "52",
     },
     activeCapsuleGradient: {
       flex: 1,
@@ -353,12 +353,12 @@ const makeTabsLayoutStyles = (theme: ThemePalette) =>
       paddingHorizontal: 2,
     },
     tabLabelFocused: {
-      color: theme.primary.default,
+      color: theme.principal.defaut,
       fontFamily: "Inter-Bold",
       fontWeight: "700",
     },
     tabLabelInactive: {
-      color: theme.onSurface.inactive,
+      color: theme.texte.inactif,
       fontFamily: "Inter-Medium",
     },
   });

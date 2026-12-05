@@ -21,7 +21,7 @@ import { EventRepository } from '@/repositories/event-repository';
 import { EventUseCases } from '@/use-cases/event-use-cases';
 import { Event, Person } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
-import { Spacing } from '@/constants/theme';
+import { Espacement } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
@@ -33,7 +33,7 @@ import { PersonRepository } from '@/repositories/person-repository';
 import { makeEventDetailStyles } from '@/styles/events/event-detail-styles';
 import { useDateLocale, useT } from '@/i18n';
 import { mapsDirectionsUrl } from '@/domain/rules/maps-links';
-import { momentKindColor, momentKindLook } from '@/constants/moment-kinds';
+import { couleurMoment, allureMoment } from '@/constants/sortes-moments';
 import { ShareItemCard } from '@/features/share/ShareItemCard';
 
 type ScreenState = 'loading' | 'content' | 'error';
@@ -168,7 +168,7 @@ export default function EventDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Ionicons name="chevron-back" size={24} color={theme.onSurface.primary} />
+          <Ionicons name="chevron-back" size={24} color={theme.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {event.title}
@@ -181,7 +181,7 @@ export default function EventDetailScreen() {
             accessibilityLabel={t('common.edit')}
             testID="event-edit"
           >
-            <Ionicons name="create-outline" size={20} color={theme.onSurface.primary} />
+            <Ionicons name="create-outline" size={20} color={theme.texte.principal} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.headerBtn}
@@ -189,13 +189,13 @@ export default function EventDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('eventDetail.deleteA11y')}
           >
-            <Ionicons name="trash-outline" size={20} color={theme.error.default} />
+            <Ionicons name="trash-outline" size={20} color={theme.erreur.defaut} />
           </TouchableOpacity>
         </View>
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.xxxl }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Espacement.xxxl }]}
         showsVerticalScrollIndicator={false}
       >
         {/* Carte principale */}
@@ -212,7 +212,7 @@ export default function EventDetailScreen() {
               <Text
                 style={[
                   styles.typeText,
-                  { color: event.type === 'BUSY' ? theme.primary.onContainer : theme.tertiary.default },
+                  { color: event.type === 'BUSY' ? theme.principal.texteSurConteneur : theme.tertiaire.defaut },
                 ]}
               >
                 {event.type === 'BUSY' ? t('calendar.busy') : t('calendar.free')}
@@ -223,16 +223,16 @@ export default function EventDetailScreen() {
           {/* Its type (sheet 023), shown when it has one */}
           {event.momentKind && event.momentKind !== 'other' ? (
             <View style={styles.infoRow} testID="event-kind">
-              <Ionicons name={momentKindLook(event.momentKind).icon} size={20} color={momentKindColor(theme, event.momentKind)} />
-              <Text style={[styles.infoTitle, { color: momentKindColor(theme, event.momentKind) }]}>
-                {t(momentKindLook(event.momentKind).labelKey)}
+              <Ionicons name={allureMoment(event.momentKind).icone} size={20} color={couleurMoment(theme, event.momentKind)} />
+              <Text style={[styles.infoTitle, { color: couleurMoment(theme, event.momentKind) }]}>
+                {t(allureMoment(event.momentKind).cleLibelle)}
               </Text>
             </View>
           ) : null}
 
           {/* Date & Horaires */}
           <View style={styles.infoRow}>
-            <Ionicons name="calendar-outline" size={20} color={theme.primary.default} />
+            <Ionicons name="calendar-outline" size={20} color={theme.principal.defaut} />
             <View>
               <Text style={styles.infoTitle}>
                 {format(startD, 'EEEE d MMMM yyyy', { locale: dateLocale })}
@@ -247,7 +247,7 @@ export default function EventDetailScreen() {
           {/* Marge de trajet */}
           {!!event.travelBufferMinutes && event.travelBufferMinutes > 0 && (
             <View style={styles.infoRow}>
-              <Ionicons name="car-outline" size={20} color={theme.tertiary.default} />
+              <Ionicons name="car-outline" size={20} color={theme.tertiaire.defaut} />
               <Text style={styles.infoTitle}>
                 {t('eventDetail.travel', { minutes: event.travelBufferMinutes })}
               </Text>
@@ -268,7 +268,7 @@ export default function EventDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('eventDetail.openMapsA11y', { place: event.location })}
             >
-              <Ionicons name="location-outline" size={20} color={theme.primary.default} />
+              <Ionicons name="location-outline" size={20} color={theme.principal.defaut} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.infoTitle}>{event.location}</Text>
                 <Text style={styles.linkSub}>{t('eventDetail.openMaps')}</Text>
@@ -285,7 +285,7 @@ export default function EventDetailScreen() {
               accessibilityLabel={t('eventDetail.goThereA11y', { place: event.location })}
               testID="event-go-there"
             >
-              <Ionicons name="navigate-outline" size={20} color={theme.primary.default} />
+              <Ionicons name="navigate-outline" size={20} color={theme.principal.defaut} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.infoTitle}>{t('eventDetail.goThere')}</Text>
                 <Text style={styles.linkSub}>{t('eventDetail.goThereSub')}</Text>
@@ -318,7 +318,7 @@ export default function EventDetailScreen() {
               accessibilityLabel={t('eventDetail.editPeople')}
               testID="event-edit-people"
             >
-              <Ionicons name={associatedPersons.length > 0 ? 'create-outline' : 'add'} size={16} color={theme.primary.default} />
+              <Ionicons name={associatedPersons.length > 0 ? 'create-outline' : 'add'} size={16} color={theme.principal.defaut} />
               <Text style={styles.sectionActionText}>
                 {t(associatedPersons.length > 0 ? 'eventDetail.editPeopleShort' : 'personField.add')}
               </Text>
@@ -351,7 +351,7 @@ export default function EventDetailScreen() {
                       <Text style={styles.personRelation}>{p.relationship}</Text>
                     )}
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color={theme.onSurface.disabled} />
+                  <Ionicons name="chevron-forward" size={16} color={theme.texte.desactive} />
                 </TouchableOpacity>
               );
             })}

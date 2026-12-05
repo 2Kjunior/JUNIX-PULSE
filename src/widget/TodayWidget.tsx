@@ -11,7 +11,7 @@
 import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
-import { DEFAULT_COLOR_CHOICE, resolveThemeColors, swatchFor, type ColorChoice } from '@/constants/color-themes';
+import { CHOIX_COULEURS_DEFAUT, couleursDuChoix, pastillePour, type ChoixCouleurs } from '@/constants/themes-couleurs';
 import { melangerHex, avecOpacite } from '@/utils/couleur';
 
 import { widgetMascotSvg } from './widget-mascot-svg';
@@ -85,26 +85,26 @@ interface TodayWidgetProps {
   /** Share of today's tasks done, 0 to 1. */
   progress: number;
   /** The colour theme of the app (sheet 042); Junix when absent. */
-  colorChoice?: ColorChoice;
+  colorChoice?: ChoixCouleurs;
 }
 
 /** The widget in the colours of the theme (sheet 042): the same values as before with Junix. */
-export function widgetColorsOf(theme: WidgetTheme, choice: ColorChoice = DEFAULT_COLOR_CHOICE) {
+export function widgetColorsOf(theme: WidgetTheme, choice: ChoixCouleurs = CHOIX_COULEURS_DEFAUT) {
   const base = THEMES[theme];
-  const colors = resolveThemeColors(choice);
-  const main = swatchFor(colors.primary);
-  const tone = main[theme].default;
+  const colors = couleursDuChoix(choice);
+  const main = pastillePour(colors.primary);
+  const tone = main[theme].defaut;
   const violet = colors.primary === 'violet';
   return {
     ...base,
-    to: violet ? base.to : ((theme === 'dark' ? melangerHex('#1E1E1E', main.halo.dark, 0.14) : main.light.container) as Hex),
+    to: violet ? base.to : ((theme === 'dark' ? melangerHex('#1E1E1E', main.halo.dark, 0.14) : main.light.conteneur) as Hex),
     border: avecOpacite(tone, theme === 'dark' ? 0.28 : 0.22) as Rgba,
     glassBorder: theme === 'dark' ? base.glassBorder : (avecOpacite(tone, 0.16) as Rgba),
     brand: tone as Hex,
-    accent: swatchFor(colors.todo)[theme].default as Hex,
+    accent: pastillePour(colors.todo)[theme].defaut as Hex,
     track: theme === 'dark' ? base.track : (avecOpacite(tone, 0.14) as Rgba),
     chip: avecOpacite(tone, theme === 'dark' ? 0.16 : 0.1) as Rgba,
-    button: (violet ? ['#7C3AED', '#4F46E5'] : main.dark.gradient) as readonly [string, string],
+    button: (violet ? ['#7C3AED', '#4F46E5'] : main.dark.degrade) as readonly [string, string],
   };
 }
 

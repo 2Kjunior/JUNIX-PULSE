@@ -197,8 +197,8 @@ export function MascotSettingsSection({ displayName, showTitle = true }: { displ
             <Switch
               value={settings.briefings}
               onValueChange={briefings => change({ briefings })}
-              trackColor={{ false: palette.outline.variant, true: palette.primary.container }}
-              thumbColor={settings.briefings ? palette.primary.default : palette.onSurface.disabled}
+              trackColor={{ false: palette.contour.variante, true: palette.principal.conteneur }}
+              thumbColor={settings.briefings ? palette.principal.defaut : palette.texte.desactive}
             />
           </View>
 

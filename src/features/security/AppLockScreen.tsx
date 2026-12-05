@@ -9,8 +9,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 import { PulseMascot } from '@/features/mascot/PulseMascot';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -71,40 +71,40 @@ export function AppLockScreen({ pending = false, onUnlocked }: AppLockScreenProp
   );
 }
 
-const makeAppLockStyles = (theme: ThemePalette) =>
+const makeAppLockStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     overlay: {
       ...StyleSheet.absoluteFill,
       backgroundColor: theme.surface.base,
       justifyContent: 'center',
-      padding: Spacing.xl,
+      padding: Espacement.xl,
       zIndex: 1000,
       elevation: 1000,
     },
     card: {
       alignItems: 'center',
-      gap: Spacing.md,
-      padding: Spacing.xl,
-      borderRadius: Radius.xl,
+      gap: Espacement.md,
+      padding: Espacement.xl,
+      borderRadius: Rayon.xl,
       borderWidth: 1,
-      borderColor: theme.glass.nav.borderColor,
-      backgroundColor: theme.glass.nav.backgroundColor,
+      borderColor: theme.verre.navigation.borderColor,
+      backgroundColor: theme.verre.navigation.backgroundColor,
       width: '100%',
       maxWidth: 440,
       alignSelf: 'center',
     },
     title: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       textAlign: 'center',
     },
     body: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
     },
     button: {
       alignSelf: 'stretch',
-      marginTop: Spacing.sm,
+      marginTop: Espacement.sm,
     },
   });

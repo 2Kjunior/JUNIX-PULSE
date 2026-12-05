@@ -8,14 +8,14 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { PulseLogo } from '../components/ui/PulseLogo';
 import {
-  ORB_BEAT_LENGTH,
-  ORB_BEAT_PATH,
-  ORB_LIQUID_HIDDEN_DROP,
-  ORB_LIQUID_RADIUS,
-  ORB_VARIANTS,
-  ORB_WAVE,
-  orbWavePath,
-} from '../constants/orb-logo';
+  ORBE_LONGUEUR_BATTEMENT,
+  ORBE_TRACE_BATTEMENT,
+  ORBE_DESCENTE_CACHEE,
+  ORBE_RAYON_LIQUIDE,
+  ORBE_VARIANTES,
+  ORBE_VAGUE,
+  traceVagueOrbe,
+} from '../constants/logo-orbe';
 import { SplashAnimation } from '../features/launch/SplashAnimation';
 import { SPLASH_HEARTBEAT, SPLASH_TIMINGS } from '../features/launch/splash-constants';
 import { PulseMascot } from '../features/mascot/PulseMascot';
@@ -58,20 +58,20 @@ function waveSpan(path: string): { from: number; to: number } {
 
 describe('the orb drawing', () => {
   it('gives the beat its true length, so it is drawn to the very end', () => {
-    const length = lineLength(ORB_BEAT_PATH);
-    expect(ORB_BEAT_LENGTH).toBeGreaterThanOrEqual(length);
-    expect(ORB_BEAT_LENGTH - length).toBeLessThan(1);
+    const length = lineLength(ORBE_TRACE_BATTEMENT);
+    expect(ORBE_LONGUEUR_BATTEMENT).toBeGreaterThanOrEqual(length);
+    expect(ORBE_LONGUEUR_BATTEMENT - length).toBeLessThan(1);
   });
 
   it('hides the liquid fully at the start, and covers the whole orb wherever the wave slides', () => {
     // The top of the highest crest is still below the inside of the orb
-    expect(ORB_WAVE.surfaceY + ORB_LIQUID_HIDDEN_DROP - ORB_WAVE.depth).toBeGreaterThan(ORB_LIQUID_RADIUS);
-    for (const slide of [0, ORB_WAVE.period]) {
-      const { from, to } = waveSpan(orbWavePath(0, slide));
-      expect(from).toBeLessThanOrEqual(-ORB_LIQUID_RADIUS);
-      expect(to).toBeGreaterThanOrEqual(ORB_LIQUID_RADIUS);
+    expect(ORBE_VAGUE.hauteurSurface + ORBE_DESCENTE_CACHEE - ORBE_VAGUE.creux).toBeGreaterThan(ORBE_RAYON_LIQUIDE);
+    for (const slide of [0, ORBE_VAGUE.periode]) {
+      const { from, to } = waveSpan(traceVagueOrbe(0, slide));
+      expect(from).toBeLessThanOrEqual(-ORBE_RAYON_LIQUIDE);
+      expect(to).toBeGreaterThanOrEqual(ORBE_RAYON_LIQUIDE);
     }
-    expect(orbWavePath(0, 0)).toContain(`M-150 ${ORB_WAVE.surfaceY} `);
+    expect(traceVagueOrbe(0, 0)).toContain(`M-150 ${ORBE_VAGUE.hauteurSurface} `);
   });
 });
 
@@ -150,9 +150,9 @@ describe('PulseLogo', () => {
     act(() => {
       root = ReactTestRenderer.create(<PulseLogo size={64} mode="static" />);
     });
-    const light = ORB_VARIANTS.light;
-    expect(root.root.findAll((node) => node.props.stroke === light.beat).length).toBeGreaterThan(0);
-    expect(root.root.findAll((node) => node.props.stroke === light.beatOutline).length).toBeGreaterThan(0);
+    const light = ORBE_VARIANTES.light;
+    expect(root.root.findAll((node) => node.props.stroke === light.battement).length).toBeGreaterThan(0);
+    expect(root.root.findAll((node) => node.props.stroke === light.bordBattement).length).toBeGreaterThan(0);
     act(() => root.unmount());
   });
 });

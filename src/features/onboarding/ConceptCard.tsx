@@ -7,27 +7,27 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { PULSE_CONCEPT_DEFINITIONS, pulseConceptColor, type PulseConcept } from '@/constants/pulse-concepts';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { DEFINITIONS_NOTIONS, couleurNotion, type NotionPulse } from '@/constants/notions-pulse';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
-export function ConceptCard({ concept }: { concept: PulseConcept }) {
+export function ConceptCard({ concept }: { concept: NotionPulse }) {
   const t = useT();
   const { palette } = useTheme();
   const styles = useStylesDuTheme(makeConceptCardStyles);
-  const definition = PULSE_CONCEPT_DEFINITIONS[concept];
-  const color = pulseConceptColor(palette, concept);
-  const title = t(definition.titleKey);
-  const desc = t(definition.descKey);
-  const example = t(definition.exampleKey);
+  const definition = DEFINITIONS_NOTIONS[concept];
+  const color = couleurNotion(palette, concept);
+  const title = t(definition.cleTitre);
+  const desc = t(definition.cleDescription);
+  const example = t(definition.cleExemple);
 
   return (
     <View style={styles.card} accessible accessibilityLabel={`${title}. ${desc} ${example}`}>
       <View style={[styles.icon, { backgroundColor: color + '26' }]}>
-        <Ionicons name={definition.icon} size={20} color={color} />
+        <Ionicons name={definition.icone} size={20} color={color} />
       </View>
       <View style={styles.body}>
         <Text style={styles.title}>{title}</Text>
@@ -38,21 +38,21 @@ export function ConceptCard({ concept }: { concept: PulseConcept }) {
   );
 }
 
-const makeConceptCardStyles = (theme: ThemePalette) =>
+const makeConceptCardStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     card: {
       flexDirection: 'row',
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.lg,
-      padding: Spacing.md,
-      gap: Spacing.md,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.lg,
+      padding: Espacement.md,
+      gap: Espacement.md,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
     icon: {
       width: 40,
       height: 40,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
@@ -61,17 +61,17 @@ const makeConceptCardStyles = (theme: ThemePalette) =>
       flex: 1,
     },
     title: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       marginBottom: 2,
     },
     desc: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       lineHeight: 18,
       marginBottom: 2,
     },
     example: {
-      ...Typography.labelSmall,
+      ...Typographie.etiquettePetite,
     },
   });

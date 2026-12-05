@@ -13,7 +13,7 @@ import GoalsListScreen from '@/app/goals/index';
 import HabitsListScreen from '@/app/habits/index';
 import { SettingsButton } from '@/components/ui/HeaderIconButton';
 import { PillTopBar } from '@/components/ui/PillTopBar';
-import { Spacing, Typography } from '@/constants/theme';
+import { Espacement, Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 
@@ -28,20 +28,20 @@ export default function ProgressScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.surface.base, paddingTop: insets.top }} testID="progress-screen">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, paddingHorizontal: Espacement.lg, paddingVertical: Espacement.md }}>
         <TouchableOpacity
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Ionicons name="arrow-back" size={24} color={palette.onSurface.primary} />
+          <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ ...Typography.headlineMedium, color: palette.onSurface.primary }} numberOfLines={1}>
+          <Text style={{ ...Typographie.enteteMoyen, color: palette.texte.principal }} numberOfLines={1}>
             {t('progress.title')}
           </Text>
-          <Text style={{ ...Typography.bodySmall, color: palette.onSurface.variant }} numberOfLines={2}>
+          <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }} numberOfLines={2}>
             {t('progress.subtitle')}
           </Text>
         </View>

@@ -49,7 +49,7 @@ export function CardMenuButton({ title, testID }: { title: string; testID?: stri
       hitSlop={4}
       style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Ionicons name="ellipsis-horizontal" size={20} color={palette.onSurface.variant} />
+      <Ionicons name="ellipsis-horizontal" size={20} color={palette.texte.variante} />
     </TouchableOpacity>
   );
 }

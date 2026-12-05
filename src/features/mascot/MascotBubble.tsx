@@ -7,7 +7,7 @@ import React from 'react';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { Typography } from '@/constants/theme';
+import { Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { MascotGlassShell, useMascotGlassColors } from './MascotGlassShell';
@@ -60,7 +60,7 @@ export function MascotBubble({ text, actions, maxWidth, tailSide = 'left', style
     <Animated.View entering={FadeIn.duration(200)} style={[{ maxWidth }, style]}>
       <MascotGlassShell solid={solid}>
         <View style={styles.content}>
-          <Text style={[styles.text, { color: palette.onSurface.primary }]}>{text}</Text>
+          <Text style={[styles.text, { color: palette.texte.principal }]}>{text}</Text>
           {actions && actions.length > 0 ? (
             <View style={styles.actions}>
               {actions.map(action => (
@@ -73,14 +73,14 @@ export function MascotBubble({ text, actions, maxWidth, tailSide = 'left', style
                   style={[
                     styles.action,
                     action.primary
-                      ? { backgroundColor: palette.primary.default, borderColor: palette.primary.default }
-                      : { borderColor: palette.outline.variant },
+                      ? { backgroundColor: palette.principal.defaut, borderColor: palette.principal.defaut }
+                      : { borderColor: palette.contour.variante },
                   ]}
                 >
                   <Text
                     style={[
                       styles.actionLabel,
-                      { color: action.primary ? palette.primary.on : palette.onSurface.variant },
+                      { color: action.primary ? palette.principal.texteSur : palette.texte.variante },
                     ]}
                   >
                     {action.label}
@@ -125,10 +125,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   actionLabel: {
-    ...Typography.labelMedium,
+    ...Typographie.etiquetteMoyenne,
   },
   text: {
-    ...Typography.bodyMedium,
+    ...Typographie.corpsMoyen,
   },
   tail: {
     position: 'absolute',

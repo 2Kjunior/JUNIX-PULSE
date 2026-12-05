@@ -3,8 +3,8 @@
  * in both themes, the database links, creating and changing a tag, the migration and backups.
  */
 
-import { TAG_COLOR_VALUES } from '@/constants/tag-colors';
-import { darkPalette, lightPalette } from '@/constants/palettes';
+import { VALEURS_COULEURS_ETIQUETTES } from '@/constants/couleurs-etiquettes';
+import { paletteSombre, paletteClaire } from '@/constants/palettes';
 import { MIGRATIONS } from '@/database/migrations';
 import { getDatabase } from '@/database/sqlite';
 import type { Tag } from '@/domain/entities';
@@ -94,19 +94,19 @@ describe('tag rules', () => {
 
 describe('tag colours', () => {
   it.each([
-    ['dark', darkPalette],
-    ['light', lightPalette],
+    ['dark', paletteSombre],
+    ['light', paletteClaire],
   ] as const)('keep at least 3:1 against every surface of the %s theme', (mode, palette) => {
     for (const color of TAG_COLORS) {
-      for (const surface of [palette.surface.base, palette.surface.container, palette.surface.high]) {
-        expect(rapportContraste(TAG_COLOR_VALUES[mode][color], surface)).toBeGreaterThanOrEqual(3);
+      for (const surface of [palette.surface.base, palette.surface.conteneur, palette.surface.haut]) {
+        expect(rapportContraste(VALEURS_COULEURS_ETIQUETTES[mode][color], surface)).toBeGreaterThanOrEqual(3);
       }
     }
   });
 
   it('are all different within a theme', () => {
     for (const mode of ['dark', 'light'] as const) {
-      expect(new Set(Object.values(TAG_COLOR_VALUES[mode])).size).toBe(TAG_COLORS.length);
+      expect(new Set(Object.values(VALEURS_COULEURS_ETIQUETTES[mode])).size).toBe(TAG_COLORS.length);
     }
   });
 });

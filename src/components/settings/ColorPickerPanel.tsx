@@ -12,9 +12,9 @@ import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
-import { normalizeHex, swatchFor, type HexColor } from '@/constants/color-themes';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { normaliserHex, pastillePour, type CouleurHex } from '@/constants/themes-couleurs';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { hexToHsv, hsvToHex, hueColor, readabilityOf, type Hsv } from '@/domain/rules/color-picker-rules';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
@@ -26,12 +26,12 @@ const NOTE_KEYS: Record<ReturnType<typeof readabilityOf>, MessageKey> = {
   both: 'colorPicker.both',
 };
 
-const START: HexColor = '#C2185B';
+const START: CouleurHex = '#C2185B';
 
 interface ColorPickerPanelProps {
   /** The colour to change, or undefined for a new one. */
-  initial?: HexColor;
-  onSave: (hex: HexColor) => void;
+  initial?: CouleurHex;
+  onSave: (hex: CouleurHex) => void;
 }
 
 /** The title of the window while it shows this panel. */
@@ -47,7 +47,7 @@ export function ColorPickerPanel({ initial, onSave }: ColorPickerPanelProps) {
   const [bar, setBar] = useState(1);
 
   const hex = hsvToHex(hsv);
-  const swatch = swatchFor(hex);
+  const swatch = pastillePour(hex);
 
   const pickSquare = (event: GestureResponderEvent) => {
     const { locationX, locationY } = event.nativeEvent;
@@ -69,7 +69,7 @@ export function ColorPickerPanel({ initial, onSave }: ColorPickerPanelProps) {
   };
   const typeCode = (text: string) => {
     setCode(text);
-    const typed = normalizeHex(text);
+    const typed = normaliserHex(text);
     setCodeError(!typed);
     if (typed) setHsv(hexToHsv(typed));
   };
@@ -140,19 +140,19 @@ export function ColorPickerPanel({ initial, onSave }: ColorPickerPanelProps) {
         <View style={[styles.preview, styles.previewLight]}>
           <Text style={styles.previewTitle}>{t('colorPicker.light')}</Text>
           <View style={styles.previewRow}>
-            <View style={[styles.chip, { backgroundColor: swatch.light.gradient[0] }]}>
-              <Text style={[styles.chipText, { color: swatch.light.on }]}>{t('settingsScreen.sampleButton')}</Text>
+            <View style={[styles.chip, { backgroundColor: swatch.light.degrade[0] }]}>
+              <Text style={[styles.chipText, { color: swatch.light.texteSur }]}>{t('settingsScreen.sampleButton')}</Text>
             </View>
-            <Text style={[styles.link, { color: swatch.light.default }]}>{t('colorPicker.link')}</Text>
+            <Text style={[styles.link, { color: swatch.light.defaut }]}>{t('colorPicker.link')}</Text>
           </View>
         </View>
         <View style={[styles.preview, styles.previewDark]}>
           <Text style={[styles.previewTitle, styles.previewTitleDark]}>{t('colorPicker.dark')}</Text>
           <View style={styles.previewRow}>
-            <View style={[styles.chip, { backgroundColor: swatch.dark.default }]}>
-              <Text style={[styles.chipText, { color: swatch.dark.on }]}>{t('settingsScreen.sampleButton')}</Text>
+            <View style={[styles.chip, { backgroundColor: swatch.dark.defaut }]}>
+              <Text style={[styles.chipText, { color: swatch.dark.texteSur }]}>{t('settingsScreen.sampleButton')}</Text>
             </View>
-            <Text style={[styles.link, { color: swatch.dark.default }]}>{t('colorPicker.link')}</Text>
+            <Text style={[styles.link, { color: swatch.dark.defaut }]}>{t('colorPicker.link')}</Text>
           </View>
         </View>
       </View>
@@ -171,11 +171,11 @@ export function ColorPickerPanel({ initial, onSave }: ColorPickerPanelProps) {
   );
 }
 
-function makeStyles(theme: ThemePalette) {
+function makeStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     square: {
       height: 170,
-      borderRadius: Radius.lg,
+      borderRadius: Rayon.lg,
       overflow: 'hidden',
     },
     knob: {
@@ -188,7 +188,7 @@ function makeStyles(theme: ThemePalette) {
     },
     bar: {
       height: 28,
-      marginTop: Spacing.md,
+      marginTop: Espacement.md,
       justifyContent: 'center',
     },
     barFill: {
@@ -207,8 +207,8 @@ function makeStyles(theme: ThemePalette) {
     codeRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
-      marginTop: Spacing.md,
+      gap: Espacement.sm,
+      marginTop: Espacement.md,
     },
     big: {
       width: 44,
@@ -218,33 +218,33 @@ function makeStyles(theme: ThemePalette) {
     code: {
       flex: 1,
       minHeight: 44,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
-      paddingHorizontal: Spacing.md,
-      color: theme.onSurface.primary,
+      borderColor: theme.contour.variante,
+      paddingHorizontal: Espacement.md,
+      color: theme.texte.principal,
       fontSize: 16,
       fontFamily: 'monospace',
     },
     error: {
-      ...Typography.bodySmall,
-      color: theme.error.default,
+      ...Typographie.corpsPetit,
+      color: theme.erreur.defaut,
       marginTop: 4,
     },
     label: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
-      marginTop: Spacing.md,
-      marginBottom: Spacing.xs,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
+      marginTop: Espacement.md,
+      marginBottom: Espacement.xs,
     },
     previews: {
       flexDirection: 'row',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     preview: {
       flex: 1,
-      borderRadius: Radius.md,
-      padding: Spacing.sm,
+      borderRadius: Rayon.md,
+      padding: Espacement.sm,
       gap: 4,
     },
     previewLight: {
@@ -256,7 +256,7 @@ function makeStyles(theme: ThemePalette) {
       backgroundColor: '#1A1A1C',
     },
     previewTitle: {
-      ...Typography.labelSmall,
+      ...Typographie.etiquettePetite,
       color: '#6E625A',
     },
     previewTitleDark: {
@@ -265,26 +265,26 @@ function makeStyles(theme: ThemePalette) {
     previewRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     chip: {
-      borderRadius: Radius.sm,
-      paddingHorizontal: Spacing.sm,
+      borderRadius: Rayon.sm,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 4,
     },
     chipText: {
-      ...Typography.labelMedium,
+      ...Typographie.etiquetteMoyenne,
       fontWeight: '600',
     },
     link: {
-      ...Typography.labelMedium,
+      ...Typographie.etiquetteMoyenne,
       textDecorationLine: 'underline',
     },
     note: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
-      marginTop: Spacing.sm,
-      marginBottom: Spacing.md,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
+      marginTop: Espacement.sm,
+      marginBottom: Espacement.md,
     },
   });
 }

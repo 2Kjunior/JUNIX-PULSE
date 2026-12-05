@@ -32,12 +32,12 @@ import Animated, {
   useReducedMotion,
 } from 'react-native-reanimated';
 
-import { Glow, GlowCardTokens, type GlowTone } from '@/constants/theme';
+import { Lueur, MesuresCarteLumineuse, type TonLueur } from '@/constants/theme';
 import { useSwipeAccessibilityProps } from '@/components/ui/swipe-accessibility';
 import { useCardMenu } from '@/components/ui/CardMenu';
 import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useTheme } from '@/hooks/use-theme';
-import { resolveThemeColors, swatchFor } from '@/constants/color-themes';
+import { couleursDuChoix, pastillePour } from '@/constants/themes-couleurs';
 import { useEtatAppli } from '@/store/etat-appli';
 import { hexVersRgba } from '@/utils/couleur';
 
@@ -53,7 +53,7 @@ export const GLOW_CARD_ANIMATION = {
 } as const;
 
 export interface GlowCardProps {
-  tone?: GlowTone;
+  tone?: TonLueur;
   size?: GlowCardSize;
   intensity?: GlowCardIntensity;
   onPress?: () => void;
@@ -77,7 +77,7 @@ export interface GlowCardProps {
 }
 
 // Teintes Glow en mode clair (Section 10 du Master Prompt)
-export const GlowLight: Record<GlowTone, string> = {
+export const GlowLight: Record<TonLueur, string> = {
   neutral: 'transparent',
   info: '#0284C7',
   primary: '#7C3AED',
@@ -153,37 +153,37 @@ function GlowCardInner({
   }));
 
   // The « primary » glow takes the main colour of the theme; violet keeps the glow of before (sheet 042)
-  const mainColor = useEtatAppli(state => resolveThemeColors(state.choixCouleurs).primary);
+  const mainColor = useEtatAppli(state => couleursDuChoix(state.choixCouleurs).primary);
   const accentHex = accentColor
     ? accentColor
     : tone === 'primary' && mainColor !== 'violet'
-      ? estSombre ? swatchFor(mainColor).halo.dark : swatchFor(mainColor).light.default
-      : estSombre ? Glow[tone] : GlowLight[tone];
+      ? estSombre ? pastillePour(mainColor).halo.dark : pastillePour(mainColor).light.defaut
+      : estSombre ? Lueur[tone] : GlowLight[tone];
   const hasGlow = tone !== 'neutral' || Boolean(accentColor);
-  const radius = size === 'hero' ? GlowCardTokens.radiusHero : GlowCardTokens.radiusList;
+  const radius = size === 'hero' ? MesuresCarteLumineuse.rayonGrande : MesuresCarteLumineuse.rayonListe;
 
   // Opacités de coin selon le mode
   const glowOpacity = estSombre
-    ? GlowCardTokens.cornerGlowOpacity[intensity]
+    ? MesuresCarteLumineuse.opaciteLueurCoin[intensity]
     : (intensity === 'soft' ? 0.10 : 0.16);
   const glowMidOpacity = estSombre
-    ? GlowCardTokens.cornerGlowMidOpacity[intensity]
+    ? MesuresCarteLumineuse.opaciteLueurCoinMilieu[intensity]
     : (intensity === 'soft' ? 0.04 : 0.06);
 
-  const glass = estSombre ? GlowCardTokens.glass.dark : GlowCardTokens.glass.light;
+  const glass = estSombre ? MesuresCarteLumineuse.verre.dark : MesuresCarteLumineuse.verre.light;
 
   const accentRim = hasGlow
-    ? hexVersRgba(accentHex, estSombre ? GlowCardTokens.borderOpacityAccentStrong : 0.40)
+    ? hexVersRgba(accentHex, estSombre ? MesuresCarteLumineuse.opaciteBordureForte : 0.40)
     : 'transparent';
 
   // Bordure : la lumière accroche le haut et la gauche. Sur le verre, le tone passe par le
   // liseré du coin ; sans transparence, il colore la bordure comme sur une carte pleine.
   const accentEdge = hasGlow && reduceTransparency ? accentRim : null;
   const borderStyle: ViewStyle = {
-    borderTopColor: accentEdge ?? glass.edgeLit,
-    borderRightColor: accentEdge ?? glass.edgeShade,
-    borderBottomColor: glass.edgeShade,
-    borderLeftColor: glass.edgeLit,
+    borderTopColor: accentEdge ?? glass.bordEclaire,
+    borderRightColor: accentEdge ?? glass.bordOmbre,
+    borderBottomColor: glass.bordOmbre,
+    borderLeftColor: glass.bordEclaire,
   };
 
   // Une ombre native se voit à travers le verre et dessine un rectangle : seuls le web
@@ -195,7 +195,7 @@ function GlowCardInner({
   const haloStyle: ViewStyle | null = showHalo
     ? ({
         boxShadow: estSombre
-          ? `0 0 16px 0 ${hexVersRgba(accentHex, GlowCardTokens.haloOpacity)}`
+          ? `0 0 16px 0 ${hexVersRgba(accentHex, MesuresCarteLumineuse.opaciteHalo)}`
           : `0 4px 16px 0 ${hexVersRgba(accentHex, 0.22)}`,
         borderRadius: radius,
       })
@@ -205,10 +205,10 @@ function GlowCardInner({
   const opaqueColors: readonly [string, string] = estSombre
     ? ['rgba(27, 32, 48, 0.72)', 'rgba(20, 24, 36, 0.92)']
     : ['#FFFFFF', '#FBF8FF'];
-  const depthColors = reduceTransparency ? opaqueColors : glass.fill;
+  const depthColors = reduceTransparency ? opaqueColors : glass.remplissage;
 
   // Fond uni inner, uniquement sans transparence
-  const opaqueBg = estSombre ? GlowCardTokens.background : '#FFFFFF';
+  const opaqueBg = estSombre ? MesuresCarteLumineuse.fond : '#FFFFFF';
   const innerBg = reduceTransparency ? opaqueBg : 'transparent';
 
   // Android affiche un simple voile sans BlurTargetView : on garde le verre translucide sans flou
@@ -257,7 +257,7 @@ function GlowCardInner({
       <View style={[styles.inner, borderStyle, { backgroundColor: innerBg, borderRadius: radius }, fill && styles.fill]}>
         {showBlur && (
           <BlurView
-            intensity={GlowCardTokens.glass.blurIntensity}
+            intensity={MesuresCarteLumineuse.verre.intensiteFlou}
             tint={estSombre ? 'dark' : 'light'}
             style={StyleSheet.absoluteFill}
             pointerEvents="none"
@@ -276,7 +276,7 @@ function GlowCardInner({
         {/* Reflet diagonal du verre */}
         {!reduceTransparency && (
           <LinearGradient
-            colors={glass.sheen}
+            colors={glass.lustre}
             start={{ x: 0, y: 0 }}
             end={{ x: 0.6, y: 0.7 }}
             style={StyleSheet.absoluteFill}
@@ -302,7 +302,7 @@ function GlowCardInner({
         {/* Liseré spéculaire zénithal, qui prend la couleur du tone vers le coin supérieur droit */}
         {!reduceTransparency && (
           <LinearGradient
-            colors={['transparent', glass.specular, hasGlow ? accentRim : 'transparent']}
+            colors={['transparent', glass.eclat, hasGlow ? accentRim : 'transparent']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.topHighlight}

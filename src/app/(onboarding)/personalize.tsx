@@ -5,8 +5,8 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { useMascotPreferences } from '@/features/mascot/use-mascot-preferences';
 import { GUIDE_ROOM, OnboardingFrame } from '@/features/onboarding/OnboardingFrame';
 import { useTheme } from '@/hooks/use-theme';
@@ -66,7 +66,7 @@ export default function OnboardingPersonalize() {
         value={name}
         onChangeText={setName}
         placeholder={t('personalize.namePlaceholder')}
-        placeholderTextColor={palette.onSurface.disabled}
+        placeholderTextColor={palette.texte.desactive}
         maxLength={50}
         autoCorrect={false}
         accessibilityLabel={t('personalize.nameLabel')}
@@ -100,50 +100,50 @@ export default function OnboardingPersonalize() {
   );
 }
 
-function makeOnboardingPersonalizeStyles(theme: ThemePalette) {
+function makeOnboardingPersonalizeStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     input: {
-      ...Typography.bodyLarge,
-      color: theme.onSurface.primary,
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.md,
+      ...Typographie.corpsGrand,
+      color: theme.texte.principal,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.md,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
-      paddingHorizontal: Spacing.md,
+      borderColor: theme.contour.variante,
+      paddingHorizontal: Espacement.md,
       minHeight: 52,
     },
     field: {
-      gap: Spacing.sm,
-      marginTop: Spacing.sm,
+      gap: Espacement.sm,
+      marginTop: Espacement.sm,
     },
     label: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
     },
     choiceRow: {
       flexDirection: 'row',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     choice: {
       flex: 1,
       minHeight: 48,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
-      backgroundColor: theme.surface.container,
+      borderColor: theme.contour.variante,
+      backgroundColor: theme.surface.conteneur,
     },
     choiceSelected: {
-      borderColor: theme.primary.default,
-      backgroundColor: theme.primary.container,
+      borderColor: theme.principal.defaut,
+      backgroundColor: theme.principal.conteneur,
     },
     choiceText: {
-      ...Typography.labelLarge,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteGrande,
+      color: theme.texte.variante,
     },
     choiceTextSelected: {
-      color: theme.primary.onContainer,
+      color: theme.principal.texteSurConteneur,
       fontWeight: '700',
     },
   });

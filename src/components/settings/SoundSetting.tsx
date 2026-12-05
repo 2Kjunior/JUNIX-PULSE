@@ -14,8 +14,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { GlassDialog } from '@/components/feedback/GlassDialog';
 import { Button } from '@/components/ui/Button';
-import type { ThemePalette } from '@/constants/palettes';
-import { Spacing, Typography } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Espacement, Typographie } from '@/constants/theme';
 import type { NotificationLevel } from '@/domain/rules/notification-level-rules';
 import { SOUNDS, SOUND_CHOICES, type DeviceSound, type SoundChoice, type SoundPrefs } from '@/domain/rules/sound-rules';
 import { useTheme } from '@/hooks/use-theme';
@@ -119,11 +119,11 @@ export function SoundSetting({
             <Ionicons
               name={urgent ? 'alarm-outline' : level === 'discreet' ? 'notifications-off-outline' : 'notifications-outline'}
               size={18}
-              color={urgent ? palette.error.default : palette.onSurface.variant}
+              color={urgent ? palette.erreur.defaut : palette.texte.variante}
             />
-            <Text style={[styles.rowLabel, urgent && { color: palette.error.default }]} numberOfLines={1}>{t(ROW_LABELS[level])}</Text>
+            <Text style={[styles.rowLabel, urgent && { color: palette.erreur.defaut }]} numberOfLines={1}>{t(ROW_LABELS[level])}</Text>
             <Text style={styles.rowValue} numberOfLines={1}>{rowValue(level)}</Text>
-            <Ionicons name="chevron-forward" size={16} color={palette.onSurface.disabled} />
+            <Ionicons name="chevron-forward" size={16} color={palette.texte.desactive} />
           </TouchableOpacity>
         );
       })}
@@ -150,9 +150,9 @@ export function SoundSetting({
                       <Ionicons
                         name={on ? 'checkmark-circle' : 'ellipse-outline'}
                         size={22}
-                        color={on ? palette.primary.default : palette.onSurface.disabled}
+                        color={on ? palette.principal.defaut : palette.texte.desactive}
                       />
-                      <Text style={[styles.choiceLabel, on && { color: palette.primary.default }]}>{nameOf(sound)}</Text>
+                      <Text style={[styles.choiceLabel, on && { color: palette.principal.defaut }]}>{nameOf(sound)}</Text>
                     </TouchableOpacity>
                     {sound !== 'none' && (
                       <TouchableOpacity
@@ -161,7 +161,7 @@ export function SoundSetting({
                         accessibilityRole="button"
                         accessibilityLabel={t('soundSettings.play', { sound: nameOf(sound) })}
                       >
-                        <Ionicons name="play-circle-outline" size={26} color={palette.primary.default} />
+                        <Ionicons name="play-circle-outline" size={26} color={palette.principal.defaut} />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -188,9 +188,9 @@ export function SoundSetting({
                         <Ionicons
                           name={ticked === 'device' ? 'checkmark-circle' : 'ellipse-outline'}
                           size={22}
-                          color={ticked === 'device' ? palette.primary.default : palette.onSurface.disabled}
+                          color={ticked === 'device' ? palette.principal.defaut : palette.texte.desactive}
                         />
-                        <Text style={[styles.choiceLabel, ticked === 'device' && { color: palette.primary.default }]} numberOfLines={1}>
+                        <Text style={[styles.choiceLabel, ticked === 'device' && { color: palette.principal.defaut }]} numberOfLines={1}>
                           {phoneName(draftDevice)}
                         </Text>
                       </TouchableOpacity>
@@ -200,7 +200,7 @@ export function SoundSetting({
                         accessibilityRole="button"
                         accessibilityLabel={t('soundSettings.play', { sound: phoneName(draftDevice) })}
                       >
-                        <Ionicons name="play-circle-outline" size={26} color={palette.primary.default} />
+                        <Ionicons name="play-circle-outline" size={26} color={palette.principal.defaut} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={removePhone}
@@ -209,7 +209,7 @@ export function SoundSetting({
                         accessibilityLabel={t('soundSettings.removePhone', { sound: phoneName(draftDevice) })}
                         testID="sound-remove-phone"
                       >
-                        <Ionicons name="trash-outline" size={22} color={palette.error.default} />
+                        <Ionicons name="trash-outline" size={22} color={palette.erreur.defaut} />
                       </TouchableOpacity>
                     </View>
                   ) : null}
@@ -219,11 +219,11 @@ export function SoundSetting({
                     accessibilityRole="button"
                     testID="sound-pick-music"
                   >
-                    <Ionicons name="musical-notes-outline" size={22} color={palette.onSurface.variant} />
+                    <Ionicons name="musical-notes-outline" size={22} color={palette.texte.variante} />
                     <Text style={[styles.choiceLabel, { flex: 1 }]}>
                       {t(draftDevice ? 'soundSettings.pickOtherMusic' : 'soundSettings.pickMusic')}
                     </Text>
-                    <Ionicons name="chevron-forward" size={16} color={palette.onSurface.disabled} />
+                    <Ionicons name="chevron-forward" size={16} color={palette.texte.desactive} />
                   </TouchableOpacity>
                 </View>
               </>
@@ -239,20 +239,20 @@ export function SoundSetting({
   );
 }
 
-function makeStyles(theme: ThemePalette) {
+function makeStyles(theme: PaletteTheme) {
   return StyleSheet.create({
-    row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 52, paddingVertical: Spacing.sm },
-    rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.outline.variant },
+    row: { flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 52, paddingVertical: Espacement.sm },
+    rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.contour.variante },
     // The name of the priority keeps its width; a long music is cut, never the name (sheet 039)
-    rowLabel: { ...Typography.bodyLarge, flexShrink: 0, color: theme.onSurface.primary },
-    rowValue: { ...Typography.bodyMedium, flex: 1, textAlign: 'right', color: theme.onSurface.variant },
-    title: { ...Typography.titleMedium, color: theme.onSurface.primary, marginBottom: Spacing.sm },
-    list: { marginBottom: Spacing.md },
-    section: { ...Typography.bodyMedium, color: theme.onSurface.variant, marginBottom: Spacing.xs },
-    choice: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 52 },
-    choiceMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 48 },
-    choiceLabel: { ...Typography.bodyLarge, color: theme.onSurface.primary },
-    actions: { flexDirection: 'row', gap: Spacing.sm },
+    rowLabel: { ...Typographie.corpsGrand, flexShrink: 0, color: theme.texte.principal },
+    rowValue: { ...Typographie.corpsMoyen, flex: 1, textAlign: 'right', color: theme.texte.variante },
+    title: { ...Typographie.titreMoyen, color: theme.texte.principal, marginBottom: Espacement.sm },
+    list: { marginBottom: Espacement.md },
+    section: { ...Typographie.corpsMoyen, color: theme.texte.variante, marginBottom: Espacement.xs },
+    choice: { flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 52 },
+    choiceMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 48 },
+    choiceLabel: { ...Typographie.corpsGrand, color: theme.texte.principal },
+    actions: { flexDirection: 'row', gap: Espacement.sm },
     action: { flex: 1 },
   });
 }

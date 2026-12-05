@@ -11,23 +11,23 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 
 import { Button } from '@/components/ui/Button';
 import {
-  colorLabel,
-  MAX_THEME_NAME,
-  newCustomThemeId,
-  swatchFor,
-  SWATCH_IDS,
-  type ColorId,
-  type CustomTheme,
-  type ThemeColors,
-} from '@/constants/color-themes';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+  libelleCouleur,
+  MAX_NOM_THEME,
+  nouvelIdThemePerso,
+  pastillePour,
+  IDS_PASTILLES,
+  type IdCouleur,
+  type ThemePerso,
+  type CouleursTheme,
+} from '@/constants/themes-couleurs';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
 import { useEtatAppli } from '@/store/etat-appli';
 
-type Slot = keyof ThemeColors;
+type Slot = keyof CouleursTheme;
 const SLOTS: readonly { slot: Slot; labelKey: MessageKey }[] = [
   { slot: 'primary', labelKey: 'settingsScreen.mainColor' },
   { slot: 'todo', labelKey: 'settingsScreen.todoColor' },
@@ -36,9 +36,9 @@ const SLOTS: readonly { slot: Slot; labelKey: MessageKey }[] = [
 
 interface ThemeEditorPanelProps {
   /** The theme to change, or undefined for a new one (it starts from the colours in use). */
-  initial?: CustomTheme;
-  start: ThemeColors;
-  onSave: (theme: CustomTheme) => void;
+  initial?: ThemePerso;
+  start: CouleursTheme;
+  onSave: (theme: ThemePerso) => void;
 }
 
 export function ThemeEditorPanel({ initial, start, onSave }: ThemeEditorPanelProps) {
@@ -47,14 +47,14 @@ export function ThemeEditorPanel({ initial, start, onSave }: ThemeEditorPanelPro
   const styles = useStylesDuTheme(makeStyles);
   const mine = useEtatAppli(state => state.bibliothequeCouleurs.colors);
   const [name, setName] = useState(initial?.name ?? '');
-  const [colors, setColors] = useState<ThemeColors>(() =>
+  const [colors, setColors] = useState<CouleursTheme>(() =>
     initial ? { primary: initial.primary, todo: initial.todo, moment: initial.moment } : start
   );
   const [open, setOpen] = useState<Slot | null>(null);
   const [nameMissing, setNameMissing] = useState(false);
 
-  const tone = (id: ColorId) => swatchFor(id)[palette.mode];
-  const ids: ColorId[] = [...SWATCH_IDS, ...mine];
+  const tone = (id: IdCouleur) => pastillePour(id)[palette.mode];
+  const ids: IdCouleur[] = [...IDS_PASTILLES, ...mine];
 
   const save = () => {
     const trimmed = name.trim();
@@ -62,7 +62,7 @@ export function ThemeEditorPanel({ initial, start, onSave }: ThemeEditorPanelPro
       setNameMissing(true);
       return;
     }
-    onSave({ id: initial?.id ?? newCustomThemeId(), name: trimmed.slice(0, MAX_THEME_NAME), ...colors });
+    onSave({ id: initial?.id ?? nouvelIdThemePerso(), name: trimmed.slice(0, MAX_NOM_THEME), ...colors });
   };
 
   return (
@@ -75,8 +75,8 @@ export function ThemeEditorPanel({ initial, start, onSave }: ThemeEditorPanelPro
           if (text.trim()) setNameMissing(false);
         }}
         placeholder={t('themeEditor.namePlaceholder')}
-        placeholderTextColor={palette.onSurface.disabled}
-        maxLength={MAX_THEME_NAME}
+        placeholderTextColor={palette.texte.desactive}
+        maxLength={MAX_NOM_THEME}
         style={styles.input}
         accessibilityLabel={t('themeEditor.name')}
         testID="theme-editor-name"
@@ -93,13 +93,13 @@ export function ThemeEditorPanel({ initial, start, onSave }: ThemeEditorPanelPro
               onPress={() => setOpen(expanded ? null : slot)}
               accessibilityRole="button"
               accessibilityState={{ expanded }}
-              accessibilityLabel={`${t(labelKey)}, ${colorLabel(colors[slot], t)}`}
+              accessibilityLabel={`${t(labelKey)}, ${libelleCouleur(colors[slot], t)}`}
               testID={`theme-editor-slot-${slot}`}
             >
               <Text style={styles.slotLabel}>{t(labelKey)}</Text>
-              <Text style={styles.slotValue}>{colorLabel(colors[slot], t)}</Text>
-              <View style={[styles.slotDot, { backgroundColor: tone(colors[slot]).default }]} />
-              <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={palette.onSurface.variant} />
+              <Text style={styles.slotValue}>{libelleCouleur(colors[slot], t)}</Text>
+              <View style={[styles.slotDot, { backgroundColor: tone(colors[slot]).defaut }]} />
+              <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={palette.texte.variante} />
             </TouchableOpacity>
             {expanded ? (
               <View style={styles.swatches} accessibilityRole="radiogroup" accessibilityLabel={t(labelKey)}>
@@ -112,11 +112,11 @@ export function ThemeEditorPanel({ initial, start, onSave }: ThemeEditorPanelPro
                       onPress={() => setColors(current => ({ ...current, [slot]: id }))}
                       accessibilityRole="radio"
                       accessibilityState={{ selected }}
-                      accessibilityLabel={colorLabel(id, t)}
+                      accessibilityLabel={libelleCouleur(id, t)}
                       testID={`theme-editor-${slot}-${id}`}
                     >
-                      <View style={[styles.swatch, { backgroundColor: tone(id).default }, selected && styles.swatchActive]}>
-                        {selected ? <Ionicons name="checkmark" size={16} color={tone(id).on} /> : null}
+                      <View style={[styles.swatch, { backgroundColor: tone(id).defaut }, selected && styles.swatchActive]}>
+                        {selected ? <Ionicons name="checkmark" size={16} color={tone(id).texteSur} /> : null}
                       </View>
                     </TouchableOpacity>
                   );
@@ -130,23 +130,23 @@ export function ThemeEditorPanel({ initial, start, onSave }: ThemeEditorPanelPro
       <Text style={styles.label}>{t('settingsScreen.colorPreview')}</Text>
       <View style={styles.preview}>
         <View style={styles.previewRow}>
-          <View style={[styles.chip, { backgroundColor: tone(colors.primary).gradient[0] }]}>
-            <Text style={[styles.chipText, { color: palette.mode === 'light' ? tone(colors.primary).on : '#FFFFFF' }]}>
+          <View style={[styles.chip, { backgroundColor: tone(colors.primary).degrade[0] }]}>
+            <Text style={[styles.chipText, { color: palette.mode === 'light' ? tone(colors.primary).texteSur : '#FFFFFF' }]}>
               {t('settingsScreen.sampleButton')}
             </Text>
           </View>
-          <View style={[styles.tag, { borderColor: tone(colors.todo).default }]}>
-            <Text style={[styles.tagText, { color: tone(colors.todo).default }]}>{t('settingsScreen.todoColor')}</Text>
+          <View style={[styles.tag, { borderColor: tone(colors.todo).defaut }]}>
+            <Text style={[styles.tagText, { color: tone(colors.todo).defaut }]}>{t('settingsScreen.todoColor')}</Text>
           </View>
-          <View style={[styles.tag, { borderColor: tone(colors.moment).default }]}>
-            <Text style={[styles.tagText, { color: tone(colors.moment).default }]}>{t('settingsScreen.momentColor')}</Text>
+          <View style={[styles.tag, { borderColor: tone(colors.moment).defaut }]}>
+            <Text style={[styles.tagText, { color: tone(colors.moment).defaut }]}>{t('settingsScreen.momentColor')}</Text>
           </View>
         </View>
         <View style={styles.tabs}>
-          <Ionicons name="home" size={20} color={tone(colors.primary).default} />
-          <Ionicons name="checkbox-outline" size={20} color={palette.onSurface.variant} />
-          <Ionicons name="calendar-outline" size={20} color={palette.onSurface.variant} />
-          <Ionicons name="people-outline" size={20} color={palette.onSurface.variant} />
+          <Ionicons name="home" size={20} color={tone(colors.primary).defaut} />
+          <Ionicons name="checkbox-outline" size={20} color={palette.texte.variante} />
+          <Ionicons name="calendar-outline" size={20} color={palette.texte.variante} />
+          <Ionicons name="people-outline" size={20} color={palette.texte.variante} />
         </View>
       </View>
 
@@ -155,27 +155,27 @@ export function ThemeEditorPanel({ initial, start, onSave }: ThemeEditorPanelPro
   );
 }
 
-function makeStyles(theme: ThemePalette) {
-  const line = theme.mode === 'light' ? theme.outline.variant : 'rgba(255, 255, 255, 0.10)';
+function makeStyles(theme: PaletteTheme) {
+  const line = theme.mode === 'light' ? theme.contour.variante : 'rgba(255, 255, 255, 0.10)';
   return StyleSheet.create({
     label: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
-      marginTop: Spacing.md,
-      marginBottom: Spacing.xs,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
+      marginTop: Espacement.md,
+      marginBottom: Espacement.xs,
     },
     input: {
       minHeight: 44,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
-      paddingHorizontal: Spacing.md,
-      color: theme.onSurface.primary,
+      borderColor: theme.contour.variante,
+      paddingHorizontal: Espacement.md,
+      color: theme.texte.principal,
       fontSize: 16,
     },
     error: {
-      ...Typography.bodySmall,
-      color: theme.error.default,
+      ...Typographie.corpsPetit,
+      color: theme.erreur.defaut,
       marginTop: 4,
     },
     slot: {
@@ -185,17 +185,17 @@ function makeStyles(theme: ThemePalette) {
     slotRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
       minHeight: 48,
     },
     slotLabel: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
       flex: 1,
     },
     slotValue: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
     },
     slotDot: {
       width: 18,
@@ -205,7 +205,7 @@ function makeStyles(theme: ThemePalette) {
     swatches: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      paddingBottom: Spacing.sm,
+      paddingBottom: Espacement.sm,
     },
     swatchTouch: {
       width: 44,
@@ -222,44 +222,44 @@ function makeStyles(theme: ThemePalette) {
     },
     swatchActive: {
       borderWidth: 2,
-      borderColor: theme.onSurface.primary,
+      borderColor: theme.texte.principal,
     },
     preview: {
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
       borderColor: line,
-      padding: Spacing.sm,
-      gap: Spacing.sm,
-      marginBottom: Spacing.md,
+      padding: Espacement.sm,
+      gap: Espacement.sm,
+      marginBottom: Espacement.md,
     },
     previewRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
       flexWrap: 'wrap',
     },
     chip: {
-      borderRadius: Radius.sm,
-      paddingHorizontal: Spacing.md,
+      borderRadius: Rayon.sm,
+      paddingHorizontal: Espacement.md,
       paddingVertical: 6,
     },
     chipText: {
-      ...Typography.labelMedium,
+      ...Typographie.etiquetteMoyenne,
       fontWeight: '600',
     },
     tag: {
-      borderRadius: Radius.sm,
+      borderRadius: Rayon.sm,
       borderWidth: 1,
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 4,
     },
     tagText: {
-      ...Typography.labelMedium,
+      ...Typographie.etiquetteMoyenne,
     },
     tabs: {
       flexDirection: 'row',
       justifyContent: 'space-around',
-      paddingTop: Spacing.sm,
+      paddingTop: Espacement.sm,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: line,
     },

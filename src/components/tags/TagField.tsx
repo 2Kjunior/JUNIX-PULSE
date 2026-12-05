@@ -56,13 +56,13 @@ export function TagField({ selectedIds, onChange, look = 'form' }: TagFieldProps
     <>
       {look === 'bare' ? null : look === 'reminder' ? (
         <View style={reminderStyles.sectionHeaderRow}>
-          <Ionicons name="pricetag-outline" size={16} color={palette.onSurface.variant} />
+          <Ionicons name="pricetag-outline" size={16} color={palette.texte.variante} />
           <Text style={reminderStyles.sectionHeaderTitle}>{t('tagField.header')}</Text>
         </View>
       ) : (
         <View style={formStyles.sectionHeaderRow}>
           <View style={formStyles.sectionHeaderIconBadge}>
-            <Ionicons name="pricetag-outline" size={14} color={palette.primary.default} />
+            <Ionicons name="pricetag-outline" size={14} color={palette.principal.defaut} />
           </View>
           <Text style={formStyles.sectionHeaderTitle}>{t('tagField.header')}</Text>
         </View>
@@ -81,7 +81,7 @@ export function TagField({ selectedIds, onChange, look = 'form' }: TagFieldProps
             >
               <TagDot color={tag.color} />
               <Text style={[formStyles.chipText, formStyles.chipTextActive]}>{tag.name}</Text>
-              <Ionicons name="close" size={14} color={palette.primary.default} />
+              <Ionicons name="close" size={14} color={palette.principal.defaut} />
             </TouchableOpacity>
           ))}
           <TouchableOpacity
@@ -91,7 +91,7 @@ export function TagField({ selectedIds, onChange, look = 'form' }: TagFieldProps
             accessibilityLabel={t('tagField.add')}
             testID="tag-field-add"
           >
-            <Ionicons name="add" size={14} color={palette.onSurface.variant} />
+            <Ionicons name="add" size={14} color={palette.texte.variante} />
             <Text style={formStyles.chipText}>{t(selected.length > 0 ? 'tagField.addMore' : 'tagField.add')}</Text>
           </TouchableOpacity>
         </View>

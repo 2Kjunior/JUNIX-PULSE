@@ -22,8 +22,8 @@ import { PillTopBar } from '@/components/ui/PillTopBar';
 import { SwipeableItem, makeStandardRightActions, type SwipeAction } from '@/components/ui/SwipeableItem';
 import { openFocusForTask } from '@/features/focus/open-focus';
 import { useGestureTip } from '@/features/mascot/GestureTip';
-import { itemFamilyColor } from '@/constants/item-kinds';
-import { Spacing, TAB_BAR_TOTAL_HEIGHT, Typography } from '@/constants/theme';
+import { couleurFamille } from '@/constants/familles';
+import { Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
 import type { Reminder, Tag, Task } from '@/domain/entities';
 import { tagsOf } from '@/domain/rules/tag-rules';
 import {
@@ -61,7 +61,7 @@ export function TodoTabScreen() {
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
   const { afficherBandeau } = useEtatAppli();
-  const accent = itemFamilyColor(palette, 'todo');
+  const accent = couleurFamille(palette, 'todo');
   const params = useLocalSearchParams<{ filter?: string }>();
 
   const [state, setState] = useState<ScreenState>('loading');
@@ -172,10 +172,10 @@ export function TodoTabScreen() {
   const rightActionsOf = (entry: TodoEntry): SwipeAction[] => [
     // A task not done: Focus, in its "⋯" and its swipe (sheet 033)
     ...(entry.kind === 'task' && !entry.done
-      ? [{ key: 'focus', icon: 'timer-outline' as const, label: t('todoTab.focus'), color: palette.primary.default, onPress: () => openFocusForTask(entry) }]
+      ? [{ key: 'focus', icon: 'timer-outline' as const, label: t('todoTab.focus'), color: palette.principal.defaut, onPress: () => openFocusForTask(entry) }]
       : []),
     ...(entry.kind === 'reminder' && !entry.done
-      ? [{ key: 'later', icon: 'time-outline' as const, label: t('todoTab.later'), color: palette.tertiary.default, onPress: () => void later(entry) }]
+      ? [{ key: 'later', icon: 'time-outline' as const, label: t('todoTab.later'), color: palette.tertiaire.defaut, onPress: () => void later(entry) }]
       : []),
     ...makeStandardRightActions({
       palette,
@@ -193,14 +193,14 @@ export function TodoTabScreen() {
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top }} testID="todo-tab">
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, gap: Spacing.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: Espacement.lg, paddingVertical: Espacement.md, gap: Espacement.sm }}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ ...Typography.headlineMedium, color: palette.onSurface.primary }} numberOfLines={1}>
+          <Text style={{ ...Typographie.enteteMoyen, color: palette.texte.principal }} numberOfLines={1}>
             {t('tab.todo')}
           </Text>
           {/* ⓘ next to the subtitle: the tour of this tab again (sheet 045) */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text style={{ ...Typography.bodySmall, color: palette.onSurface.variant, flexShrink: 1 }} numberOfLines={1}>
+            <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante, flexShrink: 1 }} numberOfLines={1}>
               {t('todoTab.subtitle', { count: counts.all })}
             </Text>
             <TourInfoButton tour="todo" />
@@ -210,7 +210,7 @@ export function TodoTabScreen() {
           icon="timer-outline"
           label={t('todoTab.focusA11y')}
           onPress={() => router.push('/focus' as never)}
-          color={palette.tertiary.default}
+          color={palette.tertiaire.defaut}
         />
         <SettingsButton />
       </View>
@@ -230,7 +230,7 @@ export function TodoTabScreen() {
       <TagFilterRow tags={tags} selectedId={tagFilter} onSelect={setTagFilter} />
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: TAB_BAR_TOTAL_HEIGHT + insets.bottom + 96, gap: Spacing.sm }}
+        contentContainerStyle={{ paddingHorizontal: Espacement.lg, paddingBottom: HAUTEUR_BARRE_ONGLETS + insets.bottom + 96, gap: Espacement.sm }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -258,15 +258,15 @@ export function TodoTabScreen() {
           )
         ) : (
           sections.map(section => (
-            <View key={section.id} style={{ gap: Spacing.sm }} testID={`todo-section-${section.id}`}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: Spacing.md }}>
+            <View key={section.id} style={{ gap: Espacement.sm }} testID={`todo-section-${section.id}`}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.xs, marginTop: Espacement.md }}>
                 <Ionicons
                   name={SECTION_LOOK[section.id].icon}
                   size={16}
-                  color={section.id === 'overdue' ? palette.error.default : accent}
+                  color={section.id === 'overdue' ? palette.erreur.defaut : accent}
                 />
-                <Text style={{ ...Typography.titleMedium, color: palette.onSurface.primary }}>{t(SECTION_LOOK[section.id].labelKey)}</Text>
-                <Text style={{ ...Typography.labelMedium, color: palette.onSurface.variant }}>{section.entries.length}</Text>
+                <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal }}>{t(SECTION_LOOK[section.id].labelKey)}</Text>
+                <Text style={{ ...Typographie.etiquetteMoyenne, color: palette.texte.variante }}>{section.entries.length}</Text>
               </View>
               {section.entries.map(entry => tourTargetIf(`${entry.kind}-${entry.id}` === firstKey, 'todoCard', (
                 <SwipeableItem

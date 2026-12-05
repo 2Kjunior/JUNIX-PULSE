@@ -22,8 +22,8 @@ import { format } from 'date-fns';
 
 import { GoalUseCases } from '@/use-cases/goal-use-cases';
 import { useEtatAppli } from '@/store/etat-appli';
-import { Spacing } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Espacement } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
@@ -103,7 +103,7 @@ export default function NewGoalScreen() {
 
       <ScrollView
         style={formStyles.scroll}
-        contentContainerStyle={[formStyles.scrollContent, { paddingBottom: insets.bottom + Spacing.xxxl }]}
+        contentContainerStyle={[formStyles.scrollContent, { paddingBottom: insets.bottom + Espacement.xxxl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -112,7 +112,7 @@ export default function NewGoalScreen() {
           <TextInput
             style={[formStyles.titleInput, !!titleError && styles.inputErrorBorder]}
             placeholder={t('goalNew.titlePlaceholder')}
-            placeholderTextColor={palette.onSurface.disabled}
+            placeholderTextColor={palette.texte.desactive}
             value={title}
             onChangeText={text => {
               setTitle(text);
@@ -124,11 +124,11 @@ export default function NewGoalScreen() {
           {!!titleError && <Text style={formStyles.errorText}>{titleError}</Text>}
 
           <View style={formStyles.notesRow}>
-            <Ionicons name="compass-outline" size={18} color={palette.primary.default} style={formStyles.notesIcon} />
+            <Ionicons name="compass-outline" size={18} color={palette.principal.defaut} style={formStyles.notesIcon} />
             <TextInput
               style={formStyles.notesInput}
               placeholder={t('goalNew.descPlaceholder')}
-              placeholderTextColor={palette.onSurface.disabled}
+              placeholderTextColor={palette.texte.desactive}
               value={description}
               onChangeText={setDescription}
               multiline
@@ -141,7 +141,7 @@ export default function NewGoalScreen() {
         {/* Carte 2 : Date cible (Deadline) */}
         <View style={formStyles.sectionHeaderRow}>
           <View style={formStyles.sectionHeaderIconBadge}>
-            <Ionicons name="calendar-outline" size={14} color={palette.primary.default} />
+            <Ionicons name="calendar-outline" size={14} color={palette.principal.defaut} />
           </View>
           <Text style={formStyles.sectionHeaderTitle}>{t('goalNew.deadlineHeader')}</Text>
         </View>
@@ -153,7 +153,7 @@ export default function NewGoalScreen() {
           >
             <View style={formStyles.selectorLeft}>
               <View style={formStyles.selectorIconBadge}>
-                <Ionicons name="flag-outline" size={18} color={palette.primary.default} />
+                <Ionicons name="flag-outline" size={18} color={palette.principal.defaut} />
               </View>
               <View>
                 <Text style={formStyles.selectorLabel}>{t('goalNew.deadlineLabel')}</Text>
@@ -171,10 +171,10 @@ export default function NewGoalScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('a11y.clearDeadline')}
               >
-                <Ionicons name="close-circle" size={20} color={palette.onSurface.disabled} />
+                <Ionicons name="close-circle" size={20} color={palette.texte.desactive} />
               </TouchableOpacity>
             ) : (
-              <Ionicons name="chevron-forward" size={18} color={palette.onSurface.disabled} />
+              <Ionicons name="chevron-forward" size={18} color={palette.texte.desactive} />
             )}
           </TouchableOpacity>
         </View>
@@ -185,7 +185,7 @@ export default function NewGoalScreen() {
           variant="primary"
           size="lg"
           loading={saving}
-          style={{ marginTop: Spacing.sm }}
+          style={{ marginTop: Espacement.sm }}
         />
       </ScrollView>
 
@@ -206,11 +206,11 @@ export default function NewGoalScreen() {
   );
 }
 
-function makeNewGoalStyles(theme: ThemePalette) {
+function makeNewGoalStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     inputErrorBorder: {
       borderBottomWidth: 1,
-      borderBottomColor: theme.error.default,
+      borderBottomColor: theme.erreur.defaut,
     },
   });
 }

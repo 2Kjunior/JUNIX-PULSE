@@ -6,7 +6,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { deadlineInfo } from '@/domain/rules/deadline-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
@@ -26,11 +26,11 @@ export function DeadlineBadge({ dueDate, now = new Date() }: { dueDate?: string;
   if (!info) return null;
 
   const urgent = info.tone !== 'calm';
-  const color = urgent ? palette.priority.HIGH : palette.onSurface.variant;
+  const color = urgent ? palette.priorite.HIGH : palette.texte.variante;
   const label = deadlineLabel(t, info.daysLeft);
   return (
     <View
-      style={[styles.badge, { backgroundColor: hexVersRgba(urgent ? palette.priority.HIGH : palette.outline.default, 0.14) }]}
+      style={[styles.badge, { backgroundColor: hexVersRgba(urgent ? palette.priorite.HIGH : palette.contour.defaut, 0.14) }]}
       accessibilityLabel={t('deadline.a11y', { label })}
       testID="deadline-badge"
     >
@@ -45,13 +45,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    paddingHorizontal: Spacing.xs,
+    paddingHorizontal: Espacement.xs,
     paddingVertical: 2,
-    borderRadius: Radius.full,
+    borderRadius: Rayon.plein,
     alignSelf: 'flex-start',
   },
   text: {
-    ...Typography.labelSmall,
+    ...Typographie.etiquettePetite,
     fontWeight: '700',
   },
 });

@@ -12,67 +12,67 @@
  */
 
 import { StyleSheet, Platform } from 'react-native';
-import { ThemePalette } from '@/constants/palettes';
-import { Spacing, Radius, Typography } from '@/constants/theme';
+import { PaletteTheme } from '@/constants/palettes';
+import { Espacement, Rayon, Typographie } from '@/constants/theme';
 import { hexVersRgba } from '@/utils/couleur';
 
-export const makeSettingsStyles = (t: ThemePalette) => {
+export const makeSettingsStyles = (t: PaletteTheme) => {
   // Couleurs dérivées selon le mode
   const isDark = t.mode === 'dark';
 
   // Fond des rangées (glass effect adapté)
-  const rowBg = t.glass.card.backgroundColor;
+  const rowBg = t.verre.carte.backgroundColor;
 
   // Bordure des rangées
-  const rowBorder = t.glass.control.borderColor;
+  const rowBorder = t.verre.controle.borderColor;
 
   // Fond du bouton retour
-  const backBtnBg = t.glass.control.backgroundColor;
+  const backBtnBg = t.verre.controle.backgroundColor;
 
   // Fond des pilules d'heure (inactive)
-  const hourPillBg = t.glass.control.backgroundColor;
+  const hourPillBg = t.verre.controle.backgroundColor;
 
   // Bordure des pilules d'heure (inactive)
   const hourPillBorder = isDark
     ? 'rgba(255, 255, 255, 0.08)'
-    : hexVersRgba(t.outline.variant, 0.40);
+    : hexVersRgba(t.contour.variante, 0.40);
 
   // Fond du segmented control
-  const segmentBg = t.glass.control.backgroundColor;
+  const segmentBg = t.verre.controle.backgroundColor;
 
   // Bordure du segmented control
   const segmentBorder = isDark
-    ? hexVersRgba(t.primary.default, 0.12)
-    : hexVersRgba(t.outline.variant, 0.40);
+    ? hexVersRgba(t.principal.defaut, 0.12)
+    : hexVersRgba(t.contour.variante, 0.40);
 
   // Fond modal
-  const modalBg = t.glass.nav.backgroundColor;
+  const modalBg = t.verre.navigation.backgroundColor;
 
   // Bordure modal
   const modalBorder = isDark
-    ? hexVersRgba(t.primary.default, 0.22)
-    : hexVersRgba(t.outline.variant, 0.50);
+    ? hexVersRgba(t.principal.defaut, 0.22)
+    : hexVersRgba(t.contour.variante, 0.50);
 
   // Fond input
-  const inputBg = t.glass.control.backgroundColor;
+  const inputBg = t.verre.controle.backgroundColor;
 
   // Bordure input
   const inputBorder = isDark
-    ? hexVersRgba(t.primary.default, 0.18)
-    : hexVersRgba(t.outline.variant, 0.50);
+    ? hexVersRgba(t.principal.defaut, 0.18)
+    : hexVersRgba(t.contour.variante, 0.50);
 
   // Fond info box
-  const infoBg = t.glass.card.backgroundColor;
+  const infoBg = t.verre.carte.backgroundColor;
 
   // Bordure info box
   const infoBorder = isDark
-    ? hexVersRgba(t.primary.default, 0.14)
-    : hexVersRgba(t.outline.variant, 0.40);
+    ? hexVersRgba(t.principal.defaut, 0.14)
+    : hexVersRgba(t.contour.variante, 0.40);
 
   // Pilule active
   const hourPillActiveBg = isDark
-    ? hexVersRgba(t.primary.default, 0.18)
-    : hexVersRgba(t.primary.default, 0.12);
+    ? hexVersRgba(t.principal.defaut, 0.18)
+    : hexVersRgba(t.principal.defaut, 0.12);
 
   return StyleSheet.create({
     container: {
@@ -80,37 +80,37 @@ export const makeSettingsStyles = (t: ThemePalette) => {
       backgroundColor: t.surface.base,
     },
     content: {
-      paddingHorizontal: Spacing.lg,
+      paddingHorizontal: Espacement.lg,
       paddingBottom: 90,
     },
     header: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginBottom: Spacing.xl,
+      marginBottom: Espacement.xl,
     },
     backBtn: {
-      padding: Spacing.xs,
+      padding: Espacement.xs,
       width: 44,
       height: 44,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       backgroundColor: backBtnBg,
       alignItems: 'center',
       justifyContent: 'center',
     },
     title: {
-      ...Typography.titleLarge,
-      color: t.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: t.texte.principal,
       fontWeight: '700',
       letterSpacing: -0.3,
     },
     section: {
-      marginBottom: Spacing.xl,
+      marginBottom: Espacement.xl,
     },
     sectionLabel: {
-      ...Typography.labelMedium,
-      color: t.primary.default,
-      marginBottom: Spacing.sm,
+      ...Typographie.etiquetteMoyenne,
+      color: t.principal.defaut,
+      marginBottom: Espacement.sm,
       textTransform: 'uppercase',
       letterSpacing: 0.8,
       fontWeight: '600',
@@ -121,16 +121,16 @@ export const makeSettingsStyles = (t: ThemePalette) => {
       alignItems: 'center',
       justifyContent: 'space-between',
       backgroundColor: rowBg,
-      borderRadius: Radius.lg,
-      padding: Spacing.md,
-      marginBottom: Spacing.sm,
+      borderRadius: Rayon.lg,
+      padding: Espacement.md,
+      marginBottom: Espacement.sm,
       borderWidth: 1,
       borderColor: rowBorder,
       ...Platform.select({
         ios: {
-          shadowColor: t.shadow.color,
+          shadowColor: t.ombre.couleur,
           shadowOffset: { width: 0, height: 3 },
-          shadowOpacity: t.shadow.smOpacity,
+          shadowOpacity: t.ombre.opacitePetite,
           shadowRadius: 8,
         },
         default: {},
@@ -139,45 +139,45 @@ export const makeSettingsStyles = (t: ThemePalette) => {
     hapticHeader: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     // ─── Summary page: the profile, then one row per page ───────────────
     profileCard: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
-      padding: Spacing.xs,
+      gap: Espacement.md,
+      padding: Espacement.xs,
     },
     avatar: {
       width: 48,
       height: 48,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: t.primary.default,
+      backgroundColor: t.principal.defaut,
     },
     avatarText: {
-      ...Typography.titleLarge,
-      color: isDark ? '#FFFFFF' : t.primary.on,
+      ...Typographie.titreGrand,
+      color: isDark ? '#FFFFFF' : t.principal.texteSur,
       fontWeight: '700',
     },
     profileName: {
-      ...Typography.titleMedium,
-      color: t.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: t.texte.principal,
       fontWeight: '700',
     },
     profileLanguage: {
-      gap: Spacing.sm,
-      marginTop: Spacing.md,
-      paddingTop: Spacing.md,
+      gap: Espacement.sm,
+      marginTop: Espacement.md,
+      paddingTop: Espacement.md,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: rowBorder,
     },
     hubGroup: {
-      marginTop: Spacing.lg,
-      marginBottom: Spacing.lg,
+      marginTop: Espacement.lg,
+      marginBottom: Espacement.lg,
       backgroundColor: rowBg,
-      borderRadius: Radius.lg,
+      borderRadius: Rayon.lg,
       borderWidth: 1,
       borderColor: rowBorder,
       overflow: 'hidden',
@@ -185,10 +185,10 @@ export const makeSettingsStyles = (t: ThemePalette) => {
     hubRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
       minHeight: 64,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.sm,
     },
     hubRowDivider: {
       borderTopWidth: StyleSheet.hairlineWidth,
@@ -197,88 +197,88 @@ export const makeSettingsStyles = (t: ThemePalette) => {
     hubIcon: {
       width: 38,
       height: 38,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       alignItems: 'center',
       justifyContent: 'center',
     },
     footnote: {
-      ...Typography.bodySmall,
-      color: t.onSurface.variant,
-      marginTop: Spacing.xs,
-      marginHorizontal: Spacing.xs,
+      ...Typographie.corpsPetit,
+      color: t.texte.variante,
+      marginTop: Espacement.xs,
+      marginHorizontal: Espacement.xs,
     },
     inlineAction: {
       flexDirection: 'row',
       alignItems: 'center',
       alignSelf: 'flex-start',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       minHeight: 44,
-      paddingHorizontal: Spacing.md,
-      marginTop: -Spacing.xs,
+      paddingHorizontal: Espacement.md,
+      marginTop: -Espacement.xs,
     },
     inlineActionText: {
-      ...Typography.labelMedium,
-      color: t.primary.default,
+      ...Typographie.etiquetteMoyenne,
+      color: t.principal.defaut,
       fontWeight: '600',
     },
     dangerLabel: {
-      color: t.error.default,
-      marginTop: Spacing.lg,
+      color: t.erreur.defaut,
+      marginTop: Espacement.lg,
     },
     manualLabel: {
-      marginTop: Spacing.lg,
+      marginTop: Espacement.lg,
     },
     lockDelayLabel: {
-      marginTop: Spacing.md,
+      marginTop: Espacement.md,
     },
     hapticRow: {
       flexDirection: 'row',
-      gap: Spacing.xs,
-      marginTop: Spacing.sm,
+      gap: Espacement.xs,
+      marginTop: Espacement.sm,
     },
     hapticButton: {
       minHeight: 64,
     },
     rowTextFill: {
       flex: 1,
-      paddingRight: Spacing.sm,
+      paddingRight: Espacement.sm,
     },
     rowCol: {
       backgroundColor: rowBg,
-      borderRadius: Radius.lg,
-      padding: Spacing.md,
-      marginBottom: Spacing.sm,
+      borderRadius: Rayon.lg,
+      padding: Espacement.md,
+      marginBottom: Espacement.sm,
       borderWidth: 1,
       borderColor: rowBorder,
     },
     rowLabel: {
-      ...Typography.titleMedium,
-      color: t.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: t.texte.principal,
       fontWeight: '600',
     },
     rowSub: {
-      ...Typography.bodySmall,
-      color: t.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: t.texte.variante,
       marginTop: 2,
     },
     rowValCol: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     rowValue: {
-      ...Typography.bodyMedium,
-      color: t.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: t.texte.variante,
     },
     hoursRow: {
       flexDirection: 'row',
-      gap: Spacing.xs,
-      marginTop: Spacing.sm,
+      gap: Espacement.xs,
+      marginTop: Espacement.sm,
     },
     hourPill: {
       flex: 1,
-      paddingVertical: Spacing.sm,
-      borderRadius: Radius.md,
+      paddingVertical: Espacement.sm,
+      borderRadius: Rayon.md,
       backgroundColor: hourPillBg,
       borderWidth: 1,
       borderColor: hourPillBorder,
@@ -286,30 +286,30 @@ export const makeSettingsStyles = (t: ThemePalette) => {
     },
     hourPillActive: {
       backgroundColor: hourPillActiveBg,
-      borderColor: t.primary.default,
+      borderColor: t.principal.defaut,
     },
     hourPillText: {
-      ...Typography.labelMedium,
-      color: t.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: t.texte.variante,
     },
     hourPillTextActive: {
-      color: t.primary.default,
+      color: t.principal.defaut,
       fontWeight: '700',
     },
     infoBox: {
       flexDirection: 'row',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
       backgroundColor: infoBg,
-      borderRadius: Radius.lg,
-      padding: Spacing.md,
+      borderRadius: Rayon.lg,
+      padding: Espacement.md,
       alignItems: 'flex-start',
-      marginTop: Spacing.sm,
+      marginTop: Espacement.sm,
       borderWidth: 1,
       borderColor: infoBorder,
     },
     infoText: {
-      ...Typography.bodySmall,
-      color: t.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: t.texte.variante,
       flex: 1,
       lineHeight: 18,
     },
@@ -318,37 +318,37 @@ export const makeSettingsStyles = (t: ThemePalette) => {
       backgroundColor: 'rgba(0, 0, 0, 0.70)',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: Spacing.lg,
+      padding: Espacement.lg,
     },
     modalCard: {
       width: '100%',
       backgroundColor: modalBg,
-      borderRadius: Radius.xl,
-      padding: Spacing.lg,
+      borderRadius: Rayon.xl,
+      padding: Espacement.lg,
       borderWidth: 1,
       borderColor: modalBorder,
     },
     modalTitle: {
-      ...Typography.titleLarge,
-      color: t.onSurface.primary,
-      marginBottom: Spacing.md,
+      ...Typographie.titreGrand,
+      color: t.texte.principal,
+      marginBottom: Espacement.md,
       fontWeight: '700',
     },
     input: {
       backgroundColor: inputBg,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
       borderColor: inputBorder,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.md,
-      ...Typography.bodyLarge,
-      color: t.onSurface.primary,
-      marginBottom: Spacing.lg,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.md,
+      ...Typographie.corpsGrand,
+      color: t.texte.principal,
+      marginBottom: Espacement.lg,
     },
     // Two buttons share the row, as in every window of the app (sheet 030)
     modalActions: {
       flexDirection: 'row',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     modalAction: {
       flex: 1,
@@ -359,11 +359,11 @@ export const makeSettingsStyles = (t: ThemePalette) => {
       flexWrap: 'wrap',
       gap: 4,
       backgroundColor: segmentBg,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       padding: 4,
       borderWidth: 1,
       borderColor: segmentBorder,
-      marginBottom: Spacing.xs,
+      marginBottom: Espacement.xs,
     },
     segmentBtn: {
       flexGrow: 1,
@@ -371,51 +371,51 @@ export const makeSettingsStyles = (t: ThemePalette) => {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      paddingVertical: Spacing.sm,
+      paddingVertical: Espacement.sm,
       minHeight: 44,
-      borderRadius: Radius.sm,
+      borderRadius: Rayon.sm,
       backgroundColor: 'transparent',
     },
     segmentBtnActive: {
-      backgroundColor: t.primary.default,
+      backgroundColor: t.principal.defaut,
     },
     segmentText: {
-      ...Typography.labelMedium,
-      color: t.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: t.texte.variante,
       fontWeight: '500',
     },
     segmentTextActive: {
-      color: isDark ? '#FFFFFF' : t.primary.on,
+      color: isDark ? '#FFFFFF' : t.principal.texteSur,
       fontWeight: '700',
     },
     appearanceHelp: {
-      ...Typography.bodySmall,
-      color: t.onSurface.variant,
-      marginTop: Spacing.xs,
-      marginBottom: Spacing.md,
+      ...Typographie.corpsPetit,
+      color: t.texte.variante,
+      marginTop: Espacement.xs,
+      marginBottom: Espacement.md,
       lineHeight: 18,
     },
     appearanceGroup: {
       marginBottom: 0,
-      padding: Spacing.md,
+      padding: Espacement.md,
     },
     glassRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
-      paddingTop: Spacing.md,
+      gap: Espacement.md,
+      paddingTop: Espacement.md,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: rowBorder,
     },
     /** A row of a group under chips: room above its line (sheet 031). */
     groupRowApart: {
-      marginTop: Spacing.md,
+      marginTop: Espacement.md,
     },
     version: {
-      ...Typography.labelSmall,
-      color: t.onSurface.disabled,
+      ...Typographie.etiquettePetite,
+      color: t.texte.desactive,
       textAlign: 'center',
-      marginTop: Spacing.lg,
+      marginTop: Espacement.lg,
     },
   });
 };

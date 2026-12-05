@@ -5,13 +5,13 @@
 
 import { StyleSheet } from 'react-native';
 import {
-  Spacing,
-  Radius,
-  Typography,
+  Espacement,
+  Rayon,
+  Typographie,
 } from '@/constants/theme';
-import { ThemePalette, darkPalette } from '@/constants/palettes';
+import { PaletteTheme, paletteSombre } from '@/constants/palettes';
 
-export function makeSearchStyles(theme: ThemePalette) {
+export function makeSearchStyles(theme: PaletteTheme) {
   const isLight = theme.mode === 'light';
 
   return StyleSheet.create({
@@ -22,9 +22,9 @@ export function makeSearchStyles(theme: ThemePalette) {
     header: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      gap: Spacing.sm,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
+      gap: Espacement.sm,
     },
     backButton: {
       width: 40,
@@ -34,134 +34,134 @@ export function makeSearchStyles(theme: ThemePalette) {
     },
     searchBarBorder: {
       flex: 1,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       padding: 1,
     },
     searchBarInner: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: isLight ? theme.surface.container : theme.surface.container,
-      borderRadius: Radius.md - 1,
-      paddingHorizontal: Spacing.md,
+      backgroundColor: isLight ? theme.surface.conteneur : theme.surface.conteneur,
+      borderRadius: Rayon.md - 1,
+      paddingHorizontal: Espacement.md,
       height: 46,
       borderWidth: isLight ? 1 : 0,
-      borderColor: isLight ? theme.outline.variant : 'transparent',
+      borderColor: isLight ? theme.contour.variante : 'transparent',
     },
     searchIcon: {
-      marginRight: Spacing.xs,
+      marginRight: Espacement.xs,
     },
     input: {
       flex: 1,
-      color: theme.onSurface.primary,
-      ...Typography.bodyMedium,
+      color: theme.texte.principal,
+      ...Typographie.corpsMoyen,
       height: '100%',
     },
     clearButton: {
-      padding: Spacing.xs,
+      padding: Espacement.xs,
     },
     filtersContainer: {
       borderBottomWidth: 1,
-      borderBottomColor: theme.outline.variant,
-      paddingBottom: Spacing.sm,
+      borderBottomColor: theme.contour.variante,
+      paddingBottom: Espacement.sm,
     },
     filtersList: {
-      paddingHorizontal: Spacing.lg,
-      gap: Spacing.xs,
+      paddingHorizontal: Espacement.lg,
+      gap: Espacement.xs,
     },
     filterChip: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      paddingHorizontal: Spacing.md,
+      paddingHorizontal: Espacement.md,
       paddingVertical: 7,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     filterChipActive: {
-      backgroundColor: theme.glass.controlActive,
-      borderColor: theme.primary.default,
+      backgroundColor: theme.verre.controleActif,
+      borderColor: theme.principal.defaut,
     },
     filterText: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
     },
     filterTextActive: {
-      color: isLight ? theme.primary.onContainer : theme.onSurface.primary,
+      color: isLight ? theme.principal.texteSurConteneur : theme.texte.principal,
       fontWeight: '600',
     },
     body: {
       flex: 1,
     },
     bodyContent: {
-      padding: Spacing.lg,
+      padding: Espacement.lg,
     },
     recentSection: {
-      marginBottom: Spacing.xl,
+      marginBottom: Espacement.xl,
     },
     sectionHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: Spacing.sm,
+      marginBottom: Espacement.sm,
     },
     sectionTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.titreMoyen,
+      color: theme.texte.variante,
     },
     clearText: {
-      ...Typography.bodySmall,
-      color: theme.primary.default,
+      ...Typographie.corpsPetit,
+      color: theme.principal.defaut,
     },
     recentChipsRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     recentChip: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      paddingHorizontal: Spacing.md,
+      paddingHorizontal: Espacement.md,
       paddingVertical: 8,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     recentChipText: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
     },
     infoCardInner: {
       alignItems: 'center',
     },
     infoCardTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
-      marginTop: Spacing.sm,
-      marginBottom: Spacing.xs,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
+      marginTop: Espacement.sm,
+      marginBottom: Espacement.xs,
     },
     infoCardText: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       textAlign: 'center',
       lineHeight: 20,
     },
     resultsList: {
-      padding: Spacing.lg,
-      gap: Spacing.sm,
+      padding: Espacement.lg,
+      gap: Espacement.sm,
     },
     resultRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     typeIconContainer: {
       width: 40,
       height: 40,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -171,7 +171,7 @@ export function makeSearchStyles(theme: ThemePalette) {
     resultMetaRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       marginBottom: 2,
     },
     typeBadge: {
@@ -180,38 +180,38 @@ export function makeSearchStyles(theme: ThemePalette) {
       textTransform: 'uppercase',
     },
     resultSubtitle: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.disabled,
+      ...Typographie.corpsPetit,
+      color: theme.texte.desactive,
     },
     resultTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
     },
     emptyState: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      padding: Spacing.xl,
+      padding: Espacement.xl,
     },
     emptyIconCircle: {
       width: 72,
       height: 72,
       borderRadius: 36,
-      backgroundColor: isLight ? theme.surface.container : theme.surface.container,
+      backgroundColor: isLight ? theme.surface.conteneur : theme.surface.conteneur,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: Spacing.md,
+      marginBottom: Espacement.md,
     },
     emptyTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
-      marginBottom: Spacing.xs,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
+      marginBottom: Espacement.xs,
     },
     emptySubtitle: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       textAlign: 'center',
       lineHeight: 20,
     },
@@ -219,4 +219,4 @@ export function makeSearchStyles(theme: ThemePalette) {
 }
 
 /** Rétrocompatibilité */
-export const styles = makeSearchStyles(darkPalette);
+export const styles = makeSearchStyles(paletteSombre);

@@ -6,8 +6,8 @@
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useT } from '@/i18n';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
@@ -49,16 +49,16 @@ export function StepIndicator({ total, current, showLabel = true }: StepIndicato
   );
 }
 
-const makeStepIndicatorStyles = (theme: ThemePalette) =>
+const makeStepIndicatorStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: {
-      marginBottom: Spacing.xl,
+      marginBottom: Espacement.xl,
     },
     label: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.disabled,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.desactive,
       letterSpacing: 1.2,
-      marginBottom: Spacing.sm,
+      marginBottom: Espacement.sm,
     },
     bars: {
       flexDirection: 'row',
@@ -68,14 +68,14 @@ const makeStepIndicatorStyles = (theme: ThemePalette) =>
       flex: 1,
       height: 3,
       borderRadius: 2,
-      backgroundColor: theme.outline.variant,
+      backgroundColor: theme.contour.variante,
     },
     barDone: {
-      backgroundColor: theme.primary.default,
+      backgroundColor: theme.principal.defaut,
       opacity: 0.5,
     },
     barActive: {
-      backgroundColor: theme.primary.default,
+      backgroundColor: theme.principal.defaut,
       opacity: 1,
     },
   });

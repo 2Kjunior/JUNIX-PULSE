@@ -71,13 +71,13 @@ export function PersonField({ selectedIds, onChange, multiple = false, look = 'f
     <>
       {look === 'bare' ? null : look === 'reminder' ? (
         <View style={reminderStyles.sectionHeaderRow}>
-          <Ionicons name="people-outline" size={16} color={palette.onSurface.variant} />
+          <Ionicons name="people-outline" size={16} color={palette.texte.variante} />
           <Text style={reminderStyles.sectionHeaderTitle}>{t('personField.header')}</Text>
         </View>
       ) : (
         <View style={formStyles.sectionHeaderRow}>
           <View style={formStyles.sectionHeaderIconBadge}>
-            <Ionicons name="people-outline" size={14} color={palette.primary.default} />
+            <Ionicons name="people-outline" size={14} color={palette.principal.defaut} />
           </View>
           <Text style={formStyles.sectionHeaderTitle}>{t('personField.header')}</Text>
         </View>
@@ -96,7 +96,7 @@ export function PersonField({ selectedIds, onChange, multiple = false, look = 'f
             >
               <PersonAvatar name={person.displayName} size={20} />
               <Text style={[formStyles.chipText, formStyles.chipTextActive]}>{person.displayName}</Text>
-              <Ionicons name="close" size={14} color={palette.primary.default} />
+              <Ionicons name="close" size={14} color={palette.principal.defaut} />
             </TouchableOpacity>
           ))}
           {canAdd && (
@@ -107,7 +107,7 @@ export function PersonField({ selectedIds, onChange, multiple = false, look = 'f
               accessibilityLabel={t('personField.add')}
               testID="person-field-add"
             >
-              <Ionicons name="add" size={14} color={palette.onSurface.variant} />
+              <Ionicons name="add" size={14} color={palette.texte.variante} />
               <Text style={formStyles.chipText}>{t(selected.length > 0 ? 'personField.addMore' : 'personField.add')}</Text>
             </TouchableOpacity>
           )}

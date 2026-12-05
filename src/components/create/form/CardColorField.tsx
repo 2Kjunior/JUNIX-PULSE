@@ -8,32 +8,32 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { colorLabel, swatchFor, SWATCH_IDS, type ColorId } from '@/constants/color-themes';
-import { itemFamilyColor, type ItemFamily } from '@/constants/item-kinds';
-import { Spacing, Typography } from '@/constants/theme';
+import { libelleCouleur, pastillePour, IDS_PASTILLES, type IdCouleur } from '@/constants/themes-couleurs';
+import { couleurFamille, type Famille } from '@/constants/familles';
+import { Espacement, Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { useEtatAppli } from '@/store/etat-appli';
 
 interface CardColorFieldProps {
-  family: ItemFamily;
+  family: Famille;
   /** null: the colour of the family. */
-  value: ColorId | null;
-  onChange: (value: ColorId | null) => void;
+  value: IdCouleur | null;
+  onChange: (value: IdCouleur | null) => void;
 }
 
 export function CardColorField({ family, value, onChange }: CardColorFieldProps) {
   const t = useT();
   const { palette } = useTheme();
-  const familyColor = itemFamilyColor(palette, family);
-  const ring = palette.onSurface.primary;
+  const familyColor = couleurFamille(palette, family);
+  const ring = palette.texte.principal;
   const mine = useEtatAppli(state => state.bibliothequeCouleurs.colors);
-  const ids: ColorId[] = [...SWATCH_IDS, ...mine];
+  const ids: IdCouleur[] = [...IDS_PASTILLES, ...mine];
   if (value && !ids.includes(value)) ids.push(value);
 
   return (
     <View style={styles.root}>
-      <Text style={[styles.label, { color: palette.onSurface.primary }]}>{t('itemForm.cardColor')}</Text>
+      <Text style={[styles.label, { color: palette.texte.principal }]}>{t('itemForm.cardColor')}</Text>
       <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel={t('itemForm.cardColor')}>
         <TouchableOpacity
           style={styles.touch}
@@ -49,7 +49,7 @@ export function CardColorField({ family, value, onChange }: CardColorFieldProps)
         </TouchableOpacity>
         {ids.map(id => {
           const selected = value === id;
-          const tone = swatchFor(id)[palette.mode];
+          const tone = pastillePour(id)[palette.mode];
           return (
             <TouchableOpacity
               key={id}
@@ -57,11 +57,11 @@ export function CardColorField({ family, value, onChange }: CardColorFieldProps)
               onPress={() => onChange(id)}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              accessibilityLabel={colorLabel(id, t)}
+              accessibilityLabel={libelleCouleur(id, t)}
               testID={`card-color-${id}`}
             >
-              <View style={[styles.circle, { backgroundColor: tone.default }, selected && { borderWidth: 2, borderColor: ring }]}>
-                {selected ? <Ionicons name="checkmark" size={16} color={tone.on} /> : null}
+              <View style={[styles.circle, { backgroundColor: tone.defaut }, selected && { borderWidth: 2, borderColor: ring }]}>
+                {selected ? <Ionicons name="checkmark" size={16} color={tone.texteSur} /> : null}
               </View>
             </TouchableOpacity>
           );
@@ -73,10 +73,10 @@ export function CardColorField({ family, value, onChange }: CardColorFieldProps)
 
 const styles = StyleSheet.create({
   root: {
-    gap: Spacing.xs,
+    gap: Espacement.xs,
   },
   label: {
-    ...Typography.titleMedium,
+    ...Typographie.titreMoyen,
   },
   row: {
     flexDirection: 'row',

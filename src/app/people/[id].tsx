@@ -28,7 +28,7 @@ import { PersonAgenda } from '@/components/people/PersonAgenda';
 import { INTERACTION_TYPES, LogInteractionSheet } from '@/components/people/LogInteractionSheet';
 import { GlassAlert } from '@/components/feedback/GlassAlert';
 import { useEtatAppli } from '@/store/etat-appli';
-import { Spacing } from '@/constants/theme';
+import { Espacement } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { PersonTimeCard } from '@/components/people/PersonTimeCard';
@@ -205,7 +205,7 @@ export default function PersonDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Ionicons name="chevron-back" size={24} color={theme.onSurface.primary} />
+          <Ionicons name="chevron-back" size={24} color={theme.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {person.displayName}
@@ -218,7 +218,7 @@ export default function PersonDetailScreen() {
           accessibilityLabel={t('personEdit.a11y')}
           testID="person-edit"
         >
-          <Ionicons name="create-outline" size={22} color={theme.primary.default} />
+          <Ionicons name="create-outline" size={22} color={theme.principal.defaut} />
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.headerBtn}
@@ -226,12 +226,12 @@ export default function PersonDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('person.deleteA11y')}
         >
-          <Ionicons name="trash-outline" size={20} color={theme.error.default} />
+          <Ionicons name="trash-outline" size={20} color={theme.erreur.defaut} />
         </TouchableOpacity>
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.xxxl }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Espacement.xxxl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -256,7 +256,7 @@ export default function PersonDetailScreen() {
                 )}
                 {person.importedFromContacts && (
                   <View style={styles.importedBadge}>
-                    <Ionicons name="book-outline" size={11} color={theme.tertiary.default} />
+                    <Ionicons name="book-outline" size={11} color={theme.tertiaire.defaut} />
                     <Text style={styles.importedText}>{t('person.fromContacts')}</Text>
                   </View>
                 )}
@@ -274,12 +274,12 @@ export default function PersonDetailScreen() {
             <Ionicons
               name={isForgotten ? 'time-outline' : 'checkmark-circle-outline'}
               size={18}
-              color={isForgotten ? theme.priority.HIGH : theme.success.default}
+              color={isForgotten ? theme.priorite.HIGH : theme.succes.defaut}
             />
             <Text
               style={[
                 styles.statusBannerText,
-                { color: isForgotten ? theme.priority.HIGH : theme.success.default },
+                { color: isForgotten ? theme.priorite.HIGH : theme.succes.defaut },
               ]}
             >
               {daysSinceLast === null
@@ -300,7 +300,7 @@ export default function PersonDetailScreen() {
                     onPress={() => contact('CALL', `tel:${person.phone}`)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="call-outline" size={18} color={theme.primary.default} />
+                    <Ionicons name="call-outline" size={18} color={theme.principal.defaut} />
                     <Text style={styles.quickActionText}>{t('person.call')}</Text>
                   </TouchableOpacity>
 
@@ -309,7 +309,7 @@ export default function PersonDetailScreen() {
                     onPress={() => contact('SMS', `sms:${person.phone}`)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="chatbubble-outline" size={18} color={theme.primary.default} />
+                    <Ionicons name="chatbubble-outline" size={18} color={theme.principal.defaut} />
                     <Text style={styles.quickActionText}>SMS</Text>
                   </TouchableOpacity>
 
@@ -330,7 +330,7 @@ export default function PersonDetailScreen() {
                   onPress={() => contact('EMAIL', `mailto:${person.email}`)}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="mail-outline" size={18} color={theme.primary.default} />
+                  <Ionicons name="mail-outline" size={18} color={theme.principal.defaut} />
                   <Text style={styles.quickActionText}>Email</Text>
                 </TouchableOpacity>
               )}
@@ -340,7 +340,7 @@ export default function PersonDetailScreen() {
           {/* Détails supplémentaires (Anniversaire, Notes) */}
           {!!person.birthDate && (
             <View style={styles.detailRow}>
-              <Ionicons name="gift-outline" size={16} color={theme.tertiary.default} />
+              <Ionicons name="gift-outline" size={16} color={theme.tertiaire.defaut} />
               <Text style={styles.detailText}>
                 {t('person.birthday')}{' '}
                 {format(new Date(person.birthDate + 'T12:00:00'), 'd MMMM', { locale: dateLocale })}
@@ -384,7 +384,7 @@ export default function PersonDetailScreen() {
               accessibilityLabel={t('person.logTitle')}
               testID="person-log-open"
             >
-              <Ionicons name="add" size={16} color={theme.primary.default} />
+              <Ionicons name="add" size={16} color={theme.principal.defaut} />
               <Text style={styles.historyActionText}>{t('person.logShort')}</Text>
             </TouchableOpacity>
           </View>
@@ -392,7 +392,7 @@ export default function PersonDetailScreen() {
           {interactions.length === 0 ? (
             <GlowCard tone="neutral">
               <View style={styles.emptyBoxInner}>
-                <Ionicons name="chatbubbles-outline" size={32} color={theme.onSurface.disabled} />
+                <Ionicons name="chatbubbles-outline" size={32} color={theme.texte.desactive} />
                 <Text style={styles.emptyTitle}>{t('person.noInteraction')}</Text>
                 <Text style={styles.emptyText}>{t('person.noInteractionHint')}</Text>
               </View>
@@ -406,7 +406,7 @@ export default function PersonDetailScreen() {
                 <GlowCard key={item.id} tone="neutral">
                 <View style={styles.timelineRow}>
                   <View style={styles.timelineIcon}>
-                    <Ionicons name={typeConfig.icon} size={18} color={theme.primary.default} />
+                    <Ionicons name={typeConfig.icon} size={18} color={theme.principal.defaut} />
                   </View>
                   <View style={styles.timelineBody}>
                     <View style={styles.timelineHeader}>
@@ -432,7 +432,7 @@ export default function PersonDetailScreen() {
                       date: format(new Date(item.occurredAt), 'd MMMM yyyy', { locale: dateLocale }),
                     })}
                   >
-                    <Ionicons name="close" size={16} color={theme.onSurface.disabled} />
+                    <Ionicons name="close" size={16} color={theme.texte.desactive} />
                   </TouchableOpacity>
                 </View>
                 </GlowCard>

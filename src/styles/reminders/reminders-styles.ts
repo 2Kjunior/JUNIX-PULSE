@@ -4,14 +4,14 @@
 
 import { StyleSheet } from 'react-native';
 import {
-  Spacing,
-  Radius,
-  Typography,
+  Espacement,
+  Rayon,
+  Typographie,
 } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
-import { darkPalette } from '@/constants/palettes';
+import type { PaletteTheme } from '@/constants/palettes';
+import { paletteSombre } from '@/constants/palettes';
 
-export function makeRemindersStyles(theme: ThemePalette) {
+export function makeRemindersStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     container: {
       flex: 1,
@@ -24,17 +24,17 @@ export function makeRemindersStyles(theme: ThemePalette) {
     topBar: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      gap: Spacing.sm,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
+      gap: Espacement.sm,
     },
     backBtn: {
       width: 40,
       height: 40,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -44,78 +44,78 @@ export function makeRemindersStyles(theme: ThemePalette) {
     titleRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     title: {
-      ...Typography.headlineLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.enteteGrand,
+      color: theme.texte.principal,
     },
     countBadge: {
-      backgroundColor: theme.glass.control.backgroundColor,
-      borderRadius: Radius.full,
-      paddingHorizontal: Spacing.sm,
+      backgroundColor: theme.verre.controle.backgroundColor,
+      borderRadius: Rayon.plein,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 2,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     countBadgeText: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
       fontWeight: '600',
     },
     subtitle: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       marginTop: 2,
     },
     actionIconBtn: {
       width: 40,
       height: 40,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
       alignItems: 'center',
       justifyContent: 'center',
     },
     filtersWrapper: {
-      paddingVertical: Spacing.xs,
+      paddingVertical: Espacement.xs,
     },
     filtersContainer: {
-      paddingHorizontal: Spacing.lg,
-      gap: Spacing.xs,
+      paddingHorizontal: Espacement.lg,
+      gap: Espacement.xs,
     },
     filterChip: {
-      backgroundColor: theme.glass.control.backgroundColor,
-      borderRadius: Radius.full,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.xs,
+      backgroundColor: theme.verre.controle.backgroundColor,
+      borderRadius: Rayon.plein,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.xs,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     filterChipActive: {
-      backgroundColor: theme.glass.controlActive,
-      borderColor: theme.primary.default,
+      backgroundColor: theme.verre.controleActif,
+      borderColor: theme.principal.defaut,
     },
     filterChipText: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
     },
     filterChipTextActive: {
-      color: theme.primary.default,
+      color: theme.principal.defaut,
       fontWeight: '700',
     },
     listContent: {
-      paddingHorizontal: Spacing.lg,
-      paddingTop: Spacing.sm,
-      gap: Spacing.md,
+      paddingHorizontal: Espacement.lg,
+      paddingTop: Espacement.sm,
+      gap: Espacement.md,
     },
     sectionHeaderRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginTop: Spacing.md,
-      marginBottom: Spacing.xs,
+      marginTop: Espacement.md,
+      marginBottom: Espacement.xs,
     },
     sectionHeaderLeft: {
       flexDirection: 'row',
@@ -123,21 +123,21 @@ export function makeRemindersStyles(theme: ThemePalette) {
       gap: 6,
     },
     sectionHeaderTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     sectionHeaderSubtitle: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
     },
     cardWrapper: {
-      marginBottom: Spacing.xs,
+      marginBottom: Espacement.xs,
     },
     cardRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     checkCircle: {
       width: 32,
@@ -150,8 +150,8 @@ export function makeRemindersStyles(theme: ThemePalette) {
       gap: 6,
     },
     cardTitle: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
       fontWeight: '600',
     },
     metaRow: {
@@ -164,16 +164,16 @@ export function makeRemindersStyles(theme: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: theme.mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)',
-      borderRadius: Radius.full,
-      paddingHorizontal: Spacing.sm,
+      borderRadius: Rayon.plein,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 3,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
       gap: 4,
     },
     metaPillText: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
       fontSize: 11,
     },
     priorityDot: {
@@ -182,46 +182,46 @@ export function makeRemindersStyles(theme: ThemePalette) {
       borderRadius: 3,
     },
     quickSnoozeBtn: {
-      backgroundColor: theme.tertiary.default + '29',
-      borderRadius: Radius.full,
-      paddingHorizontal: Spacing.sm,
+      backgroundColor: theme.tertiaire.defaut + '29',
+      borderRadius: Rayon.plein,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 3,
       borderWidth: 1,
-      borderColor: theme.tertiary.default + '66',
+      borderColor: theme.tertiaire.defaut + '66',
     },
     quickSnoozeText: {
-      ...Typography.labelSmall,
-      color: theme.mode === 'light' ? theme.tertiary.onContainer : theme.tertiary.default,
+      ...Typographie.etiquettePetite,
+      color: theme.mode === 'light' ? theme.tertiaire.texteSurConteneur : theme.tertiaire.defaut,
       fontWeight: '700',
     },
     nightModeCard: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.glass.card.backgroundColor,
-      borderRadius: Radius.lg,
-      padding: Spacing.md,
-      marginTop: Spacing.lg,
+      backgroundColor: theme.verre.carte.backgroundColor,
+      borderRadius: Rayon.lg,
+      padding: Espacement.md,
+      marginTop: Espacement.lg,
       borderWidth: 1,
-      borderColor: theme.glass.card.borderColor,
-      gap: Spacing.md,
+      borderColor: theme.verre.carte.borderColor,
+      gap: Espacement.md,
     },
     nightModeTextCol: {
       flex: 1,
       gap: 2,
     },
     nightModeTitle: {
-      ...Typography.labelLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.etiquetteGrande,
+      color: theme.texte.principal,
       fontWeight: '600',
     },
     nightModeDesc: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       lineHeight: 16,
     },
     floatingCtaContainer: {
       position: 'absolute',
-      right: Spacing.lg,
+      right: Espacement.lg,
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: theme.mode === 'dark' ? 0.35 : 0.15,
@@ -231,18 +231,18 @@ export function makeRemindersStyles(theme: ThemePalette) {
     floatingCta: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      borderRadius: Radius.full,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
+      borderRadius: Rayon.plein,
       gap: 6,
     },
     floatingCtaText: {
-      ...Typography.labelLarge,
+      ...Typographie.etiquetteGrande,
       color: '#FFFFFF',
       fontWeight: '700',
     },
   });
 }
 
-export const styles = makeRemindersStyles(darkPalette);
+export const styles = makeRemindersStyles(paletteSombre);
 

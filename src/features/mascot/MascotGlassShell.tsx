@@ -37,8 +37,8 @@ export function useMascotGlassColors(solid = false): { backgroundColor: string; 
   const { palette } = useTheme();
   const reduceTransparency = useTransparenceReduite();
   return reduceTransparency || solid
-    ? { backgroundColor: palette.surface.high, borderColor: palette.outline.default }
-    : { backgroundColor: palette.glass.card.backgroundColor, borderColor: palette.glass.card.borderColor };
+    ? { backgroundColor: palette.surface.haut, borderColor: palette.contour.defaut }
+    : { backgroundColor: palette.verre.carte.backgroundColor, borderColor: palette.verre.carte.borderColor };
 }
 
 export function MascotGlassShell({ children, radius = 18, style, solid = false }: MascotGlassShellProps) {
@@ -65,7 +65,7 @@ export function MascotGlassShell({ children, radius = 18, style, solid = false }
         {
           backgroundColor: colors.backgroundColor,
           borderColor: colors.borderColor,
-          shadowColor: palette.shadow.color,
+          shadowColor: palette.ombre.couleur,
         },
         style,
       ]}

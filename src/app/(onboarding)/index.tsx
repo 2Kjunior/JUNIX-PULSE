@@ -9,8 +9,8 @@ import React, { useEffect, useRef } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { PulseLogo } from '@/components/ui/PulseLogo';
-import type { ThemePalette } from '@/constants/palettes';
-import { Spacing, Typography } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Espacement, Typographie } from '@/constants/theme';
 import { useBackupRestore } from '@/features/backup/use-backup-restore';
 import { setGuidePermission, setWelcomeAnchorY } from '@/features/mascot/onboarding-guide-state';
 import { useMascotPreferences } from '@/features/mascot/use-mascot-preferences';
@@ -76,7 +76,7 @@ export default function OnboardingWelcome() {
   );
 }
 
-function makeOnboardingWelcomeStyles(theme: ThemePalette) {
+function makeOnboardingWelcomeStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     mascotRoom: {
       height: MASCOT_ROOM_HEIGHT,
@@ -84,16 +84,16 @@ function makeOnboardingWelcomeStyles(theme: ThemePalette) {
     },
     logo: {
       alignItems: 'center',
-      marginBottom: Spacing.md,
+      marginBottom: Espacement.md,
     },
     title: {
-      ...Typography.displayMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.affichageMoyen,
+      color: theme.texte.principal,
       textAlign: 'center',
     },
     subtitle: {
-      ...Typography.bodyLarge,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsGrand,
+      color: theme.texte.variante,
       textAlign: 'center',
     },
     restore: {
@@ -101,8 +101,8 @@ function makeOnboardingWelcomeStyles(theme: ThemePalette) {
       justifyContent: 'center',
     },
     restoreText: {
-      ...Typography.labelLarge,
-      color: theme.primary.default,
+      ...Typographie.etiquetteGrande,
+      color: theme.principal.defaut,
     },
   });
 }

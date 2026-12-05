@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { Habit } from '@/domain/entities';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
@@ -50,22 +50,22 @@ export function GoalHabitsSection({
   };
 
   const card = {
-    borderRadius: Radius.lg,
+    borderRadius: Rayon.lg,
     borderWidth: 1,
-    borderColor: palette.outline.variant,
-    backgroundColor: palette.surface.container,
-    paddingHorizontal: Spacing.md,
+    borderColor: palette.contour.variante,
+    backgroundColor: palette.surface.conteneur,
+    paddingHorizontal: Espacement.md,
     minHeight: 52,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    gap: Spacing.sm,
+    gap: Espacement.sm,
   };
 
   return (
-    <View style={{ marginTop: Spacing.lg, gap: Spacing.sm }} testID="goal-habits">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-        <Ionicons name="repeat-outline" size={18} color={palette.primary.default} />
-        <Text style={{ ...Typography.titleMedium, color: palette.onSurface.primary, flex: 1 }}>{t('goalHabits.title')}</Text>
+    <View style={{ marginTop: Espacement.lg, gap: Espacement.sm }} testID="goal-habits">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
+        <Ionicons name="repeat-outline" size={18} color={palette.principal.defaut} />
+        <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal, flex: 1 }}>{t('goalHabits.title')}</Text>
         <TouchableOpacity
           onPress={() => void togglePicker()}
           accessibilityRole="button"
@@ -73,15 +73,15 @@ export function GoalHabitsSection({
           testID="goal-habits-link"
           style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}
         >
-          <Ionicons name={picking ? 'close' : 'add'} size={18} color={palette.primary.default} />
-          <Text style={{ ...Typography.labelLarge, color: palette.primary.default }}>{t('goalHabits.link')}</Text>
+          <Ionicons name={picking ? 'close' : 'add'} size={18} color={palette.principal.defaut} />
+          <Text style={{ ...Typographie.etiquetteGrande, color: palette.principal.defaut }}>{t('goalHabits.link')}</Text>
         </TouchableOpacity>
       </View>
-      <Text style={{ ...Typography.bodySmall, color: palette.onSurface.variant }}>{t('goalHabits.hint')}</Text>
+      <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>{t('goalHabits.hint')}</Text>
 
       {picking ? (
         available.length === 0 ? (
-          <Text style={{ ...Typography.bodyMedium, color: palette.onSurface.variant }}>{t('goalHabits.none')}</Text>
+          <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.variante }}>{t('goalHabits.none')}</Text>
         ) : (
           available.map(habit => (
             <TouchableOpacity
@@ -91,8 +91,8 @@ export function GoalHabitsSection({
               accessibilityLabel={t('goalHabits.linkA11y', { title: habit.title })}
               style={card}
             >
-              <Ionicons name="add-circle-outline" size={20} color={palette.primary.default} />
-              <Text style={{ ...Typography.bodyLarge, color: palette.onSurface.primary, flex: 1 }} numberOfLines={1}>
+              <Ionicons name="add-circle-outline" size={20} color={palette.principal.defaut} />
+              <Text style={{ ...Typographie.corpsGrand, color: palette.texte.principal, flex: 1 }} numberOfLines={1}>
                 {habit.title}
               </Text>
             </TouchableOpacity>
@@ -105,13 +105,13 @@ export function GoalHabitsSection({
           <Ionicons
             name={link.share >= 1 ? 'checkmark-circle' : 'ellipse-outline'}
             size={20}
-            color={link.share >= 1 ? palette.success.default : palette.onSurface.variant}
+            color={link.share >= 1 ? palette.succes.defaut : palette.texte.variante}
           />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ ...Typography.bodyLarge, color: palette.onSurface.primary }} numberOfLines={1}>
+            <Text style={{ ...Typographie.corpsGrand, color: palette.texte.principal }} numberOfLines={1}>
               {link.habit.title}
             </Text>
-            <Text style={{ ...Typography.labelMedium, color: palette.onSurface.variant }}>
+            <Text style={{ ...Typographie.etiquetteMoyenne, color: palette.texte.variante }}>
               {t('goalHabits.week', { done: link.doneThisWeek, target: link.target })}
             </Text>
           </View>
@@ -121,7 +121,7 @@ export function GoalHabitsSection({
             accessibilityLabel={t('goalHabits.unlinkA11y', { title: link.habit.title })}
             style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Ionicons name="close-circle" size={20} color={palette.onSurface.variant} />
+            <Ionicons name="close-circle" size={20} color={palette.texte.variante} />
           </TouchableOpacity>
         </View>
       ))}

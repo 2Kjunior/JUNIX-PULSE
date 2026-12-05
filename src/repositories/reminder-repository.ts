@@ -8,7 +8,7 @@ import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
 import { AlertLevel, Reminder, ReminderChecklistItem, RecurrenceRule } from '../domain/entities';
 import { chosenLevelOf } from '../domain/rules/notification-level-rules';
-import { swatchOf, type ColorId } from '../constants/color-themes';
+import { couleurDeCarte, type IdCouleur } from '../constants/themes-couleurs';
 
 // ─── Types de paramètres ──────────────────────────────────────────────────────
 
@@ -26,7 +26,7 @@ export interface CreateReminderParams {
   /** Its time to do it, in minutes (sheet 033). */
   estimatedMinutes?: number | null;
   /** The colour of its card (sheet 043). */
-  color?: ColorId | null;
+  color?: IdCouleur | null;
   recurrenceRuleId?: string;
   createdAt: string;
   updatedAt: string;
@@ -49,7 +49,7 @@ export interface UpdateReminderParams {
   /** null: no time to do it (sheet 033). */
   estimatedMinutes?: number | null;
   /** null: the colour of its family (sheet 043). */
-  color?: ColorId | null;
+  color?: IdCouleur | null;
   notificationId?: string | null;
   snoozedUntil?: string | null;
   updatedAt: string;
@@ -73,7 +73,7 @@ function rowToReminder(row: Record<string, unknown>): Reminder {
     requiresConfirmation: (row.requires_confirmation as number | null) === 1,
     alertLevel: chosenLevelOf(row.alert_level) ?? undefined,
     estimatedMinutes: (row.estimated_minutes as number | null) ?? undefined,
-    color: swatchOf(row.color),
+    color: couleurDeCarte(row.color),
     recurrenceRuleId: (row.recurrence_rule_id as string | null) ?? undefined,
     notificationId: (row.notification_id as string | null) ?? undefined,
     snoozedUntil: (row.snoozed_until as string | null) ?? undefined,

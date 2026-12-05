@@ -10,8 +10,8 @@ import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { GlowCard } from '@/components/ui/GlowCard';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { PERSON_AGENDA_PREVIEW, PersonAgendaItem, PersonAgendaKind } from '@/domain/rules/person-link-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -75,15 +75,15 @@ export function PersonAgenda({ personId, firstName, items, onFollowUp }: PersonA
           >
             <View style={styles.row}>
               <View style={styles.icon}>
-                <Ionicons name={KIND_ICON[item.kind]} size={18} color={theme.primary.default} />
+                <Ionicons name={KIND_ICON[item.kind]} size={18} color={theme.principal.defaut} />
               </View>
               <View style={styles.rowText}>
                 <Text style={styles.itemTitle} numberOfLines={1}>
                   {item.title}
                 </Text>
-                <Text style={[styles.itemWhen, item.overdue && { color: theme.priority.HIGH }]}>{when(item)}</Text>
+                <Text style={[styles.itemWhen, item.overdue && { color: theme.priorite.HIGH }]}>{when(item)}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={theme.onSurface.disabled} />
+              <Ionicons name="chevron-forward" size={16} color={theme.texte.desactive} />
             </View>
           </GlowCard>
         ))
@@ -112,7 +112,7 @@ export function PersonAgenda({ personId, firstName, items, onFollowUp }: PersonA
             accessibilityRole="button"
             accessibilityLabel={t(shortcut.labelKey)}
           >
-            <Ionicons name="add" size={14} color={theme.primary.default} />
+            <Ionicons name="add" size={14} color={theme.principal.defaut} />
             <Text style={styles.shortcutText}>{t(shortcut.labelKey)}</Text>
           </TouchableOpacity>
         ))}
@@ -123,7 +123,7 @@ export function PersonAgenda({ personId, firstName, items, onFollowUp }: PersonA
           accessibilityLabel={t('personAgenda.followUp')}
           testID="person-follow-up"
         >
-          <Ionicons name="repeat-outline" size={14} color={theme.primary.default} />
+          <Ionicons name="repeat-outline" size={14} color={theme.principal.defaut} />
           <Text style={styles.shortcutText}>{t('personAgenda.followUp')}</Text>
         </TouchableOpacity>
       </View>
@@ -131,45 +131,45 @@ export function PersonAgenda({ personId, firstName, items, onFollowUp }: PersonA
   );
 }
 
-const makePersonAgendaStyles = (theme: ThemePalette) =>
+const makePersonAgendaStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     section: {
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     title: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     empty: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
     },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     icon: {
       width: 34,
       height: 34,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.glass.controlActive,
+      backgroundColor: theme.verre.controleActif,
     },
     rowText: {
       flex: 1,
       gap: 2,
     },
     itemTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       fontWeight: '600',
     },
     itemWhen: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
     },
     more: {
       alignSelf: 'flex-start',
@@ -177,31 +177,31 @@ const makePersonAgendaStyles = (theme: ThemePalette) =>
       justifyContent: 'center',
     },
     moreText: {
-      ...Typography.labelMedium,
-      color: theme.primary.default,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.principal.defaut,
       fontWeight: '600',
     },
     shortcuts: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     shortcut: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
       minHeight: 36,
-      paddingHorizontal: Spacing.md,
-      borderRadius: Radius.full,
+      paddingHorizontal: Espacement.md,
+      borderRadius: Rayon.plein,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderColor: theme.verre.controle.borderColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
     },
     followUp: {
-      borderColor: theme.primary.default,
+      borderColor: theme.principal.defaut,
     },
     shortcutText: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.principal,
     },
   });

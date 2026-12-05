@@ -6,7 +6,7 @@
 
 import { create } from 'zustand';
 import { AppearanceMode } from '@/domain/entities';
-import { DEFAULT_COLOR_CHOICE, EMPTY_COLOR_LIBRARY, type ColorChoice, type ColorLibrary } from '@/constants/color-themes';
+import { CHOIX_COULEURS_DEFAUT, BIBLIOTHEQUE_VIDE, type ChoixCouleurs, type BibliothequeCouleurs } from '@/constants/themes-couleurs';
 import type { AppLanguage, LanguageSetting } from '@/domain/rules/language-rules';
 
 // ─── Bandeau du bas (annuler une suppression, confirmations) ─────────────────
@@ -42,11 +42,11 @@ interface EtatAppli {
   fondAmbiance: boolean;
   changerFondAmbiance: (active: boolean) => void;
   /** Le thème de couleurs et les couleurs changées à la main (fiche 042). */
-  choixCouleurs: ColorChoice;
-  changerChoixCouleurs: (choix: ColorChoice) => void;
+  choixCouleurs: ChoixCouleurs;
+  changerChoixCouleurs: (choix: ChoixCouleurs) => void;
   /** Les couleurs et les thèmes de l'utilisateur (fiches 051 et 052). */
-  bibliothequeCouleurs: ColorLibrary;
-  changerBibliothequeCouleurs: (bibliotheque: ColorLibrary) => void;
+  bibliothequeCouleurs: BibliothequeCouleurs;
+  changerBibliothequeCouleurs: (bibliotheque: BibliothequeCouleurs) => void;
 
   // Langue : le choix de la personne, et la langue qui en résulte (celle du téléphone sur « auto »)
   reglageLangue: LanguageSetting;
@@ -85,9 +85,9 @@ export const useEtatAppli = create<EtatAppli>((ecrire) => ({
   changerTransparenceReduite: (reduite) => ecrire({ transparenceReduite: reduite }),
   fondAmbiance: true,
   changerFondAmbiance: (active) => ecrire({ fondAmbiance: active }),
-  choixCouleurs: DEFAULT_COLOR_CHOICE,
+  choixCouleurs: CHOIX_COULEURS_DEFAUT,
   changerChoixCouleurs: (choix) => ecrire({ choixCouleurs: choix }),
-  bibliothequeCouleurs: EMPTY_COLOR_LIBRARY,
+  bibliothequeCouleurs: BIBLIOTHEQUE_VIDE,
   changerBibliothequeCouleurs: (bibliotheque) => ecrire({ bibliothequeCouleurs: bibliotheque }),
 
   // Langue

@@ -1,7 +1,7 @@
-import { SWATCHES, swatchOf } from '../constants/color-themes';
-import { visibleMoreFields } from '../constants/item-forms';
-import { itemColorOf, itemFamilyColor } from '../constants/item-kinds';
-import { darkPalette, lightPalette } from '../constants/palettes';
+import { PASTILLES, couleurDeCarte } from '../constants/themes-couleurs';
+import { champsPlusVisibles } from '../constants/formulaires';
+import { couleurCarte, couleurFamille } from '../constants/familles';
+import { paletteSombre, paletteClaire } from '../constants/palettes';
 import { MIGRATIONS } from '../database/migrations';
 import type { Event, Reminder, Task } from '../domain/entities';
 import { planItemNotifications } from '../domain/rules/item-notification-rules';
@@ -38,22 +38,22 @@ describe('the colour of a card (sheet 043)', () => {
     }) as Reminder;
 
   it('takes the chosen colour in the tone of the mode, or else the colour of its family', () => {
-    expect(itemColorOf(lightPalette, 'coral', 'todo')).toBe(SWATCHES.coral.light.default);
-    expect(itemColorOf(darkPalette, 'coral', 'moment')).toBe(SWATCHES.coral.dark.default);
-    expect(itemColorOf(lightPalette, undefined, 'todo')).toBe(itemFamilyColor(lightPalette, 'todo'));
-    expect(itemColorOf(darkPalette, null, 'moment')).toBe(itemFamilyColor(darkPalette, 'moment'));
+    expect(couleurCarte(paletteClaire, 'coral', 'todo')).toBe(PASTILLES.coral.light.defaut);
+    expect(couleurCarte(paletteSombre, 'coral', 'moment')).toBe(PASTILLES.coral.dark.defaut);
+    expect(couleurCarte(paletteClaire, undefined, 'todo')).toBe(couleurFamille(paletteClaire, 'todo'));
+    expect(couleurCarte(paletteSombre, null, 'moment')).toBe(couleurFamille(paletteSombre, 'moment'));
   });
 
   it('reads a saved colour, and forgets an unknown one (the family colour then)', () => {
-    expect(swatchOf('green')).toBe('green');
-    expect(swatchOf('gold')).toBeUndefined();
-    expect(swatchOf(null)).toBeUndefined();
+    expect(couleurDeCarte('green')).toBe('green');
+    expect(couleurDeCarte('gold')).toBeUndefined();
+    expect(couleurDeCarte(null)).toBeUndefined();
   });
 
   it('is offered in « Plus d’options » of both forms', () => {
-    expect(visibleMoreFields('todo')).toContain('color');
-    expect(visibleMoreFields('todo', { alert: true })).toContain('color');
-    expect(visibleMoreFields('moment')).toContain('color');
+    expect(champsPlusVisibles('todo')).toContain('color');
+    expect(champsPlusVisibles('todo', { alerte: true })).toContain('color');
+    expect(champsPlusVisibles('moment')).toContain('color');
   });
 
   it('is added to the three tables without touching anything else (migration 45)', () => {

@@ -13,8 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorState, LoadingState } from '@/components/feedback/States';
 import { GlowCard } from '@/components/ui/GlowCard';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 import {
   buildReviewStats,
@@ -89,14 +89,14 @@ export default function ReviewScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: insets.top + Spacing.md }]}>
+      <View style={[styles.header, { paddingTop: insets.top + Espacement.md }]}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Ionicons name="arrow-back" size={24} color={palette.onSurface.primary} />
+          <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} accessibilityRole="header">
           {t('review.title')}
@@ -140,7 +140,7 @@ export default function ReviewScreen() {
 
           <GlowCard index={0} tone="primary" intensity="soft" accessibilityLabel={t('review.tasks')}>
             <View style={styles.cardRow}>
-              <Ionicons name="checkbox-outline" size={22} color={palette.primary.default} />
+              <Ionicons name="checkbox-outline" size={22} color={palette.principal.defaut} />
               <View style={styles.cardBody}>
                 <Text style={styles.cardLabel}>{t('review.tasks')}</Text>
                 <Text style={styles.cardValue}>
@@ -157,7 +157,7 @@ export default function ReviewScreen() {
 
           <GlowCard index={1} tone="attention" intensity="soft" accessibilityLabel={t('review.reminders')}>
             <View style={styles.cardRow}>
-              <Ionicons name="notifications-outline" size={22} color={palette.priority.HIGH} />
+              <Ionicons name="notifications-outline" size={22} color={palette.priorite.HIGH} />
               <View style={styles.cardBody}>
                 <Text style={styles.cardLabel}>{t('review.reminders')}</Text>
                 <Text style={styles.cardValue}>
@@ -169,7 +169,7 @@ export default function ReviewScreen() {
 
           <GlowCard index={2} tone="success" intensity="soft" accessibilityLabel={t('review.habits')}>
             <View style={styles.cardRow}>
-              <Ionicons name="repeat-outline" size={22} color={palette.success.default} />
+              <Ionicons name="repeat-outline" size={22} color={palette.succes.defaut} />
               <View style={styles.cardBody}>
                 <Text style={styles.cardLabel}>{t('review.habits')}</Text>
                 <Text style={styles.cardValue}>{t('review.habitsValue', { count: stats.habitChecks })}</Text>
@@ -185,7 +185,7 @@ export default function ReviewScreen() {
           {period === 'week' && stats.bestDay && (
             <GlowCard index={3} tone="info" intensity="soft" accessibilityLabel={t('review.bestDayLabel')}>
               <View style={styles.cardRow}>
-                <Ionicons name="trophy-outline" size={22} color={palette.tertiary.default} />
+                <Ionicons name="trophy-outline" size={22} color={palette.tertiaire.defaut} />
                 <View style={styles.cardBody}>
                   <Text style={styles.cardLabel}>{t('review.bestDayLabel')}</Text>
                   <Text style={styles.cardValue}>
@@ -204,60 +204,60 @@ export default function ReviewScreen() {
   );
 }
 
-const makeReviewStyles = (theme: ThemePalette) =>
+const makeReviewStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.surface.base },
     header: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingBottom: Spacing.md,
+      paddingHorizontal: Espacement.lg,
+      paddingBottom: Espacement.md,
     },
-    backBtn: { padding: Spacing.xs, minWidth: 44, minHeight: 44, justifyContent: 'center' },
+    backBtn: { padding: Espacement.xs, minWidth: 44, minHeight: 44, justifyContent: 'center' },
     headerTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       flex: 1,
       textAlign: 'center',
     },
     segment: {
       flexDirection: 'row',
-      marginHorizontal: Spacing.lg,
+      marginHorizontal: Espacement.lg,
       padding: 4,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderColor: theme.verre.controle.borderColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
     },
     segmentBtn: {
       flex: 1,
       minHeight: 44,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: Radius.sm,
+      borderRadius: Rayon.sm,
     },
-    segmentBtnActive: { backgroundColor: theme.primary.default },
-    segmentText: { ...Typography.labelMedium, color: theme.onSurface.variant },
-    segmentTextActive: { color: theme.primary.on, fontWeight: '700' },
-    content: { padding: Spacing.lg, gap: Spacing.md },
-    hero: { alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.sm },
+    segmentBtnActive: { backgroundColor: theme.principal.defaut },
+    segmentText: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante },
+    segmentTextActive: { color: theme.principal.texteSur, fontWeight: '700' },
+    content: { padding: Espacement.lg, gap: Espacement.md },
+    hero: { alignItems: 'center', gap: Espacement.sm, marginBottom: Espacement.sm },
     heroText: {
-      ...Typography.bodyLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsGrand,
+      color: theme.texte.principal,
       textAlign: 'center',
     },
-    cardRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md },
+    cardRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Espacement.md },
     cardBody: { flex: 1, gap: 4 },
-    cardLabel: { ...Typography.labelMedium, color: theme.onSurface.variant },
-    cardValue: { ...Typography.titleMedium, color: theme.onSurface.primary },
-    cardHint: { ...Typography.bodySmall, color: theme.onSurface.variant },
+    cardLabel: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante },
+    cardValue: { ...Typographie.titreMoyen, color: theme.texte.principal },
+    cardHint: { ...Typographie.corpsPetit, color: theme.texte.variante },
     bar: {
       height: 6,
-      borderRadius: Radius.full,
-      backgroundColor: theme.outline.variant,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.contour.variante,
       overflow: 'hidden',
       marginTop: 6,
     },
-    barFill: { height: '100%', borderRadius: Radius.full, backgroundColor: theme.primary.default },
+    barFill: { height: '100%', borderRadius: Rayon.plein, backgroundColor: theme.principal.defaut },
   });

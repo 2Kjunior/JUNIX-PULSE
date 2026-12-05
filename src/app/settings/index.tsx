@@ -25,7 +25,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { AppearanceMode, Settings } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
-import { Spacing } from '@/constants/theme';
+import { Espacement } from '@/constants/theme';
 import { Button } from '@/components/ui/Button';
 import { BackupPasswordModal } from '@/components/ui/BackupPasswordModal';
 import { GlowCard } from '@/components/ui/GlowCard';
@@ -65,7 +65,7 @@ import { SanctumAuthService } from '@/services/sanctum-auth-service';
 import { useDateLocale, useT, type MessageKey } from '@/i18n';
 import { LanguagePicker } from '@/components/settings/LanguagePicker';
 import { ColorThemePicker } from '@/components/settings/ColorThemePicker';
-import { EMPTY_COLOR_LIBRARY, type ColorChoice, type ColorLibrary } from '@/constants/color-themes';
+import { BIBLIOTHEQUE_VIDE, type ChoixCouleurs, type BibliothequeCouleurs } from '@/constants/themes-couleurs';
 import { AlertDefaultsSetting } from '@/components/settings/AlertDefaultsSetting';
 import { SoundSetting } from '@/components/settings/SoundSetting';
 import {
@@ -106,12 +106,12 @@ const HUB_SECTIONS: readonly {
   id: SettingsSection;
   titleKey: MessageKey;
   icon: keyof typeof Ionicons.glyphMap;
-  color: 'primary' | 'tertiary' | 'success' | 'error';
+  color: 'principal' | 'tertiaire' | 'succes' | 'erreur';
 }[] = [
-  { id: 'notifications', titleKey: 'settingsHub.notifications', icon: 'notifications-outline', color: 'tertiary' },
-  { id: 'mascot', titleKey: 'mascotSettings.title', icon: 'happy-outline', color: 'primary' },
-  { id: 'security', titleKey: 'settingsHub.security', icon: 'shield-checkmark-outline', color: 'success' },
-  { id: 'data', titleKey: 'settingsHub.data', icon: 'cloud-outline', color: 'tertiary' },
+  { id: 'notifications', titleKey: 'settingsHub.notifications', icon: 'notifications-outline', color: 'tertiaire' },
+  { id: 'mascot', titleKey: 'mascotSettings.title', icon: 'happy-outline', color: 'principal' },
+  { id: 'security', titleKey: 'settingsHub.security', icon: 'shield-checkmark-outline', color: 'succes' },
+  { id: 'data', titleKey: 'settingsHub.data', icon: 'cloud-outline', color: 'tertiaire' },
 ];
 
 const PAGE_IDS: readonly string[] = HUB_SECTIONS.map(item => item.id);
@@ -134,8 +134,8 @@ export default function SettingsScreen() {
     if (router.canGoBack()) router.back();
     else router.replace(section ? '/settings' : '/(tabs)');
   };
-  const hubTint = (color: 'primary' | 'tertiary' | 'success' | 'error') =>
-    hexVersRgba(palette[color].default, palette.mode === 'light' ? 0.14 : 0.18);
+  const hubTint = (color: 'principal' | 'tertiaire' | 'succes' | 'erreur') =>
+    hexVersRgba(palette[color].defaut, palette.mode === 'light' ? 0.14 : 0.18);
 
 
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -368,7 +368,7 @@ export default function SettingsScreen() {
   // The glass effect: on by default, off puts cards and bars on a plain background
   // The halos behind the pages (sheet 041)
   // The colour theme (sheet 042): the whole app changes at once, saved after
-  const handleColorChoice = async (choice: ColorChoice) => {
+  const handleColorChoice = async (choice: ChoixCouleurs) => {
     const before = useEtatAppli.getState().choixCouleurs;
     changerChoixCouleurs(choice);
     setSettings(s => (s ? { ...s, colorChoice: choice } : s));
@@ -382,7 +382,7 @@ export default function SettingsScreen() {
   };
 
   // The user's own colours and themes (sheets 051 and 052), and the choice that goes with them
-  const handleColorLibrary = async (library: ColorLibrary, choice?: ColorChoice) => {
+  const handleColorLibrary = async (library: BibliothequeCouleurs, choice?: ChoixCouleurs) => {
     const before = { library: useEtatAppli.getState().bibliothequeCouleurs, choice: useEtatAppli.getState().choixCouleurs };
     changerBibliothequeCouleurs(library);
     if (choice) changerChoixCouleurs(choice);
@@ -587,8 +587,8 @@ export default function SettingsScreen() {
   // ─── Pages ──────────────────────────────────────────────────────────────
 
   const switchColors = (value: boolean) => ({
-    trackColor: { false: palette.outline.variant, true: palette.primary.container },
-    thumbColor: value ? palette.primary.default : palette.onSurface.disabled,
+    trackColor: { false: palette.contour.variante, true: palette.principal.conteneur },
+    thumbColor: value ? palette.principal.defaut : palette.texte.desactive,
   });
 
 
@@ -633,7 +633,7 @@ export default function SettingsScreen() {
           <View style={styles.rowTextFill}>
             <Text style={styles.profileName}>{settings.displayName?.trim() || t('settingsHub.profileEmpty')}</Text>
           </View>
-          <Ionicons name="create-outline" size={18} color={palette.primary.default} />
+          <Ionicons name="create-outline" size={18} color={palette.principal.defaut} />
         </TouchableOpacity>
 
         <View style={styles.profileLanguage}>
@@ -660,7 +660,7 @@ export default function SettingsScreen() {
             testID={`settings-open-${section.id}`}
           >
             <View style={[styles.hubIcon, { backgroundColor: hubTint(section.color) }]}>
-              <Ionicons name={section.icon} size={20} color={palette[section.color].default} />
+              <Ionicons name={section.icon} size={20} color={palette[section.color].defaut} />
             </View>
             <View style={styles.rowTextFill}>
               <Text style={styles.rowLabel}>{t(section.titleKey)}</Text>
@@ -668,13 +668,13 @@ export default function SettingsScreen() {
                 {summaries[section.id]}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={palette.onSurface.variant} />
+            <Ionicons name="chevron-forward" size={18} color={palette.texte.variante} />
           </TouchableOpacity>
         ))}
       </View>
 
       <View style={styles.infoBox}>
-        <Ionicons name="shield-checkmark-outline" size={18} color={palette.primary.default} />
+        <Ionicons name="shield-checkmark-outline" size={18} color={palette.principal.defaut} />
         <Text style={styles.infoText}>{t('settingsScreen.localFirst')}</Text>
       </View>
     </>
@@ -702,7 +702,7 @@ export default function SettingsScreen() {
               <Ionicons
                 name={opt.icon}
                 size={16}
-                color={selected ? palette.primary.on : palette.onSurface.variant}
+                color={selected ? palette.principal.texteSur : palette.texte.variante}
                 style={{ marginRight: 6 }}
               />
               <Text style={[styles.segmentText, selected && styles.segmentTextActive]}>{t(opt.labelKey)}</Text>
@@ -714,7 +714,7 @@ export default function SettingsScreen() {
       {/* The colour themes and the colours one by one (sheet 042); Neutre takes them too */}
       <ColorThemePicker
         choice={settings.colorChoice ?? choixCouleurs}
-        library={settings.colorLibrary ?? bibliothequeCouleurs ?? EMPTY_COLOR_LIBRARY}
+        library={settings.colorLibrary ?? bibliothequeCouleurs ?? BIBLIOTHEQUE_VIDE}
         onChange={handleColorChoice}
         onLibraryChange={handleColorLibrary}
       />
@@ -779,7 +779,7 @@ export default function SettingsScreen() {
             <Text style={styles.rowLabel}>{t('settingsScreen.exactLabel')}</Text>
             <Text style={styles.rowSub}>{t('settingsScreen.exactHint')}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={palette.onSurface.variant} />
+          <Ionicons name="chevron-forward" size={18} color={palette.texte.variante} />
         </TouchableOpacity>
       )}
 
@@ -798,10 +798,10 @@ export default function SettingsScreen() {
             <Text style={styles.rowLabel}>{t('alarm.fullScreen')}</Text>
             <Text style={styles.rowSub}>{t('alarm.fullScreenHint')}</Text>
           </View>
-          <Text style={[styles.rowSub, { color: fullScreenAlarms ? palette.success.default : palette.primary.default }]}>
+          <Text style={[styles.rowSub, { color: fullScreenAlarms ? palette.succes.defaut : palette.principal.defaut }]}>
             {t(fullScreenAlarms ? 'alarm.fullScreenOn' : 'alarm.fullScreenOff')}
           </Text>
-          <Ionicons name="chevron-forward" size={18} color={palette.onSurface.variant} />
+          <Ionicons name="chevron-forward" size={18} color={palette.texte.variante} />
         </TouchableOpacity>
       )}
 
@@ -820,10 +820,10 @@ export default function SettingsScreen() {
             <Text style={styles.rowLabel}>{t('closedApp.label')}</Text>
             <Text style={styles.rowSub}>{t('closedApp.hint')}</Text>
           </View>
-          <Text style={[styles.rowSub, { color: closedApp ? palette.success.default : palette.primary.default }]}>
+          <Text style={[styles.rowSub, { color: closedApp ? palette.succes.defaut : palette.principal.defaut }]}>
             {t(closedApp ? 'alarm.fullScreenOn' : 'alarm.fullScreenOff')}
           </Text>
-          <Ionicons name="chevron-forward" size={18} color={palette.onSurface.variant} />
+          <Ionicons name="chevron-forward" size={18} color={palette.texte.variante} />
         </TouchableOpacity>
       )}
 
@@ -910,7 +910,7 @@ export default function SettingsScreen() {
           accessibilityLabel={t('settingsHub.testVibration')}
           testID="settings-test-haptic"
         >
-          <Ionicons name="pulse-outline" size={16} color={palette.primary.default} />
+          <Ionicons name="pulse-outline" size={16} color={palette.principal.defaut} />
           <Text style={styles.inlineActionText}>{t('settingsHub.testVibration')}</Text>
         </TouchableOpacity>
       )}
@@ -1003,7 +1003,7 @@ export default function SettingsScreen() {
           <Text style={styles.rowLabel}>{t('settingsScreen.sanctum')}</Text>
           <Text style={styles.rowSub}>{t('settingsScreen.sanctumHint')}</Text>
         </View>
-        <Ionicons name="lock-closed-outline" size={20} color={palette.primary.default} />
+        <Ionicons name="lock-closed-outline" size={20} color={palette.principal.defaut} />
       </TouchableOpacity>
       <TouchableOpacity
         style={styles.row}
@@ -1018,7 +1018,7 @@ export default function SettingsScreen() {
           <Text style={styles.rowLabel}>{t('settingsScreen.pin')}</Text>
           <Text style={styles.rowSub}>{isSanctumPinConfigured ? t('settingsScreen.pinSet') : t('settingsScreen.pinUnset')}</Text>
         </View>
-        <Ionicons name="key-outline" size={20} color={palette.primary.default} />
+        <Ionicons name="key-outline" size={20} color={palette.principal.defaut} />
       </TouchableOpacity>
     </View>
   );
@@ -1068,14 +1068,14 @@ export default function SettingsScreen() {
           <Text style={styles.rowLabel}>{t('settingsScreen.backup')}</Text>
           <Text style={styles.rowSub}>{t('settingsScreen.backupHint')}</Text>
         </View>
-        <Ionicons name="download-outline" size={20} color={palette.primary.default} />
+        <Ionicons name="download-outline" size={20} color={palette.principal.defaut} />
       </TouchableOpacity>
       <TouchableOpacity style={styles.row} onPress={startRestore} accessibilityRole="button">
         <View style={styles.rowTextFill}>
           <Text style={styles.rowLabel}>{t('settingsScreen.restore')}</Text>
           <Text style={styles.rowSub}>{t('settingsScreen.restoreHint')}</Text>
         </View>
-        <Ionicons name="cloud-upload-outline" size={20} color={palette.primary.default} />
+        <Ionicons name="cloud-upload-outline" size={20} color={palette.principal.defaut} />
       </TouchableOpacity>
 
       {/* Zone sensible : tout en bas, et en rouge pour ce qui efface */}
@@ -1085,14 +1085,14 @@ export default function SettingsScreen() {
           <Text style={styles.rowLabel}>{t('settingsScreen.restartRow')}</Text>
           <Text style={styles.rowSub}>{t('settingsScreen.restartHint')}</Text>
         </View>
-        <Ionicons name="refresh-outline" size={20} color={palette.onSurface.variant} />
+        <Ionicons name="refresh-outline" size={20} color={palette.texte.variante} />
       </TouchableOpacity>
       <TouchableOpacity style={styles.row} onPress={handleClearAllData} accessibilityRole="button">
         <View style={styles.rowTextFill}>
-          <Text style={[styles.rowLabel, { color: palette.error.default }]}>{t('settingsScreen.clearTitle')}</Text>
+          <Text style={[styles.rowLabel, { color: palette.erreur.defaut }]}>{t('settingsScreen.clearTitle')}</Text>
           <Text style={styles.rowSub}>{t('settingsScreen.clearHint')}</Text>
         </View>
-        <Ionicons name="trash-outline" size={20} color={palette.error.default} />
+        <Ionicons name="trash-outline" size={20} color={palette.erreur.defaut} />
       </TouchableOpacity>
     </View>
   );
@@ -1110,7 +1110,7 @@ export default function SettingsScreen() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.lg }]}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + Espacement.lg }]}
     >
       <View style={styles.header}>
         <TouchableOpacity
@@ -1119,7 +1119,7 @@ export default function SettingsScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Ionicons name="arrow-back" size={24} color={palette.onSurface.primary} />
+          <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.title} accessibilityRole="header">
           {pageTitle}
@@ -1138,7 +1138,7 @@ export default function SettingsScreen() {
               value={displayNameInput}
               onChangeText={setDisplayNameInput}
               placeholder={t('settingsScreen.namePlaceholder')}
-              placeholderTextColor={palette.onSurface.disabled}
+              placeholderTextColor={palette.texte.desactive}
               autoFocus
             />
             <View style={styles.modalActions}>

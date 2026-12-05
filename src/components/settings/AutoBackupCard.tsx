@@ -12,8 +12,8 @@ import { StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { GlowCard } from '@/components/ui/GlowCard';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { autoBackupFolderLabel, nextAutoBackupAt } from '@/domain/rules/auto-backup-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -52,13 +52,13 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
     return (
       <GlowCard tone="neutral" testID="auto-backup-card">
         <View style={styles.header}>
-          <View style={[styles.icon, { backgroundColor: hexVersRgba(palette.primary.default, 0.16) }]}>
-            <Ionicons name="cloud-upload-outline" size={20} color={palette.primary.default} />
+          <View style={[styles.icon, { backgroundColor: hexVersRgba(palette.principal.defaut, 0.16) }]}>
+            <Ionicons name="cloud-upload-outline" size={20} color={palette.principal.defaut} />
           </View>
           <Text style={styles.title} accessibilityRole="header">
             {t('autoBackup.title')}
           </Text>
-          <Text style={[styles.badge, { color: palette.onSurface.variant, backgroundColor: palette.surface.high }]}>
+          <Text style={[styles.badge, { color: palette.texte.variante, backgroundColor: palette.surface.haut }]}>
             {t('autoBackup.badgeOff')}
           </Text>
         </View>
@@ -66,7 +66,7 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
         <View style={styles.points}>
           {POINTS.map(point => (
             <View key={point.key} style={styles.point}>
-              <Ionicons name={point.icon} size={16} color={palette.onSurface.variant} />
+              <Ionicons name={point.icon} size={16} color={palette.texte.variante} />
               <Text style={styles.pointText}>{t(point.key)}</Text>
             </View>
           ))}
@@ -79,7 +79,7 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
 
   // ─── On: where it stands, and its actions in view ────────────────────────
   const failed = config.lastFailedAt !== null && (config.lastSuccessAt ?? 0) < config.lastFailedAt;
-  const accent = failed ? palette.priority.HIGH : palette.success.default;
+  const accent = failed ? palette.priorite.HIGH : palette.succes.defaut;
   const next = nextAutoBackupAt(config.lastSuccessAt);
   const details: readonly { label: MessageKey; value: string }[] = [
     {
@@ -138,8 +138,8 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
         <Switch
           value={!!config.requireBiometric}
           onValueChange={onToggleBiometric}
-          trackColor={{ false: palette.outline.variant, true: palette.primary.container }}
-          thumbColor={config.requireBiometric ? palette.primary.default : palette.onSurface.disabled}
+          trackColor={{ false: palette.contour.variante, true: palette.principal.conteneur }}
+          thumbColor={config.requireBiometric ? palette.principal.defaut : palette.texte.desactive}
           accessibilityLabel={t('autoBackup.biometricLabel')}
         />
       </View>
@@ -160,19 +160,19 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
           accessibilityLabel={t('autoBackup.disable')}
           testID="auto-backup-disable"
         >
-          <Text style={[styles.disableText, { color: palette.error.default }]}>{t('autoBackup.disable')}</Text>
+          <Text style={[styles.disableText, { color: palette.erreur.defaut }]}>{t('autoBackup.disable')}</Text>
         </TouchableOpacity>
       </View>
     </GlowCard>
   );
 }
 
-const makeAutoBackupCardStyles = (theme: ThemePalette) =>
+const makeAutoBackupCardStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     header: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     icon: {
       width: 36,
@@ -182,98 +182,98 @@ const makeAutoBackupCardStyles = (theme: ThemePalette) =>
       justifyContent: 'center',
     },
     title: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       fontWeight: '700',
       flex: 1,
     },
     badge: {
-      ...Typography.labelSmall,
+      ...Typographie.etiquettePetite,
       fontWeight: '700',
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 3,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       overflow: 'hidden',
     },
     points: {
-      gap: Spacing.sm,
-      marginVertical: Spacing.md,
+      gap: Espacement.sm,
+      marginVertical: Espacement.md,
     },
     point: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     pointText: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       flex: 1,
     },
     details: {
-      gap: Spacing.xs,
-      marginTop: Spacing.md,
+      gap: Espacement.xs,
+      marginTop: Espacement.md,
     },
     detail: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     detailLabel: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
     },
     detailValue: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.principal,
       flexShrink: 1,
       textAlign: 'right',
     },
     warning: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      gap: Spacing.sm,
-      padding: Spacing.sm,
-      borderRadius: Radius.md,
-      marginTop: Spacing.md,
+      gap: Espacement.sm,
+      padding: Espacement.sm,
+      borderRadius: Rayon.md,
+      marginTop: Espacement.md,
     },
     warningText: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsPetit,
+      color: theme.texte.principal,
       flex: 1,
     },
     switchRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
-      marginTop: Spacing.md,
-      paddingTop: Spacing.md,
+      gap: Espacement.md,
+      marginTop: Espacement.md,
+      paddingTop: Espacement.md,
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: theme.glass.control.borderColor,
+      borderTopColor: theme.verre.controle.borderColor,
     },
     switchText: {
       flex: 1,
     },
     switchLabel: {
-      ...Typography.labelLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.etiquetteGrande,
+      color: theme.texte.principal,
     },
     switchHint: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
     },
     actions: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginTop: Spacing.md,
+      marginTop: Espacement.md,
     },
     disable: {
       minHeight: 44,
       justifyContent: 'center',
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
     },
     disableText: {
-      ...Typography.labelLarge,
+      ...Typographie.etiquetteGrande,
       fontWeight: '600',
     },
   });

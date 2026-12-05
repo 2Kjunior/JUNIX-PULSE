@@ -24,10 +24,10 @@
  */
 
 import { useMemo } from 'react';
-import { ThemePalette } from '@/constants/palettes';
+import { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from './use-theme';
 
-export function useStylesDuTheme<T>(fabriquerStyles: (theme: ThemePalette) => T): T {
+export function useStylesDuTheme<T>(fabriquerStyles: (theme: PaletteTheme) => T): T {
   const { theme } = useTheme();
   return useMemo(() => fabriquerStyles(theme), [theme, fabriquerStyles]);
 }

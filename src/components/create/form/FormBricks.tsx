@@ -22,8 +22,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ITEM_FAMILY_DEFINITIONS, itemFamilyColor, type ItemFamily } from '@/constants/item-kinds';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { DEFINITIONS_FAMILLES, couleurFamille, type Famille } from '@/constants/familles';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { useDictation, type DictationProblem } from '@/features/capture/use-dictation';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -54,7 +54,7 @@ export function FormShell({
   children,
   accentColor,
 }: {
-  family: ItemFamily;
+  family: Famille;
   /** The colour chosen for the card (sheet 043): the bar and the big button take it, as a preview. */
   accentColor?: string;
   /** Another icon than the family's, for instance a bell for a todo with an alert. */
@@ -73,7 +73,7 @@ export function FormShell({
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
   const formStyles = useStylesDuTheme(makeFormStyles);
-  const accent = accentColor ?? itemFamilyColor(palette, family);
+  const accent = accentColor ?? couleurFamille(palette, family);
   // Dark text on the light cyan and amber of the dark theme, white on the deep ones of the light theme
   const onAccent = palette.mode === 'light' ? '#FFFFFF' : '#141317';
 
@@ -94,7 +94,7 @@ export function FormShell({
         </TouchableOpacity>
         <View style={formStyles.toolbarCenter}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' }}>
-            <Ionicons name={icon ?? ITEM_FAMILY_DEFINITIONS[family].icon} size={18} color={accent} />
+            <Ionicons name={icon ?? DEFINITIONS_FAMILLES[family].icone} size={18} color={accent} />
             <Text style={[formStyles.toolbarTitle, { color: accent, flexShrink: 1 }]} numberOfLines={1}>
               {title}
             </Text>
@@ -119,7 +119,7 @@ export function FormShell({
 
       <ScrollView
         style={formStyles.scroll}
-        contentContainerStyle={[formStyles.scrollContent, { paddingBottom: insets.bottom + Spacing.xxxl }]}
+        contentContainerStyle={[formStyles.scrollContent, { paddingBottom: insets.bottom + Espacement.xxxl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -131,19 +131,19 @@ export function FormShell({
           accessibilityLabel={saveLabel}
           testID="form-save"
           style={{
-            marginTop: Spacing.md,
+            marginTop: Espacement.md,
             minHeight: 52,
-            borderRadius: Radius.lg,
+            borderRadius: Rayon.lg,
             backgroundColor: accent,
             opacity: saving ? 0.6 : 1,
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: Spacing.sm,
+            gap: Espacement.sm,
           }}
         >
-          <Ionicons name={ITEM_FAMILY_DEFINITIONS[family].icon} size={20} color={onAccent} />
-          <Text style={{ ...Typography.labelLarge, fontWeight: '700', color: onAccent }}>
+          <Ionicons name={DEFINITIONS_FAMILLES[family].icone} size={20} color={onAccent} />
+          <Text style={{ ...Typographie.etiquetteGrande, fontWeight: '700', color: onAccent }}>
             {saving ? t(editing ? 'itemForm.savingEdit' : 'itemForm.saving') : saveLabel}
           </Text>
         </TouchableOpacity>
@@ -184,7 +184,7 @@ export function FormSection({
 export function FieldLabel({ label, hint }: { label: string; hint?: string }) {
   const formStyles = useStylesDuTheme(makeFormStyles);
   return (
-    <View style={{ marginTop: Spacing.xs }}>
+    <View style={{ marginTop: Espacement.xs }}>
       <Text style={formStyles.fieldLabel}>{label}</Text>
       {hint ? <Text style={formStyles.fieldSub}>{hint}</Text> : null}
     </View>
@@ -251,13 +251,13 @@ export function DictatedInput({
   };
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm }}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: Espacement.sm }}>
       <TextInput
         {...input}
         testID={testID}
         value={value}
         onChangeText={onChangeText}
-        placeholderTextColor={palette.onSurface.disabled}
+        placeholderTextColor={palette.texte.desactive}
         style={[{ flex: 1 }, inputStyle]}
       />
       {dictation.available ? (
@@ -270,18 +270,18 @@ export function DictatedInput({
           style={{
             width: micSize,
             height: micSize,
-            borderRadius: Radius.full,
+            borderRadius: Rayon.plein,
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: 1,
-            borderColor: dictation.listening ? palette.error.default : accent,
-            backgroundColor: dictation.listening ? palette.error.default : `${accent}18`,
+            borderColor: dictation.listening ? palette.erreur.defaut : accent,
+            backgroundColor: dictation.listening ? palette.erreur.defaut : `${accent}18`,
           }}
         >
           <Ionicons
             name={dictation.listening ? 'stop' : 'mic-outline'}
             size={small ? 15 : 18}
-            color={dictation.listening ? palette.onSurface.primary : accent}
+            color={dictation.listening ? palette.texte.principal : accent}
           />
         </TouchableOpacity>
       ) : null}
@@ -325,7 +325,7 @@ export function ChoiceChips<T>({
             testID={testIDPrefix ? `${testIDPrefix}-${String(option.value ?? 'none')}` : undefined}
           >
             {option.icon ? (
-              <Ionicons name={option.icon} size={14} color={selected ? accent : palette.onSurface.variant} />
+              <Ionicons name={option.icon} size={14} color={selected ? accent : palette.texte.variante} />
             ) : null}
             <Text style={[formStyles.chipText, selected && { color: accent, fontWeight: '700' }]}>{option.label}</Text>
           </TouchableOpacity>
@@ -355,15 +355,15 @@ export function SwitchRow({
   const formStyles = useStylesDuTheme(makeFormStyles);
   return (
     <View style={[formStyles.rowBetween, { minHeight: 44 }]}>
-      <View style={{ flex: 1, paddingRight: Spacing.sm }}>
+      <View style={{ flex: 1, paddingRight: Espacement.sm }}>
         <Text style={formStyles.fieldLabel}>{label}</Text>
         {hint ? <Text style={formStyles.fieldSub}>{hint}</Text> : null}
       </View>
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: palette.outline.variant, true: accent }}
-        thumbColor={value ? '#FFFFFF' : palette.onSurface.disabled}
+        trackColor={{ false: palette.contour.variante, true: accent }}
+        thumbColor={value ? '#FFFFFF' : palette.texte.desactive}
         accessibilityLabel={label}
         testID={testID}
       />
@@ -430,19 +430,19 @@ export function DictateAll({
         accessibilityRole="button"
         accessibilityLabel={t(dictation.listening ? 'capture.dictation.stop' : 'itemForm.dictateAll')}
         testID="form-dictate-all"
-        style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 48 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 48 }}
       >
         <View
           style={{
             width: 44,
             height: 44,
-            borderRadius: Radius.full,
+            borderRadius: Rayon.plein,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: dictation.listening ? palette.error.default : `${accent}22`,
+            backgroundColor: dictation.listening ? palette.erreur.defaut : `${accent}22`,
           }}
         >
-          <Ionicons name={dictation.listening ? 'stop' : 'mic'} size={20} color={dictation.listening ? palette.onSurface.primary : accent} />
+          <Ionicons name={dictation.listening ? 'stop' : 'mic'} size={20} color={dictation.listening ? palette.texte.principal : accent} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[formStyles.fieldLabel, { color: accent }]}>
@@ -472,12 +472,12 @@ export function MoreOptions({ accent, children }: { accent: string; children: Re
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         testID="form-more"
-        style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, minHeight: 44, marginTop: Spacing.sm }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.xs, minHeight: 44, marginTop: Espacement.sm }}
       >
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={accent} />
         <Text style={[formStyles.fieldLabel, { color: accent }]}>{t(open ? 'itemForm.less' : 'itemForm.more')}</Text>
       </TouchableOpacity>
-      {open ? <View style={[formStyles.cardGroup, { gap: Spacing.sm }]}>{children}</View> : null}
+      {open ? <View style={[formStyles.cardGroup, { gap: Espacement.sm }]}>{children}</View> : null}
     </View>
   );
 }

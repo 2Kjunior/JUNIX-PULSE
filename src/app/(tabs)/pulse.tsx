@@ -29,11 +29,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { SettingsButton } from '@/components/ui/HeaderIconButton';
 
 import {
-  Spacing,
-  TAB_BAR_TOTAL_HEIGHT,
-  type GlowTone,
+  Espacement,
+  HAUTEUR_BARRE_ONGLETS,
+  type TonLueur,
 } from '@/constants/theme';
-import { ThemePalette } from '@/constants/palettes';
+import { PaletteTheme } from '@/constants/palettes';
 import { HabitUseCases } from '@/use-cases/habit-use-cases';
 import { GoalUseCases } from '@/use-cases/goal-use-cases';
 import { SuggestionUseCases } from '@/use-cases/suggestion-use-cases';
@@ -61,14 +61,14 @@ import { makePulseStyles } from '@/styles/tabs/pulse-styles';
 // ─── Helpers visuels ─────────────────────────────────────────────────────────
 
 type SuggMeta = {
-  tone: GlowTone;
+  tone: TonLueur;
   label: string;
   bg: string;
   fg: string;
   icon: 'person-outline' | 'alarm-outline' | 'repeat-outline' | 'bulb-outline';
 };
 
-function getSuggMeta(type: Suggestion['type'], theme: ThemePalette, t: TFunction): SuggMeta {
+function getSuggMeta(type: Suggestion['type'], theme: PaletteTheme, t: TFunction): SuggMeta {
   const isLight = theme.mode === 'light';
 
   switch (type) {
@@ -100,8 +100,8 @@ function getSuggMeta(type: Suggestion['type'], theme: ThemePalette, t: TFunction
       return {
         tone: 'primary',
         label: t('pulse.type.suggestion'),
-        bg: isLight ? theme.primary.container : 'rgba(208, 188, 255, 0.15)',
-        fg: theme.primary.default,
+        bg: isLight ? theme.principal.conteneur : 'rgba(208, 188, 255, 0.15)',
+        fg: theme.principal.defaut,
         icon: 'bulb-outline',
       };
   }
@@ -193,32 +193,32 @@ export default function PulseScreen() {
         todayFocusMinutes > 0
           ? t('pulse.focusToday', { minutes: todayFocusMinutes })
           : t('pulse.focusDesc'),
-      color: theme.primary.default,
-      bg: isLight ? theme.primary.container : 'rgba(208, 188, 255, 0.12)',
+      color: theme.principal.defaut,
+      bg: isLight ? theme.principal.conteneur : 'rgba(208, 188, 255, 0.12)',
       route: '/focus',
     },
     {
       icon: 'repeat-outline' as const,
       label: t('habits.title'),
       desc: habitCount !== null ? t('pulse.habitsActive', { count: habitCount }) : t('pulse.habitsDesc'),
-      color: theme.tertiary.default,
-      bg: isLight ? theme.tertiary.container : 'rgba(123, 208, 255, 0.12)',
+      color: theme.tertiaire.defaut,
+      bg: isLight ? theme.tertiaire.conteneur : 'rgba(123, 208, 255, 0.12)',
       route: '/habits',
     },
     {
       icon: 'flag-outline' as const,
       label: t('pulse.goalsTitle'),
       desc: goalCount !== null ? t('pulse.goalsActive', { count: goalCount }) : t('pulse.goalsDesc'),
-      color: theme.success.default,
-      bg: isLight ? theme.success.container : 'rgba(109, 213, 140, 0.12)',
+      color: theme.succes.defaut,
+      bg: isLight ? theme.succes.conteneur : 'rgba(109, 213, 140, 0.12)',
       route: '/goals',
     },
     {
       icon: 'stats-chart-outline' as const,
       label: t('pulse.reviewTitle'),
       desc: t('pulse.reviewDesc'),
-      color: theme.primary.default,
-      bg: isLight ? theme.primary.container : 'rgba(208, 188, 255, 0.12)',
+      color: theme.principal.defaut,
+      bg: isLight ? theme.principal.conteneur : 'rgba(208, 188, 255, 0.12)',
       route: '/review?period=week',
     },
   ];
@@ -241,7 +241,7 @@ export default function PulseScreen() {
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: TAB_BAR_TOTAL_HEIGHT + 48 },
+          { paddingBottom: HAUTEUR_BARRE_ONGLETS + 48 },
         ]}
         refreshControl={
           <RefreshControl
@@ -250,7 +250,7 @@ export default function PulseScreen() {
               setRefreshing(true);
               loadData();
             }}
-            tintColor={theme.primary.default}
+            tintColor={theme.principal.defaut}
           />
         }
         showsVerticalScrollIndicator={false}
@@ -292,7 +292,7 @@ export default function PulseScreen() {
       {/* ── Suggestions proactives ── */}
       <View style={styles.sectionRow}>
         <View style={styles.sectionTitleRow}>
-          <Ionicons name="sparkles" size={16} color={theme.primary.default} />
+          <Ionicons name="sparkles" size={16} color={theme.principal.defaut} />
           <Text style={styles.sectionTitle}>{t('pulse.suggestions')}</Text>
           {suggestions.length > 0 && (
             <Text style={styles.suggCount}>{suggestions.length}</Text>
@@ -304,7 +304,7 @@ export default function PulseScreen() {
         /* État vide */
         <View style={styles.emptyCard}>
           <View style={styles.emptyIconCircle}>
-            <Ionicons name="checkmark-circle-outline" size={26} color={theme.primary.default} />
+            <Ionicons name="checkmark-circle-outline" size={26} color={theme.principal.defaut} />
           </View>
           <Text style={styles.emptyTitle}>{t('pulse.emptyTitle')}</Text>
           <Text style={styles.emptyDesc}>
@@ -356,7 +356,7 @@ export default function PulseScreen() {
                       onPress={() => handleAccept(s)}
                       accessibilityLabel={t('pulse.acceptA11y', { title: texts.title })}
                     >
-                      <Ionicons name="checkmark" size={14} color={isLight ? theme.primary.onContainer : theme.primary.default} />
+                      <Ionicons name="checkmark" size={14} color={isLight ? theme.principal.texteSurConteneur : theme.principal.defaut} />
                       <Text style={styles.acceptText}>{isViewOnlySuggestion(s.type) ? t('proposal.view') : t('proposal.accept')}</Text>
                     </TouchableOpacity>
                   </View>
@@ -369,9 +369,9 @@ export default function PulseScreen() {
 
       {/* ── Modules raccourcis ── */}
       <View style={styles.modulesSection}>
-        <View style={[styles.sectionTitleRow, { marginBottom: Spacing.md }]}>
-          <Ionicons name="grid-outline" size={16} color={theme.onSurface.variant} />
-          <Text style={[styles.sectionTitle, { color: theme.onSurface.variant }]}>{t('pulse.modules')}</Text>
+        <View style={[styles.sectionTitleRow, { marginBottom: Espacement.md }]}>
+          <Ionicons name="grid-outline" size={16} color={theme.texte.variante} />
+          <Text style={[styles.sectionTitle, { color: theme.texte.variante }]}>{t('pulse.modules')}</Text>
         </View>
 
         {MODULES.map(m => (
@@ -389,7 +389,7 @@ export default function PulseScreen() {
               <Text style={styles.moduleLabel}>{m.label}</Text>
               <Text style={styles.moduleDesc}>{m.desc}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={theme.onSurface.disabled} />
+            <Ionicons name="chevron-forward" size={18} color={theme.texte.desactive} />
           </TouchableOpacity>
         ))}
       </View>

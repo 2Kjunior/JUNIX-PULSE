@@ -2,7 +2,7 @@ import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { GlassActionButton } from '../components/ui/GlassActionButton';
-import { darkPalette, lightPalette } from '../constants/palettes';
+import { paletteSombre, paletteClaire } from '../constants/palettes';
 import { rapportContraste } from '../utils/couleur';
 
 function blendOver(rgba: string, background: readonly [number, number, number]): string {
@@ -14,10 +14,10 @@ function blendOver(rgba: string, background: readonly [number, number, number]):
 
 describe('glass buttons', () => {
   it.each([
-    ['dark', darkPalette],
-    ['light', lightPalette],
+    ['dark', paletteSombre],
+    ['light', paletteClaire],
   ])('keeps white text readable on the main buttons over a white background (%s)', (_mode, palette) => {
-    for (const color of palette.gradient.glassPrimary) {
+    for (const color of palette.degrade.verrePrincipal) {
       expect(rapportContraste('#FFFFFF', blendOver(color, [255, 255, 255]))).toBeGreaterThanOrEqual(4.5);
     }
   });

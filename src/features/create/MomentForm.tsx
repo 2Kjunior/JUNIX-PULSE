@@ -27,19 +27,19 @@ import { LoadingState } from '@/components/feedback/States';
 import { PersonField } from '@/components/people/PersonField';
 import { TagField } from '@/components/tags/TagField';
 import {
-  dayParam,
-  hourParam,
-  LEAVE_OPTIONS,
-  visibleMoreFields,
-  visibleSections,
-  type FormSectionId,
-  type MoreFieldId,
-} from '@/constants/item-forms';
-import { itemColorOf } from '@/constants/item-kinds';
-import type { ColorId } from '@/constants/color-themes';
+  paramJour,
+  paramHeure,
+  OPTIONS_DEPART,
+  champsPlusVisibles,
+  sectionsVisibles,
+  type IdSection,
+  type IdChampPlus,
+} from '@/constants/formulaires';
+import { couleurCarte } from '@/constants/familles';
+import type { IdCouleur } from '@/constants/themes-couleurs';
 import { CardColorField } from '@/components/create/form/CardColorField';
-import { MOMENT_KIND_LOOKS } from '@/constants/moment-kinds';
-import { Spacing } from '@/constants/theme';
+import { ALLURES_MOMENTS } from '@/constants/sortes-moments';
+import { Espacement } from '@/constants/theme';
 import type { EventType, MomentKind, Person, ReminderPriority } from '@/domain/entities';
 import { momentFromSentence } from '@/domain/rules/form-dictation-rules';
 import { guessMomentKind, MOMENT_KINDS } from '@/domain/rules/moment-kind-rules';
@@ -64,9 +64,9 @@ export interface MomentFormProps {
 /** The first hour of a new moment: the hour asked for, or the next full hour. */
 function initialStart(defaultDate?: string, defaultHour?: string): Date {
   const now = new Date();
-  const day = dayParam(defaultDate);
+  const day = paramJour(defaultDate);
   const start = day ? new Date(`${day}T12:00:00`) : new Date(now);
-  start.setHours(hourParam(defaultHour) ?? now.getHours() + 1, 0, 0, 0);
+  start.setHours(paramHeure(defaultHour) ?? now.getHours() + 1, 0, 0, 0);
   return start;
 }
 
@@ -78,8 +78,8 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
   const formStyles = useStylesDuTheme(makeFormStyles);
   const { afficherBandeau, fuseauHoraire } = useEtatAppli();
   // The colour of the card (sheet 043): the form takes it too, as a preview
-  const [color, setColor] = useState<ColorId | null>(null);
-  const accent = itemColorOf(palette, color, 'moment');
+  const [color, setColor] = useState<IdCouleur | null>(null);
+  const accent = couleurCarte(palette, color, 'moment');
 
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -167,7 +167,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
     setUnderstood(
       [
         `${format(fill.start, 'EEE d MMM HH:mm', { locale: dateLocale })} – ${format(fill.end, 'HH:mm')}`,
-        kind && kind !== 'other' ? t(MOMENT_KIND_LOOKS[kind].labelKey) : '',
+        kind && kind !== 'other' ? t(ALLURES_MOMENTS[kind].cleLibelle) : '',
         fill.place ?? '',
         persons.find(person => person.id === personId)?.displayName ?? '',
         fill.notes ? t('itemForm.understoodNote') : '',
@@ -254,7 +254,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
     </TouchableOpacity>
   );
 
-  const renderMore = (field: MoreFieldId) => {
+  const renderMore = (field: IdChampPlus) => {
     switch (field) {
       case 'availability': {
         const options: Choice<EventType>[] = [
@@ -288,7 +288,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
     }
   };
 
-  const renderSection = (section: FormSectionId) => {
+  const renderSection = (section: IdSection) => {
     switch (section) {
       case 'what':
         return (
@@ -329,8 +329,8 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
             <ChoiceChips
               options={MOMENT_KINDS.map(kind => ({
                 value: kind,
-                label: t(MOMENT_KIND_LOOKS[kind].labelKey),
-                icon: MOMENT_KIND_LOOKS[kind].icon,
+                label: t(ALLURES_MOMENTS[kind].cleLibelle),
+                icon: ALLURES_MOMENTS[kind].icone,
               }))}
               value={momentKind}
               onChange={kind => {
@@ -357,7 +357,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
               value={location}
               onChangeText={setLocation}
               placeholder={t('itemForm.wherePlaceholder')}
-              placeholderTextColor={palette.onSurface.disabled}
+              placeholderTextColor={palette.texte.desactive}
               testID="moment-place"
             />
           </FormSection>
@@ -367,7 +367,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
           <FormSection icon="car-outline" title={t('itemForm.leave')} accent={accent} testID="moment-leave">
             <FieldLabel label={t('itemForm.leaveHint')} />
             <ChoiceChips
-              options={LEAVE_OPTIONS.map(minutes => ({ value: minutes, label: minutes === 0 ? t('form.none') : minutes === 60 ? t('taskNew.hours1') : `${minutes} min` }))}
+              options={OPTIONS_DEPART.map(minutes => ({ value: minutes, label: minutes === 0 ? t('form.none') : minutes === 60 ? t('taskNew.hours1') : `${minutes} min` }))}
               value={travelBufferMinutes}
               onChange={setTravelBufferMinutes}
               accent={accent}
@@ -380,7 +380,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
       case 'more':
         return (
           <MoreOptions accent={accent}>
-            <View style={{ gap: Spacing.sm }}>{visibleMoreFields('moment').map(renderMore)}</View>
+            <View style={{ gap: Espacement.sm }}>{champsPlusVisibles('moment').map(renderMore)}</View>
           </MoreOptions>
         );
       default:
@@ -408,7 +408,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
         onSentence={applySentence}
         understood={understood}
       />
-      {visibleSections('moment', { place }).map(section => (
+      {sectionsVisibles('moment', { lieu: place }).map(section => (
         <React.Fragment key={section}>{renderSection(section)}</React.Fragment>
       ))}
       <DateTimePickerModal

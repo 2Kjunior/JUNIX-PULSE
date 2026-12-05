@@ -21,11 +21,11 @@ import { HabitUseCases, HabitStats } from '@/use-cases/habit-use-cases';
 import { HabitReminderField } from '@/features/habits/HabitReminderField';
 import { useEtatAppli } from '@/store/etat-appli';
 import {
-  Spacing,
-  Radius,
-  Typography,
+  Espacement,
+  Rayon,
+  Typographie,
 } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
@@ -149,14 +149,14 @@ export default function HabitDetailScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + Spacing.md }]}>
+      <View style={[styles.header, { paddingTop: insets.top + Espacement.md }]}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Ionicons name="arrow-back" size={24} color={palette.onSurface.primary} />
+          <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {stats.habit.title}
@@ -167,7 +167,7 @@ export default function HabitDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('a11y.deleteHabit')}
         >
-          <Ionicons name="trash-outline" size={22} color={palette.error.default} />
+          <Ionicons name="trash-outline" size={22} color={palette.erreur.defaut} />
         </TouchableOpacity>
       </View>
 
@@ -205,7 +205,7 @@ export default function HabitDetailScreen() {
 
           <GlowCard tone="neutral" style={{ flex: 1 }}>
             <View style={styles.streakBoxInner}>
-              <Ionicons name="trophy" size={28} color={palette.primary.default} />
+              <Ionicons name="trophy" size={28} color={palette.principal.defaut} />
               <Text style={styles.streakVal}>{stats.bestStreak}</Text>
               <Text style={styles.streakLabel}>{t('habitDetail.bestStreak')}</Text>
             </View>
@@ -235,7 +235,7 @@ export default function HabitDetailScreen() {
                 <Ionicons
                   name={d.isCompleted ? 'checkmark-circle' : 'ellipse-outline'}
                   size={18}
-                  color={d.isCompleted ? palette.surface.base : palette.onSurface.disabled}
+                  color={d.isCompleted ? palette.surface.base : palette.texte.desactive}
                   style={{ marginTop: 4 }}
                 />
               </TouchableOpacity>
@@ -244,7 +244,7 @@ export default function HabitDetailScreen() {
         </View>
 
         {/* Me le rappeler (fiche 019) */}
-        <View style={{ marginBottom: Spacing.lg }}>
+        <View style={{ marginBottom: Espacement.lg }}>
           <HabitReminderField
             value={stats.habit.reminderTime}
             onChange={async value => {
@@ -260,7 +260,7 @@ export default function HabitDetailScreen() {
           {stats.habit.status === 'PAUSED' ? (
             <GlowCard tone="neutral" onPress={handleResume}>
               <View style={styles.actionRowInner}>
-                <Ionicons name="play" size={22} color={palette.primary.default} />
+                <Ionicons name="play" size={22} color={palette.principal.defaut} />
                 <View style={styles.actionTextCol}>
                   <Text style={styles.actionTitle}>{t('habitDetail.resume')}</Text>
                   <Text style={styles.actionDesc}>{t('habitDetail.resumeDesc')}</Text>
@@ -284,81 +284,81 @@ export default function HabitDetailScreen() {
   );
 }
 
-const makeHabitDetailStyles = (theme: ThemePalette) =>
+const makeHabitDetailStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.surface.base },
     header: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingBottom: Spacing.md,
-      backgroundColor: theme.surface.container,
+      paddingHorizontal: Espacement.lg,
+      paddingBottom: Espacement.md,
+      backgroundColor: theme.surface.conteneur,
       borderBottomWidth: 1,
-      borderBottomColor: theme.outline.variant,
+      borderBottomColor: theme.contour.variante,
     },
-    backBtn: { padding: Spacing.xs },
+    backBtn: { padding: Espacement.xs },
     headerTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       flex: 1,
       textAlign: 'center',
-      marginHorizontal: Spacing.sm,
+      marginHorizontal: Espacement.sm,
     },
-    deleteBtn: { padding: Spacing.xs, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-    content: { padding: Spacing.lg, paddingBottom: 60 },
+    deleteBtn: { padding: Espacement.xs, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    content: { padding: Espacement.lg, paddingBottom: 60 },
     topCardSpacing: {
-      marginBottom: Spacing.lg,
+      marginBottom: Espacement.lg,
     },
-    title: { ...Typography.headlineMedium, color: theme.onSurface.primary },
-    desc: { ...Typography.bodyMedium, color: theme.onSurface.variant, marginTop: Spacing.xs },
-    badgeRow: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md },
+    title: { ...Typographie.enteteMoyen, color: theme.texte.principal },
+    desc: { ...Typographie.corpsMoyen, color: theme.texte.variante, marginTop: Espacement.xs },
+    badgeRow: { flexDirection: 'row', gap: Espacement.sm, marginTop: Espacement.md },
     statusBadge: {
-      backgroundColor: theme.surface.high,
-      paddingHorizontal: Spacing.md,
+      backgroundColor: theme.surface.haut,
+      paddingHorizontal: Espacement.md,
       paddingVertical: 4,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
     },
-    statusText: { ...Typography.labelMedium, color: theme.onSurface.primary },
+    statusText: { ...Typographie.etiquetteMoyenne, color: theme.texte.principal },
     freqTag: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
-      paddingHorizontal: Spacing.md,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
+      paddingHorizontal: Espacement.md,
       paddingVertical: 4,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
-    streakGrid: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.xl },
+    streakGrid: { flexDirection: 'row', gap: Espacement.md, marginBottom: Espacement.xl },
     streakBoxInner: {
       alignItems: 'center',
     },
-    streakVal: { ...Typography.headlineLarge, color: theme.onSurface.primary, marginTop: 4 },
-    streakLabel: { ...Typography.bodySmall, color: theme.onSurface.variant, marginTop: 2, textAlign: 'center' },
-    section: { marginBottom: Spacing.xl },
-    sectionTitle: { ...Typography.titleMedium, color: theme.onSurface.primary, marginBottom: Spacing.md },
-    historyRow: { flexDirection: 'row', paddingVertical: Spacing.xs },
+    streakVal: { ...Typographie.enteteGrand, color: theme.texte.principal, marginTop: 4 },
+    streakLabel: { ...Typographie.corpsPetit, color: theme.texte.variante, marginTop: 2, textAlign: 'center' },
+    section: { marginBottom: Espacement.xl },
+    sectionTitle: { ...Typographie.titreMoyen, color: theme.texte.principal, marginBottom: Espacement.md },
+    historyRow: { flexDirection: 'row', paddingVertical: Espacement.xs },
     dayCard: {
       width: 48,
       height: 76,
-      borderRadius: Radius.md,
-      backgroundColor: theme.surface.container,
+      borderRadius: Rayon.md,
+      backgroundColor: theme.surface.conteneur,
       alignItems: 'center',
       justifyContent: 'center',
-      marginRight: Spacing.xs,
+      marginRight: Espacement.xs,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
-    dayCardToday: { borderColor: theme.primary.default, borderWidth: 2 },
-    dayCardCompleted: { backgroundColor: theme.primary.default, borderColor: theme.primary.default },
-    dayWeek: { ...Typography.labelSmall, color: theme.onSurface.variant, textTransform: 'uppercase' },
-    dayNum: { ...Typography.titleMedium, color: theme.onSurface.primary, marginTop: 2 },
+    dayCardToday: { borderColor: theme.principal.defaut, borderWidth: 2 },
+    dayCardCompleted: { backgroundColor: theme.principal.defaut, borderColor: theme.principal.defaut },
+    dayWeek: { ...Typographie.etiquettePetite, color: theme.texte.variante, textTransform: 'uppercase' },
+    dayNum: { ...Typographie.titreMoyen, color: theme.texte.principal, marginTop: 2 },
     actionRowInner: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     actionTextCol: { flex: 1 },
-    actionTitle: { ...Typography.titleMedium, color: theme.onSurface.primary },
-    actionDesc: { ...Typography.bodySmall, color: theme.onSurface.variant, marginTop: 2 },
+    actionTitle: { ...Typographie.titreMoyen, color: theme.texte.principal },
+    actionDesc: { ...Typographie.corpsPetit, color: theme.texte.variante, marginTop: 2 },
   });

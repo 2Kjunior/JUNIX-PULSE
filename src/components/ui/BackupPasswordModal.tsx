@@ -15,8 +15,8 @@ import {
 } from 'react-native';
 import { GlassDialog } from '@/components/feedback/GlassDialog';
 import { Button } from '@/components/ui/Button';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -180,7 +180,7 @@ function PasswordField({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={palette.onSurface.disabled}
+        placeholderTextColor={palette.texte.desactive}
         secureTextEntry={!revealed}
         autoCapitalize="none"
         autoCorrect={false}
@@ -205,7 +205,7 @@ function PasswordField({
         <Ionicons
           name={revealed ? 'eye-off-outline' : 'eye-outline'}
           size={22}
-          color={focused ? palette.primary.default : palette.onSurface.variant}
+          color={focused ? palette.principal.defaut : palette.texte.variante}
         />
       </TouchableOpacity>
     </View>
@@ -226,56 +226,56 @@ function PasswordRule({ met, label }: { met: boolean; label: string }) {
       <Ionicons
         name={met ? 'checkmark-circle' : 'ellipse-outline'}
         size={16}
-        color={met ? palette.success.default : palette.onSurface.variant}
+        color={met ? palette.succes.defaut : palette.texte.variante}
       />
       <Text style={[styles.ruleText, met && styles.ruleTextMet]}>{label}</Text>
     </View>
   );
 }
 
-const makeBackupPasswordModalStyles = (theme: ThemePalette) =>
+const makeBackupPasswordModalStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
       justifyContent: 'center',
-      padding: Spacing.xl,
+      padding: Espacement.xl,
       backgroundColor: 'rgba(0, 0, 0, 0.68)',
     },
     dialog: {
-      gap: Spacing.md,
-      padding: Spacing.xl,
-      borderRadius: Radius.lg,
+      gap: Espacement.md,
+      padding: Espacement.xl,
+      borderRadius: Rayon.lg,
       borderWidth: 1,
-      borderColor: theme.glass.nav.borderColor,
-      backgroundColor: theme.glass.nav.backgroundColor,
+      borderColor: theme.verre.navigation.borderColor,
+      backgroundColor: theme.verre.navigation.backgroundColor,
     },
     title: {
-      ...Typography.headlineMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.enteteMoyen,
+      color: theme.texte.principal,
     },
     description: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
     },
     field: {
       flexDirection: 'row',
       alignItems: 'center',
       minHeight: 52,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderColor: theme.verre.controle.borderColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
     },
     fieldFocused: {
-      borderColor: theme.primary.default,
+      borderColor: theme.principal.defaut,
     },
     fieldInput: {
       flex: 1,
       minHeight: 52,
-      paddingLeft: Spacing.md,
-      paddingRight: Spacing.xs,
-      color: theme.onSurface.primary,
-      ...Typography.bodyMedium,
+      paddingLeft: Espacement.md,
+      paddingRight: Espacement.xs,
+      color: theme.texte.principal,
+      ...Typographie.corpsMoyen,
     },
     revealButton: {
       width: 48,
@@ -289,24 +289,24 @@ const makeBackupPasswordModalStyles = (theme: ThemePalette) =>
     rule: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     ruleText: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
     },
     ruleTextMet: {
-      color: theme.onSurface.primary,
+      color: theme.texte.principal,
     },
     error: {
-      ...Typography.bodySmall,
-      color: theme.error.default,
+      ...Typographie.corpsPetit,
+      color: theme.erreur.defaut,
     },
     actions: {
       flexDirection: 'row',
       justifyContent: 'flex-end',
-      gap: Spacing.sm,
-      marginTop: Spacing.sm,
+      gap: Espacement.sm,
+      marginTop: Espacement.sm,
     },
     action: {
       minWidth: 96,

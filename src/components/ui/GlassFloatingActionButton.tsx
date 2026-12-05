@@ -35,10 +35,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { VividGlassFill } from '@/components/ui/VividGlassFill';
 import {
-  Typography,
-  TAB_BAR_TOTAL_HEIGHT,
+  Typographie,
+  HAUTEUR_BARRE_ONGLETS,
 } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
 import { avecOpacite } from '@/utils/couleur';
@@ -63,7 +63,7 @@ export function GlassFloatingActionButton({
   onPress,
   icon = 'add',
   iconSize = 22,
-  bottomOffset = TAB_BAR_TOTAL_HEIGHT + 16,
+  bottomOffset = HAUTEUR_BARRE_ONGLETS + 16,
   collapseDelayMs = 10000, // 10 secondes avant réduction
   accessibilityLabel,
   style,
@@ -184,7 +184,7 @@ export function GlassFloatingActionButton({
   );
 }
 
-export function makeGlassFabStyles(theme: ThemePalette) {
+export function makeGlassFabStyles(theme: PaletteTheme) {
   const isDark = theme.mode === 'dark';
 
   return StyleSheet.create({
@@ -194,7 +194,7 @@ export function makeGlassFabStyles(theme: ThemePalette) {
       zIndex: 999,
       ...Platform.select({
         ios: {
-          shadowColor: theme.shadow.color,
+          shadowColor: theme.ombre.couleur,
           shadowOffset: { width: 0, height: 6 },
           shadowOpacity: isDark ? 0.45 : 0.25,
           shadowRadius: 14,
@@ -204,8 +204,8 @@ export function makeGlassFabStyles(theme: ThemePalette) {
         },
         default: {
           boxShadow: isDark
-            ? `0 8px 24px -2px ${avecOpacite(theme.gradient.primary[0], 0.45)}`
-            : `0 8px 20px -2px ${avecOpacite(theme.primary.default, 0.25)}`,
+            ? `0 8px 24px -2px ${avecOpacite(theme.degrade.principal[0], 0.45)}`
+            : `0 8px 20px -2px ${avecOpacite(theme.principal.defaut, 0.25)}`,
         },
       }),
     },
@@ -216,8 +216,8 @@ export function makeGlassFabStyles(theme: ThemePalette) {
       borderWidth: 1,
       borderTopColor: isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.80)',
       borderLeftColor: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.50)',
-      borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.10)' : avecOpacite(theme.primary.default, 0.35),
-      borderRightColor: isDark ? 'rgba(255, 255, 255, 0.10)' : avecOpacite(theme.primary.default, 0.25),
+      borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.10)' : avecOpacite(theme.principal.defaut, 0.35),
+      borderRightColor: isDark ? 'rgba(255, 255, 255, 0.10)' : avecOpacite(theme.principal.defaut, 0.25),
     },
     gradient: {
       width: '100%',
@@ -238,7 +238,7 @@ export function makeGlassFabStyles(theme: ThemePalette) {
       justifyContent: 'center',
     },
     label: {
-      ...Typography.labelLarge,
+      ...Typographie.etiquetteGrande,
       color: '#FFFFFF',
       fontWeight: '700',
       letterSpacing: -0.2,

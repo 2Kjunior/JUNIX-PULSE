@@ -22,8 +22,8 @@ import { HabitUseCases } from '@/use-cases/habit-use-cases';
 import { HabitReminderField } from '@/features/habits/HabitReminderField';
 import { HabitFrequency } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
-import { Spacing, Radius, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Espacement, Rayon, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
@@ -49,10 +49,10 @@ export default function NewHabitScreen() {
   const [titleError, setTitleError] = useState('');
 
   const colorOptions = useMemo(() => [
-    { id: 'primary', label: 'Violet', hex: palette.primary.default },
-    { id: 'tertiary', label: 'Cyan / Teal', hex: palette.tertiary.default },
-    { id: 'green', label: 'Vert', hex: palette.success.default },
-    { id: 'orange', label: 'Orange', hex: palette.priority.HIGH },
+    { id: 'primary', label: 'Violet', hex: palette.principal.defaut },
+    { id: 'tertiary', label: 'Cyan / Teal', hex: palette.tertiaire.defaut },
+    { id: 'green', label: 'Vert', hex: palette.succes.defaut },
+    { id: 'orange', label: 'Orange', hex: palette.priorite.HIGH },
     { id: 'purple', label: 'Pourpre', hex: '#9C27B0' },
     { id: 'cyan', label: 'Cyan', hex: '#00BCD4' },
   ], [palette]);
@@ -117,7 +117,7 @@ export default function NewHabitScreen() {
 
       <ScrollView
         style={formStyles.scroll}
-        contentContainerStyle={[formStyles.scrollContent, { paddingBottom: insets.bottom + Spacing.xxxl }]}
+        contentContainerStyle={[formStyles.scrollContent, { paddingBottom: insets.bottom + Espacement.xxxl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -126,7 +126,7 @@ export default function NewHabitScreen() {
           <TextInput
             style={[formStyles.titleInput, !!titleError && styles.inputErrorBorder]}
             placeholder={t('habitNew.titlePlaceholder')}
-            placeholderTextColor={palette.onSurface.disabled}
+            placeholderTextColor={palette.texte.desactive}
             value={title}
             onChangeText={text => {
               setTitle(text);
@@ -138,11 +138,11 @@ export default function NewHabitScreen() {
           {!!titleError && <Text style={formStyles.errorText}>{titleError}</Text>}
 
           <View style={formStyles.notesRow}>
-            <Ionicons name="document-text-outline" size={18} color={palette.onSurface.variant} style={formStyles.notesIcon} />
+            <Ionicons name="document-text-outline" size={18} color={palette.texte.variante} style={formStyles.notesIcon} />
             <TextInput
               style={formStyles.notesInput}
               placeholder={t('habitNew.descPlaceholder')}
-              placeholderTextColor={palette.onSurface.disabled}
+              placeholderTextColor={palette.texte.desactive}
               value={description}
               onChangeText={setDescription}
               multiline
@@ -155,7 +155,7 @@ export default function NewHabitScreen() {
         {/* Carte 2 : Fréquence */}
         <View style={formStyles.sectionHeaderRow}>
           <View style={formStyles.sectionHeaderIconBadge}>
-            <Ionicons name="repeat-outline" size={14} color={palette.primary.default} />
+            <Ionicons name="repeat-outline" size={14} color={palette.principal.defaut} />
           </View>
           <Text style={formStyles.sectionHeaderTitle}>{t('habitNew.rhythmHeader')}</Text>
         </View>
@@ -172,7 +172,7 @@ export default function NewHabitScreen() {
               <Ionicons
                 name="calendar-outline"
                 size={16}
-                color={frequency === 'DAILY' ? palette.primary.default : palette.onSurface.variant}
+                color={frequency === 'DAILY' ? palette.principal.defaut : palette.texte.variante}
               />
               <Text
                 style={[
@@ -194,7 +194,7 @@ export default function NewHabitScreen() {
               <Ionicons
                 name="bar-chart-outline"
                 size={16}
-                color={frequency === 'WEEKLY' ? palette.primary.default : palette.onSurface.variant}
+                color={frequency === 'WEEKLY' ? palette.principal.defaut : palette.texte.variante}
               />
               <Text
                 style={[
@@ -241,7 +241,7 @@ export default function NewHabitScreen() {
         {/* Carte 3 : Thème Couleur */}
         <View style={formStyles.sectionHeaderRow}>
           <View style={formStyles.sectionHeaderIconBadge}>
-            <Ionicons name="color-palette-outline" size={14} color={palette.primary.default} />
+            <Ionicons name="color-palette-outline" size={14} color={palette.principal.defaut} />
           </View>
           <Text style={formStyles.sectionHeaderTitle}>{t('habitNew.colorHeader')}</Text>
         </View>
@@ -275,67 +275,67 @@ export default function NewHabitScreen() {
           variant="primary"
           size="lg"
           loading={saving}
-          style={{ marginTop: Spacing.sm }}
+          style={{ marginTop: Espacement.sm }}
         />
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-function makeNewHabitStyles(theme: ThemePalette) {
+function makeNewHabitStyles(theme: PaletteTheme) {
   const isDark = theme.mode === 'dark';
 
   return StyleSheet.create({
     inputErrorBorder: {
       borderBottomWidth: 1,
-      borderBottomColor: theme.error.default,
+      borderBottomColor: theme.erreur.defaut,
     },
     daysSelectorContainer: {
-      marginTop: Spacing.sm,
-      gap: Spacing.xs,
+      marginTop: Espacement.sm,
+      gap: Espacement.xs,
     },
     daysSelector: {
       flexDirection: 'row',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       marginTop: 4,
     },
     dayPill: {
       flex: 1,
-      paddingVertical: Spacing.sm,
-      borderRadius: Radius.md,
-      backgroundColor: isDark ? 'rgba(15, 18, 28, 0.85)' : theme.surface.container,
+      paddingVertical: Espacement.sm,
+      borderRadius: Rayon.md,
+      backgroundColor: isDark ? 'rgba(15, 18, 28, 0.85)' : theme.surface.conteneur,
       borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : theme.outline.variant,
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : theme.contour.variante,
       alignItems: 'center',
     },
     dayPillActive: {
-      backgroundColor: isDark ? avecOpacite(theme.primary.default, 0.20) : avecOpacite(theme.primary.default, 0.15),
-      borderColor: theme.primary.default,
+      backgroundColor: isDark ? avecOpacite(theme.principal.defaut, 0.20) : avecOpacite(theme.principal.defaut, 0.15),
+      borderColor: theme.principal.defaut,
     },
     dayPillText: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
     },
     dayPillTextActive: {
-      color: theme.primary.default,
+      color: theme.principal.defaut,
       fontWeight: '700',
     },
     colorRow: {
       flexDirection: 'row',
-      gap: Spacing.md,
+      gap: Espacement.md,
       justifyContent: 'space-between',
       paddingVertical: 4,
     },
     colorCircle: {
       width: 42,
       height: 42,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
     },
     colorCircleSelected: {
       borderWidth: 3,
-      borderColor: isDark ? '#FFFFFF' : theme.onSurface.primary,
+      borderColor: isDark ? '#FFFFFF' : theme.texte.principal,
     },
   });
 }

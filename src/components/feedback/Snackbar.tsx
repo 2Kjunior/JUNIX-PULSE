@@ -13,8 +13,8 @@ import {
   StyleSheet,
   Platform,
 } from 'react-native';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useEtatAppli } from '@/store/etat-appli';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -111,20 +111,20 @@ export function Snackbar() {
   );
 }
 
-const makeSnackbarStyles = (theme: ThemePalette) =>
+const makeSnackbarStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: {
       position: 'absolute',
-      left: Spacing.lg,
-      right: Spacing.lg,
-      backgroundColor: theme.glass.nav.backgroundColor,
+      left: Espacement.lg,
+      right: Espacement.lg,
+      backgroundColor: theme.verre.navigation.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.nav.borderColor,
-      borderRadius: Radius.lg,
+      borderColor: theme.verre.navigation.borderColor,
+      borderRadius: Rayon.lg,
       flexDirection: 'row',
       alignItems: 'center',
-      paddingVertical: Spacing.md,
-      paddingHorizontal: Spacing.lg,
+      paddingVertical: Espacement.md,
+      paddingHorizontal: Espacement.lg,
       minHeight: 48,
       zIndex: 1000,
       // Ombre légère sur iOS ; pas d'elevation Android, elle se verrait à travers le verre
@@ -138,18 +138,18 @@ const makeSnackbarStyles = (theme: ThemePalette) =>
       }),
     },
     message: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
       flex: 1,
     },
     action: {
-      marginLeft: Spacing.md,
-      paddingVertical: Spacing.xs,
-      paddingHorizontal: Spacing.sm,
+      marginLeft: Espacement.md,
+      paddingVertical: Espacement.xs,
+      paddingHorizontal: Espacement.sm,
     },
     actionLabel: {
-      ...Typography.labelLarge,
-      color: theme.primary.default,
+      ...Typographie.etiquetteGrande,
+      color: theme.principal.defaut,
     },
   });
 

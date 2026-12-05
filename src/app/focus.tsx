@@ -41,8 +41,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useEtatAppli } from '@/store/etat-appli';
 import { Button } from '@/components/ui/Button';
-import { Radius, Spacing, Typography, TitleFontFamily } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie, PoliceTitres } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { NotificationService } from '@/services/notification-service';
 import { emitMascotEvent } from '@/services/mascot/mascot-event-bus';
 import { setMascotFocusState } from '@/services/mascot/mascot-runtime';
@@ -214,7 +214,7 @@ export default function FocusScreen() {
   const isCompleted = session.state === 'completed';
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + Spacing.md }]}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + Espacement.md }]}>
       {/* ─── En-tête ──────────────────────────────────────────────────────── */}
       <View style={styles.header}>
         <TouchableOpacity
@@ -223,7 +223,7 @@ export default function FocusScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Ionicons name="chevron-back" size={24} color={palette.onSurface.primary} />
+          <Ionicons name="chevron-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
 
         <Text style={styles.headerTitle}>{t('pulse.focusTitle')}</Text>
@@ -238,7 +238,7 @@ export default function FocusScreen() {
           <Ionicons
             name="refresh-outline"
             size={22}
-            color={session.state === 'idle' ? palette.onSurface.inactive : palette.primary.default}
+            color={session.state === 'idle' ? palette.texte.inactif : palette.principal.defaut}
           />
         </TouchableOpacity>
       </View>
@@ -247,7 +247,7 @@ export default function FocusScreen() {
         {/* ─── Tâche liée (optionnelle) ──────────────────────────────────────── */}
         {session.taskTitle ? (
           <View style={styles.taskBadge}>
-            <Ionicons name="checkmark-circle-outline" size={16} color={palette.tertiary.default} />
+            <Ionicons name="checkmark-circle-outline" size={16} color={palette.tertiaire.defaut} />
             <Text style={styles.taskBadgeText} numberOfLines={1}>
               {session.taskTitle}
             </Text>
@@ -290,7 +290,7 @@ export default function FocusScreen() {
               cx={CIRCLE_SIZE / 2}
               cy={CIRCLE_SIZE / 2}
               r={RADIUS}
-              stroke={isCompleted ? palette.success.default : palette.primary.default}
+              stroke={isCompleted ? palette.succes.defaut : palette.principal.defaut}
               strokeWidth={STROKE_WIDTH}
               strokeDasharray={CIRCUMFERENCE}
               strokeDashoffset={strokeDashoffset}
@@ -452,7 +452,7 @@ export default function FocusScreen() {
 }
 
 // ─── Styles thématiques ───────────────────────────────────────────────────────
-function makeFocusStyles(palette: ThemePalette) {
+function makeFocusStyles(palette: PaletteTheme) {
   return StyleSheet.create({
     container: {
       flex: 1,
@@ -462,71 +462,71 @@ function makeFocusStyles(palette: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
     },
     backButton: {
       width: 40,
       height: 40,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: palette.surface.container,
+      backgroundColor: palette.surface.conteneur,
     },
     headerTitle: {
-      fontSize: Typography.headlineMedium.fontSize,
-      fontWeight: Typography.headlineMedium.fontWeight,
-      color: palette.onSurface.primary,
-      fontFamily: TitleFontFamily?.bold,
+      fontSize: Typographie.enteteMoyen.fontSize,
+      fontWeight: Typographie.enteteMoyen.fontWeight,
+      color: palette.texte.principal,
+      fontFamily: PoliceTitres?.bold,
     },
     headerRightButton: {
       width: 40,
       height: 40,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: palette.surface.container,
+      backgroundColor: palette.surface.conteneur,
     },
     scrollContent: {
       alignItems: 'center',
-      paddingHorizontal: Spacing.lg,
-      paddingBottom: Spacing.xl,
+      paddingHorizontal: Espacement.lg,
+      paddingBottom: Espacement.xl,
     },
     taskBadge: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.xs,
-      borderRadius: Radius.full,
-      backgroundColor: palette.surface.container,
-      borderColor: palette.outline.variant,
+      gap: Espacement.xs,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.xs,
+      borderRadius: Rayon.plein,
+      backgroundColor: palette.surface.conteneur,
+      borderColor: palette.contour.variante,
       borderWidth: 1,
-      marginVertical: Spacing.sm,
+      marginVertical: Espacement.sm,
       maxWidth: '90%',
     },
     taskBadgeText: {
-      fontSize: Typography.labelLarge.fontSize,
-      color: palette.onSurface.primary,
-      fontWeight: Typography.labelLarge.fontWeight,
+      fontSize: Typographie.etiquetteGrande.fontSize,
+      color: palette.texte.principal,
+      fontWeight: Typographie.etiquetteGrande.fontWeight,
     },
     sessionLine: {
-      ...Typography.bodyMedium,
-      color: palette.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: palette.texte.variante,
       textAlign: 'center',
-      marginTop: Spacing.xs,
+      marginTop: Espacement.xs,
     },
     mascot: {
       alignItems: 'center',
-      marginTop: Spacing.md,
-      marginBottom: -Spacing.md,
+      marginTop: Espacement.md,
+      marginBottom: -Espacement.md,
     },
     timerCircleContainer: {
       width: CIRCLE_SIZE,
       height: CIRCLE_SIZE,
       alignItems: 'center',
       justifyContent: 'center',
-      marginVertical: Spacing.xl,
+      marginVertical: Espacement.xl,
     },
     svgCircle: {
       position: 'absolute',
@@ -538,65 +538,65 @@ function makeFocusStyles(palette: ThemePalette) {
     timeText: {
       fontSize: 52,
       fontWeight: '700',
-      color: palette.onSurface.primary,
-      fontFamily: TitleFontFamily?.bold,
+      color: palette.texte.principal,
+      fontFamily: PoliceTitres?.bold,
       letterSpacing: -1,
     },
     statusPill: {
-      paddingHorizontal: Spacing.md,
+      paddingHorizontal: Espacement.md,
       paddingVertical: 4,
-      borderRadius: Radius.full,
-      backgroundColor: palette.surface.container,
-      marginTop: Spacing.xs,
+      borderRadius: Rayon.plein,
+      backgroundColor: palette.surface.conteneur,
+      marginTop: Espacement.xs,
     },
     statusPillText: {
-      fontSize: Typography.labelSmall.fontSize,
-      fontWeight: Typography.labelSmall.fontWeight,
-      color: palette.primary.default,
+      fontSize: Typographie.etiquettePetite.fontSize,
+      fontWeight: Typographie.etiquettePetite.fontWeight,
+      color: palette.principal.defaut,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
     },
     modesSection: {
       width: '100%',
-      backgroundColor: palette.surface.container,
-      borderRadius: Radius.xl,
-      padding: Spacing.md,
-      marginBottom: Spacing.lg,
-      borderColor: palette.outline.variant,
+      backgroundColor: palette.surface.conteneur,
+      borderRadius: Rayon.xl,
+      padding: Espacement.md,
+      marginBottom: Espacement.lg,
+      borderColor: palette.contour.variante,
       borderWidth: 1,
     },
     sectionSubtitle: {
-      fontSize: Typography.labelSmall.fontSize,
-      fontWeight: Typography.labelSmall.fontWeight,
-      color: palette.onSurface.variant,
-      marginBottom: Spacing.sm,
+      fontSize: Typographie.etiquettePetite.fontSize,
+      fontWeight: Typographie.etiquettePetite.fontWeight,
+      color: palette.texte.variante,
+      marginBottom: Espacement.sm,
       textAlign: 'center',
       textTransform: 'uppercase',
       letterSpacing: 0.5,
     },
     presetRow: {
       flexDirection: 'row',
-      gap: Spacing.sm,
-      marginBottom: Spacing.md,
+      gap: Espacement.sm,
+      marginBottom: Espacement.md,
     },
     presetButton: {
       flex: 1,
-      paddingVertical: Spacing.sm,
-      borderRadius: Radius.md,
+      paddingVertical: Espacement.sm,
+      borderRadius: Rayon.md,
       backgroundColor: palette.surface.base,
       alignItems: 'center',
       justifyContent: 'center',
-      borderColor: palette.outline.variant,
+      borderColor: palette.contour.variante,
       borderWidth: 1,
     },
     presetButtonActive: {
-      backgroundColor: palette.primary.default,
-      borderColor: palette.primary.default,
+      backgroundColor: palette.principal.defaut,
+      borderColor: palette.principal.defaut,
     },
     presetButtonText: {
-      fontSize: Typography.labelMedium.fontSize,
-      fontWeight: Typography.labelMedium.fontWeight,
-      color: palette.onSurface.variant,
+      fontSize: Typographie.etiquetteMoyenne.fontSize,
+      fontWeight: Typographie.etiquetteMoyenne.fontWeight,
+      color: palette.texte.variante,
     },
     presetButtonTextActive: {
       color: '#FFFFFF',
@@ -604,38 +604,38 @@ function makeFocusStyles(palette: ThemePalette) {
     },
     customAdjustmentCard: {
       alignItems: 'center',
-      paddingTop: Spacing.xs,
+      paddingTop: Espacement.xs,
     },
     customLabel: {
-      fontSize: Typography.labelSmall.fontSize,
-      color: palette.onSurface.variant,
-      marginBottom: Spacing.xs,
+      fontSize: Typographie.etiquettePetite.fontSize,
+      color: palette.texte.variante,
+      marginBottom: Espacement.xs,
     },
     customButtonsRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     adjustBtn: {
-      paddingHorizontal: Spacing.sm,
-      paddingVertical: Spacing.xs,
-      borderRadius: Radius.sm,
+      paddingHorizontal: Espacement.sm,
+      paddingVertical: Espacement.xs,
+      borderRadius: Rayon.sm,
       backgroundColor: palette.surface.base,
-      borderColor: palette.outline.variant,
+      borderColor: palette.contour.variante,
       borderWidth: 1,
     },
     adjustBtnText: {
-      fontSize: Typography.labelSmall.fontSize,
-      fontWeight: Typography.labelSmall.fontWeight,
-      color: palette.onSurface.primary,
+      fontSize: Typographie.etiquettePetite.fontSize,
+      fontWeight: Typographie.etiquettePetite.fontWeight,
+      color: palette.texte.principal,
     },
     customDurationValue: {
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
     },
     customDurationText: {
-      fontSize: Typography.titleMedium.fontSize,
+      fontSize: Typographie.titreMoyen.fontSize,
       fontWeight: '700',
-      color: palette.primary.default,
+      color: palette.principal.defaut,
     },
     buttonDisabled: {
       opacity: 0.4,
@@ -643,19 +643,19 @@ function makeFocusStyles(palette: ThemePalette) {
     actionButtonsContainer: {
       width: '100%',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     mainActionButton: {
       width: '100%',
     },
     stopButton: {
-      paddingVertical: Spacing.sm,
-      paddingHorizontal: Spacing.lg,
+      paddingVertical: Espacement.sm,
+      paddingHorizontal: Espacement.lg,
     },
     stopButtonText: {
-      fontSize: Typography.labelLarge.fontSize,
-      fontWeight: Typography.labelLarge.fontWeight,
-      color: palette.error.default,
+      fontSize: Typographie.etiquetteGrande.fontSize,
+      fontWeight: Typographie.etiquetteGrande.fontWeight,
+      color: palette.erreur.defaut,
     },
   });
 }

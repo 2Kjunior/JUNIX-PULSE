@@ -36,7 +36,7 @@ import { Snackbar } from "@/components/feedback/Snackbar";
 import { t as tNow, useT } from "@/i18n";
 import { journal } from "@/utils/journal";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
-import type { ThemePalette } from "@/constants/palettes";
+import type { PaletteTheme } from "@/constants/palettes";
 import { getDatabase } from "@/database/sqlite";
 import { SplashAnimation } from "@/features/launch/SplashAnimation";
 import { MascotCompanion } from "@/features/mascot/MascotCompanion";
@@ -584,7 +584,7 @@ export default function RootLayout() {
   );
 }
 
-const makeRootLayoutStyles = (theme: ThemePalette) =>
+const makeRootLayoutStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     root: {
       flex: 1,

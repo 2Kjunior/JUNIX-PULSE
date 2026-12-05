@@ -11,10 +11,10 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import { DictatedInput } from '@/components/create/form/FormBricks';
-import { alertMoment } from '@/constants/item-forms';
-import { itemFamilyColor } from '@/constants/item-kinds';
-import type { ThemePalette } from '@/constants/palettes';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { momentAlerte } from '@/constants/formulaires';
+import { couleurFamille } from '@/constants/familles';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { todoFromSentence } from '@/domain/rules/form-dictation-rules';
 import { GUIDE_ROOM, OnboardingFrame } from '@/features/onboarding/OnboardingFrame';
 import { useTheme } from '@/hooks/use-theme';
@@ -36,7 +36,7 @@ export default function OnboardingTry() {
   const showSnackbar = useEtatAppli(state => state.afficherBandeau);
   const [sentence, setSentence] = useState('');
   const [saving, setSaving] = useState(false);
-  const color = itemFamilyColor(palette, 'todo');
+  const color = couleurFamille(palette, 'todo');
 
   // What the sentence says, as the card it will become
   const fill = useMemo(
@@ -46,7 +46,7 @@ export default function OnboardingTry() {
   const when = useMemo(() => {
     if (!fill) return null;
     if (!fill.alert) return fill.day ? format(new Date(`${fill.day}T12:00:00`), 'EEE d MMM', { locale: dateLocale }) : null;
-    return format(alertMoment(fill.day, fill.time, new Date()), 'EEE d MMM · HH:mm', { locale: dateLocale });
+    return format(momentAlerte(fill.day, fill.time, new Date()), 'EEE d MMM · HH:mm', { locale: dateLocale });
   }, [fill, dateLocale]);
 
   async function add() {
@@ -55,7 +55,7 @@ export default function OnboardingTry() {
     try {
       if (fill.alert) {
         const now = new Date();
-        let at = alertMoment(fill.day, fill.time, now);
+        let at = momentAlerte(fill.day, fill.time, now);
         // An hour already past today rings tomorrow
         if (at.getTime() <= now.getTime()) at = new Date(at.getTime() + DAY_MS);
         await createReminder({ title: fill.title.trim(), scheduledAt: at, timezone: detectDeviceTimezone(), priority: fill.priority });
@@ -110,23 +110,23 @@ export default function OnboardingTry() {
   );
 }
 
-function makeOnboardingTryStyles(theme: ThemePalette) {
+function makeOnboardingTryStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     input: {
-      ...Typography.bodyLarge,
-      color: theme.onSurface.primary,
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.md,
+      ...Typographie.corpsGrand,
+      color: theme.texte.principal,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.md,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
+      borderColor: theme.contour.variante,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.sm,
       minHeight: 52,
     },
     card: {
-      padding: Spacing.md,
-      borderRadius: Radius.lg,
-      backgroundColor: theme.surface.container,
+      padding: Espacement.md,
+      borderRadius: Rayon.lg,
+      backgroundColor: theme.surface.conteneur,
       gap: 4,
     },
     cardTop: {
@@ -140,7 +140,7 @@ function makeOnboardingTryStyles(theme: ThemePalette) {
       borderRadius: 4,
     },
     kind: {
-      ...Typography.labelMedium,
+      ...Typographie.etiquetteMoyenne,
       fontWeight: '700',
       textTransform: 'uppercase',
     },
@@ -148,15 +148,15 @@ function makeOnboardingTryStyles(theme: ThemePalette) {
       flex: 1,
     },
     when: {
-      ...Typography.labelMedium,
+      ...Typographie.etiquetteMoyenne,
     },
     cardTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
     },
     note: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
     },
   });
 }

@@ -8,14 +8,14 @@
  */
 
 import {
-  COLOR_THEME_IDS,
-  swatchFromHex,
-  type ColorChoice,
-  type ColorLibrary,
-  type ColorThemeId,
-  type CustomTheme,
-  type HexColor,
-} from '../../constants/color-themes';
+  IDS_THEMES,
+  pastilleDepuisHex,
+  type ChoixCouleurs,
+  type BibliothequeCouleurs,
+  type IdTheme,
+  type ThemePerso,
+  type CouleurHex,
+} from '../../constants/themes-couleurs';
 
 export interface Hsv {
   /** 0 to 359. */
@@ -28,7 +28,7 @@ export interface Hsv {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export function hsvToHex({ h, s, v }: Hsv): HexColor {
+export function hsvToHex({ h, s, v }: Hsv): CouleurHex {
   const hue = ((h % 360) + 360) % 360;
   const sat = clamp(s, 0, 1);
   const val = clamp(v, 0, 1);
@@ -37,10 +37,10 @@ export function hsvToHex({ h, s, v }: Hsv): HexColor {
     return val - val * sat * Math.max(0, Math.min(k, 4 - k, 1));
   };
   const toHex = (x: number) => Math.round(x * 255).toString(16).padStart(2, '0');
-  return `#${toHex(channel(5))}${toHex(channel(3))}${toHex(channel(1))}`.toUpperCase() as HexColor;
+  return `#${toHex(channel(5))}${toHex(channel(3))}${toHex(channel(1))}`.toUpperCase() as CouleurHex;
 }
 
-export function hexToHsv(hex: HexColor): Hsv {
+export function hexToHsv(hex: CouleurHex): Hsv {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
@@ -57,43 +57,43 @@ export function hexToHsv(hex: HexColor): Hsv {
 }
 
 /** The pure colour of a hue, for the background of the square. */
-export function hueColor(h: number): HexColor {
+export function hueColor(h: number): CouleurHex {
   return hsvToHex({ h, s: 1, v: 1 });
 }
 
 export type Readability = 'keptAsIs' | 'darkened' | 'lightened' | 'both';
 
 /** What Junix changes to keep the texts of this colour readable, in light and in dark. */
-export function readabilityOf(hex: HexColor): Readability {
-  const swatch = swatchFromHex(hex);
-  const darkened = swatch.light.default !== hex;
-  const lightened = swatch.dark.default !== hex;
+export function readabilityOf(hex: CouleurHex): Readability {
+  const swatch = pastilleDepuisHex(hex);
+  const darkened = swatch.light.defaut !== hex;
+  const lightened = swatch.dark.defaut !== hex;
   if (darkened && lightened) return 'both';
   if (darkened) return 'darkened';
   if (lightened) return 'lightened';
   return 'keptAsIs';
 }
 
-export type QuickTheme = { kind: 'junix'; id: ColorThemeId } | { kind: 'mine'; theme: CustomTheme };
+export type QuickTheme = { kind: 'junix'; id: IdTheme } | { kind: 'mine'; theme: ThemePerso };
 
 /** How many themes the settings page shows before « + ». */
 export const QUICK_THEME_COUNT = 3;
 /** The themes shown first when the current one is not among them. */
-const QUICK_ORDER: readonly ColorThemeId[] = ['junix', 'ruby', 'ocean', 'forest'];
+const QUICK_ORDER: readonly IdTheme[] = ['junix', 'ruby', 'ocean', 'forest'];
 
 /**
  * The 3 themes of the settings page: the current one first (a theme of Junix or of the user),
  * then Junix, Rubis, Océan…; and how many more « + » opens.
  */
-export function quickThemes(choice: ColorChoice, library: ColorLibrary): { shown: QuickTheme[]; more: number } {
+export function quickThemes(choice: ChoixCouleurs, library: BibliothequeCouleurs): { shown: QuickTheme[]; more: number } {
   const shown: QuickTheme[] = [];
   const mine = library.themes.find(theme => theme.id === choice.theme);
   if (mine) shown.push({ kind: 'mine', theme: mine });
-  else if (COLOR_THEME_IDS.includes(choice.theme as ColorThemeId)) shown.push({ kind: 'junix', id: choice.theme as ColorThemeId });
+  else if (IDS_THEMES.includes(choice.theme as IdTheme)) shown.push({ kind: 'junix', id: choice.theme as IdTheme });
   for (const id of QUICK_ORDER) {
     if (shown.length >= QUICK_THEME_COUNT) break;
     if (!shown.some(item => item.kind === 'junix' && item.id === id)) shown.push({ kind: 'junix', id });
   }
-  const total = COLOR_THEME_IDS.length + library.themes.length;
+  const total = IDS_THEMES.length + library.themes.length;
   return { shown, more: total - shown.length };
 }

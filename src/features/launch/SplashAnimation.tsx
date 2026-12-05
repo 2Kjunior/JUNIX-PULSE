@@ -29,13 +29,13 @@ import Animated, {
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { OrbMark } from '@/components/ui/OrbMark';
-import { ORB_RING, ORB_VIEWBOX_SIZE } from '@/constants/orb-logo';
+import { ORBE_ANNEAU, ORBE_TAILLE_CADRE } from '@/constants/logo-orbe';
 import { PulseMascot } from '@/features/mascot/PulseMascot';
 import { MASCOT_BASE_SIZE, MASCOT_ORB, MASCOT_VIEWBOX } from '@/features/mascot/mascot-visuals';
 import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
 
 import { SPLASH_COLORS, SPLASH_EASINGS, SPLASH_HEARTBEAT, SPLASH_LAYOUT, SPLASH_TIMINGS } from './splash-constants';
-import { haloColorsOf } from '@/constants/color-themes';
+import { halosDuChoix } from '@/constants/themes-couleurs';
 import { useEtatAppli } from '@/store/etat-appli';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -43,7 +43,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const ORB_PX = SPLASH_LAYOUT.orbSize;
 const GLOW_PX = SPLASH_LAYOUT.glowSize;
 /** The outer edge of the ring, in pixels on screen. */
-const RING_EDGE_PX = (ORB_RING.radius + ORB_RING.stroke / 2) * (ORB_PX / ORB_VIEWBOX_SIZE);
+const RING_EDGE_PX = (ORBE_ANNEAU.rayon + ORBE_ANNEAU.trait / 2) * (ORB_PX / ORBE_TAILLE_CADRE);
 /** Pulse is drawn at its base size, where one unit is one pixel, then enlarged so its orb fills the ring. */
 const MASCOT_SCALE = RING_EDGE_PX / MASCOT_ORB.radius;
 /** How far Pulse's orb sits from the centre of its box, to put it exactly on the logo's orb. */
@@ -63,7 +63,7 @@ export function SplashAnimation({ onFinish, greet = false }: SplashAnimationProp
   // The Junix logo stays; the glow and the ripple around it take the theme (sheet 042)
   const colorChoice = useEtatAppli(state => state.choixCouleurs);
   const [launchGlow, launchRipple] = useMemo(() => {
-    const halos = haloColorsOf(colorChoice);
+    const halos = halosDuChoix(colorChoice);
     return [halos[0].dark, halos[1].dark] as const;
   }, [colorChoice]);
   const onFinishRef = useRef(onFinish);

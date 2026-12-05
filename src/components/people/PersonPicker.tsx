@@ -11,8 +11,8 @@ import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import type { Person } from '@/domain/entities';
 import { pickerPersons } from '@/domain/rules/person-picker-rules';
 import { useTheme } from '@/hooks/use-theme';
@@ -62,7 +62,7 @@ export function PersonPicker({ visible, persons, selectedIds, multiple = false, 
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
         />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.lg }]} accessibilityViewIsModal>
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + Espacement.lg }]} accessibilityViewIsModal>
           <View style={styles.handle} />
           <Text style={styles.title} accessibilityRole="header">
             {t(multiple ? 'personPicker.titleMany' : 'personPicker.titleOne')}
@@ -70,7 +70,7 @@ export function PersonPicker({ visible, persons, selectedIds, multiple = false, 
 
           {persons.length === 0 ? (
             <View style={styles.empty}>
-              <Ionicons name="people-outline" size={28} color={palette.primary.default} />
+              <Ionicons name="people-outline" size={28} color={palette.principal.defaut} />
               <Text style={styles.emptyText}>{t('personPicker.empty')}</Text>
               <Button
                 label={t('personPicker.create')}
@@ -85,13 +85,13 @@ export function PersonPicker({ visible, persons, selectedIds, multiple = false, 
           ) : (
             <>
               <View style={styles.search}>
-                <Ionicons name="search-outline" size={18} color={palette.onSurface.variant} />
+                <Ionicons name="search-outline" size={18} color={palette.texte.variante} />
                 <TextInput
                   style={styles.searchInput}
                   value={query}
                   onChangeText={setQuery}
                   placeholder={t('personPicker.search')}
-                  placeholderTextColor={palette.onSurface.disabled}
+                  placeholderTextColor={palette.texte.desactive}
                   autoCorrect={false}
                   accessibilityLabel={t('personPicker.search')}
                   testID="person-picker-search"
@@ -111,14 +111,14 @@ export function PersonPicker({ visible, persons, selectedIds, multiple = false, 
                   testID="person-picker-new"
                 >
                   <View style={styles.newIcon}>
-                    <Ionicons name="person-add-outline" size={18} color={palette.primary.default} />
+                    <Ionicons name="person-add-outline" size={18} color={palette.principal.defaut} />
                   </View>
                   <View style={styles.rowText}>
-                    <Text style={[styles.name, { color: palette.primary.default }]} numberOfLines={1}>
+                    <Text style={[styles.name, { color: palette.principal.defaut }]} numberOfLines={1}>
                       {t('personPicker.newPerson')}
                     </Text>
                   </View>
-                  <Ionicons name="add" size={22} color={palette.primary.default} />
+                  <Ionicons name="add" size={22} color={palette.principal.defaut} />
                 </TouchableOpacity>
                 {shown.length === 0 && <Text style={styles.noMatch}>{t('personPicker.noMatch')}</Text>}
                 {shown.map(person => {
@@ -148,7 +148,7 @@ export function PersonPicker({ visible, persons, selectedIds, multiple = false, 
                       <Ionicons
                         name={selected ? 'checkmark-circle' : multiple ? 'ellipse-outline' : 'chevron-forward'}
                         size={22}
-                        color={selected ? palette.primary.default : palette.onSurface.disabled}
+                        color={selected ? palette.principal.defaut : palette.texte.desactive}
                       />
                     </TouchableOpacity>
                   );
@@ -164,7 +164,7 @@ export function PersonPicker({ visible, persons, selectedIds, multiple = false, 
   );
 }
 
-const makePersonPickerStyles = (theme: ThemePalette) =>
+const makePersonPickerStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
@@ -174,44 +174,44 @@ const makePersonPickerStyles = (theme: ThemePalette) =>
     sheet: {
       maxHeight: '80%',
       // Opaque: without blur (Android, web) the screen behind would show through the list
-      backgroundColor: theme.surface.container,
+      backgroundColor: theme.surface.conteneur,
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,
       borderWidth: 1,
-      borderColor: theme.glass.nav.borderColor,
-      paddingHorizontal: Spacing.lg,
-      paddingTop: Spacing.md,
-      gap: Spacing.md,
+      borderColor: theme.verre.navigation.borderColor,
+      paddingHorizontal: Espacement.lg,
+      paddingTop: Espacement.md,
+      gap: Espacement.md,
     },
     handle: {
       width: 36,
       height: 4,
       borderRadius: 2,
-      backgroundColor: theme.onSurface.disabled,
+      backgroundColor: theme.texte.desactive,
       alignSelf: 'center',
     },
     title: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
       textAlign: 'center',
     },
     search: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
-      paddingHorizontal: Spacing.md,
+      gap: Espacement.sm,
+      paddingHorizontal: Espacement.md,
       minHeight: 44,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderColor: theme.verre.controle.borderColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
     },
     searchInput: {
       flex: 1,
-      ...Typography.bodyLarge,
-      color: theme.onSurface.primary,
-      paddingVertical: Spacing.sm,
+      ...Typographie.corpsGrand,
+      color: theme.texte.principal,
+      paddingVertical: Espacement.sm,
     },
     list: {
       flexGrow: 0,
@@ -219,10 +219,10 @@ const makePersonPickerStyles = (theme: ThemePalette) =>
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
       minHeight: 56,
-      paddingHorizontal: Spacing.sm,
-      borderRadius: Radius.md,
+      paddingHorizontal: Espacement.sm,
+      borderRadius: Rayon.md,
     },
     newIcon: {
       width: 36,
@@ -232,36 +232,36 @@ const makePersonPickerStyles = (theme: ThemePalette) =>
       justifyContent: 'center',
       borderWidth: 1,
       borderStyle: 'dashed',
-      borderColor: theme.primary.default,
+      borderColor: theme.principal.defaut,
     },
     rowSelected: {
-      backgroundColor: theme.glass.controlActive,
+      backgroundColor: theme.verre.controleActif,
     },
     rowText: {
       flex: 1,
     },
     name: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
     },
     relation: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
     },
     noMatch: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
-      paddingVertical: Spacing.lg,
+      paddingVertical: Espacement.lg,
     },
     empty: {
       alignItems: 'center',
-      gap: Spacing.md,
-      paddingVertical: Spacing.lg,
+      gap: Espacement.md,
+      paddingVertical: Espacement.lg,
     },
     emptyText: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
     },
   });

@@ -10,7 +10,7 @@ import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { HabitRepository } from '@/repositories/habit-repository';
@@ -71,30 +71,30 @@ export function ProgressCard() {
       accessibilityLabel={`${t('progressCard.title')}. ${empty ? t('progressCard.empty') : `${habitsLine}. ${goalsLine}`}`}
       testID="progress-card"
       style={{
-        borderRadius: Radius.xl,
+        borderRadius: Rayon.xl,
         borderWidth: 1,
-        borderColor: palette.outline.variant,
-        backgroundColor: palette.surface.container,
-        padding: Spacing.md,
-        gap: Spacing.sm,
+        borderColor: palette.contour.variante,
+        backgroundColor: palette.surface.conteneur,
+        padding: Espacement.md,
+        gap: Espacement.sm,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-        <Ionicons name="trending-up-outline" size={20} color={palette.primary.default} />
-        <Text style={{ ...Typography.titleMedium, color: palette.onSurface.primary, flex: 1 }}>{t('progressCard.title')}</Text>
-        <Ionicons name="chevron-forward" size={18} color={palette.onSurface.variant} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
+        <Ionicons name="trending-up-outline" size={20} color={palette.principal.defaut} />
+        <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal, flex: 1 }}>{t('progressCard.title')}</Text>
+        <Ionicons name="chevron-forward" size={18} color={palette.texte.variante} />
       </View>
       {empty ? (
-        <Text style={{ ...Typography.bodyMedium, color: palette.onSurface.variant }}>{t('progressCard.empty')}</Text>
+        <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.variante }}>{t('progressCard.empty')}</Text>
       ) : (
         <View style={{ gap: 6 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-            <Ionicons name="repeat-outline" size={16} color={palette.onSurface.variant} />
-            <Text style={{ ...Typography.bodyMedium, color: palette.onSurface.primary }}>{habitsLine}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
+            <Ionicons name="repeat-outline" size={16} color={palette.texte.variante} />
+            <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.principal }}>{habitsLine}</Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-            <Ionicons name="flag-outline" size={16} color={palette.onSurface.variant} />
-            <Text style={{ ...Typography.bodyMedium, color: palette.onSurface.primary }}>{goalsLine}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
+            <Ionicons name="flag-outline" size={16} color={palette.texte.variante} />
+            <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.principal }}>{goalsLine}</Text>
           </View>
         </View>
       )}

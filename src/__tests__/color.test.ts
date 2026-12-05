@@ -11,7 +11,7 @@
  * - resolveScheme : 3 modes × 4 valeurs système.
  */
 
-import { darkPalette, lightPalette } from '../constants/palettes';
+import { paletteSombre, paletteClaire } from '../constants/palettes';
 import {
   hexVersRgba,
   avecOpacite,
@@ -37,17 +37,17 @@ function getDeepKeys(obj: Record<string, unknown>, prefix = ''): string[] {
 
 describe('palettes structure', () => {
   test('darkPalette et lightPalette ont exactement les mêmes clés', () => {
-    const darkKeys = getDeepKeys(darkPalette as unknown as Record<string, unknown>).sort();
-    const lightKeys = getDeepKeys(lightPalette as unknown as Record<string, unknown>).sort();
+    const darkKeys = getDeepKeys(paletteSombre as unknown as Record<string, unknown>).sort();
+    const lightKeys = getDeepKeys(paletteClaire as unknown as Record<string, unknown>).sort();
     expect(darkKeys).toEqual(lightKeys);
   });
 
   test('darkPalette.mode === "dark"', () => {
-    expect(darkPalette.mode).toBe('dark');
+    expect(paletteSombre.mode).toBe('dark');
   });
 
   test('lightPalette.mode === "light"', () => {
-    expect(lightPalette.mode).toBe('light');
+    expect(paletteClaire.mode).toBe('light');
   });
 });
 
@@ -132,11 +132,11 @@ describe('contrastRatio', () => {
   });
 
   test('texte blanc (#FFFFFF) sur début dégradé sombre (#7C3AED) → ≥ 4.5 (WCAG AA)', () => {
-    expect(rapportContraste('#FFFFFF', darkPalette.gradient.primary[0])).toBeGreaterThanOrEqual(4.5);
+    expect(rapportContraste('#FFFFFF', paletteSombre.degrade.principal[0])).toBeGreaterThanOrEqual(4.5);
   });
 
   test('texte disabled clair (#736D68) sur crème (#FBF7F2) → ≥ 4.5 (WCAG AA)', () => {
-    expect(rapportContraste(lightPalette.onSurface.disabled, lightPalette.surface.base)).toBeGreaterThanOrEqual(4.5);
+    expect(rapportContraste(paletteClaire.texte.desactive, paletteClaire.surface.base)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

@@ -48,7 +48,7 @@ import {
   DEFAULT_SANCTUM_FOLDERS,
   type SanctumNoteItem,
 } from '@/domain/rules/sanctum-rules';
-import { Spacing } from '@/constants/theme';
+import { Espacement } from '@/constants/theme';
 import { Button } from '@/components/ui/Button';
 import { PulseLogo } from '@/components/ui/PulseLogo';
 import { GlassFloatingActionButton } from '@/components/ui/GlassFloatingActionButton';
@@ -489,7 +489,7 @@ export default function SanctumScreen() {
 
           {!!authError && (
             <View style={styles.errorBadge}>
-              <Ionicons name="alert-circle-outline" size={16} color={theme.error.default} />
+              <Ionicons name="alert-circle-outline" size={16} color={theme.erreur.defaut} />
               <Text style={styles.errorText}>{authError}</Text>
             </View>
           )}
@@ -553,7 +553,7 @@ export default function SanctumScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('sanctum.usePinBackup')}
             >
-              <Ionicons name="keypad-outline" size={16} color={theme.onSurface.variant} />
+              <Ionicons name="keypad-outline" size={16} color={theme.texte.variante} />
               <Text style={styles.altAuthText}>{t('sanctum.usePinBackup')}</Text>
             </TouchableOpacity>
           )}
@@ -579,7 +579,7 @@ export default function SanctumScreen() {
       <View style={[styles.container, styles.centered, { paddingTop: insets.top }]}>
         <View style={styles.glassLockCard}>
           <View style={styles.pinIconBadge}>
-            <Ionicons name="key-outline" size={32} color={theme.primary.default} />
+            <Ionicons name="key-outline" size={32} color={theme.principal.defaut} />
           </View>
           <Text style={styles.lockTitle}>
             {pinStep === 'enter' ? t('sanctum.initPin') : t('sanctum.confirmPin')}
@@ -595,7 +595,7 @@ export default function SanctumScreen() {
             value={pinStep === 'enter' ? pinInput : pinConfirm}
             onChangeText={pinStep === 'enter' ? setPinInput : setPinConfirm}
             placeholder="Code PIN"
-            placeholderTextColor={theme.onSurface.disabled}
+            placeholderTextColor={theme.texte.desactive}
             keyboardType="number-pad"
             secureTextEntry
             maxLength={8}
@@ -604,7 +604,7 @@ export default function SanctumScreen() {
 
           {!!pinError && (
             <View style={styles.errorBadge}>
-              <Ionicons name="alert-circle-outline" size={16} color={theme.error.default} />
+              <Ionicons name="alert-circle-outline" size={16} color={theme.erreur.defaut} />
               <Text style={styles.errorText}>{pinError}</Text>
             </View>
           )}
@@ -648,7 +648,7 @@ export default function SanctumScreen() {
       <View style={[styles.container, styles.centered, { paddingTop: insets.top }]}>
         <View style={styles.glassLockCard}>
           <View style={styles.pinIconBadge}>
-            <Ionicons name="key-outline" size={32} color={theme.primary.default} />
+            <Ionicons name="key-outline" size={32} color={theme.principal.defaut} />
           </View>
           <Text style={styles.lockTitle}>{t('sanctum.changePin')}</Text>
           <Text style={styles.lockSubtitle}>
@@ -662,7 +662,7 @@ export default function SanctumScreen() {
               value={oldPinInput}
               onChangeText={setOldPinInput}
               placeholder="••••"
-              placeholderTextColor={theme.onSurface.disabled}
+              placeholderTextColor={theme.texte.desactive}
               keyboardType="number-pad"
               secureTextEntry
               maxLength={8}
@@ -676,7 +676,7 @@ export default function SanctumScreen() {
               value={newPinInput}
               onChangeText={setNewPinInput}
               placeholder="••••"
-              placeholderTextColor={theme.onSurface.disabled}
+              placeholderTextColor={theme.texte.desactive}
               keyboardType="number-pad"
               secureTextEntry
               maxLength={8}
@@ -690,7 +690,7 @@ export default function SanctumScreen() {
               value={newPinConfirm}
               onChangeText={setNewPinConfirm}
               placeholder="••••"
-              placeholderTextColor={theme.onSurface.disabled}
+              placeholderTextColor={theme.texte.desactive}
               keyboardType="number-pad"
               secureTextEntry
               maxLength={8}
@@ -699,7 +699,7 @@ export default function SanctumScreen() {
 
           {!!pinChangeError && (
             <View style={styles.errorBadge}>
-              <Ionicons name="alert-circle-outline" size={16} color={theme.error.default} />
+              <Ionicons name="alert-circle-outline" size={16} color={theme.erreur.defaut} />
               <Text style={styles.errorText}>{pinChangeError}</Text>
             </View>
           )}
@@ -740,7 +740,7 @@ export default function SanctumScreen() {
       <View style={[styles.container, styles.centered, { paddingTop: insets.top }]}>
         <View style={styles.glassLockCard}>
           <View style={styles.pinIconBadge}>
-            <Ionicons name="keypad-outline" size={32} color={theme.primary.default} />
+            <Ionicons name="keypad-outline" size={32} color={theme.principal.defaut} />
           </View>
           <Text style={styles.lockTitle}>{t('sanctum.pinTitle')}</Text>
           <Text style={styles.lockSubtitle}>
@@ -752,7 +752,7 @@ export default function SanctumScreen() {
             value={pinInput}
             onChangeText={setPinInput}
             placeholder={lockoutRemaining > 0 ? t('sanctum.lockedShort') : t('sanctum.pinTitle')}
-            placeholderTextColor={theme.onSurface.disabled}
+            placeholderTextColor={theme.texte.desactive}
             keyboardType="number-pad"
             secureTextEntry
             maxLength={8}
@@ -762,7 +762,7 @@ export default function SanctumScreen() {
 
           {lockoutRemaining > 0 ? (
             <View style={[styles.errorBadge, { backgroundColor: 'rgba(239, 68, 68, 0.15)' }]}>
-              <Ionicons name="time-outline" size={16} color={theme.error.default} />
+              <Ionicons name="time-outline" size={16} color={theme.erreur.defaut} />
               <Text style={styles.errorText}>
                 {t('sanctum.lockedRetryShort', { seconds: lockoutRemaining })}
               </Text>
@@ -770,7 +770,7 @@ export default function SanctumScreen() {
           ) : (
             !!pinError && (
               <View style={styles.errorBadge}>
-                <Ionicons name="alert-circle-outline" size={16} color={theme.error.default} />
+                <Ionicons name="alert-circle-outline" size={16} color={theme.erreur.defaut} />
                 <Text style={styles.errorText}>{pinError}</Text>
               </View>
             )
@@ -824,13 +824,13 @@ export default function SanctumScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('common.back')}
           >
-            <Ionicons name="arrow-back" size={24} color={theme.onSurface.primary} />
+            <Ionicons name="arrow-back" size={24} color={theme.texte.principal} />
           </TouchableOpacity>
           <View style={formStyles.toolbarCenter}>
             <Text style={formStyles.toolbarTitle}>{t('sanctum.title')}</Text>
             <Text style={formStyles.toolbarSubtitle}>{t('sanctum.secureSpace')}</Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.xs }}>
             <TouchableOpacity
               style={formStyles.toolbarBtn}
               onPress={() => {
@@ -844,7 +844,7 @@ export default function SanctumScreen() {
               accessibilityLabel={t('sanctum.changePin')}
             >
               <View style={styles.lockIconBadge}>
-                <Ionicons name="key-outline" size={16} color={theme.primary.default} />
+                <Ionicons name="key-outline" size={16} color={theme.principal.defaut} />
               </View>
             </TouchableOpacity>
             <TouchableOpacity
@@ -854,7 +854,7 @@ export default function SanctumScreen() {
               accessibilityLabel={t('sanctum.lockA11y')}
             >
               <View style={styles.lockIconBadge}>
-                <Ionicons name="lock-closed" size={16} color={theme.primary.default} />
+                <Ionicons name="lock-closed" size={16} color={theme.principal.defaut} />
               </View>
             </TouchableOpacity>
           </View>
@@ -862,7 +862,7 @@ export default function SanctumScreen() {
 
         {/* Badge sécurité */}
         <View style={styles.secureBadgeCentered}>
-          <Ionicons name="shield-checkmark" size={14} color={theme.success.default} />
+          <Ionicons name="shield-checkmark" size={14} color={theme.succes.defaut} />
           <Text style={styles.secureBadgeText}>
             {t('sanctum.unlockedBadge')}
           </Text>
@@ -870,13 +870,13 @@ export default function SanctumScreen() {
 
         {/* Barre de recherche Glassmorphism */}
         <View style={styles.searchContainer}>
-          <Ionicons name="search-outline" size={18} color={theme.primary.default} />
+          <Ionicons name="search-outline" size={18} color={theme.principal.defaut} />
           <TextInput
             style={styles.searchInput}
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder={t('sanctum.search')}
-            placeholderTextColor={theme.onSurface.disabled}
+            placeholderTextColor={theme.texte.desactive}
           />
           {!!searchQuery && (
             <TouchableOpacity
@@ -884,7 +884,7 @@ export default function SanctumScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('sanctum.clearSearch')}
             >
-              <Ionicons name="close-circle" size={18} color={theme.onSurface.disabled} />
+              <Ionicons name="close-circle" size={18} color={theme.texte.desactive} />
             </TouchableOpacity>
           )}
         </View>
@@ -927,7 +927,7 @@ export default function SanctumScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <View style={styles.emptyIconBadge}>
-                <Ionicons name="document-text-outline" size={40} color={theme.onSurface.disabled} />
+                <Ionicons name="document-text-outline" size={40} color={theme.texte.desactive} />
               </View>
               <Text style={styles.emptyTitle}>
                 {searchQuery ? t('search.noResult') : t('sanctum.emptyTitle')}
@@ -950,13 +950,13 @@ export default function SanctumScreen() {
             >
               <View style={styles.noteCardHeader}>
                 <View style={styles.noteCardTitleRow}>
-                  <Ionicons name="lock-closed" size={16} color={theme.primary.default} />
+                  <Ionicons name="lock-closed" size={16} color={theme.principal.defaut} />
                   <Text style={styles.noteCardTitle} numberOfLines={1}>
                     {item.title || t('sanctum.untitled')}
                   </Text>
                 </View>
                 <View style={styles.folderTag}>
-                  <Ionicons name="folder-outline" size={12} color={theme.tertiary.default} />
+                  <Ionicons name="folder-outline" size={12} color={theme.tertiaire.defaut} />
                   <Text style={styles.folderTagText}>{item.folder}</Text>
                 </View>
               </View>
@@ -1007,7 +1007,7 @@ export default function SanctumScreen() {
           </Text>
           <Text style={formStyles.toolbarSubtitle}>{t('sanctum.privateTitle')}</Text>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
           {editingNote && (
             <TouchableOpacity
               onPress={() => handleDeleteNote(editingNote)}
@@ -1015,7 +1015,7 @@ export default function SanctumScreen() {
               accessibilityLabel={t('sanctum.deleteA11y')}
               style={{ padding: 4 }}
             >
-              <Ionicons name="trash-outline" size={20} color={theme.error.default} />
+              <Ionicons name="trash-outline" size={20} color={theme.erreur.defaut} />
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -1034,7 +1034,7 @@ export default function SanctumScreen() {
 
       <ScrollView
         style={formStyles.scroll}
-        contentContainerStyle={[formStyles.scrollContent, { paddingBottom: insets.bottom + Spacing.xxxl }]}
+        contentContainerStyle={[formStyles.scrollContent, { paddingBottom: insets.bottom + Espacement.xxxl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -1045,7 +1045,7 @@ export default function SanctumScreen() {
             value={editorTitle}
             onChangeText={setEditorTitle}
             placeholder={t('sanctum.titlePlaceholder')}
-            placeholderTextColor={theme.onSurface.disabled}
+            placeholderTextColor={theme.texte.desactive}
             maxLength={100}
             autoFocus
           />
@@ -1058,7 +1058,7 @@ export default function SanctumScreen() {
             accessibilityLabel={t('sanctum.folderPickA11y', { folder: sanctumFolderLabel(editorFolder, t) })}
           >
             <View style={styles.folderBadgeSmall}>
-              <Ionicons name="folder-outline" size={16} color={theme.primary.default} />
+              <Ionicons name="folder-outline" size={16} color={theme.principal.defaut} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.folderLabelSmall}>{t('sanctum.folderLabel')}</Text>
@@ -1067,7 +1067,7 @@ export default function SanctumScreen() {
             <Ionicons
               name={showFolderPicker ? 'chevron-up' : 'chevron-down'}
               size={18}
-              color={theme.onSurface.variant}
+              color={theme.texte.variante}
             />
           </TouchableOpacity>
 
@@ -1097,7 +1097,7 @@ export default function SanctumScreen() {
                     {sanctumFolderLabel(folder, t)}
                   </Text>
                   {editorFolder === folder && (
-                    <Ionicons name="checkmark" size={16} color={theme.primary.default} />
+                    <Ionicons name="checkmark" size={16} color={theme.principal.defaut} />
                   )}
                 </TouchableOpacity>
               ))}
@@ -1108,13 +1108,13 @@ export default function SanctumScreen() {
         {/* Carte 2 : Contenu Confidentiel */}
         <View style={formStyles.cardGroup}>
           <View style={styles.editorTextRow}>
-            <Ionicons name="key-outline" size={18} color={theme.primary.default} style={{ marginTop: 2 }} />
+            <Ionicons name="key-outline" size={18} color={theme.principal.defaut} style={{ marginTop: 2 }} />
             <TextInput
               style={styles.editorTextInput}
               value={editorContent}
               onChangeText={setEditorContent}
               placeholder={t('sanctum.contentPlaceholder')}
-              placeholderTextColor={theme.onSurface.disabled}
+              placeholderTextColor={theme.texte.desactive}
               multiline
               numberOfLines={12}
               textAlignVertical="top"
@@ -1129,7 +1129,7 @@ export default function SanctumScreen() {
           variant="primary"
           size="lg"
           loading={saving}
-          style={{ marginTop: Spacing.sm }}
+          style={{ marginTop: Espacement.sm }}
         />
       </ScrollView>
     </KeyboardAvoidingView>

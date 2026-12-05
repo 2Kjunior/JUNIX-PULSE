@@ -5,13 +5,13 @@
 
 import { StyleSheet } from 'react-native';
 import {
-  Spacing,
-  Radius,
-  Typography,
+  Espacement,
+  Rayon,
+  Typographie,
 } from '@/constants/theme';
-import { ThemePalette, darkPalette } from '@/constants/palettes';
+import { PaletteTheme, paletteSombre } from '@/constants/palettes';
 
-export function makeTaskDetailStyles(theme: ThemePalette) {
+export function makeTaskDetailStyles(theme: PaletteTheme) {
   const isLight = theme.mode === 'light';
 
   return StyleSheet.create({
@@ -23,21 +23,21 @@ export function makeTaskDetailStyles(theme: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.md,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.md,
       borderBottomWidth: 1,
-      borderBottomColor: theme.outline.variant,
+      borderBottomColor: theme.contour.variante,
     },
     headerBtn: {
-      padding: Spacing.xs,
+      padding: Espacement.xs,
     },
     headerTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
     },
     content: {
-      padding: Spacing.lg,
-      gap: Spacing.xl,
+      padding: Espacement.lg,
+      gap: Espacement.xl,
     },
     statusRowInner: {
       flexDirection: 'row',
@@ -47,65 +47,65 @@ export function makeTaskDetailStyles(theme: ThemePalette) {
     statusBadge: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.xs,
-      borderRadius: Radius.full,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.xs,
+      borderRadius: Rayon.plein,
       gap: 6,
     },
     statusText: {
-      ...Typography.labelMedium,
+      ...Typographie.etiquetteMoyenne,
     },
     field: {
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     label: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
       marginBottom: 4,
     },
     input: {
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.md,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.md,
-      color: theme.onSurface.primary,
-      ...Typography.bodyMedium,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.md,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.md,
+      color: theme.texte.principal,
+      ...Typographie.corpsMoyen,
       borderWidth: isLight ? 1 : 0,
-      borderColor: isLight ? theme.outline.variant : 'transparent',
+      borderColor: isLight ? theme.contour.variante : 'transparent',
     },
     multilineInput: {
       minHeight: 90,
     },
     chipRow: {
       flexDirection: 'row',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     chipRowWrap: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     chip: {
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
-      borderRadius: Radius.full,
-      backgroundColor: theme.surface.container,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.sm,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.surface.conteneur,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
     },
     chipActive: {
-      backgroundColor: isLight ? theme.primary.container : theme.primary.container,
-      borderColor: theme.primary.default,
+      backgroundColor: isLight ? theme.principal.conteneur : theme.principal.conteneur,
+      borderColor: theme.principal.defaut,
     },
     chipText: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
     },
     chipTextActive: {
-      color: isLight ? theme.primary.onContainer : theme.primary.onContainer,
+      color: isLight ? theme.principal.texteSurConteneur : theme.principal.texteSurConteneur,
     },
     subtasksHeader: {
       flexDirection: 'row',
@@ -114,30 +114,30 @@ export function makeTaskDetailStyles(theme: ThemePalette) {
       marginBottom: 4,
     },
     subtaskCounter: {
-      ...Typography.labelSmall,
-      color: theme.primary.default,
+      ...Typographie.etiquettePetite,
+      color: theme.principal.defaut,
     },
     subtaskRowInner: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 2,
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     subtaskWrapper: {
-      marginBottom: Spacing.xs,
+      marginBottom: Espacement.xs,
     },
     subtaskCheck: {
       padding: 2,
     },
     subtaskTitle: {
       flex: 1,
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
     },
     subtaskTitleCompleted: {
       textDecorationLine: 'line-through',
-      color: theme.onSurface.disabled,
+      color: theme.texte.desactive,
     },
     subtaskDelete: {
       padding: 4,
@@ -145,33 +145,33 @@ export function makeTaskDetailStyles(theme: ThemePalette) {
     addSubtaskContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
       marginTop: 4,
     },
     subtaskInput: {
       flex: 1,
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.md,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
-      color: theme.onSurface.primary,
-      ...Typography.bodyMedium,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.md,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.sm,
+      color: theme.texte.principal,
+      ...Typographie.corpsMoyen,
       borderWidth: isLight ? 1 : 0,
-      borderColor: isLight ? theme.outline.variant : 'transparent',
+      borderColor: isLight ? theme.contour.variante : 'transparent',
     },
     subtaskAddBtn: {
       width: 36,
       height: 36,
       borderRadius: 18,
-      backgroundColor: theme.primary.default,
+      backgroundColor: theme.principal.defaut,
       alignItems: 'center',
       justifyContent: 'center',
     },
     saveBtn: {
-      marginTop: Spacing.md,
+      marginTop: Espacement.md,
     },
   });
 }
 
 /** Rétrocompatibilité */
-export const styles = makeTaskDetailStyles(darkPalette);
+export const styles = makeTaskDetailStyles(paletteSombre);

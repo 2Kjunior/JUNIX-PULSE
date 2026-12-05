@@ -5,16 +5,16 @@
 
 import { StyleSheet, Platform } from 'react-native';
 import {
-  Spacing,
-  Radius,
-  Typography,
-  FontFamily,
-  TitleFontFamily,
+  Espacement,
+  Rayon,
+  Typographie,
+  Police,
+  PoliceTitres,
 } from '@/constants/theme';
-import { ThemePalette, darkPalette } from '@/constants/palettes';
+import { PaletteTheme, paletteSombre } from '@/constants/palettes';
 import { avecOpacite } from '@/utils/couleur';
 
-export function makePeopleStyles(theme: ThemePalette) {
+export function makePeopleStyles(theme: PaletteTheme) {
   const isLight = theme.mode === 'light';
 
   return StyleSheet.create({
@@ -26,58 +26,58 @@ export function makePeopleStyles(theme: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
     },
     title: {
-      ...Typography.headlineLarge,
-      fontFamily: TitleFontFamily?.bold ?? FontFamily?.bold,
-      color: theme.onSurface.primary,
+      ...Typographie.enteteGrand,
+      fontFamily: PoliceTitres?.bold ?? Police?.bold,
+      color: theme.texte.principal,
       fontWeight: '700',
       letterSpacing: -0.5,
     },
     subtitle: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       marginTop: 2,
       letterSpacing: 0.2,
     },
     settingsBtn: {
       width: 44,
       height: 44,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
       alignItems: 'center',
       justifyContent: 'center',
     },
 
     list: {
-      paddingHorizontal: Spacing.lg,
-      gap: Spacing.sm,
+      paddingHorizontal: Espacement.lg,
+      gap: Espacement.sm,
     },
     cardRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     avatar: {
       width: 44,
       height: 44,
-      borderRadius: Radius.full,
-      backgroundColor: theme.surface.high,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.surface.haut,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
     avatarForgotten: {
-      borderColor: theme.priority.HIGH + '60',
+      borderColor: theme.priorite.HIGH + '60',
     },
     avatarText: {
-      ...Typography.titleMedium,
-      color: theme.primary.default,
+      ...Typographie.titreMoyen,
+      color: theme.principal.defaut,
       fontWeight: '700',
     },
     cardContent: {
@@ -87,29 +87,29 @@ export function makePeopleStyles(theme: ThemePalette) {
     cardHeader: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     displayName: {
-      ...Typography.bodyLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsGrand,
+      color: theme.texte.principal,
       fontWeight: '600',
     },
     relationshipBadge: {
-      backgroundColor: isLight ? theme.surface.container : theme.surface.base,
-      borderRadius: Radius.full,
-      paddingHorizontal: Spacing.xs,
+      backgroundColor: isLight ? theme.surface.conteneur : theme.surface.base,
+      borderRadius: Rayon.plein,
+      paddingHorizontal: Espacement.xs,
       paddingVertical: 1,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
     relationshipText: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
       fontSize: 10,
     },
     lastContactText: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
     },
     forgottenBadge: {
       flexDirection: 'row',
@@ -118,14 +118,14 @@ export function makePeopleStyles(theme: ThemePalette) {
       marginTop: 2,
     },
     forgottenText: {
-      ...Typography.labelSmall,
-      color: theme.priority.HIGH,
+      ...Typographie.etiquettePetite,
+      color: theme.priorite.HIGH,
       fontWeight: '600',
     },
     actionsCol: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     quickActionsRow: {
       flexDirection: 'row',
@@ -135,19 +135,19 @@ export function makePeopleStyles(theme: ThemePalette) {
     actionIconBtn: {
       width: 32,
       height: 32,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     floatingCtaContainer: {
       position: 'absolute',
-      right: Spacing.lg,
+      right: Espacement.lg,
       ...Platform.select({
         ios: {
-          shadowColor: theme.shadow.color,
+          shadowColor: theme.ombre.couleur,
           shadowOffset: { width: 0, height: 6 },
           shadowOpacity: isLight ? 0.25 : 0.45,
           shadowRadius: 18,
@@ -157,21 +157,21 @@ export function makePeopleStyles(theme: ThemePalette) {
         },
         default: {
           boxShadow: isLight
-            ? `0 8px 32px -4px ${avecOpacite(theme.primary.default, 0.35)}`
-            : `0 8px 32px -4px ${avecOpacite(theme.gradient.primary[0], 0.40)}`,
+            ? `0 8px 32px -4px ${avecOpacite(theme.principal.defaut, 0.35)}`
+            : `0 8px 32px -4px ${avecOpacite(theme.degrade.principal[0], 0.40)}`,
         },
       }),
     },
     floatingCta: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      borderRadius: Radius.full,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
+      borderRadius: Rayon.plein,
       gap: 6,
     },
     floatingCtaText: {
-      ...Typography.labelLarge,
+      ...Typographie.etiquetteGrande,
       color: '#FFFFFF',
       fontWeight: '700',
     },
@@ -179,4 +179,4 @@ export function makePeopleStyles(theme: ThemePalette) {
 }
 
 /** Rétrocompatibilité */
-export const styles = makePeopleStyles(darkPalette);
+export const styles = makePeopleStyles(paletteSombre);

@@ -19,8 +19,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
-import { Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import type { InteractionType } from '@/domain/entities';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -78,7 +78,7 @@ export function LogInteractionSheet({ visible, onClose, onSave }: LogInteraction
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
         />
-        <View style={[sheetStyles.sheet, { paddingBottom: insets.bottom + Spacing.lg }]} accessibilityViewIsModal>
+        <View style={[sheetStyles.sheet, { paddingBottom: insets.bottom + Espacement.lg }]} accessibilityViewIsModal>
           <View style={sheetStyles.handle} />
           <Text style={sheetStyles.title} accessibilityRole="header">
             {t('person.logTitle')}
@@ -98,7 +98,7 @@ export function LogInteractionSheet({ visible, onClose, onSave }: LogInteraction
                     accessibilityState={{ selected }}
                     accessibilityLabel={t(item.labelKey)}
                   >
-                    <Ionicons name={item.icon} size={16} color={selected ? theme.primary.onContainer : theme.onSurface.variant} />
+                    <Ionicons name={item.icon} size={16} color={selected ? theme.principal.texteSurConteneur : theme.texte.variante} />
                     <Text style={[styles.typeChipText, selected && styles.typeChipTextActive]}>{t(item.labelKey)}</Text>
                   </TouchableOpacity>
                 );
@@ -111,7 +111,7 @@ export function LogInteractionSheet({ visible, onClose, onSave }: LogInteraction
             value={notes}
             onChangeText={setNotes}
             placeholder={t('person.logNotesPlaceholder')}
-            placeholderTextColor={theme.onSurface.disabled}
+            placeholderTextColor={theme.texte.desactive}
             multiline
             numberOfLines={2}
             accessibilityLabel={t('person.logNotesPlaceholder')}
@@ -124,7 +124,7 @@ export function LogInteractionSheet({ visible, onClose, onSave }: LogInteraction
   );
 }
 
-const makeSheetStyles = (theme: ThemePalette) =>
+const makeSheetStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
@@ -133,25 +133,25 @@ const makeSheetStyles = (theme: ThemePalette) =>
     },
     sheet: {
       // Opaque: without blur (Android, web) the screen behind would show through the list
-      backgroundColor: theme.surface.container,
+      backgroundColor: theme.surface.conteneur,
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,
       borderWidth: 1,
-      borderColor: theme.glass.nav.borderColor,
-      paddingHorizontal: Spacing.lg,
-      paddingTop: Spacing.md,
-      gap: Spacing.md,
+      borderColor: theme.verre.navigation.borderColor,
+      paddingHorizontal: Espacement.lg,
+      paddingTop: Espacement.md,
+      gap: Espacement.md,
     },
     handle: {
       width: 36,
       height: 4,
       borderRadius: 2,
-      backgroundColor: theme.onSurface.disabled,
+      backgroundColor: theme.texte.desactive,
       alignSelf: 'center',
     },
     title: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
       textAlign: 'center',
     },

@@ -40,7 +40,7 @@ export function TaskCard({ task, onComplete }: TaskCardProps) {
           <Ionicons
             name={isCompleted ? 'checkmark-circle' : 'ellipse-outline'}
             size={22}
-            color={isCompleted ? palette.success.default : palette.onSurface.variant}
+            color={isCompleted ? palette.succes.defaut : palette.texte.variante}
           />
         </TouchableOpacity>
         <TouchableOpacity
@@ -60,7 +60,7 @@ export function TaskCard({ task, onComplete }: TaskCardProps) {
           {!!task.dueDate && !isCompleted && <DeadlineBadge dueDate={task.dueDate} />}
           {task.estimatedMinutes ? (
             <View style={styles.inlineMeta}>
-              <Ionicons name="time-outline" size={12} color={palette.onSurface.variant} />
+              <Ionicons name="time-outline" size={12} color={palette.texte.variante} />
               <Text style={styles.cardSubtitle}>{task.estimatedMinutes} min</Text>
             </View>
           ) : null}

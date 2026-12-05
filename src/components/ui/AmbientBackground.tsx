@@ -21,31 +21,31 @@ import Animated, {
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import {
-  AMBIENT_ENABLED,
-  AMBIENT_GRADIENT_RADIUS,
-  AMBIENT_GRADIENT_STOPS,
-  AMBIENT_HALOS,
-  AMBIENT_LOW_END_HALO_COUNT,
-  AMBIENT_LOW_END_MAX_MEMORY_BYTES,
-  AMBIENT_MAX_FRAME_DELTA_MS,
-  AMBIENT_REVEAL_FADE_MS,
-  AMBIENT_THEME_FADE_MS,
-  type AmbientHaloConfig,
-  type AmbientThemeMode,
-} from '@/constants/ambient';
-import { haloColorsOf } from '@/constants/color-themes';
-import { darkPalette, lightPalette } from '@/constants/palettes';
+  AMBIANCE_ACTIVE,
+  AMBIANCE_RAYON_DEGRADE,
+  AMBIANCE_ARRETS_DEGRADE,
+  HALOS_AMBIANCE,
+  AMBIANCE_HALOS_PETIT_TELEPHONE,
+  AMBIANCE_MEMOIRE_PETIT_TELEPHONE,
+  AMBIANCE_PAS_MAX_MS,
+  AMBIANCE_FONDU_APPARITION_MS,
+  AMBIANCE_FONDU_THEME_MS,
+  type ReglageHalo,
+  type ModeAmbiance,
+} from '@/constants/ambiance';
+import { halosDuChoix } from '@/constants/themes-couleurs';
+import { paletteSombre, paletteClaire } from '@/constants/palettes';
 import { sampleAmbientPose } from '@/domain/rules/ambient-motion';
 import { useTheme } from '@/hooks/use-theme';
 import { useEtatAppli } from '@/store/etat-appli';
 
-const BOTH_MODES: readonly AmbientThemeMode[] = ['light', 'dark'];
+const BOTH_MODES: readonly ModeAmbiance[] = ['light', 'dark'];
 
-function selectHalos(): readonly AmbientHaloConfig[] {
-  if (!AMBIENT_ENABLED) return [];
+function selectHalos(): readonly ReglageHalo[] {
+  if (!AMBIANCE_ACTIVE) return [];
   const isLowEnd =
-    Device.totalMemory !== null && Device.totalMemory < AMBIENT_LOW_END_MAX_MEMORY_BYTES;
-  return isLowEnd ? AMBIENT_HALOS.slice(0, AMBIENT_LOW_END_HALO_COUNT) : AMBIENT_HALOS;
+    Device.totalMemory !== null && Device.totalMemory < AMBIANCE_MEMOIRE_PETIT_TELEPHONE;
+  return isLowEnd ? HALOS_AMBIANCE.slice(0, AMBIANCE_HALOS_PETIT_TELEPHONE) : HALOS_AMBIANCE;
 }
 
 const HaloGradient = memo(function HaloGradient({
@@ -54,7 +54,7 @@ const HaloGradient = memo(function HaloGradient({
   color,
 }: {
   haloId: string;
-  mode: AmbientThemeMode;
+  mode: ModeAmbiance;
   color: string;
 }) {
   const gradientId = `ambient-${haloId}-${mode}`;
@@ -65,15 +65,15 @@ const HaloGradient = memo(function HaloGradient({
           id={gradientId}
           cx="50"
           cy="50"
-          r={AMBIENT_GRADIENT_RADIUS}
+          r={AMBIANCE_RAYON_DEGRADE}
           gradientUnits="userSpaceOnUse"
         >
-          {AMBIENT_GRADIENT_STOPS.map((stop) => (
+          {AMBIANCE_ARRETS_DEGRADE.map((stop) => (
             <Stop
               key={stop.offset}
               offset={stop.offset}
               stopColor={color}
-              stopOpacity={stop.opacity}
+              stopOpacity={stop.opacite}
             />
           ))}
         </RadialGradient>
@@ -88,11 +88,11 @@ function HaloThemeLayer({
   mode,
   darkness,
 }: {
-  halo: AmbientHaloConfig;
-  mode: AmbientThemeMode;
+  halo: ReglageHalo;
+  mode: ModeAmbiance;
   darkness: SharedValue<number>;
 }) {
-  const baseOpacity = halo.opacity[mode];
+  const baseOpacity = halo.opacite[mode];
   const isDarkLayer = mode === 'dark';
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -101,7 +101,7 @@ function HaloThemeLayer({
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, animatedStyle]}>
-      <HaloGradient haloId={halo.id} mode={mode} color={halo.color[mode]} />
+      <HaloGradient haloId={halo.id} mode={mode} color={halo.couleur[mode]} />
     </Animated.View>
   );
 }
@@ -114,15 +114,15 @@ function AmbientHalo({
   modes,
   isStatic,
 }: {
-  halo: AmbientHaloConfig;
+  halo: ReglageHalo;
   screenWidth: number;
   clock: SharedValue<number>;
   darkness: SharedValue<number>;
-  modes: readonly AmbientThemeMode[];
+  modes: readonly ModeAmbiance[];
   isStatic: boolean;
 }) {
-  const size = (screenWidth * halo.sizePercent) / 100;
-  const motion = halo.motion;
+  const size = (screenWidth * halo.taillePourcent) / 100;
+  const motion = halo.mouvement;
 
   const animatedStyle = useAnimatedStyle(() => {
     if (isStatic) return { transform: [] };
@@ -141,8 +141,8 @@ function AmbientHalo({
       style={[
         styles.halo,
         {
-          left: `${halo.center.x}%`,
-          top: `${halo.center.y}%`,
+          left: `${halo.centre.x}%`,
+          top: `${halo.centre.y}%`,
           width: size,
           height: size,
           marginLeft: -size / 2,
@@ -171,15 +171,15 @@ function AmbientBackgroundComponent({ visible, revealed, showHalos = true }: Amb
   const { mode, theme, estNeutre } = useTheme();
   // The halos take the colours of the theme (sheet 042)
   const colorChoice = useEtatAppli((state) => state.choixCouleurs);
-  const haloColors = useMemo(() => haloColorsOf(colorChoice), [colorChoice]);
+  const haloColors = useMemo(() => halosDuChoix(colorChoice), [colorChoice]);
   // The plain background of a light page: the gray-blue of Neutre, or the cream of Clair (sheet 041)
-  const lightBase = estNeutre ? theme.surface.base : lightPalette.surface.base;
+  const lightBase = estNeutre ? theme.surface.base : paletteClaire.surface.base;
   const { width: screenWidth } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const [halos] = useState(selectHalos);
   const [isAppActive, setIsAppActive] = useState(AppState.currentState === 'active');
   // The layer of the other theme only exists during the crossfade.
-  const [modes, setModes] = useState<readonly AmbientThemeMode[]>([mode]);
+  const [modes, setModes] = useState<readonly ModeAmbiance[]>([mode]);
 
   const clock = useSharedValue(0);
   const darkness = useSharedValue(mode === 'dark' ? 1 : 0);
@@ -188,7 +188,7 @@ function AmbientBackgroundComponent({ visible, revealed, showHalos = true }: Amb
   const advanceClock = useCallback(
     (frame: { timeSincePreviousFrame: number | null }) => {
       'worklet';
-      clock.value += Math.min(frame.timeSincePreviousFrame ?? 0, AMBIENT_MAX_FRAME_DELTA_MS);
+      clock.value += Math.min(frame.timeSincePreviousFrame ?? 0, AMBIANCE_PAS_MAX_MS);
     },
     [clock]
   );
@@ -212,7 +212,7 @@ function AmbientBackgroundComponent({ visible, revealed, showHalos = true }: Amb
     if (darkness.value === target) return;
 
     setModes(BOTH_MODES);
-    darkness.value = withTiming(target, { duration: AMBIENT_THEME_FADE_MS }, (finished) => {
+    darkness.value = withTiming(target, { duration: AMBIANCE_FONDU_THEME_MS }, (finished) => {
       if (finished) runOnJS(setModes)([mode]);
     });
   }, [mode, darkness]);
@@ -220,7 +220,7 @@ function AmbientBackgroundComponent({ visible, revealed, showHalos = true }: Amb
   // The halos fade in once revealed, and fade out when switched off (sheet 041)
   useEffect(() => {
     if (revealed) {
-      haloOpacity.value = withTiming(showHalos ? 1 : 0, { duration: AMBIENT_REVEAL_FADE_MS });
+      haloOpacity.value = withTiming(showHalos ? 1 : 0, { duration: AMBIANCE_FONDU_APPARITION_MS });
     }
   }, [revealed, showHalos, haloOpacity]);
 
@@ -228,7 +228,7 @@ function AmbientBackgroundComponent({ visible, revealed, showHalos = true }: Amb
     backgroundColor: interpolateColor(
       darkness.value,
       [0, 1],
-      [lightBase, darkPalette.surface.base]
+      [lightBase, paletteSombre.surface.base]
     ),
   }));
 
@@ -248,7 +248,7 @@ function AmbientBackgroundComponent({ visible, revealed, showHalos = true }: Amb
         {halos.map((halo, index) => (
           <AmbientHalo
             key={halo.id}
-            halo={haloColors[index] ? { ...halo, color: haloColors[index] } : halo}
+            halo={haloColors[index] ? { ...halo, couleur: haloColors[index] } : halo}
             screenWidth={screenWidth}
             clock={clock}
             darkness={darkness}

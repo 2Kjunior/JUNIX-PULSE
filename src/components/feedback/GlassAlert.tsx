@@ -15,8 +15,8 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 
 import { Button, type ButtonVariant } from '@/components/ui/Button';
 import { GlowCard } from '@/components/ui/GlowCard';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -201,12 +201,12 @@ export function GlassAlertHost({ paused = false }: { paused?: boolean }) {
   );
 }
 
-const makeGlassAlertStyles = (theme: ThemePalette) =>
+const makeGlassAlertStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
       justifyContent: 'center',
-      padding: Spacing.lg,
+      padding: Espacement.lg,
       backgroundColor: theme.mode === 'light' ? 'rgba(20, 16, 40, 0.42)' : 'rgba(0, 0, 0, 0.62)',
     },
     dialogBox: {
@@ -218,30 +218,30 @@ const makeGlassAlertStyles = (theme: ThemePalette) =>
     },
     // Under the glass, a nearly solid backing: what is behind never shows through the words
     backing: {
-      borderRadius: Radius.xl,
+      borderRadius: Rayon.xl,
       backgroundColor: theme.mode === 'light' ? 'rgba(255, 255, 255, 0.94)' : 'rgba(22, 20, 34, 0.94)',
     },
     dialogContent: {
-      gap: Spacing.md,
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.lg,
+      gap: Espacement.md,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.lg,
     },
     title: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     messageScroll: {
       flexGrow: 0,
     },
     message: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
     },
     actions: {
       flexDirection: 'row',
-      gap: Spacing.sm,
-      marginTop: Spacing.xs,
+      gap: Espacement.sm,
+      marginTop: Espacement.xs,
     },
     actionsStacked: {
       flexDirection: 'column',

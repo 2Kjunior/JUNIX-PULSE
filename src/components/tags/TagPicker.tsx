@@ -11,9 +11,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassAlert } from '@/components/feedback/GlassAlert';
 import { Button } from '@/components/ui/Button';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
-import { tagColorValue } from '@/constants/tag-colors';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { valeurCouleurEtiquette } from '@/constants/couleurs-etiquettes';
 import type { Tag } from '@/domain/entities';
 import { nextTagColor, sortTags, TAG_COLORS, TAG_NAME_MAX, type TagColor } from '@/domain/rules/tag-rules';
 import { useTheme } from '@/hooks/use-theme';
@@ -45,14 +45,14 @@ function ColorChoice({ value, onChange }: { value: TagColor; onChange: (color: T
         return (
           <TouchableOpacity
             key={color}
-            style={[styles.colorRing, selected && { borderColor: palette.onSurface.primary }]}
+            style={[styles.colorRing, selected && { borderColor: palette.texte.principal }]}
             onPress={() => onChange(color)}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             accessibilityLabel={t('tagPicker.color', { color: t(`tagColor.${color}` as MessageKey) })}
             testID={`tag-color-${color}`}
           >
-            <View style={[styles.colorDot, { backgroundColor: tagColorValue(palette, color) }]} />
+            <View style={[styles.colorDot, { backgroundColor: valeurCouleurEtiquette(palette, color) }]} />
           </TouchableOpacity>
         );
       })}
@@ -146,7 +146,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
         />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.lg }]} accessibilityViewIsModal>
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + Espacement.lg }]} accessibilityViewIsModal>
           <View style={styles.handle} />
           <Text style={styles.title} accessibilityRole="header">
             {t('tagPicker.title')}
@@ -163,7 +163,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
               }}
               onSubmitEditing={create}
               placeholder={t('tagPicker.newPlaceholder')}
-              placeholderTextColor={palette.onSurface.disabled}
+              placeholderTextColor={palette.texte.desactive}
               maxLength={TAG_NAME_MAX}
               returnKeyType="done"
               accessibilityLabel={t('tagPicker.newPlaceholder')}
@@ -204,7 +204,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
                         accessibilityRole="button"
                         accessibilityLabel={`${t('tagPicker.delete')} ${tag.name}`}
                       >
-                        <Ionicons name="trash-outline" size={16} color={palette.error.default} />
+                        <Ionicons name="trash-outline" size={16} color={palette.erreur.defaut} />
                         <Text style={styles.deleteText}>{t('tagPicker.delete')}</Text>
                       </TouchableOpacity>
                       <Button label={t('tagPicker.save')} variant="secondary" size="sm" onPress={saveEdit} />
@@ -230,7 +230,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
                     <Ionicons
                       name={selected ? 'checkmark-circle' : 'ellipse-outline'}
                       size={22}
-                      color={selected ? palette.primary.default : palette.onSurface.disabled}
+                      color={selected ? palette.principal.defaut : palette.texte.desactive}
                     />
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -243,7 +243,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
                     accessibilityLabel={t('tagPicker.edit', { name: tag.name })}
                     testID={`tag-picker-edit-${tag.id}`}
                   >
-                    <Ionicons name="create-outline" size={18} color={palette.onSurface.variant} />
+                    <Ionicons name="create-outline" size={18} color={palette.texte.variante} />
                   </TouchableOpacity>
                 </View>
               );
@@ -257,7 +257,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
   );
 }
 
-const makeTagPickerStyles = (theme: ThemePalette) =>
+const makeTagPickerStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
@@ -267,43 +267,43 @@ const makeTagPickerStyles = (theme: ThemePalette) =>
     sheet: {
       maxHeight: '85%',
       // Opaque, like the person picker: nothing behind shows through the list
-      backgroundColor: theme.surface.container,
+      backgroundColor: theme.surface.conteneur,
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,
       borderWidth: 1,
-      borderColor: theme.glass.nav.borderColor,
-      paddingHorizontal: Spacing.lg,
-      paddingTop: Spacing.md,
-      gap: Spacing.md,
+      borderColor: theme.verre.navigation.borderColor,
+      paddingHorizontal: Espacement.lg,
+      paddingTop: Espacement.md,
+      gap: Espacement.md,
     },
     handle: {
       width: 36,
       height: 4,
       borderRadius: 2,
-      backgroundColor: theme.onSurface.disabled,
+      backgroundColor: theme.texte.desactive,
       alignSelf: 'center',
     },
     title: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
       textAlign: 'center',
     },
     createRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     input: {
       flex: 1,
-      ...Typography.bodyLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsGrand,
+      color: theme.texte.principal,
       minHeight: 44,
-      paddingHorizontal: Spacing.md,
-      borderRadius: Radius.md,
+      paddingHorizontal: Espacement.md,
+      borderRadius: Rayon.md,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderColor: theme.verre.controle.borderColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
     },
     colors: {
       flexDirection: 'row',
@@ -325,38 +325,38 @@ const makeTagPickerStyles = (theme: ThemePalette) =>
       borderRadius: 13,
     },
     error: {
-      ...Typography.bodySmall,
-      color: theme.error.default,
+      ...Typographie.corpsPetit,
+      color: theme.erreur.defaut,
     },
     list: {
       flexGrow: 0,
     },
     empty: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
-      paddingVertical: Spacing.lg,
+      paddingVertical: Espacement.lg,
     },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
     },
     rowSelected: {
-      backgroundColor: theme.glass.controlActive,
+      backgroundColor: theme.verre.controleActif,
     },
     rowMain: {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
       minHeight: 52,
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
     },
     name: {
       flex: 1,
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
     },
     editBtn: {
       width: 44,
@@ -365,11 +365,11 @@ const makeTagPickerStyles = (theme: ThemePalette) =>
       justifyContent: 'center',
     },
     editBox: {
-      gap: Spacing.sm,
-      padding: Spacing.sm,
-      borderRadius: Radius.md,
-      backgroundColor: theme.glass.controlActive,
-      marginBottom: Spacing.xs,
+      gap: Espacement.sm,
+      padding: Espacement.sm,
+      borderRadius: Rayon.md,
+      backgroundColor: theme.verre.controleActif,
+      marginBottom: Espacement.xs,
     },
     editActions: {
       flexDirection: 'row',
@@ -379,12 +379,12 @@ const makeTagPickerStyles = (theme: ThemePalette) =>
     deleteBtn: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       minHeight: 44,
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
     },
     deleteText: {
-      ...Typography.labelMedium,
-      color: theme.error.default,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.erreur.defaut,
     },
   });

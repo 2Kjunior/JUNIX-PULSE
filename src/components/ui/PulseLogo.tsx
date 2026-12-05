@@ -27,7 +27,7 @@ import Animated, {
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { OrbMark } from '@/components/ui/OrbMark';
-import { ORB_RING, ORB_VIEWBOX } from '@/constants/orb-logo';
+import { ORBE_ANNEAU, ORBE_CADRE } from '@/constants/logo-orbe';
 import { useMouvementReduit } from '@/hooks/use-mouvement-reduit';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -134,13 +134,13 @@ export function PulseLogo({ size = 80, mode = 'static', onDrawComplete }: PulseL
   const logoStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const glowProps = useAnimatedProps(() => ({
     opacity: glowOpacity.value / GLOW_MAX_OPACITY,
-    r: ORB_RING.radius * glowScale.value,
+    r: ORBE_ANNEAU.rayon * glowScale.value,
   }));
   const glowColor = estSombre ? '#A078FF' : '#6B46C1';
 
   return (
     <Animated.View style={[styles.container, { width: size, height: size }, logoStyle]}>
-      <Svg width={size} height={size} viewBox={ORB_VIEWBOX} style={StyleSheet.absoluteFill}>
+      <Svg width={size} height={size} viewBox={ORBE_CADRE} style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id={glowId} cx="50%" cy="50%" r="50%">
             <Stop offset="0" stopColor={glowColor} stopOpacity={GLOW_MAX_OPACITY} />

@@ -7,8 +7,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Espacement, Rayon, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -22,7 +22,7 @@ export default function NotFoundScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.iconCircle}>
-        <Ionicons name="compass-outline" size={44} color={palette.onSurface.disabled} />
+        <Ionicons name="compass-outline" size={44} color={palette.texte.desactive} />
       </View>
       <Text style={styles.title}>{t('notFound.title')}</Text>
       <Text style={styles.subtitle}>
@@ -40,38 +40,38 @@ export default function NotFoundScreen() {
   );
 }
 
-const makeNotFoundStyles = (theme: ThemePalette) =>
+const makeNotFoundStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: theme.surface.base,
       alignItems: 'center',
       justifyContent: 'center',
-      padding: Spacing.xl,
+      padding: Espacement.xl,
     },
     iconCircle: {
       width: 80,
       height: 80,
-      borderRadius: Radius.full,
-      backgroundColor: theme.surface.container,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.surface.conteneur,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: Spacing.lg,
+      marginBottom: Espacement.lg,
     },
     title: {
-      ...Typography.headlineMedium,
-      color: theme.onSurface.primary,
-      marginBottom: Spacing.xs,
+      ...Typographie.enteteMoyen,
+      color: theme.texte.principal,
+      marginBottom: Espacement.xs,
       textAlign: 'center',
     },
     subtitle: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
       lineHeight: 22,
-      marginBottom: Spacing.xl,
+      marginBottom: Espacement.xl,
       maxWidth: 280,
     },
     actionContainer: {

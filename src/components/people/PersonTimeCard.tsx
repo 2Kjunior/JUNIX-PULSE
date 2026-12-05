@@ -13,9 +13,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { PersonTimeFields, PersonTimeValue } from '@/components/people/PersonTimeFields';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { Button } from '@/components/ui/Button';
-import { timezoneLabel } from '@/constants/timezones';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { libelleFuseau } from '@/constants/fuseaux-horaires';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import type { Person } from '@/domain/entities';
 import { MomentLabel, personTimeState } from '@/domain/rules/person-availability-rules';
 import { useLanguage, useT } from '@/i18n';
@@ -107,12 +107,12 @@ export function PersonTimeCard({ person, userTimezone, onSaved, onError }: Perso
       >
         <GlowCard tone="neutral">
           <View style={styles.addRow}>
-            <Ionicons name="earth-outline" size={20} color={palette.primary.default} />
+            <Ionicons name="earth-outline" size={20} color={palette.principal.defaut} />
             <View style={{ flex: 1 }}>
               <Text style={styles.addTitle}>{t('personTime.addTitle')}</Text>
               <Text style={styles.addSub}>{t('personTime.addSub')}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={palette.onSurface.variant} />
+            <Ionicons name="chevron-forward" size={18} color={palette.texte.variante} />
           </View>
         </GlowCard>
       </TouchableOpacity>
@@ -127,7 +127,7 @@ export function PersonTimeCard({ person, userTimezone, onSaved, onError }: Perso
         <View style={styles.topRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.place}>
-              {t('personTime.at', { name: person.displayName.split(' ')[0], city: timezoneLabel(person.timezone, language) })}
+              {t('personTime.at', { name: person.displayName.split(' ')[0], city: libelleFuseau(person.timezone, language) })}
             </Text>
             <Text style={styles.clock}>{state.localTime}</Text>
             <Text style={styles.day}>{weekdayName(t, state.weekday)}</Text>
@@ -138,14 +138,14 @@ export function PersonTimeCard({ person, userTimezone, onSaved, onError }: Perso
             accessibilityLabel={t('personTime.editA11y')}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons name="create-outline" size={20} color={palette.primary.default} />
+            <Ionicons name="create-outline" size={20} color={palette.principal.defaut} />
           </TouchableOpacity>
         </View>
 
         {state.kind === 'available' && (
           <View style={[styles.status, styles.statusOk]}>
-            <Ionicons name="call-outline" size={16} color={palette.success.default} />
-            <Text style={[styles.statusText, { color: palette.success.default }]}>
+            <Ionicons name="call-outline" size={16} color={palette.succes.defaut} />
+            <Text style={[styles.statusText, { color: palette.succes.defaut }]}>
               {t('personTime.available', { time: state.untilTime })}
             </Text>
           </View>
@@ -153,8 +153,8 @@ export function PersonTimeCard({ person, userTimezone, onSaved, onError }: Perso
 
         {state.kind === 'unavailable' && (
           <View style={[styles.status, styles.statusLater]}>
-            <Ionicons name="moon-outline" size={16} color={palette.priority.HIGH} />
-            <Text style={[styles.statusText, { color: palette.priority.HIGH }]}>
+            <Ionicons name="moon-outline" size={16} color={palette.priorite.HIGH} />
+            <Text style={[styles.statusText, { color: palette.priorite.HIGH }]}>
               {state.next
                 ? t('personTime.nextSlot', {
                     there: describeMoment(t, state.next.there),
@@ -169,26 +169,26 @@ export function PersonTimeCard({ person, userTimezone, onSaved, onError }: Perso
   );
 }
 
-const makePersonTimeCardStyles = (theme: ThemePalette) =>
+const makePersonTimeCardStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
-    inner: { gap: Spacing.md },
-    topRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md },
-    place: { ...Typography.labelMedium, color: theme.onSurface.variant },
-    clock: { ...Typography.headlineMedium, color: theme.onSurface.primary },
-    day: { ...Typography.bodyMedium, color: theme.onSurface.variant },
+    inner: { gap: Espacement.md },
+    topRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Espacement.md },
+    place: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante },
+    clock: { ...Typographie.enteteMoyen, color: theme.texte.principal },
+    day: { ...Typographie.corpsMoyen, color: theme.texte.variante },
     status: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
-      borderRadius: Radius.md,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
+      gap: Espacement.sm,
+      borderRadius: Rayon.md,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.sm,
     },
-    statusOk: { backgroundColor: theme.surface.container },
-    statusLater: { backgroundColor: theme.surface.container },
-    statusText: { ...Typography.labelMedium, flex: 1 },
-    actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm },
-    addRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-    addTitle: { ...Typography.bodyMedium, color: theme.onSurface.primary },
-    addSub: { ...Typography.labelSmall, color: theme.onSurface.variant },
+    statusOk: { backgroundColor: theme.surface.conteneur },
+    statusLater: { backgroundColor: theme.surface.conteneur },
+    statusText: { ...Typographie.etiquetteMoyenne, flex: 1 },
+    actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Espacement.sm },
+    addRow: { flexDirection: 'row', alignItems: 'center', gap: Espacement.md },
+    addTitle: { ...Typographie.corpsMoyen, color: theme.texte.principal },
+    addSub: { ...Typographie.etiquettePetite, color: theme.texte.variante },
   });

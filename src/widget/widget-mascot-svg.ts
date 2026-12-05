@@ -5,7 +5,7 @@
 
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 import { MASCOT_LIQUID, MASCOT_ORB, MASCOT_VIEWBOX, moodVisualOf } from '@/features/mascot/mascot-visuals';
-import { DEFAULT_COLOR_CHOICE, type ColorChoice } from '@/constants/color-themes';
+import { CHOIX_COULEURS_DEFAUT, type ChoixCouleurs } from '@/constants/themes-couleurs';
 
 const INK = '#1A1040';
 const EYES = [66, 94] as const;
@@ -52,7 +52,7 @@ function mouth(mood: MascotMood): string {
 }
 
 /** The SVG text of Pulse in this mood, ready for SvgWidget. */
-export function widgetMascotSvg(mood: MascotMood, colorChoice: ColorChoice = DEFAULT_COLOR_CHOICE): string {
+export function widgetMascotSvg(mood: MascotMood, colorChoice: ChoixCouleurs = CHOIX_COULEURS_DEFAUT): string {
   const visual = moodVisualOf(mood, colorChoice);
   const { cx, cy, radius, haloRadius, clipRadius } = MASCOT_ORB;
   const wave = `M${MASCOT_LIQUID.pathStartX} ${MASCOT_LIQUID.surfaceY} q15 -9 30 0${' t30 0'.repeat(8)} V130 H${MASCOT_LIQUID.pathStartX}Z`;

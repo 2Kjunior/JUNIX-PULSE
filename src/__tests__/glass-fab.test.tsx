@@ -12,7 +12,7 @@ import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { GlassFloatingActionButton, makeGlassFabStyles } from '../components/ui/GlassFloatingActionButton';
-import { darkPalette, lightPalette } from '../constants/palettes';
+import { paletteSombre, paletteClaire } from '../constants/palettes';
 import { useEtatAppli } from '../store/etat-appli';
 
 jest.mock('expo-router', () => {
@@ -43,14 +43,14 @@ describe('GlassFloatingActionButton (Lot 6)', () => {
 
   describe('makeGlassFabStyles', () => {
     it('génère les styles pour le mode sombre', () => {
-      const styles = makeGlassFabStyles(darkPalette);
+      const styles = makeGlassFabStyles(paletteSombre);
       expect(styles.container).toBeDefined();
       expect(styles.touchableWrapper).toBeDefined();
       expect(styles.label.color).toBe('#FFFFFF');
     });
 
     it('génère les styles pour le mode clair', () => {
-      const styles = makeGlassFabStyles(lightPalette);
+      const styles = makeGlassFabStyles(paletteClaire);
       expect(styles.container).toBeDefined();
       expect(styles.touchableWrapper).toBeDefined();
       expect(styles.label.color).toBe('#FFFFFF');

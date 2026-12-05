@@ -27,8 +27,8 @@ import { PersonRepository } from '@/repositories/person-repository';
 import { relationKeyOf } from '@/features/people/relation-label';
 import { leavePickedPerson } from '@/features/people/picked-person';
 import { useEtatAppli } from '@/store/etat-appli';
-import { Spacing, Radius, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Espacement, Rayon, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
@@ -245,7 +245,7 @@ export default function NewPersonScreen() {
           onPress={() => router.back()}
           accessibilityLabel={t('personNew.close')}
         >
-          <Ionicons name="close" size={24} color={palette.onSurface.primary} />
+          <Ionicons name="close" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t(editingId ? 'personEdit.title' : 'personNew.title')}</Text>
         <TouchableOpacity
@@ -260,7 +260,7 @@ export default function NewPersonScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.xxxl }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Espacement.xxxl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -277,7 +277,7 @@ export default function NewPersonScreen() {
             <Ionicons
               name={importedFromContacts ? 'checkmark' : 'person-add-outline'}
               size={18}
-              color={importedFromContacts ? palette.success.default : palette.primary.default}
+              color={importedFromContacts ? palette.succes.defaut : palette.principal.defaut}
             />
           </View>
           <View style={styles.importTextCol}>
@@ -291,7 +291,7 @@ export default function NewPersonScreen() {
           <Ionicons
             name={importedFromContacts ? 'checkmark-circle' : 'chevron-forward'}
             size={18}
-            color={importedFromContacts ? palette.success.default : palette.onSurface.variant}
+            color={importedFromContacts ? palette.succes.defaut : palette.texte.variante}
           />
         </TouchableOpacity>
 
@@ -305,7 +305,7 @@ export default function NewPersonScreen() {
               setDisplayName(text);
               if (nameError) setNameError('');
             }}
-            accent={palette.primary.default}
+            accent={palette.principal.defaut}
             placeholder={t('personNew.namePlaceholder')}
             autoFocus
             testID="person-name"
@@ -343,7 +343,7 @@ export default function NewPersonScreen() {
               value={phone}
               onChangeText={setPhone}
               placeholder="06 12 34 56 78"
-              placeholderTextColor={palette.onSurface.disabled}
+              placeholderTextColor={palette.texte.desactive}
               keyboardType="phone-pad"
             />
           </View>
@@ -355,7 +355,7 @@ export default function NewPersonScreen() {
               value={email}
               onChangeText={setEmail}
               placeholder="alex@example.com"
-              placeholderTextColor={palette.onSurface.disabled}
+              placeholderTextColor={palette.texte.desactive}
               keyboardType="email-address"
               autoCapitalize="none"
             />
@@ -369,7 +369,7 @@ export default function NewPersonScreen() {
             style={styles.inputSelect}
             onPress={() => setShowDatePicker(true)}
           >
-            <Ionicons name="gift-outline" size={20} color={palette.tertiary.default} />
+            <Ionicons name="gift-outline" size={20} color={palette.tertiaire.defaut} />
             <Text style={styles.inputSelectText}>
               {birthDate
                 ? format(new Date(birthDate + 'T12:00:00'), t('personNew.birthdayFormat'), { locale: dateLocale })
@@ -381,7 +381,7 @@ export default function NewPersonScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('a11y.clearBirthday')}
               >
-                <Ionicons name="close-circle" size={18} color={palette.onSurface.disabled} />
+                <Ionicons name="close-circle" size={18} color={palette.texte.desactive} />
               </TouchableOpacity>
             )}
           </TouchableOpacity>
@@ -420,7 +420,7 @@ export default function NewPersonScreen() {
             inputStyle={[styles.input, styles.multilineInput]}
             value={notes}
             onChangeText={setNotes}
-            accent={palette.primary.default}
+            accent={palette.principal.defaut}
             placeholder={t('personNew.notesPlaceholder')}
             multiline
             numberOfLines={3}
@@ -458,7 +458,7 @@ export default function NewPersonScreen() {
   );
 }
 
-function makeNewPersonStyles(theme: ThemePalette) {
+function makeNewPersonStyles(theme: PaletteTheme) {
   const isDark = theme.mode === 'dark';
 
   return StyleSheet.create({
@@ -470,137 +470,137 @@ function makeNewPersonStyles(theme: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
       borderBottomWidth: 1,
-      borderBottomColor: theme.outline.variant,
+      borderBottomColor: theme.contour.variante,
     },
     closeBtn: {
-      padding: Spacing.xs,
+      padding: Espacement.xs,
     },
     headerTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     saveBtnText: {
-      ...Typography.labelLarge,
-      color: theme.primary.default,
+      ...Typographie.etiquetteGrande,
+      color: theme.principal.defaut,
       fontWeight: '700',
       textAlign: 'center',
       alignSelf: 'flex-end',
-      backgroundColor: theme.glass.controlActive,
+      backgroundColor: theme.verre.controleActif,
       borderWidth: 1,
-      borderColor: theme.primary.default + '66',
-      borderRadius: Radius.full,
+      borderColor: theme.principal.defaut + '66',
+      borderRadius: Rayon.plein,
       overflow: 'hidden',
-      paddingHorizontal: Spacing.md,
+      paddingHorizontal: Espacement.md,
       paddingVertical: 6,
     },
     saveBtnDisabled: {
-      color: theme.onSurface.disabled,
+      color: theme.texte.desactive,
     },
     content: {
-      padding: Spacing.lg,
-      gap: Spacing.xl,
+      padding: Espacement.lg,
+      gap: Espacement.xl,
     },
     field: {
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     fieldRow: {
       flexDirection: 'row',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     label: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
       marginBottom: 4,
     },
     input: {
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.md,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.md,
-      color: theme.onSurface.primary,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.md,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.md,
+      color: theme.texte.principal,
       borderWidth: 1,
-      borderColor: isDark ? 'transparent' : theme.outline.variant,
-      ...Typography.bodyMedium,
+      borderColor: isDark ? 'transparent' : theme.contour.variante,
+      ...Typographie.corpsMoyen,
     },
     multilineInput: {
       minHeight: 90,
     },
     inputError: {
       borderWidth: 1,
-      borderColor: theme.error.default,
+      borderColor: theme.erreur.defaut,
     },
     errorText: {
-      ...Typography.labelSmall,
-      color: theme.error.default,
+      ...Typographie.etiquettePetite,
+      color: theme.erreur.defaut,
       marginTop: 4,
     },
     inputSelect: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.md,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.md,
-      gap: Spacing.sm,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.md,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.md,
+      gap: Espacement.sm,
       borderWidth: 1,
-      borderColor: isDark ? 'transparent' : theme.outline.variant,
+      borderColor: isDark ? 'transparent' : theme.contour.variante,
     },
     inputSelectText: {
       flex: 1,
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
     },
     chipRowWrap: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     chip: {
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
-      borderRadius: Radius.full,
-      backgroundColor: theme.surface.container,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.sm,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.surface.conteneur,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
     chipActive: {
-      backgroundColor: theme.primary.container,
-      borderColor: theme.primary.default,
+      backgroundColor: theme.principal.conteneur,
+      borderColor: theme.principal.defaut,
     },
     chipText: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
     },
     chipTextActive: {
-      color: theme.primary.onContainer,
+      color: theme.principal.texteSurConteneur,
       fontWeight: '700',
     },
     submitBtn: {
-      marginTop: Spacing.md,
+      marginTop: Espacement.md,
     },
     importBtn: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : theme.surface.container,
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : theme.surface.conteneur,
       borderWidth: 1,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.10)' : theme.outline.variant,
-      borderRadius: Radius.lg,
-      padding: Spacing.md,
-      gap: Spacing.sm,
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.10)' : theme.contour.variante,
+      borderRadius: Rayon.lg,
+      padding: Espacement.md,
+      gap: Espacement.sm,
     },
     importBtnActive: {
       backgroundColor: isDark ? 'rgba(16, 185, 129, 0.08)' : 'rgba(5, 150, 105, 0.10)',
-      borderColor: isDark ? 'rgba(16, 185, 129, 0.35)' : theme.success.default,
+      borderColor: isDark ? 'rgba(16, 185, 129, 0.35)' : theme.succes.defaut,
     },
     importIconCircle: {
       width: 36,
       height: 36,
-      borderRadius: Radius.full,
-      backgroundColor: isDark ? avecOpacite(theme.primary.default, 0.12) : avecOpacite(theme.primary.default, 0.12),
+      borderRadius: Rayon.plein,
+      backgroundColor: isDark ? avecOpacite(theme.principal.defaut, 0.12) : avecOpacite(theme.principal.defaut, 0.12),
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -612,13 +612,13 @@ function makeNewPersonStyles(theme: ThemePalette) {
       gap: 2,
     },
     importTitle: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     importSubtitle: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       fontSize: 12,
     },
   });

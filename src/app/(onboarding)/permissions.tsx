@@ -12,8 +12,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { GlassAlert } from '@/components/feedback/GlassAlert';
-import type { ThemePalette } from '@/constants/palettes';
-import { Spacing, Typography } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Espacement, Typographie } from '@/constants/theme';
 import { setGuidePermission } from '@/features/mascot/onboarding-guide-state';
 import { OnboardingFrame } from '@/features/onboarding/OnboardingFrame';
 import { useTheme } from '@/hooks/use-theme';
@@ -90,7 +90,7 @@ export default function OnboardingPermissions() {
         <Ionicons
           name={answer === 'granted' ? 'checkmark-circle' : 'notifications-outline'}
           size={56}
-          color={answer === 'granted' ? palette.success.default : palette.primary.default}
+          color={answer === 'granted' ? palette.succes.defaut : palette.principal.defaut}
         />
       </View>
       <Text style={styles.title}>{title}</Text>
@@ -99,20 +99,20 @@ export default function OnboardingPermissions() {
   );
 }
 
-function makeOnboardingPermissionsStyles(theme: ThemePalette) {
+function makeOnboardingPermissionsStyles(theme: PaletteTheme) {
   return StyleSheet.create({
     icon: {
       alignItems: 'center',
-      marginBottom: Spacing.sm,
+      marginBottom: Espacement.sm,
     },
     title: {
-      ...Typography.displayMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.affichageMoyen,
+      color: theme.texte.principal,
       textAlign: 'center',
     },
     subtitle: {
-      ...Typography.bodyLarge,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsGrand,
+      color: theme.texte.variante,
       textAlign: 'center',
     },
   });

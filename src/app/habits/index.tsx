@@ -24,11 +24,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { HabitUseCases, HabitStats } from '@/use-cases/habit-use-cases';
 import { useEtatAppli } from '@/store/etat-appli';
 import {
-  Spacing,
-  Radius,
-  Typography,
+  Espacement,
+  Rayon,
+  Typographie,
 } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
@@ -46,10 +46,10 @@ const COLOR_PRESETS: Record<string, string> = {
   cyan: '#00BCD4',
 };
 
-function resolveHabitColor(colorKey: string | undefined | null, palette: ThemePalette): string {
-  if (!colorKey) return palette.tertiary.default;
-  if (colorKey === 'primary') return palette.primary.default;
-  if (colorKey === 'tertiary') return palette.tertiary.default;
+function resolveHabitColor(colorKey: string | undefined | null, palette: PaletteTheme): string {
+  if (!colorKey) return palette.tertiaire.defaut;
+  if (colorKey === 'primary') return palette.principal.defaut;
+  if (colorKey === 'tertiary') return palette.tertiaire.defaut;
   return COLOR_PRESETS[colorKey] || colorKey;
 }
 
@@ -155,13 +155,13 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
     <View style={styles.container}>
       {/* Header: hidden inside the Progrès page, which has its own (sheet 018) */}
       {!embedded && (
-        <View style={[styles.header, { paddingTop: insets.top + Spacing.sm }]}>
+        <View style={[styles.header, { paddingTop: insets.top + Espacement.sm }]}>
           <TouchableOpacity
             style={styles.backBtn}
             onPress={() => router.back()}
             accessibilityLabel={t('common.back')}
           >
-            <Ionicons name="arrow-back" size={24} color={palette.onSurface.primary} />
+            <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{t('habits.title')}</Text>
           <View style={{ width: 40 }} />
@@ -177,7 +177,7 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
               setRefreshing(true);
               loadData();
             }}
-            tintColor={palette.primary.default}
+            tintColor={palette.principal.defaut}
           />
         }
         showsVerticalScrollIndicator={false}
@@ -195,7 +195,7 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
           </GlowCard>
           <GlowCard tone="neutral" style={{ flex: 1 }}>
             <View style={styles.summaryCardInner}>
-              <Ionicons name="checkmark-circle" size={24} color={palette.primary.default} />
+              <Ionicons name="checkmark-circle" size={24} color={palette.principal.defaut} />
               <Text style={styles.summaryVal}>
                 {activeHabits.filter(s => s.completedToday).length} / {activeHabits.length}
               </Text>
@@ -213,7 +213,7 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
           <GlowCard tone="neutral">
             <View style={styles.emptyContent}>
               <View style={styles.emptyIconCircle}>
-                <Ionicons name="repeat-outline" size={32} color={palette.primary.default} />
+                <Ionicons name="repeat-outline" size={32} color={palette.principal.defaut} />
               </View>
               <Text style={styles.emptyTitle}>{t('habits.emptyTitle')}</Text>
               <Text style={styles.emptyDescription}>
@@ -293,14 +293,14 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
         {/* Section Habitudes en Pause */}
         {pausedHabits.length > 0 && (
           <>
-            <Text style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>
+            <Text style={[styles.sectionTitle, { marginTop: Espacement.xl }]}>
               {t('habits.pausedCount', { count: pausedHabits.length })}
             </Text>
             {pausedHabits.map(item => (
               <GlowCard key={item.habit.id} tone="neutral">
                 <View style={styles.pausedRow}>
                   <View style={styles.habitInfo}>
-                    <Text style={[styles.habitTitle, { color: palette.onSurface.variant }]}>
+                    <Text style={[styles.habitTitle, { color: palette.texte.variante }]}>
                       {item.habit.title}
                     </Text>
                     <Text style={styles.pausedSub}>{t('habits.streakKept', { days: item.currentStreak })}</Text>
@@ -310,7 +310,7 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
                     onPress={() => handleResume(item.habit.id, item.habit.title)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="play" size={16} color={palette.primary.default} />
+                    <Ionicons name="play" size={16} color={palette.principal.defaut} />
                     <Text style={styles.resumeText}>{t('habits.resume')}</Text>
                   </TouchableOpacity>
                 </View>
@@ -332,7 +332,7 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
   );
 }
 
-const makeHabitsStyles = (theme: ThemePalette) =>
+const makeHabitsStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: {
       flex: 1,
@@ -342,85 +342,85 @@ const makeHabitsStyles = (theme: ThemePalette) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingBottom: Spacing.md,
-      backgroundColor: theme.surface.container,
+      paddingHorizontal: Espacement.lg,
+      paddingBottom: Espacement.md,
+      backgroundColor: theme.surface.conteneur,
       borderBottomWidth: 1,
-      borderBottomColor: theme.outline.variant,
+      borderBottomColor: theme.contour.variante,
     },
     backBtn: {
-      padding: Spacing.xs,
+      padding: Espacement.xs,
     },
     headerTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     scrollContent: {
-      padding: Spacing.lg,
+      padding: Espacement.lg,
     },
     summaryBar: {
       flexDirection: 'row',
-      gap: Spacing.md,
-      marginBottom: Spacing.xl,
+      gap: Espacement.md,
+      marginBottom: Espacement.xl,
     },
     summaryCardInner: {
       alignItems: 'center',
     },
     summaryVal: {
-      ...Typography.headlineMedium,
-      color: theme.onSurface.primary,
-      marginTop: Spacing.xs,
+      ...Typographie.enteteMoyen,
+      color: theme.texte.principal,
+      marginTop: Espacement.xs,
       fontWeight: '700',
     },
     summarySub: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       marginTop: 2,
     },
     sectionTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
-      marginBottom: Spacing.md,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
+      marginBottom: Espacement.md,
       fontWeight: '600',
     },
     emptyContent: {
       alignItems: 'center',
       justifyContent: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     emptyIconCircle: {
       width: 60,
       height: 60,
-      borderRadius: Radius.full,
-      backgroundColor: theme.surface.high,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.surface.haut,
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: Spacing.xs,
+      marginBottom: Espacement.xs,
     },
     emptyTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     emptyDescription: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
     },
     /** Wrapper du SwipeableItem — fournit l'espacement vertical entre cartes */
     swipeableContainer: {
-      marginBottom: Spacing.sm,
+      marginBottom: Espacement.sm,
     },
     habitRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     checkCircle: {
       width: 32,
       height: 32,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       borderWidth: 2,
       alignItems: 'center',
       justifyContent: 'center',
@@ -429,34 +429,34 @@ const makeHabitsStyles = (theme: ThemePalette) =>
       flex: 1,
     },
     habitTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       fontWeight: '600',
     },
     habitDesc: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       marginTop: 2,
     },
     habitFreq: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.disabled,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.desactive,
       marginTop: 4,
     },
     streakBadge: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.surface.high,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.xs,
-      borderRadius: Radius.full,
+      backgroundColor: theme.surface.haut,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.xs,
+      borderRadius: Rayon.plein,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
       gap: 4,
     },
     streakText: {
-      ...Typography.labelLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.etiquetteGrande,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     pausedRow: {
@@ -465,22 +465,22 @@ const makeHabitsStyles = (theme: ThemePalette) =>
       opacity: 0.8,
     },
     pausedSub: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       marginTop: 2,
     },
     resumeBtn: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.primary.container,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
-      borderRadius: Radius.md,
+      backgroundColor: theme.principal.conteneur,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.sm,
+      borderRadius: Rayon.md,
       gap: 4,
     },
     resumeText: {
-      ...Typography.labelMedium,
-      color: theme.primary.onContainer,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.principal.texteSurConteneur,
       fontWeight: '600',
     },
   });

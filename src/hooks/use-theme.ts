@@ -5,8 +5,8 @@
  */
 
 import { useMemo } from 'react';
-import { isDefaultColorChoice, resolveThemeColors } from '@/constants/color-themes';
-import { colorize, darkPalette, lightPalette, neutralOf, ThemePalette } from '@/constants/palettes';
+import { estChoixParDefaut, couleursDuChoix } from '@/constants/themes-couleurs';
+import { colorer, paletteSombre, paletteClaire, neutreDe, PaletteTheme } from '@/constants/palettes';
 import { AppearanceMode } from '@/domain/entities';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useEtatAppli } from '@/store/etat-appli';
@@ -14,13 +14,13 @@ import { schemaEffectif } from '@/utils/couleur';
 
 
 /** Neutre aux couleurs de Junix (fiche 041). */
-const PALETTE_NEUTRE = neutralOf(lightPalette);
+const PALETTE_NEUTRE = neutreDe(paletteClaire);
 
 export interface ResultatTheme {
   /** Palette sémantique active complète */
-  theme: ThemePalette;
+  theme: PaletteTheme;
   /** Alias vers theme */
-  palette: ThemePalette;
+  palette: PaletteTheme;
   /** Mode effectif ('light' | 'dark') */
   mode: 'light' | 'dark';
   /** Indique si le mode sombre est actif */
@@ -33,18 +33,18 @@ export interface ResultatTheme {
   setThemeMode: (mode: AppearanceMode) => void;
 
   // ── Raccourcis directs vers les sections clés de la palette ──
-  surface: ThemePalette['surface'];
-  onSurface: ThemePalette['onSurface'];
-  outline: ThemePalette['outline'];
-  primary: ThemePalette['primary'];
-  tertiary: ThemePalette['tertiary'];
-  error: ThemePalette['error'];
-  success: ThemePalette['success'];
-  priority: ThemePalette['priority'];
-  gradient: ThemePalette['gradient'];
-  glowCard: ThemePalette['glowCard'];
-  glass: ThemePalette['glass'];
-  shadow: ThemePalette['shadow'];
+  surface: PaletteTheme['surface'];
+  onSurface: PaletteTheme['texte'];
+  outline: PaletteTheme['contour'];
+  primary: PaletteTheme['principal'];
+  tertiary: PaletteTheme['tertiaire'];
+  error: PaletteTheme['erreur'];
+  success: PaletteTheme['succes'];
+  priority: PaletteTheme['priorite'];
+  gradient: PaletteTheme['degrade'];
+  glowCard: PaletteTheme['carteLumineuse'];
+  glass: PaletteTheme['verre'];
+  shadow: PaletteTheme['ombre'];
 }
 
 export function useTheme(): ResultatTheme {
@@ -62,12 +62,12 @@ export function useTheme(): ResultatTheme {
   // La palette aux couleurs du thème (fiche 042) ; Neutre est la claire rendue unie (fiche 041)
   const theme = useMemo(() => {
     // Junix : les palettes telles quelles, les mêmes objets qu'avant
-    if (isDefaultColorChoice(colorChoice)) {
-      return themeMode === 'neutral' ? PALETTE_NEUTRE : mode === 'light' ? lightPalette : darkPalette;
+    if (estChoixParDefaut(colorChoice)) {
+      return themeMode === 'neutral' ? PALETTE_NEUTRE : mode === 'light' ? paletteClaire : paletteSombre;
     }
-    const couleurs = resolveThemeColors(colorChoice);
-    if (themeMode === 'neutral') return neutralOf(colorize(lightPalette, couleurs));
-    return colorize(mode === 'light' ? lightPalette : darkPalette, couleurs);
+    const couleurs = couleursDuChoix(colorChoice);
+    if (themeMode === 'neutral') return neutreDe(colorer(paletteClaire, couleurs));
+    return colorer(mode === 'light' ? paletteClaire : paletteSombre, couleurs);
   }, [colorChoice, themeMode, mode]);
 
   return useMemo(
@@ -80,17 +80,17 @@ export function useTheme(): ResultatTheme {
       themeMode,
       setThemeMode,
       surface: theme.surface,
-      onSurface: theme.onSurface,
-      outline: theme.outline,
-      primary: theme.primary,
-      tertiary: theme.tertiary,
-      error: theme.error,
-      success: theme.success,
-      priority: theme.priority,
-      gradient: theme.gradient,
-      glowCard: theme.glowCard,
-      glass: theme.glass,
-      shadow: theme.shadow,
+      onSurface: theme.texte,
+      outline: theme.contour,
+      primary: theme.principal,
+      tertiary: theme.tertiaire,
+      error: theme.erreur,
+      success: theme.succes,
+      priority: theme.priorite,
+      gradient: theme.degrade,
+      glowCard: theme.carteLumineuse,
+      glass: theme.verre,
+      shadow: theme.ombre,
     }),
     [theme, mode, themeMode, setThemeMode]
   );

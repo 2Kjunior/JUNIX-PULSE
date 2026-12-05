@@ -5,16 +5,16 @@
 
 import { StyleSheet, Platform } from 'react-native';
 import {
-  Spacing,
-  Radius,
-  Typography,
-  FontFamily,
-  TitleFontFamily,
+  Espacement,
+  Rayon,
+  Typographie,
+  Police,
+  PoliceTitres,
 } from '@/constants/theme';
-import { ThemePalette, darkPalette } from '@/constants/palettes';
+import { PaletteTheme, paletteSombre } from '@/constants/palettes';
 import { avecOpacite } from '@/utils/couleur';
 
-export function makeCalendarStyles(theme: ThemePalette) {
+export function makeCalendarStyles(theme: PaletteTheme) {
   const isLight = theme.mode === 'light';
 
   return StyleSheet.create({
@@ -26,8 +26,8 @@ export function makeCalendarStyles(theme: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
     },
     headerTitleCol: {
       gap: 2,
@@ -36,88 +36,88 @@ export function makeCalendarStyles(theme: ThemePalette) {
       minWidth: 0,
     },
     title: {
-      ...Typography.headlineLarge,
-      fontFamily: TitleFontFamily?.bold ?? FontFamily?.bold,
-      color: theme.onSurface.primary,
+      ...Typographie.enteteGrand,
+      fontFamily: PoliceTitres?.bold ?? Police?.bold,
+      color: theme.texte.principal,
       fontWeight: '700',
       letterSpacing: -0.5,
     },
     subtitle: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
       textTransform: 'capitalize',
-      fontFamily: FontFamily?.medium,
+      fontFamily: Police?.medium,
     },
     headerActions: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       flexShrink: 0,
     },
     todayBtn: {
-      paddingHorizontal: Spacing.sm + 2,
-      paddingVertical: Spacing.xs + 1,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      paddingHorizontal: Espacement.sm + 2,
+      paddingVertical: Espacement.xs + 1,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: isLight ? theme.primary.default + '55' : theme.primary.default + '66',
+      borderColor: isLight ? theme.principal.defaut + '55' : theme.principal.defaut + '66',
       marginRight: 4,
     },
     todayBtnDisabled: {
-      backgroundColor: isLight ? theme.surface.container : theme.surface.container,
-      borderColor: theme.outline.default,
+      backgroundColor: isLight ? theme.surface.conteneur : theme.surface.conteneur,
+      borderColor: theme.contour.defaut,
       opacity: 0.75,
     },
     todayBtnText: {
-      ...Typography.labelSmall,
-      color: theme.primary.default,
+      ...Typographie.etiquettePetite,
+      color: theme.principal.defaut,
       fontWeight: '700',
-      fontFamily: FontFamily?.bold,
+      fontFamily: Police?.bold,
     },
     todayBtnTextDisabled: {
-      color: theme.onSurface.disabled,
+      color: theme.texte.desactive,
     },
     navArrowBtn: {
       width: 44,
       height: 44,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
       alignItems: 'center',
       justifyContent: 'center',
     },
     settingsBtn: {
       width: 44,
       height: 44,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
       alignItems: 'center',
       justifyContent: 'center',
     },
     weekStrip: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.xs,
-      paddingVertical: Spacing.sm,
-      backgroundColor: theme.glass.card.backgroundColor,
-      borderRadius: Radius.xl,
-      marginHorizontal: Spacing.md,
+      paddingHorizontal: Espacement.xs,
+      paddingVertical: Espacement.sm,
+      backgroundColor: theme.verre.carte.backgroundColor,
+      borderRadius: Rayon.xl,
+      marginHorizontal: Espacement.md,
       borderWidth: 1,
-      borderColor: theme.glass.card.borderColor,
-      marginBottom: Spacing.md,
+      borderColor: theme.verre.carte.borderColor,
+      marginBottom: Espacement.md,
       ...Platform.select({
         ios: {
-          shadowColor: theme.shadow.color,
+          shadowColor: theme.ombre.couleur,
           shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: theme.shadow.smOpacity,
+          shadowOpacity: theme.ombre.opacitePetite,
           shadowRadius: 8,
         },
         default: {
           boxShadow: isLight
-            ? `0 4px 14px -2px ${avecOpacite(theme.primary.default, 0.08)}`
+            ? `0 4px 14px -2px ${avecOpacite(theme.principal.defaut, 0.08)}`
             : '0 4px 14px -2px rgba(0, 0, 0, 0.3)',
         },
       }),
@@ -126,17 +126,17 @@ export function makeCalendarStyles(theme: ThemePalette) {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingVertical: Spacing.xs + 2,
+      paddingVertical: Espacement.xs + 2,
       paddingHorizontal: 1,
-      borderRadius: Radius.md,
+      borderRadius: Rayon.md,
       maxWidth: 48,
       height: 60,
     },
     dayCellSelected: {
-      backgroundColor: theme.primary.default,
+      backgroundColor: theme.principal.defaut,
       ...Platform.select({
         ios: {
-          shadowColor: theme.primary.default,
+          shadowColor: theme.principal.defaut,
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: isLight ? 0.30 : 0.45,
           shadowRadius: 10,
@@ -146,76 +146,76 @@ export function makeCalendarStyles(theme: ThemePalette) {
         },
         default: {
           boxShadow: isLight
-            ? `0 4px 14px 0 ${avecOpacite(theme.primary.default, 0.35)}`
-            : `0 4px 14px 0 ${avecOpacite(theme.primary.default, 0.45)}`,
+            ? `0 4px 14px 0 ${avecOpacite(theme.principal.defaut, 0.35)}`
+            : `0 4px 14px 0 ${avecOpacite(theme.principal.defaut, 0.45)}`,
         },
       }),
     },
     dayCellToday: {
-      backgroundColor: theme.glass.controlActive,
+      backgroundColor: theme.verre.controleActif,
       borderWidth: 1,
-      borderColor: isLight ? theme.primary.default + '60' : avecOpacite(theme.primary.default, 0.50),
+      borderColor: isLight ? theme.principal.defaut + '60' : avecOpacite(theme.principal.defaut, 0.50),
     },
     dayName: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
       fontSize: 10,
       fontWeight: '600',
-      fontFamily: FontFamily?.medium,
+      fontFamily: Police?.medium,
     },
     dayNumber: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       marginTop: 2,
       fontWeight: '700',
-      fontFamily: TitleFontFamily?.bold ?? FontFamily?.bold,
+      fontFamily: PoliceTitres?.bold ?? Police?.bold,
     },
     dayTextSelected: {
-      color: theme.primary.on,
+      color: theme.principal.texteSur,
       fontWeight: '700',
     },
     dayTextToday: {
-      color: theme.primary.default,
+      color: theme.principal.defaut,
       fontWeight: '700',
     },
     list: {
-      paddingHorizontal: Spacing.lg,
+      paddingHorizontal: Espacement.lg,
       flexGrow: 1,
-      gap: Spacing.lg,
+      gap: Espacement.lg,
     },
     section: {
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     sectionHeader: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       marginBottom: 2,
     },
     sectionTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       fontWeight: '600',
-      fontFamily: FontFamily?.semiBold,
+      fontFamily: Police?.semiBold,
     },
     itemRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
+      gap: Espacement.md,
     },
     eventTimeCol: {
       alignItems: 'center',
       minWidth: 46,
     },
     eventTimeText: {
-      ...Typography.titleMedium,
-      color: theme.primary.default,
+      ...Typographie.titreMoyen,
+      color: theme.principal.defaut,
       fontWeight: '700',
-      fontFamily: TitleFontFamily?.bold ?? FontFamily?.bold,
+      fontFamily: PoliceTitres?.bold ?? Police?.bold,
     },
     eventDurationText: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
       fontSize: 11,
     },
     eventBody: {
@@ -223,8 +223,8 @@ export function makeCalendarStyles(theme: ThemePalette) {
       gap: 4,
     },
     eventTitle: {
-      ...Typography.bodyLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsGrand,
+      color: theme.texte.principal,
       fontWeight: '600',
     },
     metaRow: {
@@ -233,38 +233,38 @@ export function makeCalendarStyles(theme: ThemePalette) {
       gap: 4,
     },
     eventLocation: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
     },
     eventBufferText: {
-      ...Typography.labelSmall,
-      color: theme.tertiary.default,
+      ...Typographie.etiquettePetite,
+      color: theme.tertiaire.defaut,
       fontSize: 11,
     },
     typeBadge: {
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 2,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       borderWidth: 1,
     },
     typeBadgeBusy: {
-      backgroundColor: isLight ? theme.primary.container : avecOpacite(theme.primary.default, 0.20),
-      borderColor: isLight ? theme.primary.default + '40' : avecOpacite(theme.primary.default, 0.35),
+      backgroundColor: isLight ? theme.principal.conteneur : avecOpacite(theme.principal.defaut, 0.20),
+      borderColor: isLight ? theme.principal.defaut + '40' : avecOpacite(theme.principal.defaut, 0.35),
     },
     typeBadgeFree: {
-      backgroundColor: isLight ? theme.surface.high : 'rgba(255, 255, 255, 0.06)',
-      borderColor: isLight ? theme.outline.variant : 'rgba(255, 255, 255, 0.10)',
+      backgroundColor: isLight ? theme.surface.haut : 'rgba(255, 255, 255, 0.06)',
+      borderColor: isLight ? theme.contour.variante : 'rgba(255, 255, 255, 0.10)',
     },
     typeBadgeText: {
-      ...Typography.labelSmall,
-      color: theme.primary.default,
+      ...Typographie.etiquettePetite,
+      color: theme.principal.defaut,
       fontSize: 10,
       fontWeight: '600',
     },
     reminderIconCircle: {
       width: 32,
       height: 32,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       backgroundColor: isLight ? '#FEF3C7' : 'rgba(245, 158, 11, 0.15)',
       alignItems: 'center',
       justifyContent: 'center',
@@ -272,8 +272,8 @@ export function makeCalendarStyles(theme: ThemePalette) {
     taskIconCircle: {
       width: 32,
       height: 32,
-      borderRadius: Radius.full,
-      backgroundColor: isLight ? theme.surface.high : 'rgba(255, 255, 255, 0.08)',
+      borderRadius: Rayon.plein,
+      backgroundColor: isLight ? theme.surface.haut : 'rgba(255, 255, 255, 0.08)',
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -282,34 +282,34 @@ export function makeCalendarStyles(theme: ThemePalette) {
       gap: 2,
     },
     itemTitle: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
       fontWeight: '600',
     },
     itemTime: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
     },
     emptyCard: {
-      backgroundColor: theme.glass.card.backgroundColor,
-      borderRadius: Radius.xl,
+      backgroundColor: theme.verre.carte.backgroundColor,
+      borderRadius: Rayon.xl,
       borderWidth: 1,
-      borderColor: theme.glass.card.borderColor,
-      padding: Spacing.xl,
+      borderColor: theme.verre.carte.borderColor,
+      padding: Espacement.xl,
       alignItems: 'center',
       justifyContent: 'center',
-      marginTop: Spacing.xxl,
-      gap: Spacing.sm,
+      marginTop: Espacement.xxl,
+      gap: Espacement.sm,
       ...Platform.select({
         ios: {
-          shadowColor: theme.shadow.color,
+          shadowColor: theme.ombre.couleur,
           shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: theme.shadow.smOpacity,
+          shadowOpacity: theme.ombre.opacitePetite,
           shadowRadius: 12,
         },
         default: {
           boxShadow: isLight
-            ? `0 6px 20px -4px ${avecOpacite(theme.primary.default, 0.10)}`
+            ? `0 6px 20px -4px ${avecOpacite(theme.principal.defaut, 0.10)}`
             : '0 6px 20px -4px rgba(0, 0, 0, 0.35)',
         },
       }),
@@ -317,29 +317,29 @@ export function makeCalendarStyles(theme: ThemePalette) {
     emptyIconCircle: {
       width: 60,
       height: 60,
-      borderRadius: Radius.full,
-      backgroundColor: isLight ? theme.primary.container : 'rgba(255, 255, 255, 0.06)',
+      borderRadius: Rayon.plein,
+      backgroundColor: isLight ? theme.principal.conteneur : 'rgba(255, 255, 255, 0.06)',
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: Spacing.xs,
+      marginBottom: Espacement.xs,
     },
     emptyTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     emptyDescription: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
     },
     fabContainer: {
       position: 'absolute',
-      right: Spacing.lg,
-      borderRadius: Radius.full,
+      right: Espacement.lg,
+      borderRadius: Rayon.plein,
       ...Platform.select({
         ios: {
-          shadowColor: theme.shadow.color,
+          shadowColor: theme.ombre.couleur,
           shadowOffset: { width: 0, height: 6 },
           shadowOpacity: isLight ? 0.25 : 0.45,
           shadowRadius: 18,
@@ -349,8 +349,8 @@ export function makeCalendarStyles(theme: ThemePalette) {
         },
         default: {
           boxShadow: isLight
-            ? `0 8px 32px -4px ${avecOpacite(theme.primary.default, 0.35)}`
-            : `0 8px 32px -4px ${avecOpacite(theme.gradient.primary[0], 0.40)}`,
+            ? `0 8px 32px -4px ${avecOpacite(theme.principal.defaut, 0.35)}`
+            : `0 8px 32px -4px ${avecOpacite(theme.degrade.principal[0], 0.40)}`,
         },
       }),
     },
@@ -358,12 +358,12 @@ export function makeCalendarStyles(theme: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       paddingVertical: 12,
-      paddingHorizontal: Spacing.lg,
-      borderRadius: Radius.full,
+      paddingHorizontal: Espacement.lg,
+      borderRadius: Rayon.plein,
       gap: 6,
     },
     fabText: {
-      ...Typography.titleMedium,
+      ...Typographie.titreMoyen,
       color: '#FFFFFF',
       fontWeight: '700',
     },
@@ -371,4 +371,4 @@ export function makeCalendarStyles(theme: ThemePalette) {
 }
 
 /** Rétrocompatibilité */
-export const styles = makeCalendarStyles(darkPalette);
+export const styles = makeCalendarStyles(paletteSombre);

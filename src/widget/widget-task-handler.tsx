@@ -26,7 +26,7 @@ import { deviceLanguageTags } from '@/services/language-service';
 import { journal } from '@/utils/journal';
 
 import { TodayWidget, TodayWidgetTexts, WidgetTheme } from './TodayWidget';
-import type { ColorChoice } from '@/constants/color-themes';
+import type { ChoixCouleurs } from '@/constants/themes-couleurs';
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 
 function themeOf(mode: AppearanceMode): WidgetTheme {
@@ -53,7 +53,7 @@ interface WidgetContent {
   theme: WidgetTheme;
   mood: MascotMood;
   progress: number;
-  colorChoice?: ColorChoice;
+  colorChoice?: ChoixCouleurs;
 }
 
 export async function loadTodayWidget(now = new Date()): Promise<WidgetContent> {

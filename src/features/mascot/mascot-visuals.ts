@@ -5,7 +5,7 @@
  * Everything here is pure, so the pose logic is unit tested without a renderer.
  */
 
-import { isDefaultColorChoice, resolveThemeColors, swatchFor, type ColorChoice } from '@/constants/color-themes';
+import { estChoixParDefaut, couleursDuChoix, pastillePour, type ChoixCouleurs } from '@/constants/themes-couleurs';
 import type { GuidePointAt, GuidePose } from '@/domain/rules/mascot-guide-rules';
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 import type { MascotReactionLevel } from '@/domain/rules/mascot-reaction-rules';
@@ -58,20 +58,20 @@ export const MOOD_VISUALS: Record<MascotMood, MoodVisual> = {
  * colour of « À faire ». The colours that carry a mood (the green of happy, the orange and pink of
  * alert, the pink of party, the amber of worried) stay. With Junix, Pulse is exactly as before.
  */
-export function moodVisualOf(mood: MascotMood, choice: ColorChoice): MoodVisual {
+export function moodVisualOf(mood: MascotMood, choice: ChoixCouleurs): MoodVisual {
   const visual = MOOD_VISUALS[mood];
-  if (isDefaultColorChoice(choice)) return visual;
-  const colors = resolveThemeColors(choice);
-  const main = swatchFor(colors.primary);
-  const todo = swatchFor(colors.todo);
+  if (estChoixParDefaut(choice)) return visual;
+  const colors = couleursDuChoix(choice);
+  const main = pastillePour(colors.primary);
+  const todo = pastillePour(colors.todo);
   const swap: Record<string, string> = {
     '#8B3DF0': main.halo.dark,
-    '#4a1fa8': main.light.onContainer,
+    '#4a1fa8': main.light.texteSurConteneur,
     '#b58bff': main.halo.light,
-    '#c4a0ff': main.softHalo.light,
+    '#c4a0ff': main.haloDoux.light,
     '#8f6bdc': main.halo.light,
-    '#b9a7ff': main.softHalo.light,
-    '#d6cbff': main.softHalo.light,
+    '#b9a7ff': main.haloDoux.light,
+    '#d6cbff': main.haloDoux.light,
     '#0AE8F0': todo.halo.dark,
     '#7fe9f2': todo.halo.light,
     '#58d4e6': todo.halo.light,

@@ -10,8 +10,8 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { DeadlineBadge } from '@/components/tasks/DeadlineBadge';
 import { GlowCard } from '@/components/ui/GlowCard';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import type { NowItem } from '@/domain/rules/now-rules';
 import { useNowSubtitle } from '@/features/now/use-now-actions';
 import { useTheme } from '@/hooks/use-theme';
@@ -50,10 +50,10 @@ export function NowCard({ item, total, overloaded, lightenCount, onDone, onLater
         accessibilityLabel={t('now.openA11y')}
         testID="now-open"
       >
-        <Ionicons name="flash-outline" size={14} color={palette.primary.default} />
+        <Ionicons name="flash-outline" size={14} color={palette.principal.defaut} />
         <Text style={styles.label}>{t('now.label')}</Text>
         <Text style={styles.count}>{t('now.count', { count: total })}</Text>
-        <Ionicons name="expand-outline" size={16} color={palette.onSurface.variant} />
+        <Ionicons name="expand-outline" size={16} color={palette.texte.variante} />
       </TouchableOpacity>
 
       <TouchableOpacity onPress={onOpenItem} accessibilityRole="button" accessibilityLabel={`${item.title}, ${subtitle}`}>
@@ -64,9 +64,9 @@ export function NowCard({ item, total, overloaded, lightenCount, onDone, onLater
           <Ionicons
             name={item.kind === 'reminder' ? 'notifications-outline' : 'checkbox-outline'}
             size={14}
-            color={late ? palette.priority.HIGH : palette.onSurface.variant}
+            color={late ? palette.priorite.HIGH : palette.texte.variante}
           />
-          <Text style={[styles.sub, late && { color: palette.priority.HIGH }]}>{subtitle}</Text>
+          <Text style={[styles.sub, late && { color: palette.priorite.HIGH }]}>{subtitle}</Text>
           {item.kind === 'task' && <DeadlineBadge dueDate={item.dueDate} />}
         </View>
       </TouchableOpacity>
@@ -79,8 +79,8 @@ export function NowCard({ item, total, overloaded, lightenCount, onDone, onLater
           accessibilityLabel={`${t('now.done')} : ${item.title}`}
           testID="now-done"
         >
-          <Ionicons name="checkmark" size={18} color={palette.success.default} />
-          <Text style={[styles.actionText, { color: palette.success.default }]}>{t('now.done')}</Text>
+          <Ionicons name="checkmark" size={18} color={palette.succes.defaut} />
+          <Text style={[styles.actionText, { color: palette.succes.defaut }]}>{t('now.done')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.action}
@@ -89,7 +89,7 @@ export function NowCard({ item, total, overloaded, lightenCount, onDone, onLater
           accessibilityLabel={t(item.kind === 'reminder' ? 'now.laterReminderA11y' : 'now.laterTaskA11y')}
           testID="now-later"
         >
-          <Ionicons name="time-outline" size={18} color={palette.onSurface.primary} />
+          <Ionicons name="time-outline" size={18} color={palette.texte.principal} />
           <Text style={styles.actionText}>{t('now.later')}</Text>
         </TouchableOpacity>
       </View>
@@ -109,8 +109,8 @@ export function NowCard({ item, total, overloaded, lightenCount, onDone, onLater
             accessibilityLabel={`${t('now.lighten')} : ${t(lightenCount === 1 ? 'now.lightenOne' : 'now.lightenMany', { count: lightenCount })}`}
             testID="now-lighten"
           >
-            <Ionicons name="leaf-outline" size={16} color={palette.primary.default} />
-            <Text style={[styles.actionText, { color: palette.primary.default }]}>{t('now.lighten')}</Text>
+            <Ionicons name="leaf-outline" size={16} color={palette.principal.defaut} />
+            <Text style={[styles.actionText, { color: palette.principal.defaut }]}>{t('now.lighten')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -118,92 +118,92 @@ export function NowCard({ item, total, overloaded, lightenCount, onDone, onLater
   );
 }
 
-const makeNowCardStyles = (theme: ThemePalette) =>
+const makeNowCardStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     header: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       minHeight: 32,
-      marginBottom: Spacing.xs,
+      marginBottom: Espacement.xs,
     },
     label: {
-      ...Typography.labelLarge,
-      color: theme.primary.default,
+      ...Typographie.etiquetteGrande,
+      color: theme.principal.defaut,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
       fontWeight: '700',
       flex: 1,
     },
     count: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
     },
     title: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     subRow: {
       flexDirection: 'row',
       alignItems: 'center',
       flexWrap: 'wrap',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       marginTop: 4,
     },
     sub: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
     },
     actions: {
       flexDirection: 'row',
-      gap: Spacing.sm,
-      marginTop: Spacing.md,
+      gap: Espacement.sm,
+      marginTop: Espacement.md,
     },
     action: {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       minHeight: 44,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.control.backgroundColor,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
+      borderColor: theme.verre.controle.borderColor,
     },
     actionDone: {
-      backgroundColor: hexVersRgba(theme.success.default, theme.mode === 'light' ? 0.12 : 0.16),
-      borderColor: hexVersRgba(theme.success.default, 0.45),
+      backgroundColor: hexVersRgba(theme.succes.defaut, theme.mode === 'light' ? 0.12 : 0.16),
+      borderColor: hexVersRgba(theme.succes.defaut, 0.45),
     },
     actionText: {
-      ...Typography.labelLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.etiquetteGrande,
+      color: theme.texte.principal,
       fontWeight: '600',
     },
     lightenRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.md,
-      marginTop: Spacing.md,
-      paddingTop: Spacing.md,
+      gap: Espacement.md,
+      marginTop: Espacement.md,
+      paddingTop: Espacement.md,
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: theme.glass.control.borderColor,
+      borderTopColor: theme.verre.controle.borderColor,
     },
     lightenText: {
       flex: 1,
     },
     lightenTitle: {
-      ...Typography.labelLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.etiquetteGrande,
+      color: theme.texte.principal,
     },
     lightenBtn: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       minHeight: 44,
-      paddingHorizontal: Spacing.md,
-      borderRadius: Radius.full,
-      backgroundColor: theme.glass.controlActive,
+      paddingHorizontal: Espacement.md,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.verre.controleActif,
     },
   });

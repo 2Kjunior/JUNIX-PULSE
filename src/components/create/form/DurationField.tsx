@@ -10,8 +10,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { ChoiceChips, FieldLabel, type Choice } from '@/components/create/form/FormBricks';
 import { GlassDialog } from '@/components/feedback/GlassDialog';
 import { Button } from '@/components/ui/Button';
-import type { ThemePalette } from '@/constants/palettes';
-import { Spacing, Typography } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
+import { Espacement, Typographie } from '@/constants/theme';
 import { DURATION_SHORTCUTS, durationParts, isShortcut, stepDuration } from '@/domain/rules/duration-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -70,7 +70,7 @@ export function DurationField({
           accessibilityLabel={t('duration.less')}
           testID={`${testIDPrefix}-${part}-less`}
         >
-          <Ionicons name="remove" size={22} color={palette.onSurface.primary} />
+          <Ionicons name="remove" size={22} color={palette.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.stepValue}>{shown}</Text>
         <TouchableOpacity
@@ -80,7 +80,7 @@ export function DurationField({
           accessibilityLabel={t('duration.more')}
           testID={`${testIDPrefix}-${part}-more`}
         >
-          <Ionicons name="add" size={22} color={palette.onSurface.primary} />
+          <Ionicons name="add" size={22} color={palette.texte.principal} />
         </TouchableOpacity>
       </View>
     </View>
@@ -126,13 +126,13 @@ export function DurationField({
   );
 }
 
-function makeStyles(theme: ThemePalette) {
+function makeStyles(theme: PaletteTheme) {
   return StyleSheet.create({
-    title: { ...Typography.titleMedium, color: theme.onSurface.primary, marginBottom: Spacing.md },
-    steppers: { flexDirection: 'row', gap: Spacing.md },
-    stepper: { flex: 1, alignItems: 'center', gap: Spacing.xs },
-    stepperLabel: { ...Typography.bodyMedium, color: theme.onSurface.variant },
-    stepperRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+    title: { ...Typographie.titreMoyen, color: theme.texte.principal, marginBottom: Espacement.md },
+    steppers: { flexDirection: 'row', gap: Espacement.md },
+    stepper: { flex: 1, alignItems: 'center', gap: Espacement.xs },
+    stepperLabel: { ...Typographie.corpsMoyen, color: theme.texte.variante },
+    stepperRow: { flexDirection: 'row', alignItems: 'center', gap: Espacement.sm },
     stepButton: {
       width: 44,
       height: 44,
@@ -140,12 +140,12 @@ function makeStyles(theme: ThemePalette) {
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
-    stepValue: { fontSize: 28, fontWeight: '600', minWidth: 44, textAlign: 'center', color: theme.onSurface.primary, fontVariant: ['tabular-nums'] },
-    total: { ...Typography.bodyLarge, textAlign: 'center', color: theme.primary.default, marginTop: Spacing.md },
-    note: { ...Typography.bodyMedium, textAlign: 'center', color: theme.onSurface.variant, marginTop: Spacing.xs, marginBottom: Spacing.md },
-    actions: { flexDirection: 'row', gap: Spacing.sm },
+    stepValue: { fontSize: 28, fontWeight: '600', minWidth: 44, textAlign: 'center', color: theme.texte.principal, fontVariant: ['tabular-nums'] },
+    total: { ...Typographie.corpsGrand, textAlign: 'center', color: theme.principal.defaut, marginTop: Espacement.md },
+    note: { ...Typographie.corpsMoyen, textAlign: 'center', color: theme.texte.variante, marginTop: Espacement.xs, marginBottom: Espacement.md },
+    actions: { flexDirection: 'row', gap: Espacement.sm },
     action: { flex: 1 },
   });
 }

@@ -5,7 +5,7 @@
 import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
 import { Task, Subtask } from '../domain/entities';
-import { swatchOf } from '../constants/color-themes';
+import { couleurDeCarte } from '../constants/themes-couleurs';
 
 type NullableFields<T> = {
   [K in keyof T]?: T[K] | null;
@@ -23,7 +23,7 @@ function rowToTask(row: Record<string, unknown>): Task {
     dueDate: (row.due_date as string | null) ?? undefined,
     estimatedMinutes: (row.estimated_minutes as number | null) ?? undefined,
     focusMinutes: (row.focus_minutes as number | null) ?? undefined,
-    color: swatchOf(row.color),
+    color: couleurDeCarte(row.color),
     priority: row.priority as Task['priority'],
     goalId: (row.goal_id as string | null) ?? undefined,
     personId: (row.person_id as string | null) ?? undefined,

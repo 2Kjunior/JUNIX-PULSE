@@ -7,8 +7,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Espacement, Rayon, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
@@ -29,7 +29,7 @@ export function ValueBadge({
 }: ValueBadgeProps) {
   const { palette } = useTheme();
   const styles = useStylesDuTheme(makeValueBadgeStyles);
-  const effectiveAccent = accentColor ?? palette.primary.default;
+  const effectiveAccent = accentColor ?? palette.principal.defaut;
 
   return (
     <View style={styles.badge}>
@@ -42,38 +42,38 @@ export function ValueBadge({
   );
 }
 
-const makeValueBadgeStyles = (theme: ThemePalette) =>
+const makeValueBadgeStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     badge: {
       flex: 1,
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.lg,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.lg,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
-      padding: Spacing.md,
+      borderColor: theme.contour.variante,
+      padding: Espacement.md,
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
       minHeight: 96,
       justifyContent: 'center',
     },
     iconContainer: {
       width: 36,
       height: 36,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.primary.container + '33',
+      backgroundColor: theme.principal.conteneur + '33',
       marginBottom: 2,
     },
     title: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.principal,
       textAlign: 'center',
     },
     subtitle: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.disabled,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.desactive,
       textAlign: 'center',
       lineHeight: 14,
     },

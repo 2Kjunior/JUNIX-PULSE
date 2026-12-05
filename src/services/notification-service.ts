@@ -10,7 +10,7 @@
 import type { DailyRecapKind, DailyRecapNotification } from "@/domain/rules/daily-recap-rules";
 import { t } from "@/i18n";
 import { journal } from "@/utils/journal";
-import { resolveThemeColors, swatchFor, type ColorId } from "@/constants/color-themes";
+import { couleursDuChoix, pastillePour, type IdCouleur } from "@/constants/themes-couleurs";
 import { useEtatAppli } from "@/store/etat-appli";
 import { expectAppLockReturn } from "@/services/app-lock-service";
 import {
@@ -33,11 +33,11 @@ import {
  * The accent of a notification (its icon and title on Android) in the main colour of the theme
  * (sheet 042). Violet keeps the colour declared in app.json, as before.
  */
-function themeAccent(cardColor?: ColorId): { color?: string } {
+function themeAccent(cardColor?: IdCouleur): { color?: string } {
   // The colour chosen for the card wins (sheet 043)
-  if (cardColor) return { color: swatchFor(cardColor).halo.dark };
-  const main = resolveThemeColors(useEtatAppli.getState().choixCouleurs).primary;
-  return main === "violet" ? {} : { color: swatchFor(main).halo.dark };
+  if (cardColor) return { color: pastillePour(cardColor).halo.dark };
+  const main = couleursDuChoix(useEtatAppli.getState().choixCouleurs).primary;
+  return main === "violet" ? {} : { color: pastillePour(main).halo.dark };
 }
 
 type NotificationsType = typeof import("expo-notifications");
@@ -85,7 +85,7 @@ const FOCUS_END_IDENTIFIER = "focus-end";
 export interface ScheduleReminderParams {
   id: string; // ID du rappel Junix Pulse
   /** The colour chosen for its card (sheet 043). */
-  color?: ColorId;
+  color?: IdCouleur;
   /** Le son des notifications est coupé dans les réglages : canal silencieux. */
   silent?: boolean;
   /** Identifiant de la notification : un rappel récurrent en planifie plusieurs. */
@@ -119,7 +119,7 @@ function phoneData(phone: PhoneSound | undefined): Record<string, string> {
 export interface ScheduleItemParams {
   identifier: string;
   /** The colour chosen for its card (sheet 043). */
-  color?: ColorId;
+  color?: IdCouleur;
   itemType: "TASK" | "EVENT";
   itemId: string;
   title: string;

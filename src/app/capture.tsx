@@ -28,11 +28,11 @@ import { PersonRepository } from '@/repositories/person-repository';
 import { Person, ActionType, ReminderPriority } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import {
-  Spacing,
-  Radius,
-  Typography,
+  Espacement,
+  Rayon,
+  Typographie,
 } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
@@ -206,14 +206,14 @@ export default function QuickCaptureScreen() {
           onPress={() => fermerEcran()}
           accessibilityLabel={t('personNew.close')}
         >
-          <Ionicons name="close" size={24} color={palette.onSurface.primary} />
+          <Ionicons name="close" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('capture.title')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.xl }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Espacement.xl }]}
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.subtitle}>
@@ -227,7 +227,7 @@ export default function QuickCaptureScreen() {
             value={input}
             onChangeText={setInput}
             placeholder={t('capture.placeholder')}
-            placeholderTextColor={palette.onSurface.disabled}
+            placeholderTextColor={palette.texte.desactive}
             autoFocus
             multiline
             numberOfLines={3}
@@ -243,7 +243,7 @@ export default function QuickCaptureScreen() {
               <Ionicons
                 name={dictation.listening ? 'stop' : 'mic-outline'}
                 size={20}
-                color={dictation.listening ? palette.onSurface.primary : palette.primary.default}
+                color={dictation.listening ? palette.texte.principal : palette.principal.defaut}
               />
             </TouchableOpacity>
           )}
@@ -254,7 +254,7 @@ export default function QuickCaptureScreen() {
         {cleanTitle.length > 0 && (
           <View style={styles.interpretationSection}>
             <View style={styles.interpretationHeader}>
-              <Ionicons name="sparkles-outline" size={16} color={palette.primary.default} />
+              <Ionicons name="sparkles-outline" size={16} color={palette.principal.defaut} />
               <Text style={styles.interpretationTitle}>{t('capture.understood')}</Text>
             </View>
 
@@ -271,7 +271,7 @@ export default function QuickCaptureScreen() {
                 <Ionicons
                   name={kind === 'task' ? 'checkbox-outline' : 'notifications-outline'}
                   size={15}
-                  color={palette.primary.default}
+                  color={palette.principal.defaut}
                 />
                 <Text style={styles.chipText}>{t(kind === 'task' ? 'capture.kind.task' : 'capture.kind.reminder')}</Text>
               </TouchableOpacity>
@@ -298,7 +298,7 @@ export default function QuickCaptureScreen() {
                         : 'ellipse-outline'
                     }
                     size={15}
-                    color={palette.primary.default}
+                    color={palette.principal.defaut}
                   />
                   <Text style={styles.chipText}>
                     {actionType === 'CALL'
@@ -319,14 +319,14 @@ export default function QuickCaptureScreen() {
               {/* Chip Personne */}
               {targetPerson && (
                 <View style={styles.chipPerson}>
-                  <Ionicons name="person-outline" size={14} color={palette.tertiary.default} />
+                  <Ionicons name="person-outline" size={14} color={palette.tertiaire.defaut} />
                   <Text style={styles.chipPersonText}>{targetPerson.displayName}</Text>
                 </View>
               )}
 
               {/* Chip Date */}
               <TouchableOpacity style={styles.chip} onPress={cycleDate} activeOpacity={0.7}>
-                <Ionicons name="calendar-outline" size={14} color={palette.tertiary.default} />
+                <Ionicons name="calendar-outline" size={14} color={palette.tertiaire.defaut} />
                 <Text style={styles.chipText}>
                   {format(targetDate, 'EEEE d MMM', { locale: dateLocale })}
                 </Text>
@@ -335,7 +335,7 @@ export default function QuickCaptureScreen() {
               {/* Chip Heure : une tâche a un jour, pas d'heure */}
               {kind === 'reminder' && (
                 <View style={styles.chip}>
-                  <Ionicons name="time-outline" size={14} color={palette.onSurface.variant} />
+                  <Ionicons name="time-outline" size={14} color={palette.texte.variante} />
                   <Text style={styles.chipText}>{targetTime}</Text>
                 </View>
               )}
@@ -350,9 +350,9 @@ export default function QuickCaptureScreen() {
                   accessibilityLabel={t('capture.repeat.remove')}
                   testID="capture-recurrence"
                 >
-                  <Ionicons name="repeat-outline" size={14} color={palette.primary.default} />
+                  <Ionicons name="repeat-outline" size={14} color={palette.principal.defaut} />
                   <Text style={styles.chipText}>{recurrenceLabel(recurrence)}</Text>
-                  <Ionicons name="close" size={12} color={palette.onSurface.variant} />
+                  <Ionicons name="close" size={12} color={palette.texte.variante} />
                 </TouchableOpacity>
               )}
 
@@ -368,12 +368,12 @@ export default function QuickCaptureScreen() {
                 <Ionicons
                   name="flag-outline"
                   size={14}
-                  color={priority === 'URGENT' ? palette.error.default : palette.onSurface.variant}
+                  color={priority === 'URGENT' ? palette.erreur.defaut : palette.texte.variante}
                 />
                 <Text
                   style={[
                     styles.chipText,
-                    priority === 'URGENT' && { color: palette.error.default, fontWeight: '700' },
+                    priority === 'URGENT' && { color: palette.erreur.defaut, fontWeight: '700' },
                   ]}
                 >
                   {priority === 'URGENT' ? t('priority.urgent') : priority === 'LOW' ? t('capture.gentle') : t('remNew.priority.normal')}
@@ -390,7 +390,7 @@ export default function QuickCaptureScreen() {
                 <Ionicons
                   name={advice.kind === 'outside' ? 'moon-outline' : 'earth-outline'}
                   size={16}
-                  color={advice.kind === 'outside' ? palette.priority.HIGH : palette.primary.default}
+                  color={advice.kind === 'outside' ? palette.priorite.HIGH : palette.principal.defaut}
                 />
                 <View style={{ flex: 1, gap: 6 }}>
                   <Text style={styles.adviceText}>
@@ -420,7 +420,7 @@ export default function QuickCaptureScreen() {
             )}
 
             {isDateTimePast && (
-              <Text style={[styles.hint, { color: palette.error.default, marginTop: 8 }]}>
+              <Text style={[styles.hint, { color: palette.erreur.defaut, marginTop: 8 }]}>
                 {t('capture.pastWarning')}
               </Text>
             )}
@@ -450,7 +450,7 @@ const DICTATION_PROBLEM_KEYS = {
   unsupported: 'capture.dictation.unsupported',
 } as const;
 
-const makeQuickCaptureStyles = (theme: ThemePalette) =>
+const makeQuickCaptureStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: {
       flex: 1,
@@ -460,37 +460,37 @@ const makeQuickCaptureStyles = (theme: ThemePalette) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
+      paddingHorizontal: Espacement.lg,
+      paddingVertical: Espacement.md,
       borderBottomWidth: 1,
-      borderBottomColor: theme.outline.variant,
+      borderBottomColor: theme.contour.variante,
     },
     closeBtn: {
-      padding: Spacing.xs,
+      padding: Espacement.xs,
     },
     headerTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     content: {
-      padding: Spacing.lg,
-      gap: Spacing.lg,
+      padding: Espacement.lg,
+      gap: Espacement.lg,
     },
     subtitle: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
     },
     inputContainer: {
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.lg,
-      padding: Spacing.md,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.lg,
+      padding: Espacement.md,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
     textInput: {
-      ...Typography.bodyLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsGrand,
+      color: theme.texte.principal,
       minHeight: 80,
       textAlignVertical: 'top',
     },
@@ -498,102 +498,102 @@ const makeQuickCaptureStyles = (theme: ThemePalette) =>
       alignSelf: 'flex-end',
       width: 44,
       height: 44,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: theme.primary.default,
-      backgroundColor: theme.primary.container,
+      borderColor: theme.principal.defaut,
+      backgroundColor: theme.principal.conteneur,
     },
     micButtonActive: {
-      backgroundColor: theme.error.default,
-      borderColor: theme.error.default,
+      backgroundColor: theme.erreur.defaut,
+      borderColor: theme.erreur.defaut,
     },
     adviceBox: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      gap: Spacing.sm,
-      backgroundColor: theme.surface.high,
-      borderRadius: Radius.md,
-      padding: Spacing.md,
+      gap: Espacement.sm,
+      backgroundColor: theme.surface.haut,
+      borderRadius: Rayon.md,
+      padding: Espacement.md,
     },
     adviceText: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.principal,
     },
     adviceAction: {
-      ...Typography.labelMedium,
-      color: theme.primary.default,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.principal.defaut,
       fontWeight: '700',
     },
     interpretationSection: {
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.lg,
-      padding: Spacing.lg,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.lg,
+      padding: Espacement.lg,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
-      gap: Spacing.md,
+      borderColor: theme.contour.variante,
+      gap: Espacement.md,
     },
     interpretationHeader: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     interpretationTitle: {
-      ...Typography.titleMedium,
-      color: theme.primary.default,
+      ...Typographie.titreMoyen,
+      color: theme.principal.defaut,
       fontWeight: '600',
     },
     chipsWrap: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     chip: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.surface.high,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.xs,
-      borderRadius: Radius.full,
+      backgroundColor: theme.surface.haut,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.xs,
+      borderRadius: Rayon.plein,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
       gap: 6,
     },
     chipActiveAction: {
-      borderColor: theme.primary.default,
-      backgroundColor: theme.primary.container,
+      borderColor: theme.principal.defaut,
+      backgroundColor: theme.principal.conteneur,
     },
     chipPerson: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.tertiary.container,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.xs,
-      borderRadius: Radius.full,
+      backgroundColor: theme.tertiaire.conteneur,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.xs,
+      borderRadius: Rayon.plein,
       borderWidth: 1,
-      borderColor: theme.tertiary.default,
+      borderColor: theme.tertiaire.defaut,
       gap: 6,
     },
     chipPersonText: {
-      ...Typography.labelMedium,
-      color: theme.tertiary.default,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.tertiaire.defaut,
       fontWeight: '600',
     },
     chipUrgent: {
-      borderColor: theme.error.default,
-      backgroundColor: theme.error.container,
+      borderColor: theme.erreur.defaut,
+      backgroundColor: theme.erreur.conteneur,
     },
     chipText: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.principal,
     },
     hint: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.disabled,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.desactive,
       fontSize: 11,
     },
     actionBlock: {
-      marginTop: Spacing.md,
+      marginTop: Espacement.md,
     },
   });

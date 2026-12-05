@@ -13,7 +13,7 @@ import { Share, Text, TouchableOpacity, View } from 'react-native';
 import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { useGestureTip } from '@/features/mascot/GestureTip';
 import { GlowCard } from '@/components/ui/GlowCard';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import { inviteMessage, nextInviteStatus, type InviteKind } from '@/domain/rules/invite-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguage, useT } from '@/i18n';
@@ -81,7 +81,7 @@ export function ShareItemCard({
     <>
     {inviteTip.element}
     <GlowCard tone="neutral">
-      <View style={{ gap: Spacing.sm }}>
+      <View style={{ gap: Espacement.sm }}>
         <TouchableOpacity
           onPress={send}
           disabled={sending}
@@ -92,28 +92,28 @@ export function ShareItemCard({
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            gap: Spacing.sm,
+            gap: Espacement.sm,
             minHeight: 48,
-            paddingHorizontal: Spacing.md,
-            borderRadius: Radius.md,
-            backgroundColor: palette.primary.default + '1F',
+            paddingHorizontal: Espacement.md,
+            borderRadius: Rayon.md,
+            backgroundColor: palette.principal.defaut + '1F',
             opacity: sending ? 0.6 : 1,
           }}
         >
-          <Ionicons name="paper-plane-outline" size={18} color={palette.primary.default} />
-          <Text style={{ ...Typography.labelLarge, color: palette.primary.default, flex: 1 }}>{sendLabel}</Text>
-          <Ionicons name="share-social-outline" size={18} color={palette.primary.default} />
+          <Ionicons name="paper-plane-outline" size={18} color={palette.principal.defaut} />
+          <Text style={{ ...Typographie.etiquetteGrande, color: palette.principal.defaut, flex: 1 }}>{sendLabel}</Text>
+          <Ionicons name="share-social-outline" size={18} color={palette.principal.defaut} />
         </TouchableOpacity>
-        <Text style={{ ...Typography.bodySmall, color: palette.onSurface.variant }}>{t('share.hint')}</Text>
+        <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>{t('share.hint')}</Text>
 
         {people.map(entry => {
           const label = entry.status === 'joined' ? t('share.joined') : entry.status === 'invited' ? t('share.invited') : t('share.notSent');
           const color =
-            entry.status === 'joined' ? palette.success.default : entry.status === 'invited' ? palette.primary.default : palette.onSurface.variant;
+            entry.status === 'joined' ? palette.succes.defaut : entry.status === 'invited' ? palette.principal.defaut : palette.texte.variante;
           return (
-            <View key={entry.person.id} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 44 }}>
+            <View key={entry.person.id} style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 44 }}>
               <PersonAvatar name={entry.person.displayName} size={32} />
-              <Text style={{ ...Typography.bodyMedium, color: palette.onSurface.primary, flex: 1 }} numberOfLines={1}>
+              <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.principal, flex: 1 }} numberOfLines={1}>
                 {entry.person.displayName}
               </Text>
               <TouchableOpacity
@@ -123,9 +123,9 @@ export function ShareItemCard({
                 accessibilityLabel={t('share.statusA11y', { name: entry.person.displayName, status: label })}
                 accessibilityState={{ disabled: entry.status === null }}
                 testID={`share-status-${entry.person.id}`}
-                style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.sm }}
+                style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: Espacement.sm }}
               >
-                <Text style={{ ...Typography.labelMedium, color }}>{label}</Text>
+                <Text style={{ ...Typographie.etiquetteMoyenne, color }}>{label}</Text>
               </TouchableOpacity>
             </View>
           );

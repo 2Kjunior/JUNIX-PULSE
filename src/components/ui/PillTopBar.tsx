@@ -18,12 +18,12 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  Radius,
-  Spacing,
-  Typography,
-  FontFamily,
+  Rayon,
+  Espacement,
+  Typographie,
+  Police,
 } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
@@ -70,7 +70,7 @@ export function PillTopBar<T extends string = string>({
                 <Ionicons
                   name={tab.icon}
                   size={14}
-                  color={isActive ? palette.primary.default : palette.onSurface.variant}
+                  color={isActive ? palette.principal.defaut : palette.texte.variante}
                 />
               )}
               <Text
@@ -95,20 +95,20 @@ export function PillTopBar<T extends string = string>({
   );
 }
 
-const makePillTopBarStyles = (theme: ThemePalette) =>
+const makePillTopBarStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     wrapper: {
-      paddingHorizontal: Spacing.lg,
-      marginBottom: Spacing.md,
+      paddingHorizontal: Espacement.lg,
+      marginBottom: Espacement.md,
     },
     container: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.full,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.plein,
       padding: 4,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
       ...Platform.select({
         ios: {
           shadowColor: '#000000',
@@ -135,52 +135,52 @@ const makePillTopBarStyles = (theme: ThemePalette) =>
       justifyContent: 'center',
       paddingVertical: 7,
       paddingHorizontal: 8,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       gap: 6,
       borderWidth: 1,
       borderColor: 'transparent',
     },
     tabItemActive: {
-      backgroundColor: theme.primary.container,
-      borderColor: theme.primary.default + '80',
+      backgroundColor: theme.principal.conteneur,
+      borderColor: theme.principal.defaut + '80',
     },
     label: {
-      ...Typography.labelMedium,
-      color: theme.onSurface.variant,
-      fontFamily: FontFamily?.medium,
+      ...Typographie.etiquetteMoyenne,
+      color: theme.texte.variante,
+      fontFamily: Police?.medium,
       fontSize: 13,
       flexShrink: 1,
     },
     labelActive: {
-      color: theme.onSurface.primary,
+      color: theme.texte.principal,
       fontWeight: '700',
-      fontFamily: FontFamily?.bold,
+      fontFamily: Police?.bold,
     },
     badge: {
-      backgroundColor: theme.surface.high,
-      borderRadius: Radius.full,
+      backgroundColor: theme.surface.haut,
+      borderRadius: Rayon.plein,
       paddingHorizontal: 7,
       paddingVertical: 1.5,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
       minWidth: 20,
       alignItems: 'center',
       justifyContent: 'center',
     },
     badgeActive: {
-      borderColor: theme.primary.default,
-      backgroundColor: theme.primary.container,
+      borderColor: theme.principal.defaut,
+      backgroundColor: theme.principal.conteneur,
     },
     badgeText: {
-      ...Typography.labelSmall,
+      ...Typographie.etiquettePetite,
       fontSize: 10,
-      color: theme.onSurface.variant,
-      fontFamily: FontFamily?.medium,
+      color: theme.texte.variante,
+      fontFamily: Police?.medium,
     },
     badgeTextActive: {
-      color: theme.primary.onContainer,
+      color: theme.principal.texteSurConteneur,
       fontWeight: '700',
-      fontFamily: FontFamily?.bold,
+      fontFamily: Police?.bold,
     },
   });
 

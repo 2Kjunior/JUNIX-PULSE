@@ -21,8 +21,8 @@ import {
   Platform,
 } from 'react-native';
 import { VividGlassFill } from '@/components/ui/VividGlassFill';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { avecOpacite } from '@/utils/couleur';
@@ -59,7 +59,7 @@ export function Button({
   const styles = useStylesDuTheme(makeButtonStyles);
   const isDisabled = disabled || loading;
 
-  const indicatorColor = variant === 'primary' ? '#FFFFFF' : palette.onSurface.primary;
+  const indicatorColor = variant === 'primary' ? '#FFFFFF' : palette.texte.principal;
 
   const content = loading ? (
     <ActivityIndicator
@@ -123,12 +123,12 @@ export function Button({
   );
 }
 
-export function makeButtonStyles(theme: ThemePalette) {
+export function makeButtonStyles(theme: PaletteTheme) {
   const isDark = theme.mode === 'dark';
 
   return StyleSheet.create({
     base: {
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
       minHeight: 46, // Accessibilité : zone tactile minimale
@@ -139,11 +139,11 @@ export function makeButtonStyles(theme: ThemePalette) {
       borderWidth: 1,
       borderTopColor: isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.80)',
       borderLeftColor: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.50)',
-      borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.10)' : avecOpacite(theme.primary.default, 0.35),
-      borderRightColor: isDark ? 'rgba(255, 255, 255, 0.10)' : avecOpacite(theme.primary.default, 0.25),
+      borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.10)' : avecOpacite(theme.principal.defaut, 0.35),
+      borderRightColor: isDark ? 'rgba(255, 255, 255, 0.10)' : avecOpacite(theme.principal.defaut, 0.25),
       ...Platform.select({
         ios: {
-          shadowColor: theme.shadow.color,
+          shadowColor: theme.ombre.couleur,
           shadowOffset: { width: 0, height: 6 },
           shadowOpacity: isDark ? 0.38 : 0.25,
           shadowRadius: 14,
@@ -154,8 +154,8 @@ export function makeButtonStyles(theme: ThemePalette) {
         },
         default: {
           boxShadow: isDark
-            ? `0 6px 24px -2px ${avecOpacite(theme.primary.default, 0.40)}`
-            : `0 6px 20px -2px ${avecOpacite(theme.primary.default, 0.25)}`,
+            ? `0 6px 24px -2px ${avecOpacite(theme.principal.defaut, 0.40)}`
+            : `0 6px 20px -2px ${avecOpacite(theme.principal.defaut, 0.25)}`,
         },
       }),
     },
@@ -168,43 +168,43 @@ export function makeButtonStyles(theme: ThemePalette) {
     gradient: {
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
       width: '100%',
     },
 
     // ─── Sizes ─────────────────────────────────────────────────────────────────
     size_sm: {
-      paddingHorizontal: Spacing.md + 2,
-      paddingVertical: Spacing.xs + 2,
+      paddingHorizontal: Espacement.md + 2,
+      paddingVertical: Espacement.xs + 2,
       minHeight: 38,
     },
     size_md: {
-      paddingHorizontal: Spacing.xl,
-      paddingVertical: Spacing.sm + 4,
+      paddingHorizontal: Espacement.xl,
+      paddingVertical: Espacement.sm + 4,
       minHeight: 48,
     },
     size_lg: {
-      paddingHorizontal: Spacing.xl + 8,
-      paddingVertical: Spacing.md + 2,
+      paddingHorizontal: Espacement.xl + 8,
+      paddingVertical: Espacement.md + 2,
       minHeight: 54,
     },
 
     // ─── Variants (non-primary) ─────────────────────────────────────────────────
     variant_secondary: {
-      backgroundColor: theme.glass.control.backgroundColor,
+      backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
-      borderColor: theme.glass.control.borderColor,
-      borderRadius: Radius.full,
+      borderColor: theme.verre.controle.borderColor,
+      borderRadius: Rayon.plein,
     },
     variant_ghost: {
       backgroundColor: 'transparent',
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
     },
     variant_destructive: {
       backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : 'rgba(220, 38, 38, 0.10)',
       borderWidth: 1,
       borderColor: isDark ? 'rgba(239, 68, 68, 0.45)' : 'rgba(220, 38, 38, 0.30)',
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
     },
 
     disabled: {
@@ -213,7 +213,7 @@ export function makeButtonStyles(theme: ThemePalette) {
 
     // ─── Labels ────────────────────────────────────────────────────────────────
     label: {
-      ...Typography.labelLarge,
+      ...Typographie.etiquetteGrande,
       letterSpacing: 0.1,
     },
     label_primary: {
@@ -221,15 +221,15 @@ export function makeButtonStyles(theme: ThemePalette) {
       fontWeight: '700',
     },
     label_secondary: {
-      color: theme.onSurface.primary, // Dynamique : lisible en sombre et en clair
+      color: theme.texte.principal, // Dynamique : lisible en sombre et en clair
       fontWeight: '600',
     },
     label_ghost: {
-      color: theme.primary.default,
+      color: theme.principal.defaut,
       fontWeight: '600',
     },
     label_destructive: {
-      color: theme.error.default,
+      color: theme.erreur.defaut,
       fontWeight: '600',
     },
 
@@ -243,10 +243,10 @@ export function makeButtonStyles(theme: ThemePalette) {
       alignItems: 'center',
     },
     iconLeft: {
-      marginRight: Spacing.xs + 2,
+      marginRight: Espacement.xs + 2,
     },
     iconRight: {
-      marginLeft: Spacing.xs + 2,
+      marginLeft: Espacement.xs + 2,
     },
   });
 }

@@ -6,8 +6,8 @@
 import React from 'react';
 import { View, Text, ActivityIndicator, StyleSheet, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, Radius } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { Espacement, Typographie, Rayon } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '../ui/Button';
@@ -43,13 +43,13 @@ export function EmptyState({
     <View style={[styles.centered, style]} testID={testID}>
       <View style={styles.emptyIconContainer}>
         {iconName ? (
-          <Ionicons name={iconName} size={36} color={palette.onSurface.disabled} />
+          <Ionicons name={iconName} size={36} color={palette.texte.desactive} />
         ) : icon && icon !== '✦' ? (
           <Text style={styles.emptyIcon} accessibilityElementsHidden>
             {icon}
           </Text>
         ) : (
-          <Ionicons name="sparkles-outline" size={36} color={palette.onSurface.disabled} />
+          <Ionicons name="sparkles-outline" size={36} color={palette.texte.desactive} />
         )}
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
@@ -84,7 +84,7 @@ export function LoadingState({ message, style, testID }: LoadingStateProps) {
 
   return (
     <View style={[styles.centered, style]} testID={testID}>
-      <ActivityIndicator size="large" color={palette.primary.default} />
+      <ActivityIndicator size="large" color={palette.principal.defaut} />
       {message && <Text style={styles.loadingMessage}>{message}</Text>}
     </View>
   );
@@ -116,7 +116,7 @@ export function ErrorState({
   return (
     <View style={[styles.centered, style]} testID={testID}>
       <View style={styles.errorIconContainer}>
-        <Ionicons name="alert-circle-outline" size={28} color={palette.error.default} />
+        <Ionicons name="alert-circle-outline" size={28} color={palette.erreur.defaut} />
       </View>
       <Text style={styles.errorTitle}>{title ?? t('common.genericError')}</Text>
       <Text style={styles.errorMessage}>{message}</Text>
@@ -153,48 +153,48 @@ export function Skeleton({ width = '100%', height = 16, borderRadius = 8, style 
   );
 }
 
-const makeStatesStyles = (theme: ThemePalette) =>
+const makeStatesStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     centered: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      padding: Spacing.xl,
+      padding: Espacement.xl,
     },
 
     // Vide
     emptyIconContainer: {
-      marginBottom: Spacing.md,
+      marginBottom: Espacement.md,
       alignItems: 'center',
       justifyContent: 'center',
     },
     emptyIcon: {
       fontSize: 40,
-      marginBottom: Spacing.md,
-      color: theme.onSurface.variant,
+      marginBottom: Espacement.md,
+      color: theme.texte.variante,
       opacity: 0.5,
     },
     emptyTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       textAlign: 'center',
-      marginBottom: Spacing.sm,
+      marginBottom: Espacement.sm,
     },
     emptyDescription: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
       lineHeight: 20,
     },
     emptyAction: {
-      marginTop: Spacing.lg,
+      marginTop: Espacement.lg,
     },
 
     // Chargement
     loadingMessage: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
-      marginTop: Spacing.md,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
+      marginTop: Espacement.md,
       textAlign: 'center',
     },
 
@@ -202,32 +202,32 @@ const makeStatesStyles = (theme: ThemePalette) =>
     errorIconContainer: {
       width: 56,
       height: 56,
-      borderRadius: Radius.full,
-      backgroundColor: theme.error.container,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.erreur.conteneur,
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: Spacing.md,
+      marginBottom: Espacement.md,
     },
     errorIcon: {
       fontSize: 24,
-      color: theme.error.default,
+      color: theme.erreur.defaut,
     },
     errorTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       textAlign: 'center',
-      marginBottom: Spacing.xs,
+      marginBottom: Espacement.xs,
     },
     errorMessage: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
       lineHeight: 20,
     },
 
     // Skeleton
     skeleton: {
-      backgroundColor: theme.surface.high,
+      backgroundColor: theme.surface.haut,
     },
   });
 

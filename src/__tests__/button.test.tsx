@@ -12,7 +12,7 @@ import React from 'react';
 import { ActivityIndicator } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Button, makeButtonStyles, type ButtonVariant } from '../components/ui/Button';
-import { darkPalette, lightPalette } from '../constants/palettes';
+import { paletteSombre, paletteClaire } from '../constants/palettes';
 import { useEtatAppli } from '../store/etat-appli';
 
 describe('Phase P5 Lot 3 — Button Theming & Behavior', () => {
@@ -26,16 +26,16 @@ describe('Phase P5 Lot 3 — Button Theming & Behavior', () => {
 
   describe('makeButtonStyles - Contrat des styles thématiques', () => {
     it('génère des styles contrastés et distincts pour darkPalette et lightPalette', () => {
-      const darkStyles = makeButtonStyles(darkPalette);
-      const lightStyles = makeButtonStyles(lightPalette);
+      const darkStyles = makeButtonStyles(paletteSombre);
+      const lightStyles = makeButtonStyles(paletteClaire);
 
       // Label secondary doit s'adapter à la couleur du texte sur surface
-      expect(darkStyles.label_secondary.color).toBe(darkPalette.onSurface.primary);
-      expect(lightStyles.label_secondary.color).toBe(lightPalette.onSurface.primary);
+      expect(darkStyles.label_secondary.color).toBe(paletteSombre.texte.principal);
+      expect(lightStyles.label_secondary.color).toBe(paletteClaire.texte.principal);
 
       // Label ghost doit suivre l'accent primaire
-      expect(darkStyles.label_ghost.color).toBe(darkPalette.primary.default);
-      expect(lightStyles.label_ghost.color).toBe(lightPalette.primary.default);
+      expect(darkStyles.label_ghost.color).toBe(paletteSombre.principal.defaut);
+      expect(lightStyles.label_ghost.color).toBe(paletteClaire.principal.defaut);
 
       // Label primary conserve le blanc éclatant sur le dégradé
       expect(darkStyles.label_primary.color).toBe('#FFFFFF');

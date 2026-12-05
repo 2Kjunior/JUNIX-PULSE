@@ -9,21 +9,21 @@ import Animated, { useAnimatedProps, type SharedValue } from 'react-native-reani
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import {
-  ORB_BEAT_LENGTH,
-  ORB_BEAT_OUTLINE_STROKE,
-  ORB_BEAT_PATH,
-  ORB_BEAT_STROKE,
-  ORB_COLORS,
-  ORB_LIQUID_HIDDEN_DROP,
-  ORB_LIQUID_RADIUS,
-  ORB_RING,
-  ORB_RING_LENGTH,
-  ORB_VARIANTS,
-  ORB_VIEWBOX,
-  ORB_WAVE,
-  orbWavePath,
-  type OrbVariant,
-} from '@/constants/orb-logo';
+  ORBE_LONGUEUR_BATTEMENT,
+  ORBE_TRAIT_BORD_BATTEMENT,
+  ORBE_TRACE_BATTEMENT,
+  ORBE_TRAIT_BATTEMENT,
+  ORBE_COULEURS,
+  ORBE_DESCENTE_CACHEE,
+  ORBE_RAYON_LIQUIDE,
+  ORBE_ANNEAU,
+  ORBE_TOUR_ANNEAU,
+  ORBE_VARIANTES,
+  ORBE_CADRE,
+  ORBE_VAGUE,
+  traceVagueOrbe,
+  type VarianteOrbe,
+} from '@/constants/logo-orbe';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -39,7 +39,7 @@ export interface OrbMarkProgress {
 
 export interface OrbMarkProps {
   size: number;
-  variant?: OrbVariant;
+  variant?: VarianteOrbe;
   progress?: OrbMarkProgress;
   /** What a screen reader says; given to the drawing itself. */
   label?: string;
@@ -47,67 +47,67 @@ export interface OrbMarkProps {
 
 export function OrbMark({ size, variant = 'dark', progress, label }: OrbMarkProps) {
   const id = `orb${useId().replace(/[^A-Za-z0-9]/g, '')}`;
-  const look = ORB_VARIANTS[variant];
-  const beatDash = `${ORB_BEAT_LENGTH} ${ORB_BEAT_LENGTH}`;
+  const look = ORBE_VARIANTES[variant];
+  const beatDash = `${ORBE_LONGUEUR_BATTEMENT} ${ORBE_LONGUEUR_BATTEMENT}`;
 
   const ringProps = useAnimatedProps(() => ({
-    strokeDashoffset: ORB_RING_LENGTH * (1 - (progress ? progress.ring.value : 1)),
+    strokeDashoffset: ORBE_TOUR_ANNEAU * (1 - (progress ? progress.ring.value : 1)),
   }));
   const liquidProps = useAnimatedProps(() => {
     const done = progress ? progress.liquid.value : 1;
-    return { d: orbWavePath(ORB_LIQUID_HIDDEN_DROP * (1 - done), ORB_WAVE.period * done) };
+    return { d: traceVagueOrbe(ORBE_DESCENTE_CACHEE * (1 - done), ORBE_VAGUE.periode * done) };
   });
   const beatProps = useAnimatedProps(() => {
     const done = progress ? progress.beat.value : 1;
-    return { strokeDashoffset: ORB_BEAT_LENGTH * (1 - done), opacity: done > 0 ? 1 : 0 };
+    return { strokeDashoffset: ORBE_LONGUEUR_BATTEMENT * (1 - done), opacity: done > 0 ? 1 : 0 };
   });
   const beatOutlineProps = useAnimatedProps(() => {
     const done = progress ? progress.beat.value : 1;
-    return { strokeDashoffset: ORB_BEAT_LENGTH * (1 - done), opacity: done > 0 ? 1 : 0 };
+    return { strokeDashoffset: ORBE_LONGUEUR_BATTEMENT * (1 - done), opacity: done > 0 ? 1 : 0 };
   });
 
   return (
-    <Svg width={size} height={size} viewBox={ORB_VIEWBOX} accessibilityLabel={label}>
+    <Svg width={size} height={size} viewBox={ORBE_CADRE} accessibilityLabel={label}>
       <Defs>
         {/* The ring is turned half a circle so it starts on the left: the gradient is turned back to match */}
         <LinearGradient id={`${id}ring`} x1="1" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={ORB_COLORS.ringFrom} />
-          <Stop offset="1" stopColor={ORB_COLORS.ringTo} />
+          <Stop offset="0" stopColor={ORBE_COULEURS.anneauDebut} />
+          <Stop offset="1" stopColor={ORBE_COULEURS.anneauFin} />
         </LinearGradient>
         <LinearGradient id={`${id}liquid`} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={ORB_COLORS.liquidFrom} />
-          <Stop offset="1" stopColor={ORB_COLORS.liquidTo} />
+          <Stop offset="0" stopColor={ORBE_COULEURS.liquideDebut} />
+          <Stop offset="1" stopColor={ORBE_COULEURS.liquideFin} />
         </LinearGradient>
         <ClipPath id={`${id}clip`}>
-          <Circle r={ORB_LIQUID_RADIUS} />
+          <Circle r={ORBE_RAYON_LIQUIDE} />
         </ClipPath>
       </Defs>
 
       <AnimatedCircle
-        r={ORB_RING.radius}
+        r={ORBE_ANNEAU.rayon}
         fill="none"
         stroke={`url(#${id}ring)`}
-        strokeWidth={ORB_RING.stroke}
-        strokeDasharray={`${ORB_RING_LENGTH} ${ORB_RING_LENGTH}`}
+        strokeWidth={ORBE_ANNEAU.trait}
+        strokeDasharray={`${ORBE_TOUR_ANNEAU} ${ORBE_TOUR_ANNEAU}`}
         transform="rotate(180)"
         animatedProps={ringProps}
       />
 
       <G clipPath={`url(#${id}clip)`}>
         <AnimatedPath
-          d={orbWavePath()}
+          d={traceVagueOrbe()}
           fill={`url(#${id}liquid)`}
-          opacity={look.liquidOpacity}
+          opacity={look.opaciteLiquide}
           animatedProps={liquidProps}
         />
       </G>
 
-      {look.beatOutline ? (
+      {look.bordBattement ? (
         <AnimatedPath
-          d={ORB_BEAT_PATH}
+          d={ORBE_TRACE_BATTEMENT}
           fill="none"
-          stroke={look.beatOutline}
-          strokeWidth={ORB_BEAT_OUTLINE_STROKE}
+          stroke={look.bordBattement}
+          strokeWidth={ORBE_TRAIT_BORD_BATTEMENT}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeDasharray={beatDash}
@@ -115,10 +115,10 @@ export function OrbMark({ size, variant = 'dark', progress, label }: OrbMarkProp
         />
       ) : null}
       <AnimatedPath
-        d={ORB_BEAT_PATH}
+        d={ORBE_TRACE_BATTEMENT}
         fill="none"
-        stroke={look.beat}
-        strokeWidth={ORB_BEAT_STROKE}
+        stroke={look.battement}
+        strokeWidth={ORBE_TRAIT_BATTEMENT}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeDasharray={beatDash}

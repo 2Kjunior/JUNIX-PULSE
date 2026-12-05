@@ -26,14 +26,14 @@ export function PersonAvatar({ name, size = 28 }: { name: string; size?: number 
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: palette.surface.high,
-          borderColor: palette.outline.variant,
+          backgroundColor: palette.surface.haut,
+          borderColor: palette.contour.variante,
         },
       ]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Text style={{ color: palette.onSurface.primary, fontSize: Math.round(size * 0.4), fontWeight: '700' }}>
+      <Text style={{ color: palette.texte.principal, fontSize: Math.round(size * 0.4), fontWeight: '700' }}>
         {personInitials(name)}
       </Text>
     </View>

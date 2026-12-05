@@ -33,18 +33,18 @@ import { PersonField } from '@/components/people/PersonField';
 import { TagField } from '@/components/tags/TagField';
 import { DeadlineField } from '@/components/tasks/DeadlineField';
 import {
-  alertMoment,
-  dayParam,
-  hourParam,
-  visibleMoreFields,
-  visibleSections,
-  type FormSectionId,
-  type MoreFieldId,
-} from '@/constants/item-forms';
-import { itemColorOf } from '@/constants/item-kinds';
-import type { ColorId } from '@/constants/color-themes';
+  momentAlerte,
+  paramJour,
+  paramHeure,
+  champsPlusVisibles,
+  sectionsVisibles,
+  type IdSection,
+  type IdChampPlus,
+} from '@/constants/formulaires';
+import { couleurCarte } from '@/constants/familles';
+import type { IdCouleur } from '@/constants/themes-couleurs';
 import { CardColorField } from '@/components/create/form/CardColorField';
-import { Radius, Spacing } from '@/constants/theme';
+import { Rayon, Espacement } from '@/constants/theme';
 import type { Person, Reminder, ReminderPriority, TaskStatus } from '@/domain/entities';
 import { todoFromSentence } from '@/domain/rules/form-dictation-rules';
 import { alertTimeRefused, taskStatusAfterEdit, type SimpleRecurrence } from '@/domain/rules/item-edit-rules';
@@ -106,8 +106,8 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
   const formStyles = useStylesDuTheme(makeFormStyles);
   const { afficherBandeau } = useEtatAppli();
   // The colour of the card (sheet 043): the form takes it too, as a preview
-  const [color, setColor] = useState<ColorId | null>(null);
-  const accent = itemColorOf(palette, color, 'todo');
+  const [color, setColor] = useState<IdCouleur | null>(null);
+  const accent = couleurCarte(palette, color, 'todo');
 
   const today = format(new Date(), 'yyyy-MM-dd');
   const tomorrow = format(addDays(new Date(), 1), 'yyyy-MM-dd');
@@ -116,11 +116,11 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [titleError, setTitleError] = useState('');
-  const [day, setDay] = useState<string | undefined>(() => dayParam(defaultDate) ?? (initialAlert ? today : undefined));
+  const [day, setDay] = useState<string | undefined>(() => paramJour(defaultDate) ?? (initialAlert ? today : undefined));
   // A saved item keeps its kind: a reminder rings, a task does not
   const [alert, setAlert] = useState(editing ? editing.kind === 'reminder' : initialAlert);
   const [alertTime, setAlertTime] = useState(() => ({
-    hour: hourParam(defaultHour) ?? (new Date().getHours() + 1) % 24,
+    hour: paramHeure(defaultHour) ?? (new Date().getHours() + 1) % 24,
     minute: 0,
   }));
   const [priority, setPriority] = useState<ReminderPriority>('NORMAL');
@@ -287,7 +287,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
       setTitleError(t('taskNew.titleRequired'));
       return;
     }
-    const scheduledAt = alertMoment(day, alertTime, new Date());
+    const scheduledAt = momentAlerte(day, alertTime, new Date());
     if (alert && alertTimeRefused(savedRef.current.scheduledAt, scheduledAt, new Date())) {
       afficherBandeau(t('remNew.mustBeFuture'));
       return;
@@ -369,7 +369,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
     }
   }
 
-  const renderMore = (field: MoreFieldId) => {
+  const renderMore = (field: IdChampPlus) => {
     switch (field) {
       case 'priority':
         return (
@@ -395,29 +395,29 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
         );
       case 'subtasks':
         return (
-          <View key={field} style={{ gap: Spacing.xs }}>
+          <View key={field} style={{ gap: Espacement.xs }}>
             <FieldLabel label={t('taskNew.subtasksHeader', { count: subtasks.length })} />
             {subtasks.map((subtask, index) => (
-              <View key={index} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 44 }}>
+              <View key={index} style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 44 }}>
                 <Ionicons name="ellipse-outline" size={16} color={accent} />
                 <Text style={[formStyles.fieldLabel, { flex: 1 }]}>{subtask}</Text>
                 <TouchableOpacity
                   onPress={() => setSubtasks(previous => previous.filter((_, i) => i !== index))}
                   accessibilityRole="button"
                   accessibilityLabel={t('a11y.removeSubtask', { title: subtask })}
-                  style={{ padding: Spacing.sm }}
+                  style={{ padding: Espacement.sm }}
                 >
-                  <Ionicons name="close-circle" size={18} color={palette.error.default} />
+                  <Ionicons name="close-circle" size={18} color={palette.erreur.defaut} />
                 </TouchableOpacity>
               </View>
             ))}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
               <TextInput
                 style={[formStyles.inputBox, { flex: 1 }]}
                 value={subtaskInput}
                 onChangeText={setSubtaskInput}
                 placeholder={t('taskNew.subtaskPlaceholder')}
-                placeholderTextColor={palette.onSurface.disabled}
+                placeholderTextColor={palette.texte.desactive}
                 onSubmitEditing={addSubtask}
                 returnKeyType="done"
               />
@@ -425,7 +425,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
                 onPress={addSubtask}
                 accessibilityRole="button"
                 accessibilityLabel={t('a11y.addSubtask')}
-                style={{ width: 44, height: 44, borderRadius: Radius.md, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 44, height: 44, borderRadius: Rayon.md, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' }}
               >
                 <Ionicons name="add" size={20} color={palette.mode === 'light' ? '#FFFFFF' : '#141317'} />
               </TouchableOpacity>
@@ -441,7 +441,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
     }
   };
 
-  const renderSection = (section: FormSectionId) => {
+  const renderSection = (section: IdSection) => {
     switch (section) {
       case 'what':
         return (
@@ -503,7 +503,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
               />
             )}
             {alert ? (
-              <View style={{ gap: Spacing.sm }}>
+              <View style={{ gap: Espacement.sm }}>
                 <TouchableOpacity
                   onPress={() => setPicker('time')}
                   accessibilityRole="button"
@@ -517,7 +517,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
                       {t('itemForm.alertTime', { time: `${pad(alertTime.hour)}:${pad(alertTime.minute)}` })}
                     </Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color={palette.onSurface.disabled} />
+                  <Ionicons name="chevron-forward" size={16} color={palette.texte.desactive} />
                 </TouchableOpacity>
                 {/* The priority chooses how it rings (sheet 032): one choice, and what will ring */}
                 <PriorityField value={priority} onChange={setPriority} accent={accent} rings={{ moment: 'reminder' }} testIDPrefix="todo-priority" />
@@ -561,7 +561,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
       case 'more':
         return (
           <MoreOptions accent={accent}>
-            {visibleMoreFields('todo', { alert })
+            {champsPlusVisibles('todo', { alerte: alert })
               // The subtasks of a saved task are ticked and changed on its page
               .filter(field => !(editing && field === 'subtasks'))
               .map(renderMore)}
@@ -575,7 +575,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
   if (!ready) return <LoadingState />;
 
   // A saved task has no alert section: it stays a task
-  const sections = visibleSections('todo', { alert }).filter(section => !(editing?.kind === 'task' && section === 'alert'));
+  const sections = sectionsVisibles('todo', { alerte: alert }).filter(section => !(editing?.kind === 'task' && section === 'alert'));
 
   return (
     <FormShell
@@ -604,7 +604,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
       <DateTimePickerModal
         isVisible={picker !== null}
         mode={picker === 'time' ? 'time' : 'date'}
-        date={picker === 'time' ? alertMoment(day, alertTime, new Date()) : new Date(`${day ?? today}T12:00:00`)}
+        date={picker === 'time' ? momentAlerte(day, alertTime, new Date()) : new Date(`${day ?? today}T12:00:00`)}
         onConfirm={picked => {
           if (picker === 'time') setAlertTime({ hour: picked.getHours(), minute: picked.getMinutes() });
           else setDay(format(picked, 'yyyy-MM-dd'));

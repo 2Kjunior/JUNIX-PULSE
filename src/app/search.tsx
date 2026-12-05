@@ -122,7 +122,7 @@ export default function SearchScreen() {
             subtitle: t('search.due', { date: r.scheduled_at.substring(0, 10) }),
             route: `/reminders/${r.id}`,
             icon: 'notifications-outline',
-            color: theme.primary.default,
+            color: theme.principal.defaut,
             typeLabel: t('search.type.reminder'),
           });
         });
@@ -148,7 +148,7 @@ export default function SearchScreen() {
             subtitle: task.status === 'COMPLETED' ? t('taskDetail.status.COMPLETED') : t('search.todo'),
             route: `/tasks/${task.id}`,
             icon: 'checkmark-circle-outline',
-            color: theme.tertiary.default,
+            color: theme.tertiaire.defaut,
             typeLabel: t('search.type.task'),
           });
         });
@@ -199,7 +199,7 @@ export default function SearchScreen() {
             subtitle: e.start_at ? e.start_at.substring(0, 16).replace('T', ' ') : undefined,
             route: `/events/${e.id}`,
             icon: 'calendar-outline',
-            color: theme.primary.default,
+            color: theme.principal.defaut,
             typeLabel: t('search.type.event'),
           });
         });
@@ -230,7 +230,7 @@ export default function SearchScreen() {
                 : t('search.goalActive'),
             route: `/goals/${g.id}`,
             icon: 'flag-outline',
-            color: theme.success.default,
+            color: theme.succes.defaut,
             typeLabel: t('goals.fab'),
           });
         });
@@ -283,28 +283,28 @@ export default function SearchScreen() {
           onPress={() => router.back()}
           accessibilityLabel={t('common.back')}
         >
-          <Ionicons name="arrow-back" size={24} color={theme.onSurface.primary} />
+          <Ionicons name="arrow-back" size={24} color={theme.texte.principal} />
         </TouchableOpacity>
 
         {/* L'unique gradient discret de l'écran en contour subtil de la barre de recherche */}
         <LinearGradient
           colors={
             // The main colour and the colour of « À faire » of the theme (sheet 042)
-            [avecOpacite(theme.primary.default, 0.35), avecOpacite(theme.tertiary.default, 0.2)]
+            [avecOpacite(theme.principal.defaut, 0.35), avecOpacite(theme.tertiaire.defaut, 0.2)]
           }
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.searchBarBorder}
         >
           <View style={styles.searchBarInner}>
-            <Ionicons name="search-outline" size={20} color={theme.onSurface.variant} style={styles.searchIcon} />
+            <Ionicons name="search-outline" size={20} color={theme.texte.variante} style={styles.searchIcon} />
             <TextInput
               ref={inputRef}
               style={styles.input}
               value={query}
               onChangeText={setQuery}
               placeholder={t('search.placeholder')}
-              placeholderTextColor={theme.onSurface.disabled}
+              placeholderTextColor={theme.texte.desactive}
               returnKeyType="search"
               autoCapitalize="none"
               autoCorrect={false}
@@ -316,7 +316,7 @@ export default function SearchScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('a11y.clearSearch')}
               >
-                <Ionicons name="close-circle" size={18} color={theme.onSurface.disabled} />
+                <Ionicons name="close-circle" size={18} color={theme.texte.desactive} />
               </TouchableOpacity>
             )}
           </View>
@@ -337,7 +337,7 @@ export default function SearchScreen() {
                 <Ionicons
                   name={filter.icon}
                   size={14}
-                  color={isSelected ? (isLight ? theme.primary.onContainer : theme.onSurface.primary) : theme.onSurface.variant}
+                  color={isSelected ? (isLight ? theme.principal.texteSurConteneur : theme.texte.principal) : theme.texte.variante}
                 />
                 <Text style={[styles.filterText, isSelected && styles.filterTextActive]}>
                   {t(filter.labelKey)}
@@ -371,7 +371,7 @@ export default function SearchScreen() {
                     style={styles.recentChip}
                     onPress={() => handleSelectRecent(term)}
                   >
-                    <Ionicons name="time-outline" size={14} color={theme.onSurface.disabled} />
+                    <Ionicons name="time-outline" size={14} color={theme.texte.desactive} />
                     <Text style={styles.recentChipText}>{term}</Text>
                   </TouchableOpacity>
                 ))}
@@ -382,7 +382,7 @@ export default function SearchScreen() {
           {/* Guide de recherche transversal */}
           <GlowCard tone="neutral">
             <View style={styles.infoCardInner}>
-              <Ionicons name="sparkles-outline" size={24} color={theme.primary.default} />
+              <Ionicons name="sparkles-outline" size={24} color={theme.principal.defaut} />
               <Text style={styles.infoCardTitle}>{t('search.infoTitle')}</Text>
               <Text style={styles.infoCardText}>
                 {t('search.infoText')}
@@ -425,7 +425,7 @@ export default function SearchScreen() {
                   </Text>
                 </View>
 
-                <Ionicons name="chevron-forward" size={18} color={theme.onSurface.disabled} />
+                <Ionicons name="chevron-forward" size={18} color={theme.texte.desactive} />
               </View>
             </GlowCard>
           )}
@@ -434,7 +434,7 @@ export default function SearchScreen() {
         /* État vide si aucun résultat */
         <View style={styles.emptyState}>
           <View style={styles.emptyIconCircle}>
-            <Ionicons name="search-outline" size={36} color={theme.onSurface.disabled} />
+            <Ionicons name="search-outline" size={36} color={theme.texte.desactive} />
           </View>
           <Text style={styles.emptyTitle}>{t('search.noResult')}</Text>
           <Text style={styles.emptySubtitle}>

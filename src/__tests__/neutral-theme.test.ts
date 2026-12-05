@@ -1,8 +1,8 @@
-import { lightPalette, neutralOf } from '../constants/palettes';
+import { paletteClaire, neutreDe } from '../constants/palettes';
 import { rapportContraste, schemaEffectif } from '../utils/couleur';
 
 describe('the Neutre theme (sheet 041)', () => {
-  const neutral = neutralOf(lightPalette);
+  const neutral = neutreDe(paletteClaire);
 
   it('is a light theme for everything that asks light or dark', () => {
     expect(schemaEffectif('neutral', 'dark')).toBe('light');
@@ -11,18 +11,18 @@ describe('the Neutre theme (sheet 041)', () => {
   });
 
   it('keeps its texts readable on the page and on the cards (4.5:1 at least)', () => {
-    for (const background of [neutral.surface.base, neutral.surface.container]) {
-      expect(rapportContraste(neutral.onSurface.primary, background)).toBeGreaterThanOrEqual(4.5);
-      expect(rapportContraste(neutral.onSurface.variant, background)).toBeGreaterThanOrEqual(4.5);
-      expect(rapportContraste(neutral.onSurface.disabled, background)).toBeGreaterThanOrEqual(4.5);
-      expect(rapportContraste(neutral.primary.default, background)).toBeGreaterThanOrEqual(4.5);
+    for (const background of [neutral.surface.base, neutral.surface.conteneur]) {
+      expect(rapportContraste(neutral.texte.principal, background)).toBeGreaterThanOrEqual(4.5);
+      expect(rapportContraste(neutral.texte.variante, background)).toBeGreaterThanOrEqual(4.5);
+      expect(rapportContraste(neutral.texte.desactive, background)).toBeGreaterThanOrEqual(4.5);
+      expect(rapportContraste(neutral.principal.defaut, background)).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it('is plain: no glow, no glass, a flat gradient', () => {
-    expect(neutral.glowCard.cornerGlowEnabled).toBe(false);
-    expect(neutral.glowCard.haloEnabled).toBe(false);
-    expect(neutral.glass.card.backgroundColor).toBe('#FFFFFF');
-    expect(neutral.gradient.primary[0]).toBe(neutral.gradient.primary[1]);
+    expect(neutral.carteLumineuse.lueurCoinActive).toBe(false);
+    expect(neutral.carteLumineuse.haloActif).toBe(false);
+    expect(neutral.verre.carte.backgroundColor).toBe('#FFFFFF');
+    expect(neutral.degrade.principal[0]).toBe(neutral.degrade.principal[1]);
   });
 });

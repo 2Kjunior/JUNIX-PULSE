@@ -224,7 +224,7 @@ export function HomeTour({ tour: tourId = 'home' }: { tour?: TourId }) {
           height: placement.highlight.height,
           borderRadius: 18,
           borderWidth: RING_WIDTH,
-          borderColor: palette.primary.default,
+          borderColor: palette.principal.defaut,
         }}
       />
       <View

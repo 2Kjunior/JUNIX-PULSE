@@ -10,9 +10,9 @@ import { useState } from 'react';
 import { StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { COMMON_TIMEZONES, timezoneCity, timezoneLabel } from '@/constants/timezones';
-import { Radius, Spacing, Typography } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import { FUSEAUX_COURANTS, villeFuseau, libelleFuseau } from '@/constants/fuseaux-horaires';
+import { Rayon, Espacement, Typographie } from '@/constants/theme';
+import type { PaletteTheme } from '@/constants/palettes';
 import type { PersonAvailability } from '@/domain/entities';
 import { DEFAULT_AVAILABILITY, formatMinutes } from '@/domain/rules/person-availability-rules';
 import { useLanguage, useT } from '@/i18n';
@@ -84,26 +84,26 @@ export function PersonTimeFields({ value, onChange }: PersonTimeFieldsProps) {
         accessibilityLabel={t('personTime.pickA11y')}
         testID="person-timezone-select"
       >
-        <Ionicons name="earth-outline" size={20} color={palette.primary.default} />
+        <Ionicons name="earth-outline" size={20} color={palette.principal.defaut} />
         <Text style={[styles.selectText, !timezone && styles.selectPlaceholder]}>
-          {timezone ? timezoneLabel(timezone, language) : t('personTime.pick')}
+          {timezone ? libelleFuseau(timezone, language) : t('personTime.pick')}
         </Text>
-        <Ionicons name={listOpen ? 'chevron-up' : 'chevron-down'} size={16} color={palette.onSurface.variant} />
+        <Ionicons name={listOpen ? 'chevron-up' : 'chevron-down'} size={16} color={palette.texte.variante} />
       </TouchableOpacity>
 
       {listOpen && (
         <View style={styles.chipWrap}>
-          {COMMON_TIMEZONES.map(option => {
-            const selected = option.value === timezone;
+          {FUSEAUX_COURANTS.map(option => {
+            const selected = option.valeur === timezone;
             return (
               <TouchableOpacity
-                key={option.value}
+                key={option.valeur}
                 style={[styles.chip, selected && styles.chipActive]}
-                onPress={() => setZone(option.value)}
+                onPress={() => setZone(option.valeur)}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
               >
-                <Text style={[styles.chipText, selected && styles.chipTextActive]}>{timezoneCity(option, language)}</Text>
+                <Text style={[styles.chipText, selected && styles.chipTextActive]}>{villeFuseau(option, language)}</Text>
               </TouchableOpacity>
             );
           })}
@@ -125,8 +125,8 @@ export function PersonTimeFields({ value, onChange }: PersonTimeFieldsProps) {
             <Switch
               value={!!availability}
               onValueChange={on => setWindow(on ? DEFAULT_AVAILABILITY : undefined)}
-              trackColor={{ false: palette.outline.variant, true: palette.primary.container }}
-              thumbColor={availability ? palette.primary.default : palette.onSurface.disabled}
+              trackColor={{ false: palette.contour.variante, true: palette.principal.conteneur }}
+              thumbColor={availability ? palette.principal.defaut : palette.texte.desactive}
               testID="person-availability-switch"
             />
           </View>
@@ -195,7 +195,7 @@ function Stepper({ label, text, onLess, onMore }: StepperProps) {
         accessibilityRole="button"
         accessibilityLabel={`${label} : ${t('personTime.earlier')}`}
       >
-        <Ionicons name="remove" size={18} color={palette.primary.default} />
+        <Ionicons name="remove" size={18} color={palette.principal.defaut} />
       </TouchableOpacity>
       <Text style={styles.stepperValue}>{text}</Text>
       <TouchableOpacity
@@ -204,49 +204,49 @@ function Stepper({ label, text, onLess, onMore }: StepperProps) {
         accessibilityRole="button"
         accessibilityLabel={`${label} : ${t('personTime.later')}`}
       >
-        <Ionicons name="add" size={18} color={palette.primary.default} />
+        <Ionicons name="add" size={18} color={palette.principal.defaut} />
       </TouchableOpacity>
     </View>
   );
 }
 
-export const makePersonTimeStyles = (theme: ThemePalette) =>
+export const makePersonTimeStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
-    wrap: { gap: Spacing.sm },
-    label: { ...Typography.labelMedium, color: theme.onSurface.variant },
+    wrap: { gap: Espacement.sm },
+    label: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante },
     select: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: Spacing.sm,
-      backgroundColor: theme.surface.container,
-      borderRadius: Radius.md,
+      gap: Espacement.sm,
+      backgroundColor: theme.surface.conteneur,
+      borderRadius: Rayon.md,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.md,
+      borderColor: theme.contour.variante,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.md,
       minHeight: 48,
     },
-    selectText: { ...Typography.bodyMedium, color: theme.onSurface.primary, flex: 1 },
-    selectPlaceholder: { color: theme.onSurface.disabled },
-    chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
+    selectText: { ...Typographie.corpsMoyen, color: theme.texte.principal, flex: 1 },
+    selectPlaceholder: { color: theme.texte.desactive },
+    chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Espacement.xs },
     chip: {
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
-      borderRadius: Radius.full,
-      backgroundColor: theme.surface.container,
+      paddingHorizontal: Espacement.md,
+      paddingVertical: Espacement.sm,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.surface.conteneur,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
     chipActive: {
-      backgroundColor: theme.primary.container,
-      borderColor: theme.primary.default,
+      backgroundColor: theme.principal.conteneur,
+      borderColor: theme.principal.defaut,
     },
-    chipText: { ...Typography.labelMedium, color: theme.onSurface.variant },
-    chipTextActive: { color: theme.primary.onContainer, fontWeight: '700' },
-    windowBlock: { gap: Spacing.md, marginTop: Spacing.xs },
-    switchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-    switchLabel: { ...Typography.bodyMedium, color: theme.onSurface.primary },
-    hint: { ...Typography.labelSmall, color: theme.onSurface.variant },
+    chipText: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante },
+    chipTextActive: { color: theme.principal.texteSurConteneur, fontWeight: '700' },
+    windowBlock: { gap: Espacement.md, marginTop: Espacement.xs },
+    switchRow: { flexDirection: 'row', alignItems: 'center', gap: Espacement.md },
+    switchLabel: { ...Typographie.corpsMoyen, color: theme.texte.principal },
+    hint: { ...Typographie.etiquettePetite, color: theme.texte.variante },
     dayRow: { flexDirection: 'row', justifyContent: 'space-between' },
     dayChip: {
       width: 40,
@@ -254,22 +254,22 @@ export const makePersonTimeStyles = (theme: ThemePalette) =>
       borderRadius: 20,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.surface.container,
+      backgroundColor: theme.surface.conteneur,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
-    hoursRow: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap' },
-    stepper: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-    stepperLabel: { ...Typography.labelMedium, color: theme.onSurface.variant, width: 20 },
+    hoursRow: { flexDirection: 'row', gap: Espacement.md, flexWrap: 'wrap' },
+    stepper: { flexDirection: 'row', alignItems: 'center', gap: Espacement.sm },
+    stepperLabel: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante, width: 20 },
     stepperBtn: {
       width: 36,
       height: 36,
       borderRadius: 18,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.surface.container,
+      backgroundColor: theme.surface.conteneur,
       borderWidth: 1,
-      borderColor: theme.outline.variant,
+      borderColor: theme.contour.variante,
     },
-    stepperValue: { ...Typography.bodyMedium, color: theme.onSurface.primary, minWidth: 52, textAlign: 'center' },
+    stepperValue: { ...Typographie.corpsMoyen, color: theme.texte.principal, minWidth: 52, textAlign: 'center' },
   });

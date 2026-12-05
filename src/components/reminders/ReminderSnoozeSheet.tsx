@@ -10,7 +10,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 
 import { Button } from '@/components/ui/Button';
 import { SnoozeInput } from '@/use-cases/reminder-use-cases';
-import { Spacing } from '@/constants/theme';
+import { Espacement } from '@/constants/theme';
 import { SNOOZE_OPTIONS_MINUTES } from '@/domain/rules/reminder-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -53,7 +53,7 @@ export function ReminderSnoozeSheet({
         accessibilityRole="button"
         accessibilityLabel={t('common.close')}
       />
-      <View style={[styles.snoozeSheet, { paddingBottom: insetsBottom + Spacing.lg }]}>
+      <View style={[styles.snoozeSheet, { paddingBottom: insetsBottom + Espacement.lg }]}>
         <View style={styles.sheetHandle} />
         <Text style={styles.snoozeTitle}>{t('snooze.title')}</Text>
 
@@ -67,7 +67,7 @@ export function ReminderSnoozeSheet({
               onPress={() => onSnooze({ kind: 'quick', minutes })}
               activeOpacity={0.7}
             >
-              <Ionicons name="timer-outline" size={16} color={theme.tertiary.default} />
+              <Ionicons name="timer-outline" size={16} color={theme.tertiaire.defaut} />
               <Text style={styles.snoozeTileText}>
                 {minutes < 60 ? `${minutes} min` : `${minutes / 60}h`}
               </Text>
@@ -84,7 +84,7 @@ export function ReminderSnoozeSheet({
             activeOpacity={0.7}
           >
             <View style={styles.snoozeOptionLeft}>
-              <Ionicons name="sunny-outline" size={18} color={theme.priority.HIGH} />
+              <Ionicons name="sunny-outline" size={18} color={theme.priorite.HIGH} />
               <View>
                 <Text style={styles.snoozeOptionLabel}>{t('snooze.tomorrow')}</Text>
                 <Text style={styles.snoozeOptionHint}>
@@ -94,7 +94,7 @@ export function ReminderSnoozeSheet({
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={theme.onSurface.disabled} />
+            <Ionicons name="chevron-forward" size={16} color={theme.texte.desactive} />
           </TouchableOpacity>
 
           {/* Date personnalisée */}
@@ -107,10 +107,10 @@ export function ReminderSnoozeSheet({
             activeOpacity={0.7}
           >
             <View style={styles.snoozeOptionLeft}>
-              <Ionicons name="calendar-outline" size={18} color={theme.primary.default} />
+              <Ionicons name="calendar-outline" size={18} color={theme.principal.defaut} />
               <Text style={styles.snoozeOptionLabel}>{t('snooze.pick')}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={theme.onSurface.disabled} />
+            <Ionicons name="chevron-forward" size={16} color={theme.texte.desactive} />
           </TouchableOpacity>
         </View>
 

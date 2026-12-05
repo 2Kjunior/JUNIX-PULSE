@@ -6,7 +6,7 @@ import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
 import { Event, Person, ReminderPriority } from '../domain/entities';
 import { chosenLevelOf } from '../domain/rules/notification-level-rules';
-import { swatchOf } from '../constants/color-themes';
+import { couleurDeCarte } from '../constants/themes-couleurs';
 
 const PRIORITIES: readonly ReminderPriority[] = ['LOW', 'NORMAL', 'HIGH', 'URGENT'];
 
@@ -31,7 +31,7 @@ function rowToEvent(row: Record<string, unknown>): Event {
     alertLevel: chosenLevelOf(row.alert_level) ?? undefined,
     // Its priority (sheet 032); an unknown or empty one is Normale
     priority: PRIORITIES.includes(row.priority as ReminderPriority) ? (row.priority as ReminderPriority) : undefined,
-    color: swatchOf(row.color),
+    color: couleurDeCarte(row.color),
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
     deletedAt: (row.deleted_at as string | null) ?? undefined,

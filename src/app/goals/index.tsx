@@ -23,11 +23,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { GoalUseCases, GoalDetails } from '@/use-cases/goal-use-cases';
 import { useEtatAppli } from '@/store/etat-appli';
 import {
-  Spacing,
-  Radius,
-  Typography,
+  Espacement,
+  Rayon,
+  Typographie,
 } from '@/constants/theme';
-import type { ThemePalette } from '@/constants/palettes';
+import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
@@ -116,13 +116,13 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
     <View style={styles.container}>
       {/* Header: hidden inside the Progrès page, which has its own (sheet 018) */}
       {!embedded && (
-        <View style={[styles.header, { paddingTop: insets.top + Spacing.sm }]}>
+        <View style={[styles.header, { paddingTop: insets.top + Espacement.sm }]}>
           <TouchableOpacity
             style={styles.backBtn}
             onPress={() => router.back()}
             accessibilityLabel={t('common.back')}
           >
-            <Ionicons name="arrow-back" size={24} color={palette.onSurface.primary} />
+            <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{t('goals.title')}</Text>
           <View style={{ width: 40 }} />
@@ -138,7 +138,7 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
               setRefreshing(true);
               loadData();
             }}
-            tintColor={palette.primary.default}
+            tintColor={palette.principal.defaut}
           />
         }
         showsVerticalScrollIndicator={false}
@@ -147,14 +147,14 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
         <View style={styles.summaryBar}>
           <GlowCard tone="neutral" style={{ flex: 1 }}>
             <View style={styles.summaryCardInner}>
-              <Ionicons name="flag" size={24} color={palette.primary.default} />
+              <Ionicons name="flag" size={24} color={palette.principal.defaut} />
               <Text style={styles.summaryVal}>{activeGoals.length}</Text>
               <Text style={styles.summarySub}>{t('goals.activeLabel')}</Text>
             </View>
           </GlowCard>
           <GlowCard tone="neutral" style={{ flex: 1 }}>
             <View style={styles.summaryCardInner}>
-              <Ionicons name="trophy" size={24} color={palette.success.default} />
+              <Ionicons name="trophy" size={24} color={palette.succes.defaut} />
               <Text style={styles.summaryVal}>{completedGoals.length}</Text>
               <Text style={styles.summarySub}>{t('goals.reachedLabel')}</Text>
             </View>
@@ -168,7 +168,7 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
           <GlowCard tone="neutral">
             <View style={styles.emptyContent}>
               <View style={styles.emptyIconCircle}>
-                <Ionicons name="flag-outline" size={32} color={palette.primary.default} />
+                <Ionicons name="flag-outline" size={32} color={palette.principal.defaut} />
               </View>
               <Text style={styles.emptyTitle}>{t('goals.emptyTitle')}</Text>
               <Text style={styles.emptyDescription}>
@@ -224,7 +224,7 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
                         <Text
                           style={[
                             styles.deadlineText,
-                            item.isOverdue && { color: palette.error.default },
+                            item.isOverdue && { color: palette.erreur.defaut },
                           ]}
                         >
                           {item.daysLeft < 0
@@ -241,8 +241,8 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
                           {
                             width: `${item.progress ?? 0}%`,
                             backgroundColor: item.isOverdue
-                              ? palette.error.default
-                              : palette.primary.default,
+                              ? palette.erreur.defaut
+                              : palette.principal.defaut,
                           },
                         ]}
                       />
@@ -257,7 +257,7 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
         {/* Section Objectifs Atteints */}
         {completedGoals.length > 0 && (
           <>
-            <Text style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>
+            <Text style={[styles.sectionTitle, { marginTop: Espacement.xl }]}>
               {t('goals.reachedCount', { count: completedGoals.length })}
             </Text>
             {completedGoals.map(item => (
@@ -265,7 +265,7 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
                 key={item.goal.id}
                 tone="success"
                 intensity="soft"
-                style={{ opacity: 0.85, marginBottom: Spacing.sm }}
+                style={{ opacity: 0.85, marginBottom: Espacement.sm }}
                 onPress={() => router.push(`/goals/${item.goal.id}`)}
                 accessibilityLabel={`${item.goal.title}${t('goals.reachedA11y')}`}
               >
@@ -273,7 +273,7 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
                   <View style={styles.cardHeader}>
                     <Text style={styles.goalTitle}>{item.goal.title}</Text>
                     <View style={styles.completedBadge}>
-                      <Ionicons name="checkmark-circle" size={14} color={palette.success.default} />
+                      <Ionicons name="checkmark-circle" size={14} color={palette.succes.defaut} />
                       <Text style={styles.completedText}>{t('goals.reachedBadge')}</Text>
                     </View>
                   </View>
@@ -302,7 +302,7 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
   );
 }
 
-const makeGoalsStyles = (theme: ThemePalette) =>
+const makeGoalsStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     container: {
       flex: 1,
@@ -312,78 +312,78 @@ const makeGoalsStyles = (theme: ThemePalette) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.lg,
-      paddingBottom: Spacing.md,
-      backgroundColor: theme.surface.container,
+      paddingHorizontal: Espacement.lg,
+      paddingBottom: Espacement.md,
+      backgroundColor: theme.surface.conteneur,
       borderBottomWidth: 1,
-      borderBottomColor: theme.outline.variant,
+      borderBottomColor: theme.contour.variante,
     },
     backBtn: {
-      padding: Spacing.xs,
+      padding: Espacement.xs,
     },
     headerTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     scrollContent: {
-      padding: Spacing.lg,
+      padding: Espacement.lg,
     },
     summaryBar: {
       flexDirection: 'row',
-      gap: Spacing.md,
-      marginBottom: Spacing.xl,
+      gap: Espacement.md,
+      marginBottom: Espacement.xl,
     },
     summaryCardInner: {
       alignItems: 'center',
     },
     summaryVal: {
-      ...Typography.headlineMedium,
-      color: theme.onSurface.primary,
-      marginTop: Spacing.xs,
+      ...Typographie.enteteMoyen,
+      color: theme.texte.principal,
+      marginTop: Espacement.xs,
       fontWeight: '700',
     },
     summarySub: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
       marginTop: 2,
     },
     sectionTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
-      marginBottom: Spacing.md,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
+      marginBottom: Espacement.md,
       fontWeight: '600',
     },
     emptyContent: {
       alignItems: 'center',
       justifyContent: 'center',
-      gap: Spacing.xs,
+      gap: Espacement.xs,
     },
     emptyIconCircle: {
       width: 60,
       height: 60,
-      borderRadius: Radius.full,
-      backgroundColor: theme.surface.high,
+      borderRadius: Rayon.plein,
+      backgroundColor: theme.surface.haut,
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: Spacing.xs,
+      marginBottom: Espacement.xs,
     },
     emptyTitle: {
-      ...Typography.titleLarge,
-      color: theme.onSurface.primary,
+      ...Typographie.titreGrand,
+      color: theme.texte.principal,
       fontWeight: '700',
     },
     emptyDescription: {
-      ...Typography.bodyMedium,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsMoyen,
+      color: theme.texte.variante,
       textAlign: 'center',
     },
     /** Wrapper du SwipeableItem — fournit l'espacement vertical entre cartes */
     swipeableContainer: {
-      marginBottom: Spacing.sm,
+      marginBottom: Espacement.sm,
     },
     goalContent: {
-      gap: Spacing.sm,
+      gap: Espacement.sm,
     },
     cardHeader: {
       flexDirection: 'row',
@@ -391,42 +391,42 @@ const makeGoalsStyles = (theme: ThemePalette) =>
       alignItems: 'center',
     },
     goalTitle: {
-      ...Typography.titleMedium,
-      color: theme.onSurface.primary,
+      ...Typographie.titreMoyen,
+      color: theme.texte.principal,
       fontWeight: '600',
       flex: 1,
     },
     overdueBadge: {
-      backgroundColor: theme.error.container,
-      paddingHorizontal: Spacing.sm,
+      backgroundColor: theme.erreur.conteneur,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 2,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
     },
     overdueText: {
-      ...Typography.labelSmall,
-      color: theme.error.default,
+      ...Typographie.etiquettePetite,
+      color: theme.erreur.defaut,
       fontWeight: '600',
     },
     completedBadge: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      backgroundColor: theme.success.container,
-      paddingHorizontal: Spacing.sm,
+      backgroundColor: theme.succes.conteneur,
+      paddingHorizontal: Espacement.sm,
       paddingVertical: 2,
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
     },
     completedText: {
-      ...Typography.labelSmall,
-      color: theme.success.default,
+      ...Typographie.etiquettePetite,
+      color: theme.succes.defaut,
       fontWeight: '600',
     },
     goalDesc: {
-      ...Typography.bodySmall,
-      color: theme.onSurface.variant,
+      ...Typographie.corpsPetit,
+      color: theme.texte.variante,
     },
     progressSection: {
-      marginTop: Spacing.xs,
+      marginTop: Espacement.xs,
       gap: 4,
     },
     progressHeader: {
@@ -435,22 +435,22 @@ const makeGoalsStyles = (theme: ThemePalette) =>
       alignItems: 'center',
     },
     progressLabel: {
-      ...Typography.labelSmall,
-      color: theme.onSurface.variant,
+      ...Typographie.etiquettePetite,
+      color: theme.texte.variante,
     },
     deadlineText: {
-      ...Typography.labelSmall,
-      color: theme.tertiary.default,
+      ...Typographie.etiquettePetite,
+      color: theme.tertiaire.defaut,
     },
     track: {
       height: 8,
-      backgroundColor: theme.surface.high,
-      borderRadius: Radius.full,
+      backgroundColor: theme.surface.haut,
+      borderRadius: Rayon.plein,
       overflow: 'hidden',
       marginTop: 4,
     },
     fill: {
       height: '100%',
-      borderRadius: Radius.full,
+      borderRadius: Rayon.plein,
     },
   });
