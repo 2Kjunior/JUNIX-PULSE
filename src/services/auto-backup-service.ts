@@ -18,14 +18,14 @@ import { Platform } from 'react-native';
 
 import { getDatabase } from '@/database/sqlite';
 import {
-  AUTO_BACKUP_FAILED_NOTIFICATION_ID,
-  AUTO_BACKUP_TASK,
-  AUTO_BACKUP_TASK_INTERVAL_MINUTES,
-  autoBackupFileName,
-  autoBackupFilesToDelete,
-  isAutoBackupDue,
-  shouldWarnAutoBackupFailure,
-} from '@/domain/rules/auto-backup-rules';
+  SAUVEGARDE_AUTO_ID_NOTIF_ECHEC,
+  SAUVEGARDE_AUTO_TACHE,
+  SAUVEGARDE_AUTO_TACHE_INTERVALLE_MIN,
+  nomFichierSauvegarde,
+  fichiersSauvegardeASupprimer,
+  sauvegardeAutoDue,
+  prevenirEchecSauvegarde,
+} from '@/domain/rules/regles-sauvegarde-auto';
 import { t } from '@/i18n';
 import { createBackup, encryptBackup } from '@/services/backup-service';
 import { NotificationService } from '@/services/notification-service';
@@ -82,9 +82,9 @@ export async function syncAutoBackupTask(config?: AutoBackupConfig | null): Prom
   const current = config === undefined ? await getAutoBackupConfig() : config;
   try {
     if (current && !current.requireBiometric) {
-      await BackgroundTask.registerTaskAsync(AUTO_BACKUP_TASK, { minimumInterval: AUTO_BACKUP_TASK_INTERVAL_MINUTES });
+      await BackgroundTask.registerTaskAsync(SAUVEGARDE_AUTO_TACHE, { minimumInterval: SAUVEGARDE_AUTO_TACHE_INTERVALLE_MIN });
     } else {
-      await BackgroundTask.unregisterTaskAsync(AUTO_BACKUP_TASK).catch(() => {});
+      await BackgroundTask.unregisterTaskAsync(SAUVEGARDE_AUTO_TACHE).catch(() => {});
     }
   } catch (error) {
     journal.avertir('[AutoBackup] Tâche de fond non mise à jour', error);
@@ -124,7 +124,7 @@ async function confirmWithBiometric(): Promise<boolean> {
 
 async function warnFailure(): Promise<void> {
   await NotificationService.notifyNow({
-    identifier: AUTO_BACKUP_FAILED_NOTIFICATION_ID,
+    identifier: SAUVEGARDE_AUTO_ID_NOTIF_ECHEC,
     title: t('autoBackup.failedNotifTitle'),
     body: t('autoBackup.failedNotifBody'),
     data: { type: 'AUTO_BACKUP_FAILED' },
@@ -135,7 +135,7 @@ async function run({ force = false, background = false }: RunAutoBackupOptions):
   const config = await getAutoBackupConfig();
   if (!config) return 'off';
   const now = Date.now();
-  if (!force && !isAutoBackupDue(config.lastSuccessAt, now)) return 'not-due';
+  if (!force && !sauvegardeAutoDue(config.lastSuccessAt, now)) return 'not-due';
   if (config.requireBiometric) {
     // Waits for the user: the next opening of the app asks for the fingerprint
     if (background) return 'not-due';
@@ -145,13 +145,13 @@ async function run({ force = false, background = false }: RunAutoBackupOptions):
   try {
     const encrypted = await encryptBackup(await createBackup(await getDatabase()), config.password);
     const directory = new Directory(config.directoryUri);
-    const file = directory.createFile(autoBackupFileName(new Date(now)), 'application/json');
+    const file = directory.createFile(nomFichierSauvegarde(new Date(now)), 'application/json');
     await file.write(encrypted);
 
     // Only the most recent files stay: an old one failing to go away must not fail the backup
     try {
       const files = directory.list().filter((entry): entry is File => entry instanceof File);
-      const toDelete = new Set(autoBackupFilesToDelete(files.map(entry => entry.name)));
+      const toDelete = new Set(fichiersSauvegardeASupprimer(files.map(entry => entry.name)));
       files.filter(entry => toDelete.has(entry.name)).forEach(entry => entry.delete());
     } catch (error) {
       journal.avertir('[AutoBackup] Anciennes sauvegardes non supprimées', error);
@@ -163,7 +163,7 @@ async function run({ force = false, background = false }: RunAutoBackupOptions):
     journal.erreur('[AutoBackup] Sauvegarde automatique impossible', error);
     await saveConfig({ ...config, lastFailedAt: now }).catch(() => {});
     // Folder removed, access withdrawn, drive full...: said once, until a backup works again
-    if (shouldWarnAutoBackupFailure(config.lastSuccessAt, config.lastFailedAt)) await warnFailure();
+    if (prevenirEchecSauvegarde(config.lastSuccessAt, config.lastFailedAt)) await warnFailure();
     return 'failed';
   }
 }

@@ -6,8 +6,8 @@
 
 import type { Habitude } from '../entities';
 import { translate } from '../../i18n/translate';
-import { doneThisWeek, weeklyTarget } from './goal-rules';
-import type { AppLanguage } from './language-rules';
+import { faitesCetteSemaine, cibleHebdo } from './regles-objectifs';
+import type { LangueAppli } from './regles-langue';
 import { AlertDefaults, DEFAULT_QUIET_HOURS, NotificationLevel, notificationLevelFor, QuietHours } from './notification-level-rules';
 
 export const HABIT_IDENTIFIER_PREFIX = 'habit-';
@@ -49,7 +49,7 @@ export function planHabitNotifications({
 }: {
   habits: readonly HabitToPlan[];
   now: Date;
-  language?: AppLanguage;
+  language?: LangueAppli;
   quietHours?: QuietHours;
   /** The default level of each family, from the settings (sheet 023). */
   alertDefaults?: AlertDefaults;
@@ -63,7 +63,7 @@ export function planHabitNotifications({
     // A weekly habit rings no more this week once its target is reached
     const weekReached =
       habit.frequency !== 'DAILY' &&
-      doneThisWeek(completedDates.map(completedDate => ({ completedDate })), now) >= weeklyTarget(habit);
+      faitesCetteSemaine(completedDates.map(completedDate => ({ completedDate })), now) >= cibleHebdo(habit);
     for (let offset = 0; offset < HABIT_DAYS_AHEAD; offset += 1) {
       const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, time.hour, time.minute, 0, 0);
       if (at <= now || done.has(ymd(at)) || (weekReached && at < nextMonday)) continue;

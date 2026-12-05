@@ -7,7 +7,7 @@
  * translation shows as French text and never as an empty screen.
  */
 
-import type { AppLanguage } from '../domain/rules/language-rules';
+import type { LangueAppli } from '../domain/rules/regles-langue';
 import { MESSAGES, MessageKey } from './messages';
 
 export type TranslateParams = Readonly<Record<string, string | number>>;
@@ -19,7 +19,7 @@ export function interpolate(text: string, params?: TranslateParams): string {
   );
 }
 
-export function translate(language: AppLanguage, key: MessageKey, params?: TranslateParams): string {
+export function translate(language: LangueAppli, key: MessageKey, params?: TranslateParams): string {
   const text = MESSAGES[language][key] ?? MESSAGES.fr[key] ?? key;
   return interpolate(text, params);
 }

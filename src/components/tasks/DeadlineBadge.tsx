@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
-import { deadlineInfo } from '@/domain/rules/deadline-rules';
+import { infoEcheance } from '@/domain/rules/regles-echeance';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { hexVersRgba } from '@/utils/couleur';
@@ -22,12 +22,12 @@ export function deadlineLabel(t: ReturnType<typeof useT>, daysLeft: number): str
 export function DeadlineBadge({ dueDate, now = new Date() }: { dueDate?: string; now?: Date }) {
   const t = useT();
   const { palette } = useTheme();
-  const info = deadlineInfo(dueDate, now);
+  const info = infoEcheance(dueDate, now);
   if (!info) return null;
 
-  const urgent = info.tone !== 'calm';
+  const urgent = info.ton !== 'calm';
   const color = urgent ? palette.priorite.HIGH : palette.texte.variante;
-  const label = deadlineLabel(t, info.daysLeft);
+  const label = deadlineLabel(t, info.joursRestants);
   return (
     <View
       style={[styles.badge, { backgroundColor: hexVersRgba(urgent ? palette.priorite.HIGH : palette.contour.defaut, 0.14) }]}

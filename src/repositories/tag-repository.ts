@@ -5,7 +5,7 @@
 
 import { getDatabase } from '../database/sqlite';
 import type { Etiquette, SorteElementEtiquette } from '../domain/entities';
-import { isTagColor, sortTags } from '../domain/rules/tag-rules';
+import { estCouleurEtiquette, trierEtiquettes } from '../domain/rules/regles-etiquettes';
 
 const LINKS: Record<SorteElementEtiquette, { table: string; column: string }> = {
   task: { table: 'task_tags', column: 'task_id' },
@@ -17,7 +17,7 @@ function rowToTag(row: Record<string, unknown>): Etiquette {
   return {
     id: row.id as string,
     name: row.name as string,
-    color: isTagColor(row.color) ? row.color : 'violet',
+    color: estCouleurEtiquette(row.color) ? row.color : 'violet',
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };
@@ -28,7 +28,7 @@ export const TagRepository = {
   async findAll(): Promise<Etiquette[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>('SELECT * FROM tags');
-    return sortTags(rows.map(rowToTag));
+    return trierEtiquettes(rows.map(rowToTag));
   },
 
   async create(tag: Etiquette): Promise<void> {

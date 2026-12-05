@@ -13,10 +13,10 @@ import {
   Reglages,
 } from '../domain/entities';
 import { DEFAULT_MASCOT_SETTINGS } from '../domain/rules/mascot-preferences';
-import { DEFAULT_LANGUAGE_SETTING, isLanguageSetting } from '../domain/rules/language-rules';
-import { isAppLockDelay } from '../domain/rules/app-lock-rules';
+import { REGLAGE_LANGUE_DEFAUT, estReglageLangue } from '../domain/rules/regles-langue';
+import { estDelaiVerrou } from '../domain/rules/regles-verrou';
 import { alertDefaultsOf, alertDefaultsText } from '../domain/rules/notification-level-rules';
-import { planningPrefsOf, planningPrefsText } from '../domain/rules/planning-settings-rules';
+import { prefsPlanningDe, textePrefsPlanning } from '../domain/rules/regles-reglages-planning';
 import { soundPrefsOf, soundPrefsText } from '../domain/rules/sound-rules';
 import { lireChoixCouleurs, lireBibliotheque } from '../constants/themes-couleurs';
 
@@ -47,14 +47,14 @@ function rowToSettings(row: Record<string, unknown>): Reglages {
     hapticsEnabled: row.haptics_enabled !== undefined ? (row.haptics_enabled as number) === 1 : true,
     appLockEnabled: (row.app_lock_enabled as number) === 1,
     deviceCalendarEnabled: (row.device_calendar_enabled as number) === 1,
-    appLockDelayMinutes: isAppLockDelay(row.app_lock_delay_minutes) ? row.app_lock_delay_minutes : 0,
+    appLockDelayMinutes: estDelaiVerrou(row.app_lock_delay_minutes) ? row.app_lock_delay_minutes : 0,
     forgottenContactThresholdDays: (row.forgotten_contact_threshold_days as number) ?? 30,
     endOfDayHour: (row.end_of_day_hour as number) ?? 20,
     morningBriefingHour: (row.morning_briefing_hour as number) ?? 8,
     quietHoursStart: (row.quiet_hours_start as number | undefined) ?? 22,
     quietHoursEnd: (row.quiet_hours_end as number | undefined) ?? 7,
     alertLevels: alertDefaultsOf(row.alert_levels as string | null | undefined),
-    planningPrefs: planningPrefsOf(row.planning_prefs as string | null | undefined),
+    planningPrefs: prefsPlanningDe(row.planning_prefs as string | null | undefined),
     soundPrefs: soundPrefsOf(row.sound_prefs as string | null | undefined),
     appearanceMode,
     reduceTransparency: (row.reduce_transparency as number) === 1,
@@ -70,7 +70,7 @@ function rowToSettings(row: Record<string, unknown>): Reglages {
     mascotProposals: validOr(row.mascot_proposals, VALID_MASCOT_PROPOSALS, DEFAULT_MASCOT_SETTINGS.proposals),
     mascotBriefings:
       row.mascot_briefings !== undefined ? (row.mascot_briefings as number) === 1 : DEFAULT_MASCOT_SETTINGS.briefings,
-    language: isLanguageSetting(row.language) ? row.language : DEFAULT_LANGUAGE_SETTING,
+    language: estReglageLangue(row.language) ? row.language : REGLAGE_LANGUE_DEFAUT,
     createdAt: (row.created_at as string) || new Date().toISOString(),
     updatedAt: (row.updated_at as string) || new Date().toISOString(),
   };
@@ -180,7 +180,7 @@ export const SettingsRepository = {
     }
     if (params.planningPrefs !== undefined) {
       setClauses.push('planning_prefs = ?');
-      values.push(planningPrefsText(params.planningPrefs));
+      values.push(textePrefsPlanning(params.planningPrefs));
     }
     if (params.soundPrefs !== undefined) {
       setClauses.push('sound_prefs = ?');
@@ -204,7 +204,7 @@ export const SettingsRepository = {
       values.push(params.mascotBriefings ? 1 : 0);
     }
 
-    if (params.language !== undefined && isLanguageSetting(params.language)) {
+    if (params.language !== undefined && estReglageLangue(params.language)) {
       setClauses.push('language = ?');
       values.push(params.language);
     }

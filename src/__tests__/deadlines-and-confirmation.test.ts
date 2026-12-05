@@ -3,7 +3,7 @@
  * (repeats after the ring, kept by the next syncs, stopped once done, never above the cap).
  */
 
-import { deadlineInfo, isDeadlineToAnnounce, sortByDeadline } from '@/domain/rules/deadline-rules';
+import { infoEcheance, echeanceAAnnoncer, trierParEcheance } from '@/domain/rules/regles-echeance';
 import { dueMascotTimeTriggers, MascotTimeInput } from '@/domain/rules/mascot-time-rules';
 import { triggerToMascotMessage } from '@/domain/rules/mascot-trigger-message-rules';
 import { resolveMascotMessage } from '@/domain/rules/mascot-message-rules';
@@ -21,25 +21,25 @@ const MINUTE = 60 * 1000;
 
 describe('deadline of a task', () => {
   it('counts the days and only turns orange from the day before', () => {
-    expect(deadlineInfo('2026-11-10', now)).toEqual({ daysLeft: 3, tone: 'calm' });
-    expect(deadlineInfo('2026-11-08', now)).toEqual({ daysLeft: 1, tone: 'soon' });
-    expect(deadlineInfo('2026-11-07', now)).toEqual({ daysLeft: 0, tone: 'today' });
-    expect(deadlineInfo('2026-11-05', now)).toEqual({ daysLeft: -2, tone: 'late' });
-    expect(deadlineInfo(undefined, now)).toBeNull();
-    expect(deadlineInfo('7 nov', now)).toBeNull();
+    expect(infoEcheance('2026-11-10', now)).toEqual({ joursRestants: 3, ton: 'calm' });
+    expect(infoEcheance('2026-11-08', now)).toEqual({ joursRestants: 1, ton: 'soon' });
+    expect(infoEcheance('2026-11-07', now)).toEqual({ joursRestants: 0, ton: 'today' });
+    expect(infoEcheance('2026-11-05', now)).toEqual({ joursRestants: -2, ton: 'late' });
+    expect(infoEcheance(undefined, now)).toBeNull();
+    expect(infoEcheance('7 nov', now)).toBeNull();
   });
 
   it('puts the nearest deadlines first and keeps the others in their order', () => {
     const tasks = [{ id: 'a' }, { id: 'b', dueDate: '2026-11-20' }, { id: 'c' }, { id: 'd', dueDate: '2026-11-09' }];
-    expect(sortByDeadline(tasks).map(task => task.id)).toEqual(['d', 'b', 'a', 'c']);
+    expect(trierParEcheance(tasks).map(task => task.id)).toEqual(['d', 'b', 'a', 'c']);
   });
 
   it('lets Pulse mention an open task due in one or two days', () => {
-    expect(isDeadlineToAnnounce('2026-11-09', false, now)).toBe(true);
-    expect(isDeadlineToAnnounce('2026-11-08', false, now)).toBe(true);
-    expect(isDeadlineToAnnounce('2026-11-10', false, now)).toBe(false);
-    expect(isDeadlineToAnnounce('2026-11-07', false, now)).toBe(false);
-    expect(isDeadlineToAnnounce('2026-11-09', true, now)).toBe(false);
+    expect(echeanceAAnnoncer('2026-11-09', false, now)).toBe(true);
+    expect(echeanceAAnnoncer('2026-11-08', false, now)).toBe(true);
+    expect(echeanceAAnnoncer('2026-11-10', false, now)).toBe(false);
+    expect(echeanceAAnnoncer('2026-11-07', false, now)).toBe(false);
+    expect(echeanceAAnnoncer('2026-11-09', true, now)).toBe(false);
   });
 
   it('becomes a message of Pulse during the day, once per task and date', () => {

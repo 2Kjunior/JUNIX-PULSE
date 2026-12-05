@@ -7,7 +7,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SwipeableItem } from '../components/ui/SwipeableItem';
 import { GlowCard } from '../components/ui/GlowCard';
 import { WeeklyTimetableGrid } from '../components/schedule/WeeklyTimetableGrid';
-import { hapticForEvent } from '../domain/rules/haptic-rules';
+import { vibrationPourEvenement } from '../domain/rules/regles-vibrations';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { startActionHaptics } from '../services/haptic-service';
 import { useEtatAppli } from '../store/etat-appli';
@@ -23,12 +23,12 @@ describe('action vibrations', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('marks finished actions, and stays quiet without a gesture', () => {
-    expect(hapticForEvent('REMINDER_COMPLETED')).toBe('success');
-    expect(hapticForEvent('ITEM_DELETED')).toBe('warning');
-    expect(hapticForEvent('REMINDER_SNOOZED')).toBe('light');
-    expect(hapticForEvent('REMINDER_ARRIVED')).toBeNull();
+    expect(vibrationPourEvenement('REMINDER_COMPLETED')).toBe('success');
+    expect(vibrationPourEvenement('ITEM_DELETED')).toBe('warning');
+    expect(vibrationPourEvenement('REMINDER_SNOOZED')).toBe('light');
+    expect(vibrationPourEvenement('REMINDER_ARRIVED')).toBeNull();
     // The last task of the day is announced as a cleared day, still a completed task
-    expect(hapticForEvent('DAY_CLEARED')).toBe('success');
+    expect(vibrationPourEvenement('DAY_CLEARED')).toBe('success');
   });
 
   it('answers announced events until it is stopped', () => {

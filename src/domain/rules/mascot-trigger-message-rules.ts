@@ -4,7 +4,7 @@
  * so the mascot stays quiet rather than announcing "0 tâche".
  */
 
-import type { AppLanguage } from './language-rules';
+import type { LangueAppli } from './regles-langue';
 import { formatSpokenTime, MascotSuggestionMessage } from './mascot-suggestion-rules';
 import { MascotTimeTrigger, PlanningBlockKind } from './mascot-time-rules';
 
@@ -34,7 +34,7 @@ export interface TriggerBlockInfo {
 export function triggerToMascotMessage(
   trigger: MascotTimeTrigger,
   context: TriggerMessageContext,
-  language: AppLanguage = 'fr'
+  language: LangueAppli = 'fr'
 ): MascotSuggestionMessage | null {
   if (!trigger.hasMessage) return null;
 

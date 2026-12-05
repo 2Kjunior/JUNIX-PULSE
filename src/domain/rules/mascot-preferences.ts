@@ -5,14 +5,14 @@
  */
 
 import type { AdresseMascotte, PresenceMascotte, NiveauPropositions } from '../enums';
-import type { AppLanguage } from './language-rules';
+import type { LangueAppli } from './regles-langue';
 
 export type { AdresseMascotte as MascotAddress, PresenceMascotte as MascotPresence, NiveauPropositions as MascotProposalsLevel };
 export type MascotTone = 'warm' | 'sober';
 export type MascotProposalFrequency = 'normal' | 'rare';
 
 export interface MascotPreferences {
-  language: AppLanguage; // The mascot speaks French or English; tu and vous only exist in French
+  language: LangueAppli; // The mascot speaks French or English; tu and vous only exist in French
   presence: PresenceMascotte;
   address: AdresseMascotte;
   useFirstName: boolean;
@@ -58,7 +58,7 @@ export const DEFAULT_MASCOT_SETTINGS: MascotSettings = {
 
 export function mascotPreferencesFromSettings(
   settings: MascotSettings,
-  language: AppLanguage = 'fr'
+  language: LangueAppli = 'fr'
 ): MascotPreferences {
   return {
     language,

@@ -9,44 +9,44 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { AmbientBackground } from '../components/ui/AmbientBackground';
 import { AMBIANCE_ARRETS_DEGRADE, HALOS_AMBIANCE } from '../constants/ambiance';
-import { sampleAmbientPose } from '../domain/rules/ambient-motion';
+import { poseHaloA } from '../domain/rules/mouvement-ambiance';
 import { useEtatAppli } from '../store/etat-appli';
 
 describe('sampleAmbientPose', () => {
   const violet = HALOS_AMBIANCE[0].mouvement;
 
   it('starts at the first keyframe', () => {
-    expect(sampleAmbientPose(violet, 0)).toEqual({ x: 0, y: 0, scale: 1 });
+    expect(poseHaloA(violet, 0)).toEqual({ x: 0, y: 0, echelle: 1 });
   });
 
   it('reaches each keyframe of the reference', () => {
-    const pose = sampleAmbientPose(violet, violet.durationMs * 0.33);
+    const pose = poseHaloA(violet, violet.dureeMs * 0.33);
     expect(pose.x).toBeCloseTo(14);
     expect(pose.y).toBeCloseTo(8);
-    expect(pose.scale).toBeCloseTo(1.12);
+    expect(pose.echelle).toBeCloseTo(1.12);
   });
 
   it('loops without a jump', () => {
-    const end = sampleAmbientPose(violet, violet.durationMs - 1);
-    const start = sampleAmbientPose(violet, violet.durationMs);
+    const end = poseHaloA(violet, violet.dureeMs - 1);
+    const start = poseHaloA(violet, violet.dureeMs);
     expect(end.x).toBeCloseTo(start.x, 2);
     expect(end.y).toBeCloseTo(start.y, 2);
-    expect(end.scale).toBeCloseTo(start.scale, 2);
+    expect(end.echelle).toBeCloseTo(start.echelle, 2);
   });
 
   it('applies the head start of the halo', () => {
     const cyan = HALOS_AMBIANCE[1].mouvement;
-    expect(sampleAmbientPose(cyan, 0)).toEqual(sampleAmbientPose({ ...cyan, phaseMs: 0 }, 9000));
+    expect(poseHaloA(cyan, 0)).toEqual(poseHaloA({ ...cyan, avanceMs: 0 }, 9000));
   });
 
   it('stays inside the amplitudes of every halo over a whole cycle', () => {
     for (const { mouvement } of HALOS_AMBIANCE) {
-      for (let elapsed = 0; elapsed < mouvement.durationMs; elapsed += 250) {
-        const pose = sampleAmbientPose(mouvement, elapsed);
+      for (let elapsed = 0; elapsed < mouvement.dureeMs; elapsed += 250) {
+        const pose = poseHaloA(mouvement, elapsed);
         expect(Math.abs(pose.x)).toBeLessThanOrEqual(14);
         expect(Math.abs(pose.y)).toBeLessThanOrEqual(14);
-        expect(pose.scale).toBeGreaterThanOrEqual(0.92);
-        expect(pose.scale).toBeLessThanOrEqual(1.15);
+        expect(pose.echelle).toBeGreaterThanOrEqual(0.92);
+        expect(pose.echelle).toBeLessThanOrEqual(1.15);
       }
     }
   });
@@ -54,7 +54,7 @@ describe('sampleAmbientPose', () => {
 
 describe('AMBIENT_HALOS', () => {
   it('declares 4 halos with different cycles', () => {
-    const durations = HALOS_AMBIANCE.map((halo) => halo.mouvement.durationMs);
+    const durations = HALOS_AMBIANCE.map((halo) => halo.mouvement.dureeMs);
     expect(durations).toEqual([24000, 28000, 32000, 20000]);
   });
 

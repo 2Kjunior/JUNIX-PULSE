@@ -4,7 +4,7 @@
  */
 
 import type { NiveauAlerte, SorteEvenement, SorteMoment, Rappel, PrioriteRappel, StatutTache } from '@/domain/entities';
-import { simpleRecurrenceOf, splitAlertMoment, type SimpleRecurrence } from '@/domain/rules/item-edit-rules';
+import { recurrenceSimpleDe, separerMomentAlerte, type RecurrenceSimple } from '@/domain/rules/regles-modification';
 import { momentKindOf } from '@/domain/rules/moment-kind-rules';
 import { chosenLevelOf } from '@/domain/rules/notification-level-rules';
 import { EventRepository } from '@/repositories/event-repository';
@@ -28,7 +28,7 @@ export interface TodoEditValues {
   actionType: Rappel['actionType'];
   /** It repeats; `recurrence` is null when the form cannot show how (the rule is kept). */
   repeat: boolean;
-  recurrence: SimpleRecurrence | null;
+  recurrence: RecurrenceSimple | null;
   confirm: boolean;
   /** The level chosen for a reminder (sheet 023), null for "Auto". */
   alertLevel: NiveauAlerte | null;
@@ -49,7 +49,7 @@ export async function loadTodoForEdit(target: TodoEditTarget): Promise<TodoEditV
     const reminder = await ReminderRepository.findById(target.id);
     if (!reminder) return null;
     const scheduledAt = new Date(reminder.scheduledAt);
-    const { day, time } = splitAlertMoment(scheduledAt);
+    const { jour, heure } = separerMomentAlerte(scheduledAt);
     const [personIds, tagIds, rule] = await Promise.all([
       ReminderRepository.findPersonIds(reminder.id),
       TagRepository.findIdsFor('reminder', reminder.id),
@@ -58,12 +58,12 @@ export async function loadTodoForEdit(target: TodoEditTarget): Promise<TodoEditV
     return {
       title: reminder.title,
       notes: reminder.notes ?? '',
-      day,
-      time,
+      day: jour,
+      time: heure,
       priority: reminder.priority,
       actionType: reminder.actionType,
       repeat: Boolean(rule),
-      recurrence: simpleRecurrenceOf(rule),
+      recurrence: recurrenceSimpleDe(rule),
       confirm: Boolean(reminder.requiresConfirmation),
       alertLevel: chosenLevelOf(reminder.alertLevel),
       dueDate: undefined,

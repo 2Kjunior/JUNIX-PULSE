@@ -21,7 +21,7 @@ import { ReminderRepository } from '@/repositories/reminder-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { TaskRepository } from '@/repositories/task-repository';
 import { loadFiredKeys, markTriggerFired } from '@/services/mascot/mascot-fired-store';
-import { deadlineInfo, isDeadlineToAnnounce } from '@/domain/rules/deadline-rules';
+import { infoEcheance, echeanceAAnnoncer } from '@/domain/rules/regles-echeance';
 import { getMascotFocusState, getMascotPreferences, getMascotSettings } from '@/services/mascot/mascot-runtime';
 
 const CHECK_EVERY_MS = 60 * 1000;
@@ -78,7 +78,7 @@ export function useMascotTimeTrigger(displayName: string | null | undefined): Us
         loadTodayBlocks(now),
         TaskRepository.findAllActive(),
       ]);
-      const dueSoon = openTasks.filter(task => isDeadlineToAnnounce(task.dueDate, false, now));
+      const dueSoon = openTasks.filter(task => echeanceAAnnoncer(task.dueDate, false, now));
 
       const remindersToday = reminders.filter(
         r => r.status !== 'DELETED' && r.status !== 'COMPLETED' && format(new Date(r.scheduledAt), 'yyyy-MM-dd') === day
@@ -112,7 +112,7 @@ export function useMascotTimeTrigger(displayName: string | null | undefined): Us
         tasksDone,
         blocks: Object.fromEntries(blocks.map(block => [block.id, { label: block.label, kind: block.type }])),
         deadlines: Object.fromEntries(
-          dueSoon.map(task => [task.id, { title: task.title, daysLeft: deadlineInfo(task.dueDate, now)?.daysLeft ?? 0 }])
+          dueSoon.map(task => [task.id, { title: task.title, daysLeft: infoEcheance(task.dueDate, now)?.joursRestants ?? 0 }])
         ),
         events: Object.fromEntries(
           events.map(event => [

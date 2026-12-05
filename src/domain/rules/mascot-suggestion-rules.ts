@@ -6,7 +6,7 @@
  */
 
 import { SorteSuggestion } from '../enums';
-import type { AppLanguage } from './language-rules';
+import type { LangueAppli } from './regles-langue';
 import { MascotMessageId } from './mascot-message-catalog';
 import { MascotMessageParams } from './mascot-message-rules';
 import { MascotMood } from './mascot-mood-rules';
@@ -98,13 +98,13 @@ export function formatFrenchTime(date: Date): string {
 }
 
 /** The time of day as said aloud: "9 h 30" in French, "9:30" in English. */
-export function formatSpokenTime(date: Date, language: AppLanguage = 'fr'): string {
+export function formatSpokenTime(date: Date, language: LangueAppli = 'fr'): string {
   if (language === 'en') return `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
   return formatFrenchTime(date);
 }
 
 /** A time stored in its French form ("9 h 30"), said in the language being shown. */
-export function localizeSpokenTime(time: string, language: AppLanguage): string {
+export function localizeSpokenTime(time: string, language: LangueAppli): string {
   if (language === 'fr') return time;
   const match = /^(\d{1,2}) h(?: (\d{2}))?$/.exec(time);
   return match ? `${match[1]}:${match[2] ?? '00'}` : time;
@@ -128,7 +128,7 @@ function parseParams(proposedData: string | null | undefined): Record<string, un
  */
 export function suggestionToMascotMessage(
   suggestion: SuggestionLike,
-  language: AppLanguage = 'fr'
+  language: LangueAppli = 'fr'
 ): MascotSuggestionMessage | null {
   const data = parseParams(suggestion.proposedData);
   if (!data) return null;

@@ -3,7 +3,7 @@
  * liste est un raccourci, pas une limite (un fuseau peut encore être tapé par son nom IANA).
  */
 
-import type { AppLanguage } from '../domain/rules/language-rules';
+import type { LangueAppli } from '../domain/rules/regles-langue';
 
 export interface OptionFuseau {
   /** La ville, comme on la dit en français. */
@@ -44,12 +44,12 @@ export function optionFuseau(valeur: string | undefined): OptionFuseau | null {
 }
 
 /** La ville d'une option dans la langue affichée. */
-export function villeFuseau(option: OptionFuseau, langue: AppLanguage = 'fr'): string {
+export function villeFuseau(option: OptionFuseau, langue: LangueAppli = 'fr'): string {
   return langue === 'en' ? (option.villeEn ?? option.ville) : option.ville;
 }
 
 /** « New York » pour un fuseau de la liste, sinon le nom IANA lui-même. */
-export function libelleFuseau(valeur: string, langue: AppLanguage = 'fr'): string {
+export function libelleFuseau(valeur: string, langue: LangueAppli = 'fr'): string {
   const option = optionFuseau(valeur);
   return option ? villeFuseau(option, langue) : valeur;
 }

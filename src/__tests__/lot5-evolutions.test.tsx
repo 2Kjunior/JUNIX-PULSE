@@ -11,12 +11,12 @@ import * as SecureStore from 'expo-secure-store';
 
 import { alertButtonOrder, GlassAlert, GlassAlertHost } from '@/components/feedback/GlassAlert';
 import {
-  AUTO_BACKUP_INTERVAL_MS,
-  AUTO_BACKUP_KEPT_FILES,
-  autoBackupFileName,
-  autoBackupFilesToDelete,
-  isAutoBackupDue,
-} from '@/domain/rules/auto-backup-rules';
+  SAUVEGARDE_AUTO_INTERVALLE_MS,
+  SAUVEGARDE_AUTO_FICHIERS_GARDES,
+  nomFichierSauvegarde,
+  fichiersSauvegardeASupprimer,
+  sauvegardeAutoDue,
+} from '@/domain/rules/regles-sauvegarde-auto';
 import {
   notificationActionFor,
   REMINDER_ACTION_COMPLETE,
@@ -131,18 +131,18 @@ describe('automatic backup rules', () => {
   const now = Date.UTC(2026, 10, 4, 9, 0, 0);
 
   it('is due at once, then once a week, and when the clock went back', () => {
-    expect(isAutoBackupDue(null, now)).toBe(true);
-    expect(isAutoBackupDue(now - AUTO_BACKUP_INTERVAL_MS + 1, now)).toBe(false);
-    expect(isAutoBackupDue(now - AUTO_BACKUP_INTERVAL_MS, now)).toBe(true);
-    expect(isAutoBackupDue(now + 60_000, now)).toBe(true);
+    expect(sauvegardeAutoDue(null, now)).toBe(true);
+    expect(sauvegardeAutoDue(now - SAUVEGARDE_AUTO_INTERVALLE_MS + 1, now)).toBe(false);
+    expect(sauvegardeAutoDue(now - SAUVEGARDE_AUTO_INTERVALLE_MS, now)).toBe(true);
+    expect(sauvegardeAutoDue(now + 60_000, now)).toBe(true);
   });
 
   it('names files so that they sort by date, and keeps the most recent ones only', () => {
-    const names = [0, 1, 2, 3, 4, 5].map(week => autoBackupFileName(new Date(now + week * AUTO_BACKUP_INTERVAL_MS)));
+    const names = [0, 1, 2, 3, 4, 5].map(week => nomFichierSauvegarde(new Date(now + week * SAUVEGARDE_AUTO_INTERVALLE_MS)));
     expect(names[0]).toMatch(/^junix-pulse-auto-2026-11-04T09-00-00-000Z\.json$/);
     const shuffled = [names[3], 'photo.jpg', names[0], names[5], names[1], names[4], names[2]];
-    expect(autoBackupFilesToDelete(shuffled).sort()).toEqual([names[0], names[1]]);
-    expect(6 - autoBackupFilesToDelete(shuffled).length).toBe(AUTO_BACKUP_KEPT_FILES);
+    expect(fichiersSauvegardeASupprimer(shuffled).sort()).toEqual([names[0], names[1]]);
+    expect(6 - fichiersSauvegardeASupprimer(shuffled).length).toBe(SAUVEGARDE_AUTO_FICHIERS_GARDES);
   });
 });
 
@@ -212,7 +212,7 @@ describe('automatic backup service', () => {
   });
 
   it('keeps only the most recent files of the folder, and nothing else of it is touched', async () => {
-    const old = [0, 1, 2, 3, 4].map(week => autoBackupFileName(new Date(Date.UTC(2025, 0, 1 + week * 7))));
+    const old = [0, 1, 2, 3, 4].map(week => nomFichierSauvegarde(new Date(Date.UTC(2025, 0, 1 + week * 7))));
     old.forEach(name => mockFolder.files.set(name, 'old'));
     mockFolder.files.set('notes.txt', 'mine');
     await service().enableAutoBackup('content://drive/tree/backups', 'mot-de-passe-solide');
@@ -220,7 +220,7 @@ describe('automatic backup service', () => {
     expect(await service().runAutoBackup()).toBe('done');
     const kept = [...mockFolder.files.keys()];
     expect(kept).toContain('notes.txt');
-    expect(kept.filter(name => name.startsWith('junix-pulse-auto-'))).toHaveLength(AUTO_BACKUP_KEPT_FILES);
+    expect(kept.filter(name => name.startsWith('junix-pulse-auto-'))).toHaveLength(SAUVEGARDE_AUTO_FICHIERS_GARDES);
     expect(kept).not.toContain(old[0]);
   });
 

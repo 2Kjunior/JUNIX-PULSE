@@ -7,15 +7,15 @@ import React from 'react';
 import { View } from 'react-native';
 
 import { ChoiceChips, FieldLabel, type Choice } from '@/components/create/form/FormBricks';
-import { DRAG_STEPS, type DragStep, type PlanningPrefs } from '@/domain/rules/planning-settings-rules';
+import { PAS_DEPLACEMENT, type PasDeplacement, type PrefsPlanning } from '@/domain/rules/regles-reglages-planning';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 
-export function PlanningSetting({ value, onChange }: { value: PlanningPrefs; onChange: (next: PlanningPrefs) => void }) {
+export function PlanningSetting({ value, onChange }: { value: PrefsPlanning; onChange: (next: PrefsPlanning) => void }) {
   const t = useT();
   const { palette } = useTheme();
-  const steps: Choice<`${DragStep}`>[] = DRAG_STEPS.map(step => ({
-    value: `${step}` as `${DragStep}`,
+  const steps: Choice<`${PasDeplacement}`>[] = PAS_DEPLACEMENT.map(step => ({
+    value: `${step}` as `${PasDeplacement}`,
     label: t('planningSettings.minutes', { minutes: step }),
   }));
   return (
@@ -23,8 +23,8 @@ export function PlanningSetting({ value, onChange }: { value: PlanningPrefs; onC
       <FieldLabel label={t('planningSettings.dragStep')} />
       <ChoiceChips
         options={steps}
-        value={`${value.dragStep}` as `${DragStep}`}
-        onChange={step => onChange({ ...value, dragStep: Number(step) as DragStep })}
+        value={`${value.dragStep}` as `${PasDeplacement}`}
+        onChange={step => onChange({ ...value, dragStep: Number(step) as PasDeplacement })}
         accent={palette.principal.defaut}
         testIDPrefix="planning-drag-step"
       />

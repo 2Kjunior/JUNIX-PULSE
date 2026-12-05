@@ -3,7 +3,7 @@
  * Référence : docs/ambient/BRIEF-fond-ambient-junix-pulse.md
  */
 
-import type { AmbientMotion } from '@/domain/rules/ambient-motion';
+import type { MouvementHalo } from '@/domain/rules/mouvement-ambiance';
 
 /** Un seul interrupteur : `false` laisse le fond uni du thème, sans halo ni animation. */
 export const AMBIANCE_ACTIVE = true;
@@ -39,7 +39,7 @@ export interface ReglageHalo {
   readonly taillePourcent: number;
   /** Centre, en % de l'écran. */
   readonly centre: { readonly x: number; readonly y: number };
-  readonly mouvement: AmbientMotion;
+  readonly mouvement: MouvementHalo;
 }
 
 /** Rangés par importance : les petits téléphones gardent les premiers. */
@@ -51,13 +51,13 @@ export const HALOS_AMBIANCE: readonly ReglageHalo[] = [
     taillePourcent: 78,
     centre: { x: 18, y: 20 },
     mouvement: {
-      durationMs: 24000,
-      phaseMs: 0,
-      keyframes: [
-        { at: 0, x: 0, y: 0, scale: 1 },
-        { at: 0.33, x: 14, y: 8, scale: 1.12 },
-        { at: 0.66, x: -6, y: 14, scale: 0.94 },
-        { at: 1, x: 0, y: 0, scale: 1 },
+      dureeMs: 24000,
+      avanceMs: 0,
+      etapes: [
+        { instant: 0, x: 0, y: 0, echelle: 1 },
+        { instant: 0.33, x: 14, y: 8, echelle: 1.12 },
+        { instant: 0.66, x: -6, y: 14, echelle: 0.94 },
+        { instant: 1, x: 0, y: 0, echelle: 1 },
       ],
     },
   },
@@ -68,13 +68,13 @@ export const HALOS_AMBIANCE: readonly ReglageHalo[] = [
     taillePourcent: 68,
     centre: { x: 86, y: 36 },
     mouvement: {
-      durationMs: 28000,
-      phaseMs: 9000,
-      keyframes: [
-        { at: 0, x: 0, y: 0, scale: 1 },
-        { at: 0.33, x: -12, y: 10, scale: 0.92 },
-        { at: 0.66, x: 6, y: -12, scale: 1.1 },
-        { at: 1, x: 0, y: 0, scale: 1 },
+      dureeMs: 28000,
+      avanceMs: 9000,
+      etapes: [
+        { instant: 0, x: 0, y: 0, echelle: 1 },
+        { instant: 0.33, x: -12, y: 10, echelle: 0.92 },
+        { instant: 0.66, x: 6, y: -12, echelle: 1.1 },
+        { instant: 1, x: 0, y: 0, echelle: 1 },
       ],
     },
   },
@@ -85,13 +85,13 @@ export const HALOS_AMBIANCE: readonly ReglageHalo[] = [
     taillePourcent: 64,
     centre: { x: 28, y: 76 },
     mouvement: {
-      durationMs: 32000,
-      phaseMs: 17000,
-      keyframes: [
-        { at: 0, x: 0, y: 0, scale: 1 },
-        { at: 0.33, x: 12, y: -10, scale: 1.1 },
-        { at: 0.66, x: -8, y: -4, scale: 0.95 },
-        { at: 1, x: 0, y: 0, scale: 1 },
+      dureeMs: 32000,
+      avanceMs: 17000,
+      etapes: [
+        { instant: 0, x: 0, y: 0, echelle: 1 },
+        { instant: 0.33, x: 12, y: -10, echelle: 1.1 },
+        { instant: 0.66, x: -8, y: -4, echelle: 0.95 },
+        { instant: 1, x: 0, y: 0, echelle: 1 },
       ],
     },
   },
@@ -102,12 +102,12 @@ export const HALOS_AMBIANCE: readonly ReglageHalo[] = [
     taillePourcent: 50,
     centre: { x: 84, y: 90 },
     mouvement: {
-      durationMs: 20000,
-      phaseMs: 5000,
-      keyframes: [
-        { at: 0, x: 0, y: 0, scale: 1 },
-        { at: 0.5, x: -14, y: -12, scale: 1.15 },
-        { at: 1, x: 0, y: 0, scale: 1 },
+      dureeMs: 20000,
+      avanceMs: 5000,
+      etapes: [
+        { instant: 0, x: 0, y: 0, echelle: 1 },
+        { instant: 0.5, x: -14, y: -12, echelle: 1.15 },
+        { instant: 1, x: 0, y: 0, echelle: 1 },
       ],
     },
   },

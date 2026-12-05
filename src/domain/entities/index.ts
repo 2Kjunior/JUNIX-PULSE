@@ -27,11 +27,11 @@ import {
   NiveauAlerte,
   SorteMoment,
 } from '../enums';
-import type { LanguageSetting } from '../rules/language-rules';
+import type { ReglageLangue } from '../rules/regles-langue';
 import type { AlertDefaults } from '../rules/notification-level-rules';
-import type { PlanningPrefs } from '../rules/planning-settings-rules';
+import type { PrefsPlanning } from '../rules/regles-reglages-planning';
 import type { SoundPrefs } from '../rules/sound-rules';
-import type { TagColor } from '../rules/tag-rules';
+import type { CouleurEtiquette } from '../rules/regles-etiquettes';
 import type { ChoixCouleurs, IdCouleur, BibliothequeCouleurs } from '../../constants/themes-couleurs';
 
 export * from '../enums';
@@ -111,7 +111,7 @@ export interface Tache {
 export interface Etiquette {
   id: string;
   name: string;
-  color: TagColor;
+  color: CouleurEtiquette;
   createdAt: string;
   updatedAt: string;
 }
@@ -339,7 +339,7 @@ export interface Reglages {
   /** Les couleurs et thèmes de l'utilisateur (fiches 051 et 052) ; aucun au départ. */
   colorLibrary?: BibliothequeCouleurs;
   /** La vue d'ouverture du Planning, le premier jour de la semaine et le pas d'un déplacement (fiche 028). */
-  planningPrefs?: PlanningPrefs;
+  planningPrefs?: PrefsPlanning;
   /** Le son de chaque niveau, et si les moments gardent le son de leur ton (fiche 031). */
   soundPrefs?: SoundPrefs;
   /**
@@ -362,7 +362,7 @@ export interface Reglages {
   /** Résumé du matin et bilan du soir. */
   mascotBriefings: boolean;
   /** Langue de l'application : 'auto' suit celle du téléphone, sinon 'fr' ou 'en'. */
-  language: LanguageSetting;
+  language: ReglageLangue;
   createdAt: string;
   updatedAt: string;
 }

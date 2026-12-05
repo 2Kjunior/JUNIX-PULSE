@@ -37,10 +37,10 @@ describe('syncDailyRecapNotifications', () => {
     expect(NotificationService.cancelDailyRecaps).toHaveBeenCalledTimes(1);
     expect(NotificationService.scheduleDailyRecap).toHaveBeenCalledTimes(2);
     expect(NotificationService.scheduleDailyRecap).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: 'MORNING_SUMMARY', hour: 8 })
+      expect.objectContaining({ sorte: 'MORNING_SUMMARY', heure: 8 })
     );
     expect(NotificationService.scheduleDailyRecap).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: 'EVENING_REVIEW', hour: 20 })
+      expect.objectContaining({ sorte: 'EVENING_REVIEW', heure: 20 })
     );
   });
 

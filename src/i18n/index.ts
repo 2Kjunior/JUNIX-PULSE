@@ -8,7 +8,7 @@ import { useCallback } from 'react';
 import { enUS, fr } from 'date-fns/locale';
 import type { Locale } from 'date-fns';
 
-import type { AppLanguage } from '../domain/rules/language-rules';
+import type { LangueAppli } from '../domain/rules/regles-langue';
 import { useEtatAppli } from '../store/etat-appli';
 import type { MessageKey } from './messages';
 import { translate, TranslateParams } from './translate';
@@ -23,7 +23,7 @@ export function useT(): TFunction {
 }
 
 /** The language being shown, for code that has to choose among its own texts. */
-export function useLanguage(): AppLanguage {
+export function useLanguage(): LangueAppli {
   return useEtatAppli(state => state.langue);
 }
 

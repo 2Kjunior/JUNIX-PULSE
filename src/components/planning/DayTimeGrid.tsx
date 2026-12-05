@@ -18,7 +18,7 @@ import { allurePlanning, accentTache, accentMoment } from '@/constants/allure-pl
 import type { PaletteTheme } from '@/constants/palettes';
 import { Rayon, Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
 import type { Evenement, Rappel, Tache } from '@/domain/entities';
-import type { DeviceEvent } from '@/domain/rules/device-calendar-rules';
+import type { EvenementTelephone } from '@/domain/rules/regles-agenda-telephone';
 import {
   DAY_HOUR_HEIGHT,
   dayHours,
@@ -46,7 +46,7 @@ export interface DayTimeGridProps {
   events: Evenement[];
   reminders: Rappel[];
   tasks: Tache[];
-  deviceEvents: DeviceEvent[];
+  deviceEvents: EvenementTelephone[];
   onOpenEvent: (event: Evenement) => void;
   onOpenReminder: (reminder: Rappel) => void;
   onOpenTask: (task: Tache) => void;
@@ -61,7 +61,7 @@ export interface DayTimeGridProps {
 type DayCard =
   | { key: string; kind: 'event'; event: Evenement; startMin: number; endMin: number }
   | { key: string; kind: 'reminder'; reminder: Rappel; startMin: number; endMin: number }
-  | { key: string; kind: 'device'; device: DeviceEvent; startMin: number; endMin: number };
+  | { key: string; kind: 'device'; device: EvenementTelephone; startMin: number; endMin: number };
 
 /** Minutes since the start of the day shown, kept inside the day for a card that starts or ends on another. */
 /** "14:00", or "14:00 – 16:30" when it has a time to do it (sheet 033). */

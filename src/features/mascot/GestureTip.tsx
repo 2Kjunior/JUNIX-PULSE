@@ -9,7 +9,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 
-import { GESTURE_TIPS, gestureTipDue, PEEK_DELAY_MS, PEEK_OPEN_MS, type GestureTipId } from '@/domain/rules/gesture-tip-rules';
+import { ASTUCES_GESTES, astuceGesteDue, APERCU_DELAI_MS, APERCU_OUVERT_MS, type IdAstuceGeste } from '@/domain/rules/regles-astuces-gestes';
 import { resolveMascotMessage } from '@/domain/rules/mascot-message-rules';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { hasSeenTip, lastTipDay, markTipSeen } from '@/services/mascot/mascot-tips-service';
@@ -21,14 +21,14 @@ import { useMascotPreferences } from './use-mascot-preferences';
 const SHOW_DELAY_MS = 1200;
 const READING_MS = 9000;
 
-export function useGestureTip(id: GestureTipId, cardCount: number): { peeking: boolean; element: React.ReactElement | null } {
+export function useGestureTip(id: IdAstuceGeste, cardCount: number): { peeking: boolean; element: React.ReactElement | null } {
   const { preferences, settings } = useMascotPreferences();
   const [text, setText] = useState<string | null>(null);
   const [peeking, setPeeking] = useState(false);
   // Decided once per visit of the screen
   const decidedRef = useRef(false);
-  const tip = GESTURE_TIPS[id];
-  const ready = cardCount >= tip.minCards;
+  const tip = ASTUCES_GESTES[id];
+  const ready = cardCount >= tip.cartesMin;
 
   useEffect(() => {
     if (!ready || decidedRef.current) return;
@@ -39,12 +39,12 @@ export function useGestureTip(id: GestureTipId, cardCount: number): { peeking: b
       setTimeout(async () => {
         if (!active || isHomeTourRunning()) return;
         const [seen, lastDay] = await Promise.all([hasSeenTip(id), lastTipDay()]);
-        if (!active || !gestureTipDue({ tip, cardCount, seen, lastTipDay: lastDay, now: new Date() })) return;
+        if (!active || !astuceGesteDue({ astuce: tip, nombreCartes: cardCount, vue: seen, dernierJourAstuce: lastDay, maintenant: new Date() })) return;
         decidedRef.current = true;
         void markTipSeen(id); // Seen from the moment it shows: it never comes twice
 
         setPeeking(true);
-        timers.push(setTimeout(() => active && setPeeking(false), PEEK_DELAY_MS + PEEK_OPEN_MS + 400));
+        timers.push(setTimeout(() => active && setPeeking(false), APERCU_DELAI_MS + APERCU_OUVERT_MS + 400));
 
         if (settings.presence === 'off') return;
         const saved = await SettingsRepository.get().catch(() => null);

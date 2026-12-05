@@ -32,7 +32,7 @@ import { TagRepository } from '@/repositories/tag-repository';
 import { PersonRepository } from '@/repositories/person-repository';
 import { makeEventDetailStyles } from '@/styles/events/event-detail-styles';
 import { useDateLocale, useT } from '@/i18n';
-import { mapsDirectionsUrl } from '@/domain/rules/maps-links';
+import { lienItineraire } from '@/domain/rules/liens-cartes';
 import { couleurMoment, allureMoment } from '@/constants/sortes-moments';
 import { ShareItemCard } from '@/features/share/ShareItemCard';
 
@@ -280,7 +280,7 @@ export default function EventDetailScreen() {
           {!!event.location && (
             <TouchableOpacity
               style={styles.infoRow}
-              onPress={() => Linking.openURL(mapsDirectionsUrl(event.location!))}
+              onPress={() => Linking.openURL(lienItineraire(event.location!))}
               accessibilityRole="button"
               accessibilityLabel={t('eventDetail.goThereA11y', { place: event.location })}
               testID="event-go-there"

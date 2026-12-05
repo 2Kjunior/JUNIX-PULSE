@@ -6,7 +6,7 @@
 
 import { RegleRecurrence, Rappel } from '../entities';
 import { translate } from '../../i18n/translate';
-import type { AppLanguage } from './language-rules';
+import type { LangueAppli } from './regles-langue';
 import { getNextOccurrence } from './reminder-rules';
 import { HABIT_ACTION_DONE } from './habit-notification-rules';
 import {
@@ -78,7 +78,7 @@ function levelOfReminder(reminder: Rappel, at: Date, quietHours: QuietHours, def
   return notificationLevelFor({ moment: 'reminder', priority: reminder.priority, at, quietHours, chosen: reminder.alertLevel, defaults });
 }
 
-function bodyOf(reminder: Rappel, language: AppLanguage): string {
+function bodyOf(reminder: Rappel, language: LangueAppli): string {
   if (reminder.status !== 'SNOOZED') return reminder.notes ?? translate(language, 'reminderNotif.default');
   return reminder.notes
     ? translate(language, 'reminderNotif.snoozedNotes', { notes: reminder.notes })
@@ -93,7 +93,7 @@ function bodyOf(reminder: Rappel, language: AppLanguage): string {
 function confirmationRepeats(
   item: ReminderToPlan,
   now: Date,
-  language: AppLanguage,
+  language: LangueAppli,
   quietHours: QuietHours,
   defaults: AlertDefaults
 ): PlannedReminderNotification[] {
@@ -125,7 +125,7 @@ function confirmationRepeats(
 export function planReminderNotifications(
   items: ReminderToPlan[],
   now: Date,
-  language: AppLanguage = 'fr',
+  language: LangueAppli = 'fr',
   quietHours: QuietHours = DEFAULT_QUIET_HOURS,
   defaults: AlertDefaults = DEFAULT_ALERT_DEFAULTS
 ): PlannedReminderNotification[] {

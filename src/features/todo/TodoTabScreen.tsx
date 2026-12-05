@@ -25,7 +25,7 @@ import { useGestureTip } from '@/features/mascot/GestureTip';
 import { couleurFamille } from '@/constants/familles';
 import { Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
 import type { Rappel, Etiquette, Tache } from '@/domain/entities';
-import { tagsOf } from '@/domain/rules/tag-rules';
+import { etiquettesDe } from '@/domain/rules/regles-etiquettes';
 import {
   entryFromReminder,
   entryFromTask,
@@ -281,7 +281,7 @@ export function TodoTabScreen() {
                 >
                   <TodoRow
                     entry={entry}
-                    tags={tagsOf(entry.tagIds, tags)}
+                    tags={etiquettesDe(entry.tagIds, tags)}
                     onPress={() => openEntry(entry)}
                     onToggle={() => void toggle(entry)}
                     menuTour={`${entry.kind}-${entry.id}` === firstKey}

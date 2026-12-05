@@ -32,7 +32,7 @@ import { deleteReminder, completeReminder, snoozeReminder } from '@/use-cases/re
 import { Rappel, type Etiquette } from '@/domain/entities';
 import { TagSummary } from '@/components/tags/TagChip';
 import { TagRepository } from '@/repositories/tag-repository';
-import { tagsOf } from '@/domain/rules/tag-rules';
+import { etiquettesDe } from '@/domain/rules/regles-etiquettes';
 import { useEtatAppli } from '@/store/etat-appli';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -352,7 +352,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
               >
                 <ReminderCardR04
                   reminder={item}
-                  tags={tagsOf(tagLinks[item.id], tags)}
+                  tags={etiquettesDe(tagLinks[item.id], tags)}
                   onComplete={() => handleComplete(item)}
                   onQuickSnooze={() => handleQuickSnooze(item)}
                 />

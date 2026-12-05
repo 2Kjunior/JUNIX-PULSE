@@ -5,7 +5,7 @@
  */
 
 import { SORTES_MOMENTS, type SorteMoment } from '../enums';
-import type { AppLanguage } from './language-rules';
+import type { LangueAppli } from './regles-langue';
 
 export { SORTES_MOMENTS as MOMENT_KINDS, type SorteMoment as MomentKind };
 
@@ -74,7 +74,7 @@ function plain(text: string): string {
 }
 
 /** The type a title or a sentence speaks of, or null when it says none. Whole words only. */
-export function guessMomentKind(text: string, language: AppLanguage = 'fr'): SorteMoment | null {
+export function guessMomentKind(text: string, language: LangueAppli = 'fr'): SorteMoment | null {
   const words = ` ${plain(text).replace(/[^a-z0-9- ]/g, ' ').replace(/\s+/g, ' ')} `;
   for (const entry of KIND_WORDS) {
     // Both languages are read: a French title may say "meeting"

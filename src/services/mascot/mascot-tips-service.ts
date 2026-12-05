@@ -5,8 +5,8 @@
  * another one. It is a "tip:" key, so forgetting the tips forgets it as well.
  */
 
-import { LAST_TIP_DAY_ID, tipDay } from '../../domain/rules/gesture-tip-rules';
-import { LAST_SECRET_DAY_ID } from '../../domain/rules/secret-tips-rules';
+import { ID_DERNIER_JOUR_ASTUCE, jourAstuce } from '../../domain/rules/regles-astuces-gestes';
+import { ID_DERNIER_JOUR_SECRET } from '../../domain/rules/regles-secrets';
 import { HOME_TOUR_TIP_ID, SCREEN_TOURS, tipKey } from '../../domain/rules/mascot-tour-rules';
 import { MascotStateRepository } from '../../repositories/mascot-state-repository';
 
@@ -22,7 +22,7 @@ export async function hasSeenTip(id: string): Promise<boolean> {
 export async function markTipSeen(id: string): Promise<void> {
   try {
     await MascotStateRepository.set(tipKey(id), '1');
-    await MascotStateRepository.set(tipKey(LAST_TIP_DAY_ID), tipDay(new Date()));
+    await MascotStateRepository.set(tipKey(ID_DERNIER_JOUR_ASTUCE), jourAstuce(new Date()));
   } catch {
     // The tip may come back once more: harmless
   }
@@ -31,9 +31,9 @@ export async function markTipSeen(id: string): Promise<void> {
 /** The day (YYYY-MM-DD) a tip was last given, or null. A failed read counts as today: better silent. */
 export async function lastTipDay(): Promise<string | null> {
   try {
-    return await MascotStateRepository.get(tipKey(LAST_TIP_DAY_ID));
+    return await MascotStateRepository.get(tipKey(ID_DERNIER_JOUR_ASTUCE));
   } catch {
-    return tipDay(new Date());
+    return jourAstuce(new Date());
   }
 }
 
@@ -45,9 +45,9 @@ export async function replayHomeTour(): Promise<void> {
 /** The day (YYYY-MM-DD) the last secret was told, or null (sheet 046). A failed read counts as today. */
 export async function lastSecretDay(): Promise<string | null> {
   try {
-    return await MascotStateRepository.get(tipKey(LAST_SECRET_DAY_ID));
+    return await MascotStateRepository.get(tipKey(ID_DERNIER_JOUR_SECRET));
   } catch {
-    return tipDay(new Date());
+    return jourAstuce(new Date());
   }
 }
 
@@ -55,7 +55,7 @@ export async function lastSecretDay(): Promise<string | null> {
 export async function markSecretTold(id: string): Promise<void> {
   await markTipSeen(id);
   try {
-    await MascotStateRepository.set(tipKey(LAST_SECRET_DAY_ID), tipDay(new Date()));
+    await MascotStateRepository.set(tipKey(ID_DERNIER_JOUR_SECRET), jourAstuce(new Date()));
   } catch {
     // A secret may come a little sooner: harmless
   }

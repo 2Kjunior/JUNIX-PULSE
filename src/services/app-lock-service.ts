@@ -10,7 +10,7 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as ScreenCapture from 'expo-screen-capture';
 
-import { shouldLockOnResume } from '@/domain/rules/app-lock-rules';
+import { verrouillerAuRetour } from '@/domain/rules/regles-verrou';
 import { t } from '@/i18n';
 import { journal } from '@/utils/journal';
 
@@ -48,7 +48,7 @@ export function expectAppLockReturn(): void {
 
 /** Back in front: whether to ask again, then forget the background moment. */
 export function consumeAppLockResume(now = Date.now()): boolean {
-  const lock = !returnExpected && shouldLockOnResume(config.enabled, backgroundAt, now, config.delayMinutes);
+  const lock = !returnExpected && verrouillerAuRetour(config.enabled, backgroundAt, now, config.delayMinutes);
   backgroundAt = null;
   returnExpected = false;
   return lock;

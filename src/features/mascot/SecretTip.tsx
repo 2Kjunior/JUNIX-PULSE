@@ -11,7 +11,7 @@ import React, { useEffect, useState } from 'react';
 
 import { resolveMascotMessage } from '@/domain/rules/mascot-message-rules';
 import { SCREEN_TOURS } from '@/domain/rules/mascot-tour-rules';
-import { SECRET_TIPS, secretDue } from '@/domain/rules/secret-tips-rules';
+import { SECRETS, secretDu } from '@/domain/rules/regles-secrets';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { hasSeenTip, lastSecretDay, lastTipDay, markSecretTold } from '@/services/mascot/mascot-tips-service';
 
@@ -38,13 +38,13 @@ export function SecretTip() {
       const saved = await SettingsRepository.get().catch(() => null);
       if (!active || !saved) return;
       const seen = new Set<string>();
-      for (const secret of SECRET_TIPS) if (await hasSeenTip(secret.id)) seen.add(secret.id);
-      const secret = secretDue({
-        seen,
-        startedAt: new Date(saved.createdAt),
-        lastTipDay: await lastTipDay(),
-        lastSecretDay: await lastSecretDay(),
-        now: new Date(),
+      for (const secret of SECRETS) if (await hasSeenTip(secret.id)) seen.add(secret.id);
+      const secret = secretDu({
+        vus: seen,
+        debutUtilisation: new Date(saved.createdAt),
+        dernierJourAstuce: await lastTipDay(),
+        dernierJourSecret: await lastSecretDay(),
+        maintenant: new Date(),
       });
       if (!active || !secret) return;
       const spoken = resolveMascotMessage(secret.message, {}, preferences, saved.displayName ?? null);

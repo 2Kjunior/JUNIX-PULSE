@@ -4,7 +4,7 @@
  * permission: without it, nothing is scheduled until the next sync.
  */
 
-import { plannedDailyRecaps } from '@/domain/rules/daily-recap-rules';
+import { bilansPrevus } from '@/domain/rules/regles-bilans';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { NotificationService } from '@/services/notification-service';
 import { useEtatAppli } from '@/store/etat-appli';
@@ -14,7 +14,7 @@ let queue: Promise<void> = Promise.resolve();
 
 async function sync(): Promise<void> {
   try {
-    const planned = plannedDailyRecaps(await SettingsRepository.get(), useEtatAppli.getState().langue);
+    const planned = bilansPrevus(await SettingsRepository.get(), useEtatAppli.getState().langue);
     await NotificationService.cancelDailyRecaps();
     if (planned.length === 0 || !(await NotificationService.checkPermissions())) return;
     for (const recap of planned) {

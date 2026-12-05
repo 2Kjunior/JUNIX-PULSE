@@ -7,7 +7,7 @@
 import * as Calendar from 'expo-calendar';
 import { Platform } from 'react-native';
 
-import { DeviceEvent, toDeviceEvents } from '@/domain/rules/device-calendar-rules';
+import { EvenementTelephone, versEvenementsTelephone } from '@/domain/rules/regles-agenda-telephone';
 import { journal } from '@/utils/journal';
 
 /** The phone calendars exist on Android and iOS only. */
@@ -25,14 +25,14 @@ export async function requestDeviceCalendarAccess(): Promise<boolean> {
 }
 
 /** The events of every phone calendar between the two dates, or none. */
-export async function loadDeviceEvents(start: Date, end: Date): Promise<DeviceEvent[]> {
+export async function loadDeviceEvents(start: Date, end: Date): Promise<EvenementTelephone[]> {
   if (!available) return [];
   try {
     if (!(await Calendar.getCalendarPermissions()).granted) return [];
     const calendars = await Calendar.getCalendars();
     if (calendars.length === 0) return [];
     const events = await Calendar.listEvents(calendars.map(item => item.id), start, end);
-    return toDeviceEvents(
+    return versEvenementsTelephone(
       events.map(event => ({
         id: event.id,
         title: event.title,

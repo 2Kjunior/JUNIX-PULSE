@@ -8,7 +8,7 @@ import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { AutoBackupCard } from '@/components/settings/AutoBackupCard';
-import { AUTO_BACKUP_INTERVAL_MS, autoBackupFolderLabel, nextAutoBackupAt } from '@/domain/rules/auto-backup-rules';
+import { SAUVEGARDE_AUTO_INTERVALLE_MS, nomDossierSauvegarde, prochaineSauvegardeAuto } from '@/domain/rules/regles-sauvegarde-auto';
 import type { AutoBackupConfig } from '@/services/auto-backup-service';
 
 jest.mock('@/services/auto-backup-service', () => ({}));
@@ -29,15 +29,15 @@ function render(config: AutoBackupConfig | null) {
 
 describe('readable folder and next backup', () => {
   it('names a folder of the phone, Google Drive, or nothing', () => {
-    expect(autoBackupFolderLabel('content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FJunix')).toBe('Documents/Junix');
-    expect(autoBackupFolderLabel('content://com.google.android.apps.docs.storage/tree/acc%3D1%3Bdoc%3Dabc')).toBe('Google Drive');
-    expect(autoBackupFolderLabel('content://com.android.externalstorage.documents/tree/primary%3A')).toBeNull();
-    expect(autoBackupFolderLabel('file:///nothing')).toBeNull();
+    expect(nomDossierSauvegarde('content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FJunix')).toBe('Documents/Junix');
+    expect(nomDossierSauvegarde('content://com.google.android.apps.docs.storage/tree/acc%3D1%3Bdoc%3Dabc')).toBe('Google Drive');
+    expect(nomDossierSauvegarde('content://com.android.externalstorage.documents/tree/primary%3A')).toBeNull();
+    expect(nomDossierSauvegarde('file:///nothing')).toBeNull();
   });
 
   it('comes a week after the last one, unknown before the first', () => {
-    expect(nextAutoBackupAt(null)).toBeNull();
-    expect(nextAutoBackupAt(1000)).toBe(1000 + AUTO_BACKUP_INTERVAL_MS);
+    expect(prochaineSauvegardeAuto(null)).toBeNull();
+    expect(prochaineSauvegardeAuto(1000)).toBe(1000 + SAUVEGARDE_AUTO_INTERVALLE_MS);
   });
 });
 

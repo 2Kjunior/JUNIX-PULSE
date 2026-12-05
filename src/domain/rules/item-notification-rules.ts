@@ -8,7 +8,7 @@
 
 import { Evenement, Tache } from '../entities';
 import { translate } from '../../i18n/translate';
-import type { AppLanguage } from './language-rules';
+import type { LangueAppli } from './regles-langue';
 import { MOMENT_KIND_TONES, momentKindOf, type MomentTone } from './moment-kind-rules';
 import {
   AlertDefaults,
@@ -54,7 +54,7 @@ export interface ItemPlanInput {
   tasks: readonly Tache[];
   events: readonly Evenement[];
   now: Date;
-  language?: AppLanguage;
+  language?: LangueAppli;
   quietHours?: QuietHours;
   /** The default level of each family, from the settings (sheet 023). */
   alertDefaults?: AlertDefaults;

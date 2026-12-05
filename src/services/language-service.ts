@@ -4,8 +4,8 @@
 
 import { getLocales } from 'expo-localization';
 
-import type { AppLanguage, LanguageSetting } from '../domain/rules/language-rules';
-import { resolveLanguage } from '../domain/rules/language-rules';
+import type { LangueAppli, ReglageLangue } from '../domain/rules/regles-langue';
+import { langueAffichee } from '../domain/rules/regles-langue';
 import { SettingsRepository } from '../repositories/settings-repository';
 import { useEtatAppli } from '../store/etat-appli';
 import { syncDailyRecapNotifications } from './daily-recap-service';
@@ -24,15 +24,15 @@ export function deviceLanguageTags(): string[] {
 }
 
 /** Shows the language: the one picked, or the one of the phone on "auto". */
-export function applyLanguage(setting: LanguageSetting): AppLanguage {
-  const resolved = resolveLanguage(setting, deviceLanguageTags());
+export function applyLanguage(setting: ReglageLangue): LangueAppli {
+  const resolved = langueAffichee(setting, deviceLanguageTags());
   useEtatAppli.getState().changerLangue(setting, resolved);
   setMascotLanguage(resolved);
   return resolved;
 }
 
 /** Applies the choice at once, then keeps it for the next launch. */
-export async function changeLanguage(setting: LanguageSetting): Promise<void> {
+export async function changeLanguage(setting: ReglageLangue): Promise<void> {
   applyLanguage(setting);
   await SettingsRepository.update({ language: setting, updatedAt: new Date().toISOString() });
   await refreshNotificationTexts();

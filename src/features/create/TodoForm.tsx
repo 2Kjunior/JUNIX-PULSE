@@ -47,7 +47,7 @@ import { CardColorField } from '@/components/create/form/CardColorField';
 import { Rayon, Espacement } from '@/constants/theme';
 import type { Personne, Rappel, PrioriteRappel, StatutTache } from '@/domain/entities';
 import { todoFromSentence } from '@/domain/rules/form-dictation-rules';
-import { alertTimeRefused, taskStatusAfterEdit, type SimpleRecurrence } from '@/domain/rules/item-edit-rules';
+import { heureAlerteRefusee, statutTacheApresModif, type RecurrenceSimple } from '@/domain/rules/regles-modification';
 import { loadTodoForEdit, type TodoEditTarget } from '@/features/create/edit-loaders';
 import { offerExactAlarmsForConfirmation } from '@/features/reminders/offer-exact-alarms';
 import { useTheme } from '@/hooks/use-theme';
@@ -61,7 +61,7 @@ import { createReminder, updateReminder } from '@/use-cases/reminder-use-cases';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 
 type ActionType = Rappel['actionType'];
-type Recurrence = SimpleRecurrence;
+type Recurrence = RecurrenceSimple;
 
 const PRIORITIES: readonly { value: PrioriteRappel; labelKey: MessageKey }[] = [
   { value: 'LOW', labelKey: 'form.priority.low' },
@@ -288,7 +288,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
       return;
     }
     const scheduledAt = momentAlerte(day, alertTime, new Date());
-    if (alert && alertTimeRefused(savedRef.current.scheduledAt, scheduledAt, new Date())) {
+    if (alert && heureAlerteRefusee(savedRef.current.scheduledAt, scheduledAt, new Date())) {
       afficherBandeau(t('remNew.mustBeFuture'));
       return;
     }
@@ -325,7 +325,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
           color,
           personIds,
           tagIds,
-          status: savedRef.current.status ? taskStatusAfterEdit(savedRef.current.status, day) : undefined,
+          status: savedRef.current.status ? statutTacheApresModif(savedRef.current.status, day) : undefined,
         });
         afficherBandeau(t('taskDetail.updated'));
       } else if (alert) {

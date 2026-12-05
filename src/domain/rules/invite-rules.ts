@@ -16,7 +16,7 @@ import { enUS, fr } from 'date-fns/locale';
 
 import type { SorteMoment } from '../enums';
 import { translate } from '../../i18n/translate';
-import type { AppLanguage } from './language-rules';
+import type { LangueAppli } from './regles-langue';
 import { momentKindOf } from './moment-kind-rules';
 
 export const INVITE_SCHEME_PREFIX = 'junixpulse://invite?';
@@ -124,7 +124,7 @@ export function findInvite(text: string): Invite | null {
 }
 
 /** When an invite is, as the message says it ("samedi 28 nov., 20:00 – 22:00"), or '' for a task without a day. */
-export function inviteWhen(invite: Invite, language: AppLanguage): string {
+export function inviteWhen(invite: Invite, language: LangueAppli): string {
   const locale = language === 'en' ? enUS : fr;
   const day = (date: Date) => format(date, 'EEEE d MMM', { locale });
   const clock = (date: Date) => format(date, 'HH:mm');
@@ -143,7 +143,7 @@ export function inviteWhen(invite: Invite, language: AppLanguage): string {
 }
 
 /** The message sent: a text anyone can read, then the Junix link. */
-export function inviteMessage(invite: Invite, language: AppLanguage): string {
+export function inviteMessage(invite: Invite, language: LangueAppli): string {
   const when = inviteWhen(invite, language);
   const head = invite.from
     ? translate(language, 'invite.messageFrom', { name: invite.from, title: invite.title })

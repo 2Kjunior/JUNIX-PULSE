@@ -12,7 +12,7 @@
  * they are not "done".
  */
 
-import { deadlineInfo } from './deadline-rules';
+import { infoEcheance } from './regles-echeance';
 import { WORRIED_ITEM_THRESHOLD } from './mascot-mood-rules';
 
 /** A reminder within this many minutes is already "now". */
@@ -51,7 +51,7 @@ function isSameDay(a: Date, b: Date): boolean {
 
 /** Whether a task must be done today: its deadline is today or already passed. */
 function isPressing(task: NowTaskInput, now: Date): boolean {
-  const tone = deadlineInfo(task.dueDate, now)?.tone;
+  const tone = infoEcheance(task.dueDate, now)?.ton;
   return tone === 'today' || tone === 'late';
 }
 

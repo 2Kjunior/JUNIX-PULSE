@@ -6,7 +6,7 @@
 import * as Haptics from 'expo-haptics';
 import { Platform, Vibration } from 'react-native';
 
-import { ANDROID_HAPTIC_PATTERNS, hapticForEvent, HapticKind } from '@/domain/rules/haptic-rules';
+import { MOTIFS_VIBRATION_ANDROID, vibrationPourEvenement, SorteVibration } from '@/domain/rules/regles-vibrations';
 import { subscribeMascotEvents } from '@/services/mascot/mascot-event-bus';
 import { journal } from '@/utils/journal';
 
@@ -17,10 +17,10 @@ export function setHapticsEnabled(enabled: boolean): void {
   actionHapticsEnabled = enabled;
 }
 
-export function playHaptic(kind: HapticKind): void {
+export function playHaptic(kind: SorteVibration): void {
   if (Platform.OS === 'android') {
     // The vibrator of React Native itself, at full strength: see ANDROID_HAPTIC_PATTERNS
-    Vibration.vibrate([...ANDROID_HAPTIC_PATTERNS[kind]]);
+    Vibration.vibrate([...MOTIFS_VIBRATION_ANDROID[kind]]);
     return;
   }
 
@@ -41,7 +41,7 @@ export function playHaptic(kind: HapticKind): void {
 /** Starts answering the actions of the user. Returns the function that stops it. */
 export function startActionHaptics(): () => void {
   return subscribeMascotEvents(event => {
-    const kind = hapticForEvent(event.type);
+    const kind = vibrationPourEvenement(event.type);
     if (kind && actionHapticsEnabled) playHaptic(kind);
   });
 }

@@ -11,12 +11,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import { Platform } from 'react-native';
 
-import { DICTATION_SILENCE_MS, dictationHints, joinDictation } from '@/domain/rules/dictation-rules';
-import type { AppLanguage } from '@/domain/rules/language-rules';
+import { DICTEE_SILENCE_MS, indicesDictee, joindreDictee } from '@/domain/rules/regles-dictee';
+import type { LangueAppli } from '@/domain/rules/regles-langue';
 import { PersonRepository } from '@/repositories/person-repository';
 import { journal } from '@/utils/journal';
 
-const LOCALES: Record<AppLanguage, string> = { fr: 'fr-FR', en: 'en-US' };
+const LOCALES: Record<LangueAppli, string> = { fr: 'fr-FR', en: 'en-US' };
 
 export type DictationProblem = 'permission' | 'language' | 'failed' | 'unsupported';
 
@@ -30,7 +30,7 @@ export function isOnDeviceDictationAvailable(): boolean {
 }
 
 export function useDictation(
-  language: AppLanguage,
+  language: LangueAppli,
   onText: (text: string) => void,
   onProblem: (problem: DictationProblem) => void
 ) {
@@ -48,7 +48,7 @@ export function useDictation(
   }, []);
   const armSilence = useCallback(() => {
     clearSilence();
-    silenceRef.current = setTimeout(() => ExpoSpeechRecognitionModule.stop(), DICTATION_SILENCE_MS);
+    silenceRef.current = setTimeout(() => ExpoSpeechRecognitionModule.stop(), DICTEE_SILENCE_MS);
   }, [clearSilence]);
 
   useEffect(() => {
@@ -61,11 +61,11 @@ export function useDictation(
         // A final piece is kept; the next pieces come after it
         if (event.isFinal) {
           if (transcript.trim()) finishedRef.current = [...finishedRef.current, transcript];
-          const heard = joinDictation(finishedRef.current, '');
+          const heard = joindreDictee(finishedRef.current, '');
           if (heard) onText(heard);
           return;
         }
-        if (transcript) onText(joinDictation(finishedRef.current, transcript));
+        if (transcript) onText(joindreDictee(finishedRef.current, transcript));
       }),
       emitter.addListener('end', () => {
         clearSilence();
@@ -116,7 +116,7 @@ export function useDictation(
       interimResults: true,
       // Does not stop at the first pause; the silence timer ends it
       continuous: true,
-      contextualStrings: dictationHints(language, names),
+      contextualStrings: indicesDictee(language, names),
       // The audio stays on the phone; start() fails rather than going online
       requiresOnDeviceRecognition: true,
     });

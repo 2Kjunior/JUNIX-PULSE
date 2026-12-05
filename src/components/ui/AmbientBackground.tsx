@@ -35,7 +35,7 @@ import {
 } from '@/constants/ambiance';
 import { halosDuChoix } from '@/constants/themes-couleurs';
 import { paletteSombre, paletteClaire } from '@/constants/palettes';
-import { sampleAmbientPose } from '@/domain/rules/ambient-motion';
+import { poseHaloA } from '@/domain/rules/mouvement-ambiance';
 import { useTheme } from '@/hooks/use-theme';
 import { useEtatAppli } from '@/store/etat-appli';
 
@@ -126,12 +126,12 @@ function AmbientHalo({
 
   const animatedStyle = useAnimatedStyle(() => {
     if (isStatic) return { transform: [] };
-    const pose = sampleAmbientPose(motion, clock.value);
+    const pose = poseHaloA(motion, clock.value);
     return {
       transform: [
         { translateX: (pose.x * size) / 100 },
         { translateY: (pose.y * size) / 100 },
-        { scale: pose.scale },
+        { scale: pose.echelle },
       ],
     };
   });

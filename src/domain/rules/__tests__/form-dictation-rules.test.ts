@@ -1,6 +1,6 @@
 import type { Personne } from '../../entities';
 import { endOf, momentFromSentence, placeOf, priorityOf, todoFromSentence } from '../form-dictation-rules';
-import { mapsDirectionsUrl, mapsSearchUrl } from '../maps-links';
+import { lienItineraire, lienRechercheCarte } from '../liens-cartes';
 
 /** Monday 23 November 2026, 10:00. */
 const now = new Date(2026, 10, 23, 10, 0);
@@ -137,7 +137,7 @@ describe('dictating a moment', () => {
 
 describe('Google Maps links', () => {
   it('opens a place, or the route to it', () => {
-    expect(mapsSearchUrl(' 12 rue des Lilas ')).toBe('https://www.google.com/maps/search/?api=1&query=12%20rue%20des%20Lilas');
-    expect(mapsDirectionsUrl('Chez Léa')).toBe('https://www.google.com/maps/dir/?api=1&destination=Chez%20L%C3%A9a');
+    expect(lienRechercheCarte(' 12 rue des Lilas ')).toBe('https://www.google.com/maps/search/?api=1&query=12%20rue%20des%20Lilas');
+    expect(lienItineraire('Chez Léa')).toBe('https://www.google.com/maps/dir/?api=1&destination=Chez%20L%C3%A9a');
   });
 });

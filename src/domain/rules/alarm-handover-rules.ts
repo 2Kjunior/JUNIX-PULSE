@@ -4,7 +4,7 @@
  * notification. Pure: the three sync services read it, the tests check it.
  */
 import { translate } from '../../i18n/translate';
-import type { AppLanguage } from './language-rules';
+import type { LangueAppli } from './regles-langue';
 import type { NotificationLevel } from './notification-level-rules';
 import { SOUNDS, type SoundChoice } from './sound-rules';
 
@@ -61,7 +61,7 @@ export function alarmOf(
   item: { identifier: string; title: string; body: string; scheduledAt: Date },
   sound: SoundChoice,
   route: string | null,
-  language: AppLanguage,
+  language: LangueAppli,
   kind: AlarmKind = 'reminder',
   soundUri = '',
   itemId?: string

@@ -50,7 +50,7 @@ import { addFocusMinutes } from '@/services/focus-stats-service';
 import { PulseMascot } from '@/features/mascot/PulseMascot';
 import { GlassAlert } from '@/components/feedback/GlassAlert';
 import { useDurationLabel } from '@/components/create/form/DurationField';
-import { focusPlan } from '@/domain/rules/duration-rules';
+import { planFocus } from '@/domain/rules/regles-duree';
 import { TaskRepository } from '@/repositories/task-repository';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 import { useT } from '@/i18n';
@@ -71,13 +71,13 @@ export default function FocusScreen() {
   // A task with a time to do it is done in sessions of 50 min (sheet 033); its Focus time so far
   const taskMinutes = Number(params.minutes) || undefined;
   const [doneMinutes, setDoneMinutes] = useState(() => Math.max(0, Number(params.done) || 0));
-  const plan = params.taskId ? focusPlan(taskMinutes, doneMinutes) : null;
+  const plan = params.taskId ? planFocus(taskMinutes, doneMinutes) : null;
   const durationLabel = useDurationLabel();
 
   const [session, setSession] = useState<FocusSession>(() =>
     createFocusSession({
       // From a task: its next session (sheet 033), otherwise 25 minutes
-      ...focusMinutesForTask(focusPlan(taskMinutes, Math.max(0, Number(params.done) || 0))?.sessionMinutes ?? taskMinutes),
+      ...focusMinutesForTask(planFocus(taskMinutes, Math.max(0, Number(params.done) || 0))?.minutesSeance ?? taskMinutes),
       taskId: params.taskId,
       taskTitle: params.taskTitle,
     })
@@ -148,7 +148,7 @@ export default function FocusScreen() {
         onPress: () =>
           setSession(
             createFocusSession({
-              ...focusMinutesForTask(focusPlan(taskMinutes, done)?.sessionMinutes ?? session.durationMinutes),
+              ...focusMinutesForTask(planFocus(taskMinutes, done)?.minutesSeance ?? session.durationMinutes),
               taskId,
               taskTitle: session.taskTitle,
             })
@@ -257,8 +257,8 @@ export default function FocusScreen() {
         {plan && taskMinutes ? (
           <Text style={styles.sessionLine} testID="focus-session-line">
             {t('focus.sessionLine', {
-              session: plan.session,
-              sessions: plan.sessions,
+              session: plan.seance,
+              sessions: plan.seances,
               done: durationLabel(Math.min(doneMinutes, taskMinutes)),
               total: durationLabel(taskMinutes),
             })}

@@ -10,14 +10,14 @@ import { Appearance, Platform } from 'react-native';
 import { requestWidgetUpdate, type WidgetTaskHandlerProps } from 'react-native-android-widget';
 
 import type { ModeApparence } from '@/domain/entities';
-import { resolveLanguage } from '@/domain/rules/language-rules';
+import { langueAffichee } from '@/domain/rules/regles-langue';
 import {
-  buildTodayWidgetData,
-  TODAY_WIDGET_NAME,
-  TodayWidgetData,
-  todayWidgetMood,
-  todayWidgetProgress,
-} from '@/domain/rules/widget-rules';
+  donneesWidget,
+  NOM_WIDGET_AUJOURDHUI,
+  DonneesWidget,
+  humeurWidget,
+  avancementWidget,
+} from '@/domain/rules/regles-widget';
 import { translate } from '@/i18n/translate';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
@@ -36,12 +36,12 @@ function themeOf(mode: ModeApparence): WidgetTheme {
   return Appearance.getColorScheme() === 'light' ? 'light' : 'dark';
 }
 
-function messageKey(data: TodayWidgetData, mood: MascotMood) {
+function messageKey(data: DonneesWidget, mood: MascotMood) {
   if (mood === 'sleepy') return translateKey('widget.msg.night');
   if (mood === 'happy') return translateKey('widget.msg.done');
   if (mood === 'worried') return translateKey('widget.msg.busy');
-  if (data.tasksLeft === 1) return translateKey('widget.msg.oneTask');
-  if (data.tasksLeft > 1) return translateKey('widget.msg.tasks');
+  if (data.tachesRestantes === 1) return translateKey('widget.msg.oneTask');
+  if (data.tachesRestantes > 1) return translateKey('widget.msg.tasks');
   return translateKey('widget.msg.free');
 }
 
@@ -62,41 +62,41 @@ export async function loadTodayWidget(now = new Date()): Promise<WidgetContent> 
     ReminderRepository.findAll(),
     TaskRepository.findAllForDate(format(now, 'yyyy-MM-dd')),
   ]);
-  const language = resolveLanguage(settings.language, deviceLanguageTags());
+  const language = langueAffichee(settings.language, deviceLanguageTags());
   const locale = language === 'en' ? enUS : fr;
   const say = (key: Parameters<typeof translate>[1], params?: Parameters<typeof translate>[2]) =>
     translate(language, key, params);
 
-  const data = buildTodayWidgetData(reminders, tasks, now);
-  const mood = todayWidgetMood(data, now.getHours());
-  const next = data.nextReminder;
+  const data = donneesWidget(reminders, tasks, now);
+  const mood = humeurWidget(data, now.getHours());
+  const next = data.prochainRappel;
   // App locked: the home screen of the phone never shows what the reminders say
   const hidden = settings.appLockEnabled;
   // "Aujourd'hui", "Demain", or the day of the week of the next reminder
   const nextDay = !next
     ? say('widget.remindersLabel')
-    : next.today
+    : next.aujourdhui
       ? say('widget.nextToday')
-      : next.at.toDateString() === addDays(now, 1).toDateString()
+      : next.instant.toDateString() === addDays(now, 1).toDateString()
         ? say('widget.nextTomorrow')
-        : say('widget.nextLater', { day: format(next.at, 'EEEE', { locale }) });
+        : say('widget.nextLater', { day: format(next.instant, 'EEEE', { locale }) });
 
   return {
     theme: themeOf(settings.appearanceMode),
     colorChoice: settings.colorChoice,
     mood,
-    progress: todayWidgetProgress(data),
+    progress: avancementWidget(data),
     texts: {
       brand: 'Junix Pulse',
       date: format(now, 'EEE d MMM', { locale }),
-      message: say(messageKey(data, mood), { count: data.tasksLeft + data.remindersLeftToday, tasks: data.tasksLeft }),
+      message: say(messageKey(data, mood), { count: data.tachesRestantes + data.rappelsRestantsAujourdhui, tasks: data.tachesRestantes }),
       nextLabel: nextDay.toUpperCase(),
       nextTitle: next ? (hidden ? say('widget.locked') : next.title) : say('widget.noReminder'),
-      nextTime: next && !hidden ? next.time : '',
+      nextTime: next && !hidden ? next.heure : '',
       progress:
-        data.tasksTotal === 0
+        data.tachesTotal === 0
           ? say('widget.noTask')
-          : say('widget.progress', { done: data.tasksDone, total: data.tasksTotal }),
+          : say('widget.progress', { done: data.tachesFaites, total: data.tachesTotal }),
       capture: say('widget.capture'),
     },
   };
@@ -115,7 +115,7 @@ function render(content: WidgetContent) {
 }
 
 export async function widgetTaskHandler(props: WidgetTaskHandlerProps): Promise<void> {
-  if (props.widgetInfo.widgetName !== TODAY_WIDGET_NAME || props.widgetAction === 'WIDGET_DELETED') return;
+  if (props.widgetInfo.widgetName !== NOM_WIDGET_AUJOURDHUI || props.widgetAction === 'WIDGET_DELETED') return;
   try {
     props.renderWidget(render(await loadTodayWidget()));
   } catch (error) {
@@ -128,7 +128,7 @@ export async function refreshTodayWidget(): Promise<void> {
   if (Platform.OS !== 'android') return;
   try {
     const content = await loadTodayWidget();
-    await requestWidgetUpdate({ widgetName: TODAY_WIDGET_NAME, renderWidget: () => render(content) });
+    await requestWidgetUpdate({ widgetName: NOM_WIDGET_AUJOURDHUI, renderWidget: () => render(content) });
   } catch (error) {
     journal.avertir('[Widget] Mise à jour du widget impossible', error);
   }

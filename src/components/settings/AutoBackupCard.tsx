@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
-import { autoBackupFolderLabel, nextAutoBackupAt } from '@/domain/rules/auto-backup-rules';
+import { nomDossierSauvegarde, prochaineSauvegardeAuto } from '@/domain/rules/regles-sauvegarde-auto';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useT, type MessageKey } from '@/i18n';
@@ -80,7 +80,7 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
   // ─── On: where it stands, and its actions in view ────────────────────────
   const failed = config.lastFailedAt !== null && (config.lastSuccessAt ?? 0) < config.lastFailedAt;
   const accent = failed ? palette.priorite.HIGH : palette.succes.defaut;
-  const next = nextAutoBackupAt(config.lastSuccessAt);
+  const next = prochaineSauvegardeAuto(config.lastSuccessAt);
   const details: readonly { label: MessageKey; value: string }[] = [
     {
       label: 'autoBackup.last',
@@ -95,7 +95,7 @@ export function AutoBackupCard({ config, running, onEnable, onRunNow, onDisable,
           ? t('autoBackup.nextSoon')
           : t('autoBackup.nextAround', { date: format(next, 'EEEE d MMMM', { locale }) }),
     },
-    { label: 'autoBackup.folder', value: autoBackupFolderLabel(config.directoryUri) ?? t('autoBackup.folderUnknown') },
+    { label: 'autoBackup.folder', value: nomDossierSauvegarde(config.directoryUri) ?? t('autoBackup.folderUnknown') },
   ];
 
   return (

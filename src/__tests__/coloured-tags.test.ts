@@ -9,17 +9,17 @@ import { MIGRATIONS } from '@/database/migrations';
 import { getDatabase } from '@/database/sqlite';
 import type { Etiquette } from '@/domain/entities';
 import {
-  cardTags,
-  cleanTagName,
-  isTagColor,
-  nextTagColor,
-  sortTags,
-  TAG_COLORS,
-  TAG_NAME_MAX,
-  tagNameTaken,
-  tagsOf,
-  withTag,
-} from '@/domain/rules/tag-rules';
+  etiquettesCarte,
+  nettoyerNomEtiquette,
+  estCouleurEtiquette,
+  couleurEtiquetteSuivante,
+  trierEtiquettes,
+  COULEURS_ETIQUETTES,
+  NOM_ETIQUETTE_MAX,
+  nomEtiquettePris,
+  etiquettesDe,
+  avecEtiquette,
+} from '@/domain/rules/regles-etiquettes';
 import { TagRepository } from '@/repositories/tag-repository';
 import { TagUseCases } from '@/use-cases/tag-use-cases';
 import { rapportContraste } from '@/utils/couleur';
@@ -47,48 +47,48 @@ beforeEach(() => {
 
 describe('tag rules', () => {
   it('cleans the name: spaces trimmed and collapsed, cut at the maximum', () => {
-    expect(cleanTagName('  Projet   X  ')).toBe('Projet X');
-    expect(cleanTagName('a'.repeat(40))).toHaveLength(TAG_NAME_MAX);
-    expect(cleanTagName('   ')).toBe('');
+    expect(nettoyerNomEtiquette('  Projet   X  ')).toBe('Projet X');
+    expect(nettoyerNomEtiquette('a'.repeat(40))).toHaveLength(NOM_ETIQUETTE_MAX);
+    expect(nettoyerNomEtiquette('   ')).toBe('');
   });
 
   it('sees a name already taken without caring about case or accents, except the tag itself', () => {
     const tags = [tag('a', 'École'), tag('b', 'Maison')];
-    expect(tagNameTaken('ecole', tags)).toBe(true);
-    expect(tagNameTaken(' MAISON ', tags)).toBe(true);
-    expect(tagNameTaken('Ecole', tags, 'a')).toBe(false);
-    expect(tagNameTaken('Travail', tags)).toBe(false);
+    expect(nomEtiquettePris('ecole', tags)).toBe(true);
+    expect(nomEtiquettePris(' MAISON ', tags)).toBe(true);
+    expect(nomEtiquettePris('Ecole', tags, 'a')).toBe(false);
+    expect(nomEtiquettePris('Travail', tags)).toBe(false);
   });
 
   it('proposes the least used colour, in the order of the palette', () => {
-    expect(nextTagColor([])).toBe('violet');
-    expect(nextTagColor([tag('a', 'A', 'violet')])).toBe('blue');
-    const allOnce = TAG_COLORS.map((color, index) => tag(String(index), color, color));
-    expect(nextTagColor([...allOnce, tag('x', 'X', 'violet')])).toBe('blue');
+    expect(couleurEtiquetteSuivante([])).toBe('violet');
+    expect(couleurEtiquetteSuivante([tag('a', 'A', 'violet')])).toBe('blue');
+    const allOnce = COULEURS_ETIQUETTES.map((color, index) => tag(String(index), color, color));
+    expect(couleurEtiquetteSuivante([...allOnce, tag('x', 'X', 'violet')])).toBe('blue');
   });
 
   it('knows its eight colours only', () => {
-    expect(TAG_COLORS).toHaveLength(8);
-    expect(isTagColor('green')).toBe(true);
-    expect(isTagColor('red')).toBe(false);
+    expect(COULEURS_ETIQUETTES).toHaveLength(8);
+    expect(estCouleurEtiquette('green')).toBe(true);
+    expect(estCouleurEtiquette('red')).toBe(false);
   });
 
   it('sorts by name, finds the tags of an item in their order, and shows one on a card then +N', () => {
-    const tags = sortTags([tag('m', 'Maths'), tag('a', 'anglais'), tag('e', 'École')]);
+    const tags = trierEtiquettes([tag('m', 'Maths'), tag('a', 'anglais'), tag('e', 'École')]);
     expect(tags.map(item => item.id)).toEqual(['a', 'e', 'm']);
-    expect(tagsOf(['m', 'gone', 'a'], tags).map(item => item.id)).toEqual(['m', 'a']);
-    expect(tagsOf(undefined, tags)).toEqual([]);
-    const { shown, more } = cardTags(tagsOf(['m', 'a', 'e'], tags));
-    expect(shown.map(item => item.id)).toEqual(['m']);
-    expect(more).toBe(2);
+    expect(etiquettesDe(['m', 'gone', 'a'], tags).map(item => item.id)).toEqual(['m', 'a']);
+    expect(etiquettesDe(undefined, tags)).toEqual([]);
+    const { affichees, enPlus } = etiquettesCarte(etiquettesDe(['m', 'a', 'e'], tags));
+    expect(affichees.map(item => item.id)).toEqual(['m']);
+    expect(enPlus).toBe(2);
   });
 
   it('filters the items carrying a tag, and shows them all without a tag chosen', () => {
     const items = [{ id: 't1' }, { id: 't2' }, { id: 't3' }];
     const links = { t1: ['maths'], t3: ['maths', 'home'] };
-    expect(withTag(items, links, 'maths').map(item => item.id)).toEqual(['t1', 't3']);
-    expect(withTag(items, links, null)).toHaveLength(3);
-    expect(withTag(items, links, 'nothing')).toEqual([]);
+    expect(avecEtiquette(items, links, 'maths').map(item => item.id)).toEqual(['t1', 't3']);
+    expect(avecEtiquette(items, links, null)).toHaveLength(3);
+    expect(avecEtiquette(items, links, 'nothing')).toEqual([]);
   });
 });
 
@@ -97,7 +97,7 @@ describe('tag colours', () => {
     ['dark', paletteSombre],
     ['light', paletteClaire],
   ] as const)('keep at least 3:1 against every surface of the %s theme', (mode, palette) => {
-    for (const color of TAG_COLORS) {
+    for (const color of COULEURS_ETIQUETTES) {
       for (const surface of [palette.surface.base, palette.surface.conteneur, palette.surface.haut]) {
         expect(rapportContraste(VALEURS_COULEURS_ETIQUETTES[mode][color], surface)).toBeGreaterThanOrEqual(3);
       }
@@ -106,7 +106,7 @@ describe('tag colours', () => {
 
   it('are all different within a theme', () => {
     for (const mode of ['dark', 'light'] as const) {
-      expect(new Set(Object.values(VALEURS_COULEURS_ETIQUETTES[mode])).size).toBe(TAG_COLORS.length);
+      expect(new Set(Object.values(VALEURS_COULEURS_ETIQUETTES[mode])).size).toBe(COULEURS_ETIQUETTES.length);
     }
   });
 });

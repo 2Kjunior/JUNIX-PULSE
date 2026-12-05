@@ -12,7 +12,7 @@ import { GlassDialog } from '@/components/feedback/GlassDialog';
 import { Button } from '@/components/ui/Button';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Espacement, Typographie } from '@/constants/theme';
-import { DURATION_SHORTCUTS, durationParts, isShortcut, stepDuration } from '@/domain/rules/duration-rules';
+import { RACCOURCIS_DUREE, partiesDuree, estRaccourci, pasDuree } from '@/domain/rules/regles-duree';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -24,10 +24,10 @@ export function useDurationLabel() {
   const t = useT();
   return (minutes: number | undefined) => {
     if (minutes === undefined) return t('form.none');
-    const parts = durationParts(minutes);
-    if (parts.hours === 0) return t('duration.minutes', { m: parts.minutes });
-    if (parts.minutes === 0) return t('duration.hours', { h: parts.hours });
-    return t('duration.hoursMinutes', { h: parts.hours, m: String(parts.minutes).padStart(2, '0') });
+    const parts = partiesDuree(minutes);
+    if (parts.heures === 0) return t('duration.minutes', { m: parts.minutes });
+    if (parts.minutes === 0) return t('duration.hours', { h: parts.heures });
+    return t('duration.hoursMinutes', { h: parts.heures, m: String(parts.minutes).padStart(2, '0') });
   };
 }
 
@@ -51,21 +51,21 @@ export function DurationField({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value ?? 90);
 
-  const custom = !isShortcut(value);
+  const custom = !estRaccourci(value);
   const options: Choice<number | undefined>[] = [
     { value: undefined, label: t('form.none') },
-    ...DURATION_SHORTCUTS.map(minutes => ({ value: minutes, label: label(minutes) })),
+    ...RACCOURCIS_DUREE.map(minutes => ({ value: minutes, label: label(minutes) })),
     { value: OTHER, label: custom && value !== undefined ? label(value) : t('duration.other'), icon: 'create-outline' },
   ];
 
-  const parts = durationParts(draft);
+  const parts = partiesDuree(draft);
   const stepper = (part: 'hours' | 'minutes', shown: string) => (
     <View style={styles.stepper}>
       <Text style={styles.stepperLabel}>{t(part === 'hours' ? 'duration.hoursLabel' : 'duration.minutesLabel')}</Text>
       <View style={styles.stepperRow}>
         <TouchableOpacity
           style={styles.stepButton}
-          onPress={() => setDraft(current => stepDuration(current, part, -1))}
+          onPress={() => setDraft(current => pasDuree(current, part, -1))}
           accessibilityRole="button"
           accessibilityLabel={t('duration.less')}
           testID={`${testIDPrefix}-${part}-less`}
@@ -75,7 +75,7 @@ export function DurationField({
         <Text style={styles.stepValue}>{shown}</Text>
         <TouchableOpacity
           style={styles.stepButton}
-          onPress={() => setDraft(current => stepDuration(current, part, 1))}
+          onPress={() => setDraft(current => pasDuree(current, part, 1))}
           accessibilityRole="button"
           accessibilityLabel={t('duration.more')}
           testID={`${testIDPrefix}-${part}-more`}
@@ -104,7 +104,7 @@ export function DurationField({
       <GlassDialog visible={open} onDismiss={() => setOpen(false)} testID={`${testIDPrefix}-other`}>
         <Text style={styles.title}>{t('taskNew.durationHeader')}</Text>
         <View style={styles.steppers}>
-          {stepper('hours', String(parts.hours))}
+          {stepper('hours', String(parts.heures))}
           {stepper('minutes', String(parts.minutes).padStart(2, '0'))}
         </View>
         <Text style={styles.total}>{draft > 0 ? label(draft) : t('form.none')}</Text>

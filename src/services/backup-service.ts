@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import * as Crypto from 'expo-crypto';
 import { z } from 'zod';
 import { t } from '../i18n';
-import { TAG_COLORS } from '../domain/rules/tag-rules';
+import { COULEURS_ETIQUETTES } from '../domain/rules/regles-etiquettes';
 import { decryptBackupContents, encryptBackupContents } from './backup-crypto';
 import { isSanctumNoteEncrypted, SANCTUM_CRYPTO_CONSTANTS } from './sanctum-crypto';
 import { SanctumAuthService, type SanctumBackupKeys } from './sanctum-auth-service';
@@ -132,7 +132,7 @@ const ENUM_COLUMNS: Partial<Record<BackupTable, Record<string, readonly string[]
     priority: ['URGENT', 'HIGH', 'NORMAL', 'LOW'],
   },
   events: { type: ['FREE', 'BUSY'], alert_level: ['discreet', 'normal', 'alarm'], priority: ['URGENT', 'HIGH', 'NORMAL', 'LOW'] },
-  tags: { color: TAG_COLORS },
+  tags: { color: COULEURS_ETIQUETTES },
   habits: {
     frequency: ['DAILY', 'WEEKLY'],
     status: ['ACTIVE', 'PAUSED', 'ARCHIVED'],

@@ -7,7 +7,7 @@
  * Seules les notifications PUSH (serveur distant) nécessitent un Development Build.
  */
 
-import type { DailyRecapKind, DailyRecapNotification } from "@/domain/rules/daily-recap-rules";
+import type { SorteBilan, NotificationBilan } from "@/domain/rules/regles-bilans";
 import { t } from "@/i18n";
 import { journal } from "@/utils/journal";
 import { couleursDuChoix, pastillePour, type IdCouleur } from "@/constants/themes-couleurs";
@@ -75,9 +75,9 @@ export function channelIdFor(level: NotificationLevel, soundOn: boolean): string
   };
   return channels[notificationChannelFor(level, soundOn)];
 }
-const DAILY_RECAP_KINDS: readonly DailyRecapKind[] = ["MORNING_SUMMARY", "EVENING_REVIEW"];
+const DAILY_RECAP_KINDS: readonly SorteBilan[] = ["MORNING_SUMMARY", "EVENING_REVIEW"];
 
-const dailyRecapIdentifier = (kind: DailyRecapKind) => `daily-recap-${kind}`;
+const dailyRecapIdentifier = (kind: SorteBilan) => `daily-recap-${kind}`;
 const FOCUS_END_IDENTIFIER = "focus-end";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -547,21 +547,21 @@ export const NotificationService = {
   /**
    * Planifie un récap quotidien, répété chaque jour à l'heure choisie.
    */
-  async scheduleDailyRecap(recap: DailyRecapNotification): Promise<void> {
+  async scheduleDailyRecap(recap: NotificationBilan): Promise<void> {
     if (!Notifications) return;
     try {
       await Notifications.scheduleNotificationAsync({
-        identifier: dailyRecapIdentifier(recap.kind),
+        identifier: dailyRecapIdentifier(recap.sorte),
         content: {
           ...themeAccent(),
           title: recap.title,
-          body: recap.body,
-          data: { type: "DAILY_RECAP", kind: recap.kind },
+          body: recap.corps,
+          data: { type: "DAILY_RECAP", kind: recap.sorte },
           sound: true,
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DAILY,
-          hour: recap.hour,
+          hour: recap.heure,
           minute: 0,
           channelId: Platform.OS === "android" ? DAILY_RECAP_CHANNEL_ID : undefined,
         } as import("expo-notifications").DailyTriggerInput,

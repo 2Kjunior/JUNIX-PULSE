@@ -33,7 +33,7 @@ import { SORTES_AVEC_SOUS_TACHES } from '@/constants/familles';
 import { ShareItemCard } from '@/features/share/ShareItemCard';
 import { TagChip } from '@/components/tags/TagChip';
 import { TagRepository } from '@/repositories/tag-repository';
-import { tagsOf } from '@/domain/rules/tag-rules';
+import { etiquettesDe } from '@/domain/rules/regles-etiquettes';
 import { useEtatAppli } from '@/store/etat-appli';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -114,7 +114,7 @@ export default function ReminderDetailScreen() {
         TagRepository.findIdsFor('reminder', rem.id).catch(() => []),
         TagRepository.findAll().catch(() => []),
       ]);
-      setTags(tagsOf(tagIds, allTags));
+      setTags(etiquettesDe(tagIds, allTags));
 
       setState('content');
     } catch (e) {

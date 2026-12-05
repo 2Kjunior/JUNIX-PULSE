@@ -11,7 +11,7 @@ import {
   MEETING_LOOKBACK_DAYS,
   personAgenda,
 } from '@/domain/rules/person-link-rules';
-import { foldText, pickerPersons } from '@/domain/rules/person-picker-rules';
+import { simplifierTexte, personnesDuChoix } from '@/domain/rules/regles-choix-personne';
 import { recordLinkedInteraction } from '@/use-cases/person-use-cases';
 import { completeReminder } from '@/use-cases/reminder-use-cases';
 import { EventUseCases } from '@/use-cases/event-use-cases';
@@ -159,15 +159,15 @@ describe('person picker', () => {
   ];
 
   it('shows the people seen most recently first, then by name', () => {
-    expect(pickerPersons(persons, '').map(person => person.id)).toEqual(['c', 'b', 'a']);
+    expect(personnesDuChoix(persons, '').map(person => person.id)).toEqual(['c', 'b', 'a']);
   });
 
   it('searches names and relationships without caring about case or accents', () => {
-    expect(foldText('  Zoé ')).toBe('zoe');
-    expect(pickerPersons(persons, 'zoe').map(person => person.id)).toEqual(['a']);
-    expect(pickerPersons(persons, 'ANDRE').map(person => person.id)).toEqual(['b']);
-    expect(pickerPersons(persons, 'collegue').map(person => person.id)).toEqual(['c']);
-    expect(pickerPersons(persons, 'xyz')).toEqual([]);
+    expect(simplifierTexte('  Zoé ')).toBe('zoe');
+    expect(personnesDuChoix(persons, 'zoe').map(person => person.id)).toEqual(['a']);
+    expect(personnesDuChoix(persons, 'ANDRE').map(person => person.id)).toEqual(['b']);
+    expect(personnesDuChoix(persons, 'collegue').map(person => person.id)).toEqual(['c']);
+    expect(personnesDuChoix(persons, 'xyz')).toEqual([]);
   });
 });
 

@@ -56,7 +56,7 @@ import { useAutoBackupSetup } from '@/features/backup/use-auto-backup-setup';
 import { AutoBackupCard } from '@/components/settings/AutoBackupCard';
 import { canUseAppLock, expectAppLockReturn, setAppLockConfig } from '@/services/app-lock-service';
 import { refreshTodayWidget } from '@/widget/widget-task-handler';
-import { APP_LOCK_DELAYS_MINUTES } from '@/domain/rules/app-lock-rules';
+import { DELAIS_VERROU_MINUTES } from '@/domain/rules/regles-verrou';
 import { requestDeviceCalendarAccess } from '@/services/device-calendar-service';
 import { format } from 'date-fns';
 import { hexVersRgba } from '@/utils/couleur';
@@ -82,7 +82,7 @@ import { NotificationSoundService } from '@/services/sound/NotificationSoundServ
 import { PlanningSetting } from '@/components/settings/PlanningSetting';
 import { GlassDialog } from '@/components/feedback/GlassDialog';
 import { DEFAULT_ALERT_DEFAULTS, type AlertFamily } from '@/domain/rules/notification-level-rules';
-import { DEFAULT_PLANNING_PREFS, type PlanningPrefs } from '@/domain/rules/planning-settings-rules';
+import { PREFS_PLANNING_DEFAUT, type PrefsPlanning } from '@/domain/rules/regles-reglages-planning';
 import type { NiveauAlerte } from '@/domain/entities';
 import { makeSettingsStyles } from '@/styles/settings/settings-styles';
 
@@ -462,7 +462,7 @@ export default function SettingsScreen() {
   };
 
   // The Planning settings (sheet 028): saved at once, read by the Planning when it is shown again
-  const handleUpdatePlanning = async (planningPrefs: PlanningPrefs) => {
+  const handleUpdatePlanning = async (planningPrefs: PrefsPlanning) => {
     try {
       await SettingsRepository.update({ planningPrefs, updatedAt: new Date().toISOString() });
       setSettings(s => (s ? { ...s, planningPrefs } : s));
@@ -593,7 +593,7 @@ export default function SettingsScreen() {
 
 
   // The Planning settings: only the step of a move is chosen here (sheet 029)
-  const planningPrefs = settings.planningPrefs ?? DEFAULT_PLANNING_PREFS;
+  const planningPrefs = settings.planningPrefs ?? PREFS_PLANNING_DEFAUT;
 
   const summaries: Record<SettingsSection, string> = {
     notifications: settings.notificationsEnabled
@@ -976,7 +976,7 @@ export default function SettingsScreen() {
           <>
             <Text style={[styles.rowSub, styles.lockDelayLabel]}>{t('appLock.delay')}</Text>
             <View style={styles.hoursRow} accessibilityRole="radiogroup">
-              {APP_LOCK_DELAYS_MINUTES.map(minutes => {
+              {DELAIS_VERROU_MINUTES.map(minutes => {
                 const active = settings.appLockDelayMinutes === minutes;
                 const label = minutes === 0 ? t('appLock.delayNow') : t('appLock.delayMinutes', { count: minutes });
                 return (

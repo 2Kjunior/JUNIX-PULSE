@@ -9,14 +9,14 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
-import type { LanguageSetting } from '@/domain/rules/language-rules';
+import type { ReglageLangue } from '@/domain/rules/regles-langue';
 import { useT } from '@/i18n';
 import type { MessageKey } from '@/i18n';
 import { changeLanguage } from '@/services/language-service';
 import { useEtatAppli } from '@/store/etat-appli';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
-const CHOICES: readonly { value: LanguageSetting; labelKey: MessageKey; hintKey: MessageKey }[] = [
+const CHOICES: readonly { value: ReglageLangue; labelKey: MessageKey; hintKey: MessageKey }[] = [
   { value: 'auto', labelKey: 'language.auto', hintKey: 'language.hint.auto' },
   { value: 'fr', labelKey: 'language.fr', hintKey: 'language.hint.fr' },
   { value: 'en', labelKey: 'language.en', hintKey: 'language.hint.en' },
@@ -35,7 +35,7 @@ export function LanguagePicker({ onError, testIDPrefix = 'language', showHint = 
   const styles = useStylesDuTheme(makeLanguagePickerStyles);
   const setting = useEtatAppli(state => state.reglageLangue);
 
-  const select = (value: LanguageSetting) => {
+  const select = (value: ReglageLangue) => {
     if (value === setting) return;
     changeLanguage(value).catch(() => onError?.(t('language.error')));
   };

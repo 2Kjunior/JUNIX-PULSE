@@ -5,9 +5,9 @@
  */
 
 import type { PaletteTheme } from '@/constants/palettes';
-import type { TagColor } from '@/domain/rules/tag-rules';
+import type { CouleurEtiquette } from '@/domain/rules/regles-etiquettes';
 
-export const VALEURS_COULEURS_ETIQUETTES: Readonly<Record<'dark' | 'light', Readonly<Record<TagColor, string>>>> = {
+export const VALEURS_COULEURS_ETIQUETTES: Readonly<Record<'dark' | 'light', Readonly<Record<CouleurEtiquette, string>>>> = {
   dark: {
     violet: '#D0BCFF',
     blue: '#A8C7FA',
@@ -30,6 +30,6 @@ export const VALEURS_COULEURS_ETIQUETTES: Readonly<Record<'dark' | 'light', Read
   },
 };
 
-export function valeurCouleurEtiquette(palette: Pick<PaletteTheme, 'mode'>, couleur: TagColor): string {
+export function valeurCouleurEtiquette(palette: Pick<PaletteTheme, 'mode'>, couleur: CouleurEtiquette): string {
   return VALEURS_COULEURS_ETIQUETTES[palette.mode === 'light' ? 'light' : 'dark'][couleur];
 }

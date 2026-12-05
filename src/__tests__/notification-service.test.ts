@@ -53,10 +53,10 @@ describe('NotificationService (DEF-09 & fiabilite)', () => {
 
   it('planifie un recap quotidien a l heure choisie, et sait l annuler', async () => {
     await NotificationService.scheduleDailyRecap({
-      kind: 'MORNING_SUMMARY',
-      hour: 7,
+      sorte: 'MORNING_SUMMARY',
+      heure: 7,
       title: 'Ton résumé du matin',
-      body: 'Ta journée est prête, viens la découvrir.',
+      corps: 'Ta journée est prête, viens la découvrir.',
     });
 
     expect(mockScheduleNotificationAsync).toHaveBeenCalledWith(

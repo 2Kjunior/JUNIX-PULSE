@@ -10,7 +10,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 
 import type { Etiquette } from '@/domain/entities';
-import { tagsOf } from '@/domain/rules/tag-rules';
+import { etiquettesDe } from '@/domain/rules/regles-etiquettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -50,7 +50,7 @@ export function TagField({ selectedIds, onChange, look = 'form' }: TagFieldProps
     }, [])
   );
 
-  const selected = tagsOf(selectedIds, tags);
+  const selected = etiquettesDe(selectedIds, tags);
 
   return (
     <>

@@ -9,7 +9,7 @@ import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
 import { valeurCouleurEtiquette } from '@/constants/couleurs-etiquettes';
 import type { Etiquette } from '@/domain/entities';
-import { cardTags } from '@/domain/rules/tag-rules';
+import { etiquettesCarte } from '@/domain/rules/regles-etiquettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -42,7 +42,7 @@ export function TagSummary({ tags }: { tags: readonly Etiquette[] }) {
   const t = useT();
   const styles = useStylesDuTheme(makeTagChipStyles);
   if (tags.length === 0) return null;
-  const { shown, more } = cardTags(tags);
+  const { affichees, enPlus } = etiquettesCarte(tags);
   return (
     <View
       style={styles.summary}
@@ -50,10 +50,10 @@ export function TagSummary({ tags }: { tags: readonly Etiquette[] }) {
       accessibilityLabel={t('tags.cardA11y', { names: tags.map(tag => tag.name).join(', ') })}
       testID="tag-summary"
     >
-      {shown.map(tag => (
+      {affichees.map(tag => (
         <TagChip key={tag.id} tag={tag} />
       ))}
-      {more > 0 && <Text style={styles.more}>{t('tags.more', { count: more })}</Text>}
+      {enPlus > 0 && <Text style={styles.more}>{t('tags.more', { count: enPlus })}</Text>}
     </View>
   );
 }

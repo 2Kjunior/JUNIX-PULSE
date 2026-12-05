@@ -15,7 +15,7 @@ import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
 import { valeurCouleurEtiquette } from '@/constants/couleurs-etiquettes';
 import type { Etiquette } from '@/domain/entities';
-import { nextTagColor, sortTags, TAG_COLORS, TAG_NAME_MAX, type TagColor } from '@/domain/rules/tag-rules';
+import { couleurEtiquetteSuivante, trierEtiquettes, COULEURS_ETIQUETTES, NOM_ETIQUETTE_MAX, type CouleurEtiquette } from '@/domain/rules/regles-etiquettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
@@ -34,13 +34,13 @@ interface TagPickerProps {
   onClose: () => void;
 }
 
-function ColorChoice({ value, onChange }: { value: TagColor; onChange: (color: TagColor) => void }) {
+function ColorChoice({ value, onChange }: { value: CouleurEtiquette; onChange: (color: CouleurEtiquette) => void }) {
   const t = useT();
   const { palette } = useTheme();
   const styles = useStylesDuTheme(makeTagPickerStyles);
   return (
     <View style={styles.colors} accessibilityRole="radiogroup">
-      {TAG_COLORS.map(color => {
+      {COULEURS_ETIQUETTES.map(color => {
         const selected = color === value;
         return (
           <TouchableOpacity
@@ -68,8 +68,8 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
   const showSnackbar = useEtatAppli(state => state.afficherBandeau);
 
   const [newName, setNewName] = useState('');
-  const [newColor, setNewColor] = useState<TagColor | null>(null);
-  const [editing, setEditing] = useState<{ tag: Etiquette; name: string; color: TagColor } | null>(null);
+  const [newColor, setNewColor] = useState<CouleurEtiquette | null>(null);
+  const [editing, setEditing] = useState<{ tag: Etiquette; name: string; color: CouleurEtiquette } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const close = () => {
@@ -100,9 +100,9 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
   };
 
   const create = async () => {
-    const tag = await save(() => TagUseCases.create(newName, newColor ?? nextTagColor(tags), tags));
+    const tag = await save(() => TagUseCases.create(newName, newColor ?? couleurEtiquetteSuivante(tags), tags));
     if (!tag) return;
-    const list = sortTags([...tags, tag]);
+    const list = trierEtiquettes([...tags, tag]);
     onTagsChange(list);
     onChange([...selectedIds, tag.id]);
     setNewName('');
@@ -113,7 +113,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
     if (!editing) return;
     const tag = await save(() => TagUseCases.update(editing.tag, editing.name, editing.color, tags));
     if (!tag) return;
-    onTagsChange(sortTags(tags.map(item => (item.id === tag.id ? tag : item))));
+    onTagsChange(trierEtiquettes(tags.map(item => (item.id === tag.id ? tag : item))));
     setEditing(null);
   };
 
@@ -164,14 +164,14 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
               onSubmitEditing={create}
               placeholder={t('tagPicker.newPlaceholder')}
               placeholderTextColor={palette.texte.desactive}
-              maxLength={TAG_NAME_MAX}
+              maxLength={NOM_ETIQUETTE_MAX}
               returnKeyType="done"
               accessibilityLabel={t('tagPicker.newPlaceholder')}
               testID="tag-picker-new"
             />
             <Button label={t('tagPicker.create')} variant="secondary" size="sm" onPress={create} disabled={!newName.trim()} />
           </View>
-          {!!newName.trim() && <ColorChoice value={newColor ?? nextTagColor(tags)} onChange={setNewColor} />}
+          {!!newName.trim() && <ColorChoice value={newColor ?? couleurEtiquetteSuivante(tags)} onChange={setNewColor} />}
           {!!error && (
             <Text style={styles.error} accessibilityLiveRegion="polite">
               {error}
@@ -191,7 +191,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
                         setEditing({ ...editing, name });
                         setError(null);
                       }}
-                      maxLength={TAG_NAME_MAX}
+                      maxLength={NOM_ETIQUETTE_MAX}
                       autoFocus
                       accessibilityLabel={t('tagPicker.edit', { name: tag.name })}
                       testID="tag-picker-edit-name"

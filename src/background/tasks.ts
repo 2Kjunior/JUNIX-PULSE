@@ -9,7 +9,7 @@
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 
-import { AUTO_BACKUP_TASK } from '@/domain/rules/auto-backup-rules';
+import { SAUVEGARDE_AUTO_TACHE } from '@/domain/rules/regles-sauvegarde-auto';
 import { REMINDER_ACTION_TASK } from '@/domain/rules/reminder-notification-rules';
 import { runAutoBackup } from '@/services/auto-backup-service';
 import { handleBackgroundResponse } from '@/services/notification-action-service';
@@ -34,7 +34,7 @@ function define(name: string, run: (data: unknown) => Promise<unknown>): void {
 define(REMINDER_ACTION_TASK, handleBackgroundResponse);
 
 // The weekly backup, when the system lets it run (about twice a day at most)
-define(AUTO_BACKUP_TASK, async () => {
+define(SAUVEGARDE_AUTO_TACHE, async () => {
   const result = await runAutoBackup({ background: true });
   return result === 'failed' ? BackgroundTask.BackgroundTaskResult.Failed : BackgroundTask.BackgroundTaskResult.Success;
 });

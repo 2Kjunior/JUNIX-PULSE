@@ -8,15 +8,15 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-import { shouldLockOnResume } from '@/domain/rules/app-lock-rules';
-import { shouldWarnAutoBackupFailure } from '@/domain/rules/auto-backup-rules';
-import { deviceEventsForDay, toDeviceEvents } from '@/domain/rules/device-calendar-rules';
+import { verrouillerAuRetour } from '@/domain/rules/regles-verrou';
+import { prevenirEchecSauvegarde } from '@/domain/rules/regles-sauvegarde-auto';
+import { evenementsTelephoneDuJour, versEvenementsTelephone } from '@/domain/rules/regles-agenda-telephone';
 import { reactionMessageId } from '@/domain/rules/mascot-companion-rules';
 import { deriveMascotMood, MascotMoodInput } from '@/domain/rules/mascot-mood-rules';
 import { MascotTimeTrigger } from '@/domain/rules/mascot-time-rules';
 import { triggerToMascotMessage } from '@/domain/rules/mascot-trigger-message-rules';
 import { buildReviewStats, reviewDays, reviewTone } from '@/domain/rules/review-rules';
-import { buildTodayWidgetData, todayWidgetMood, todayWidgetProgress } from '@/domain/rules/widget-rules';
+import { donneesWidget, humeurWidget, avancementWidget } from '@/domain/rules/regles-widget';
 import { widgetMascotSvg } from '@/widget/widget-mascot-svg';
 import * as appLock from '@/services/app-lock-service';
 import * as autoBackup from '@/services/auto-backup-service';
@@ -167,8 +167,8 @@ describe('automatic backup: warning, fingerprint and background task', () => {
   });
 
   it('warns at the first failure only, until a backup works again', async () => {
-    expect(shouldWarnAutoBackupFailure(null, null)).toBe(true);
-    expect(shouldWarnAutoBackupFailure(null, 100)).toBe(false);
+    expect(prevenirEchecSauvegarde(null, null)).toBe(true);
+    expect(prevenirEchecSauvegarde(null, 100)).toBe(false);
 
     await autoBackup.enableAutoBackup('content://folder', 'mot-de-passe-solide');
     mockFolder.failWrite = true;
@@ -209,11 +209,11 @@ describe('app lock', () => {
 
   it('locks again once the delay has passed, and when the clock went back', () => {
     const minute = 60_000;
-    expect(shouldLockOnResume(true, 0, 30_000, 0)).toBe(true);
-    expect(shouldLockOnResume(true, 0, 4 * minute, 5)).toBe(false);
-    expect(shouldLockOnResume(true, 0, 5 * minute, 5)).toBe(true);
-    expect(shouldLockOnResume(true, 10 * minute, 0, 5)).toBe(true);
-    expect(shouldLockOnResume(false, 0, 60 * minute, 0)).toBe(false);
+    expect(verrouillerAuRetour(true, 0, 30_000, 0)).toBe(true);
+    expect(verrouillerAuRetour(true, 0, 4 * minute, 5)).toBe(false);
+    expect(verrouillerAuRetour(true, 0, 5 * minute, 5)).toBe(true);
+    expect(verrouillerAuRetour(true, 10 * minute, 0, 5)).toBe(true);
+    expect(verrouillerAuRetour(false, 0, 60 * minute, 0)).toBe(false);
   });
 
   it('does not lock on the return from a system window the app opened', () => {
@@ -300,7 +300,7 @@ describe('widget data', () => {
   const now = new Date(2025, 5, 17, 15, 0);
 
   it('shows the next reminder to come and the tasks left today', () => {
-    const data = buildTodayWidgetData(
+    const data = donneesWidget(
       [
         { title: 'Passé', scheduledAt: new Date(2025, 5, 17, 9, 0).toISOString(), status: 'TRIGGERED' },
         { title: 'Demain', scheduledAt: new Date(2025, 5, 18, 8, 0).toISOString(), status: 'UPCOMING' },
@@ -310,25 +310,25 @@ describe('widget data', () => {
       [{ status: 'COMPLETED' }, { status: 'SCHEDULED' }, { status: 'IN_PROGRESS' }],
       now
     );
-    expect(data.nextReminder).toMatchObject({ title: 'Ce soir', time: '19:30', today: true });
-    expect(data).toMatchObject({ tasksLeft: 2, tasksDone: 1, tasksTotal: 3, remindersLeftToday: 2 });
-    expect(todayWidgetProgress(data)).toBeCloseTo(1 / 3);
-    expect(buildTodayWidgetData([], [], now)).toMatchObject({ nextReminder: null, tasksLeft: 0, tasksTotal: 0 });
+    expect(data.prochainRappel).toMatchObject({ title: 'Ce soir', heure: '19:30', aujourdhui: true });
+    expect(data).toMatchObject({ tachesRestantes: 2, tachesFaites: 1, tachesTotal: 3, rappelsRestantsAujourdhui: 2 });
+    expect(avancementWidget(data)).toBeCloseTo(1 / 3);
+    expect(donneesWidget([], [], now)).toMatchObject({ prochainRappel: null, tachesRestantes: 0, tachesTotal: 0 });
   });
 
   it('gives Pulse the mood of the day: asleep at night, happy when done, worried when overloaded', () => {
-    const day = (tasksLeft: number, tasksTotal: number, remindersLeftToday = 0) => ({
-      nextReminder: null,
-      tasksLeft,
-      tasksDone: tasksTotal - tasksLeft,
-      tasksTotal,
-      remindersLeftToday,
+    const day = (tachesRestantes: number, tachesTotal: number, rappelsRestantsAujourdhui = 0) => ({
+      prochainRappel: null,
+      tachesRestantes,
+      tachesFaites: tachesTotal - tachesRestantes,
+      tachesTotal,
+      rappelsRestantsAujourdhui,
     });
-    expect(todayWidgetMood(day(0, 3), 15)).toBe('happy');
-    expect(todayWidgetMood(day(5, 6, 3), 15)).toBe('worried');
-    expect(todayWidgetMood(day(2, 3), 15)).toBe('calm');
-    expect(todayWidgetMood(day(2, 3), 23)).toBe('sleepy');
-    expect(todayWidgetProgress(day(0, 0))).toBe(0);
+    expect(humeurWidget(day(0, 3), 15)).toBe('happy');
+    expect(humeurWidget(day(5, 6, 3), 15)).toBe('worried');
+    expect(humeurWidget(day(2, 3), 15)).toBe('calm');
+    expect(humeurWidget(day(2, 3), 23)).toBe('sleepy');
+    expect(avancementWidget(day(0, 0))).toBe(0);
   });
 
   it('draws Pulse with the colours and the face of its mood', () => {
@@ -343,7 +343,7 @@ describe('widget data', () => {
 
 describe('phone calendar events', () => {
   it('keeps each occurrence once, all-day ones first, and filters a day', () => {
-    const events = toDeviceEvents([
+    const events = versEvenementsTelephone([
       { id: 'a', title: 'Dentiste', startDate: '2025-06-17T10:00:00', endDate: '2025-06-17T11:00:00', allDay: false, location: ' Cabinet ' },
       { id: 'a', title: 'Dentiste', startDate: '2025-06-17T10:00:00', endDate: '2025-06-17T11:00:00', allDay: false, location: null },
       { id: 'b', title: 'Vacances', startDate: '2025-06-17T00:00:00', endDate: '2025-06-18T00:00:00', allDay: true, location: null },
@@ -352,7 +352,7 @@ describe('phone calendar events', () => {
     ]);
     expect(events.map(event => event.title)).toEqual(['Vacances', 'Dentiste', 'Demain']);
     expect(events[1].location).toBe('Cabinet');
-    expect(deviceEventsForDay(events, new Date(2025, 5, 17)).map(event => event.title)).toEqual(['Vacances', 'Dentiste']);
+    expect(evenementsTelephoneDuJour(events, new Date(2025, 5, 17)).map(event => event.title)).toEqual(['Vacances', 'Dentiste']);
   });
 });
 

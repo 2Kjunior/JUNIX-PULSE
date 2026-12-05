@@ -13,10 +13,10 @@
 
 import * as SecureStore from 'expo-secure-store';
 
-import { shouldReplaySplashOnResume, SPLASH_REPLAY_AFTER_MS } from '@/domain/rules/splash-rules';
+import { rejouerLancementAuRetour, LANCEMENT_REJOUE_APRES_MS } from '@/domain/rules/regles-lancement';
 
 /** Durée d'absence en arrière-plan à partir de laquelle l'animation se rejoue (15 minutes). */
-export const SESSION_INACTIVITY_TIMEOUT_MS = SPLASH_REPLAY_AFTER_MS;
+export const SESSION_INACTIVITY_TIMEOUT_MS = LANCEMENT_REJOUE_APRES_MS;
 
 const STORAGE_KEY_LAST_ACTIVE = 'junix_pulse_last_active_at';
 
@@ -99,7 +99,7 @@ export const SessionManager = {
    * Un retour sans passage préalable en arrière-plan ne déclenche jamais rien.
    */
   consumeResumeSplash(now: number = Date.now()): boolean {
-    const replay = shouldReplaySplashOnResume(backgroundAt, now);
+    const replay = rejouerLancementAuRetour(backgroundAt, now);
     backgroundAt = null;
     void persistActivity(now);
     return replay;

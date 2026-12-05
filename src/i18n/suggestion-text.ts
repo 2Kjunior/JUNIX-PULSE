@@ -7,7 +7,7 @@
  * it was stored with.
  */
 
-import type { AppLanguage } from '../domain/rules/language-rules';
+import type { LangueAppli } from '../domain/rules/regles-langue';
 import { suggestionToMascotMessage } from '../domain/rules/mascot-suggestion-rules';
 import type { SorteSuggestion } from '../domain/enums';
 import type { TFunction } from './index';
@@ -26,7 +26,7 @@ interface SuggestionTextSource {
 
 export function suggestionTexts(
   suggestion: SuggestionTextSource,
-  language: AppLanguage,
+  language: LangueAppli,
   t: TFunction
 ): SuggestionTexts {
   const stored = { title: suggestion.title, explanation: suggestion.explanation };

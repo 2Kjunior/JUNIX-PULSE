@@ -9,7 +9,7 @@ import { JunixAlarm } from '../../modules/junix-alarm';
 import type { AlarmHandover } from '../domain/rules/alarm-handover-rules';
 import { phoneChannelId, phoneSoundKey, type DeviceSound, type SoundPrefs } from '../domain/rules/sound-rules';
 import type { NotificationLevel } from '../domain/rules/notification-level-rules';
-import type { AppLanguage } from '../domain/rules/language-rules';
+import type { LangueAppli } from '../domain/rules/regles-langue';
 import { translate } from '../i18n/translate';
 import type { PhoneChannel } from '../../modules/junix-alarm';
 import { journal } from '../utils/journal';
@@ -72,7 +72,7 @@ export async function pickPhoneSound(kind: 'ringtone' | 'music', _current: strin
  * the settings: made when missing, the ones of musics no longer chosen removed. The sync services call
  * it before they plan: a notification never goes to a channel that does not exist.
  */
-export function syncPhoneChannels(prefs: SoundPrefs | undefined, language: AppLanguage): void {
+export function syncPhoneChannels(prefs: SoundPrefs | undefined, language: LangueAppli): void {
   if (!nativeAlarmsOn()) return;
   const channels: PhoneChannel[] = [];
   for (const level of ['discreet', 'normal'] as const) {

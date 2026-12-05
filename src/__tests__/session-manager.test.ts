@@ -6,7 +6,7 @@
 
 import * as SecureStore from 'expo-secure-store';
 
-import { shouldReplaySplashOnResume, SPLASH_REPLAY_AFTER_MS } from '@/domain/rules/splash-rules';
+import { rejouerLancementAuRetour, LANCEMENT_REJOUE_APRES_MS } from '@/domain/rules/regles-lancement';
 import { SessionManager } from '@/services/session/SessionManager';
 
 jest.mock('expo-secure-store', () => ({
@@ -67,10 +67,10 @@ describe('SessionManager', () => {
 
 describe('shouldReplaySplashOnResume', () => {
   it('treats a clock set back as a long absence', () => {
-    expect(shouldReplaySplashOnResume(T0, T0 - minutes(1))).toBe(true);
+    expect(rejouerLancementAuRetour(T0, T0 - minutes(1))).toBe(true);
   });
 
   it('uses 15 minutes', () => {
-    expect(SPLASH_REPLAY_AFTER_MS).toBe(minutes(15));
+    expect(LANCEMENT_REJOUE_APRES_MS).toBe(minutes(15));
   });
 });

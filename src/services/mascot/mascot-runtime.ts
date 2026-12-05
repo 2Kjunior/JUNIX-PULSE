@@ -6,7 +6,7 @@
  */
 
 import type { FocusState } from '../../domain/rules/focus-rules';
-import type { AppLanguage } from '../../domain/rules/language-rules';
+import type { LangueAppli } from '../../domain/rules/regles-langue';
 import {
   DEFAULT_MASCOT_SETTINGS,
   MascotPreferences,
@@ -17,7 +17,7 @@ import {
 
 let focusState: FocusState = 'idle';
 let settings: MascotSettings = DEFAULT_MASCOT_SETTINGS;
-let language: AppLanguage = 'fr';
+let language: LangueAppli = 'fr';
 let preferences: MascotPreferences = mascotPreferencesFromSettings(settings, language);
 
 const listeners = new Set<() => void>();
@@ -38,7 +38,7 @@ export function setMascotSettings(next: MascotSettings): void {
 }
 
 /** The language the mascot speaks: it follows the language of the app. */
-export function setMascotLanguage(next: AppLanguage): void {
+export function setMascotLanguage(next: LangueAppli): void {
   if (next === language) return;
   language = next;
   preferences = mascotPreferencesFromSettings(settings, language);

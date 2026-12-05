@@ -35,7 +35,7 @@ import {
 import { EventRepository } from '@/repositories/event-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { loadDeviceEvents } from '@/services/device-calendar-service';
-import { DeviceEvent, deviceEventsForDay } from '@/domain/rules/device-calendar-rules';
+import { EvenementTelephone, evenementsTelephoneDuJour } from '@/domain/rules/regles-agenda-telephone';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TaskRepository } from '@/repositories/task-repository';
 import { Evenement, Rappel, Tache, BlocPlanning } from '@/domain/entities';
@@ -52,7 +52,7 @@ import { DayTimeGrid } from '@/components/planning/DayTimeGrid';
 import { MonthView, type MonthItem } from '@/components/planning/MonthView';
 import { usePlanningMove } from '@/features/planning/use-planning-move';
 import { useGestureTip } from '@/features/mascot/GestureTip';
-import { DEFAULT_PLANNING_PREFS, weekStartOf, type PlanningPrefs } from '@/domain/rules/planning-settings-rules';
+import { PREFS_PLANNING_DEFAUT, debutSemaineDe, type PrefsPlanning } from '@/domain/rules/regles-reglages-planning';
 import { dayFromKey, dayKey, monthGridRange, sameDayInMonth } from '@/domain/rules/planning-move-rules';
 import { NewItemChooser } from '@/components/create/NewItemChooser';
 import { WeeklyTimetableGrid } from '@/components/schedule/WeeklyTimetableGrid';
@@ -76,16 +76,16 @@ export default function CalendarScreen() {
   const [viewMode, setViewMode] = useState<CalendarViewMode>('agenda');
   // The Planning settings (sheet 028): the view it opens on (once per visit of the app), the
   // first day of the week, the step of a move
-  const [prefs, setPrefs] = useState<PlanningPrefs>(DEFAULT_PLANNING_PREFS);
+  const [prefs, setPrefs] = useState<PrefsPlanning>(PREFS_PLANNING_DEFAUT);
   const openedOnRef = useRef(false);
   // The first day of the week follows the language (Monday in French, Sunday in American English);
   // nothing to choose (sheet 029)
-  const weekStartsOn = weekStartOf(dateLocale.options?.weekStartsOn);
+  const weekStartsOn = debutSemaineDe(dateLocale.options?.weekStartsOn);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedSlotHour, setSelectedSlotHour] = useState<number | null>(null);
   const [showActionModal, setShowActionModal] = useState(false);
   const [events, setEvents] = useState<Evenement[]>([]);
-  const [deviceEvents, setDeviceEvents] = useState<DeviceEvent[]>([]);
+  const [deviceEvents, setDeviceEvents] = useState<EvenementTelephone[]>([]);
   const [reminders, setReminders] = useState<Rappel[]>([]);
   const [tasks, setTasks] = useState<Tache[]>([]);
   const [allWeeklyBlocks, setAllWeeklyBlocks] = useState<BlocPlanning[]>([]);
@@ -132,7 +132,7 @@ export default function CalendarScreen() {
       setEvents(evts);
       setWeekEventsById(new Map(weekEvts.flat().map(e => [e.id, e])));
       setWeekRemindersById(new Map(weekRems.flat().map(r => [r.id, r])));
-      setDeviceEvents(deviceEventsForDay(weekDeviceEvts, selectedDate));
+      setDeviceEvents(evenementsTelephoneDuJour(weekDeviceEvts, selectedDate));
       setReminders(rems);
       setTasks(tsks);
 
@@ -290,7 +290,7 @@ export default function CalendarScreen() {
       void SettingsRepository.get()
         .then(settings => {
           if (!active) return;
-          const next = settings.planningPrefs ?? DEFAULT_PLANNING_PREFS;
+          const next = settings.planningPrefs ?? PREFS_PLANNING_DEFAUT;
           setPrefs(next);
           if (!openedOnRef.current) {
             openedOnRef.current = true;
@@ -473,7 +473,7 @@ export default function CalendarScreen() {
           if (tab === 'month') setShownMonth(selectedDate);
           setViewMode(tab as CalendarViewMode);
           // The view used last is the one the Planning opens on next time (sheet 029)
-          const next = { ...prefs, openView: tab as PlanningPrefs['openView'] };
+          const next = { ...prefs, openView: tab as PrefsPlanning['openView'] };
           setPrefs(next);
           void SettingsRepository.update({ planningPrefs: next, updatedAt: new Date().toISOString() }).catch(() => undefined);
         }}

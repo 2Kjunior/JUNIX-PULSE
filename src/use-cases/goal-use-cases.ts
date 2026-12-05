@@ -7,13 +7,13 @@ import { GoalRepository } from '../repositories/goal-repository';
 import { HabitRepository } from '../repositories/habit-repository';
 import { Objectif, Habitude, Tache, StatutObjectif } from '../domain/entities';
 import {
-  calculateGoalProgress,
-  calculateGoalProgressWithHabits,
-  doneThisWeek,
-  weeklyTarget,
-  isGoalOverdue,
-  daysUntilDeadline,
-} from '../domain/rules/goal-rules';
+  progressionObjectif,
+  progressionObjectifAvecHabitudes,
+  faitesCetteSemaine,
+  cibleHebdo,
+  objectifEnRetard,
+  joursAvantEcheance,
+} from '../domain/rules/regles-objectifs';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 
 export interface GoalHabitLink {
@@ -30,8 +30,8 @@ async function habitLinksOf(goalId: string, now: Date = new Date()): Promise<Goa
   for (const habitId of await GoalRepository.getAssociatedHabitIds(goalId)) {
     const habit = await HabitRepository.findById(habitId);
     if (!habit || habit.deletedAt) continue;
-    const done = doneThisWeek(await HabitRepository.getCompletions(habit.id), now);
-    const target = weeklyTarget(habit);
+    const done = faitesCetteSemaine(await HabitRepository.getCompletions(habit.id), now);
+    const target = cibleHebdo(habit);
     links.push({ habit, doneThisWeek: done, target, share: Math.min(1, done / target) });
   }
   return links;
@@ -159,16 +159,16 @@ export const GoalUseCases = {
 
     const associatedTasks = await GoalRepository.getAssociatedTasks(goalId);
     const associatedHabits = await habitLinksOf(goalId);
-    const progress = calculateGoalProgressWithHabits(associatedTasks, associatedHabits.map(link => link.share));
-    const overdue = isGoalOverdue(goal);
-    const daysLeft = daysUntilDeadline(goal);
+    const progress = progressionObjectifAvecHabitudes(associatedTasks, associatedHabits.map(link => link.share));
+    const overdue = objectifEnRetard(goal);
+    const daysLeft = joursAvantEcheance(goal);
 
     return {
       goal,
       associatedTasks,
       associatedHabits,
       progress,
-      taskProgress: calculateGoalProgress(associatedTasks),
+      taskProgress: progressionObjectif(associatedTasks),
       isOverdue: overdue,
       daysLeft,
     };
@@ -181,16 +181,16 @@ export const GoalUseCases = {
     for (const goal of goals) {
       const associatedTasks = await GoalRepository.getAssociatedTasks(goal.id);
       const associatedHabits = await habitLinksOf(goal.id);
-      const progress = calculateGoalProgressWithHabits(associatedTasks, associatedHabits.map(link => link.share));
-      const overdue = isGoalOverdue(goal);
-      const daysLeft = daysUntilDeadline(goal);
+      const progress = progressionObjectifAvecHabitudes(associatedTasks, associatedHabits.map(link => link.share));
+      const overdue = objectifEnRetard(goal);
+      const daysLeft = joursAvantEcheance(goal);
 
       detailsList.push({
         goal,
         associatedTasks,
         associatedHabits,
         progress,
-        taskProgress: calculateGoalProgress(associatedTasks),
+        taskProgress: progressionObjectif(associatedTasks),
         isOverdue: overdue,
         daysLeft,
       });

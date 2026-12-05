@@ -38,7 +38,7 @@ import Animated, {
   interpolate,
   Extrapolation,
 } from 'react-native-reanimated';
-import { PEEK_DELAY_MS, PEEK_OPEN_MS } from '@/domain/rules/gesture-tip-rules';
+import { APERCU_DELAI_MS, APERCU_OUVERT_MS } from '@/domain/rules/regles-astuces-gestes';
 import { Ionicons } from '@expo/vector-icons';
 import { GlassActionButton } from '@/components/ui/GlassActionButton';
 import { SwipeAccessibilityContext } from '@/components/ui/swipe-accessibility';
@@ -203,8 +203,8 @@ export function SwipeableItem({
   // The gesture tip: the card opens a moment after the list shows, then closes
   useEffect(() => {
     if (!peek || reducedMotion || !rightActions?.length) return;
-    const open = setTimeout(() => swipeableRef.current?.openRight(), PEEK_DELAY_MS);
-    const close = setTimeout(() => swipeableRef.current?.close(), PEEK_DELAY_MS + PEEK_OPEN_MS);
+    const open = setTimeout(() => swipeableRef.current?.openRight(), APERCU_DELAI_MS);
+    const close = setTimeout(() => swipeableRef.current?.close(), APERCU_DELAI_MS + APERCU_OUVERT_MS);
     return () => {
       clearTimeout(open);
       clearTimeout(close);

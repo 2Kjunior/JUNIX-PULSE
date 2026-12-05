@@ -7,7 +7,7 @@
 import { create } from 'zustand';
 import { ModeApparence } from '@/domain/entities';
 import { CHOIX_COULEURS_DEFAUT, BIBLIOTHEQUE_VIDE, type ChoixCouleurs, type BibliothequeCouleurs } from '@/constants/themes-couleurs';
-import type { AppLanguage, LanguageSetting } from '@/domain/rules/language-rules';
+import type { LangueAppli, ReglageLangue } from '@/domain/rules/regles-langue';
 
 // ─── Bandeau du bas (annuler une suppression, confirmations) ─────────────────
 
@@ -49,9 +49,9 @@ interface EtatAppli {
   changerBibliothequeCouleurs: (bibliotheque: BibliothequeCouleurs) => void;
 
   // Langue : le choix de la personne, et la langue qui en résulte (celle du téléphone sur « auto »)
-  reglageLangue: LanguageSetting;
-  langue: AppLanguage;
-  changerLangue: (reglage: LanguageSetting, resolue: AppLanguage) => void;
+  reglageLangue: ReglageLangue;
+  langue: LangueAppli;
+  changerLangue: (reglage: ReglageLangue, resolue: LangueAppli) => void;
 
   // Le bandeau du bas
   bandeau: EtatBandeau | null;
