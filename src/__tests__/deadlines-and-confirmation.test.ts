@@ -14,7 +14,7 @@ import {
   planReminderNotifications,
   ReminderToPlan,
 } from '@/domain/rules/reminder-notification-rules';
-import type { Reminder } from '@/domain/entities';
+import type { Rappel } from '@/domain/entities';
 
 const now = new Date(2026, 10, 7, 15, 0); // samedi 7 novembre 2026, 15:00
 const MINUTE = 60 * 1000;
@@ -82,7 +82,7 @@ describe('deadline of a task', () => {
 });
 
 describe('reminder to confirm', () => {
-  const reminder = (overrides: Partial<Reminder>): ReminderToPlan => ({
+  const reminder = (overrides: Partial<Rappel>): ReminderToPlan => ({
     reminder: {
       id: 'med',
       title: 'Médicament',
@@ -95,7 +95,7 @@ describe('reminder to confirm', () => {
       createdAt: '',
       updatedAt: '',
       ...overrides,
-    } as Reminder,
+    } as Rappel,
     rule: null,
   });
 

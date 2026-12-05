@@ -5,7 +5,7 @@
  */
 
 import { calculateBestStreak, calculateCurrentStreak, type HabitRhythm } from '@/domain/rules/habit-rules';
-import type { HabitCompletion, HabitPause } from '@/domain/entities';
+import type { HabitudeFaite, PauseHabitude } from '@/domain/entities';
 import { GoalRepository } from '@/repositories/goal-repository';
 import { addFocusMinutes, getTodayFocusMinutes } from '@/services/focus-stats-service';
 import { GoalUseCases } from '@/use-cases/goal-use-cases';
@@ -52,7 +52,7 @@ describe('minutes of Focus', () => {
 
 describe('streak of a habit "3 times a week"', () => {
   const rhythm: HabitRhythm = { frequency: 'WEEKLY', targetDaysPerWeek: 3, createdAt: '2026-10-19T08:00:00.000Z' };
-  const done = (...dates: string[]): HabitCompletion[] =>
+  const done = (...dates: string[]): HabitudeFaite[] =>
     dates.map(completedDate => ({ id: completedDate, habitId: 'h', completedDate, createdAt: completedDate }));
   // Weeks start on Monday: 19 October, 26 October, 2 November; today is Monday 9 November
   const now = new Date(2026, 10, 9, 18, 0);
@@ -78,7 +78,7 @@ describe('streak of a habit "3 times a week"', () => {
   });
 
   it('never fails a week with a pause', () => {
-    const pause: HabitPause = { id: 'p', habitId: 'h', startDate: '2026-11-03', endDate: '2026-11-05', createdAt: '' };
+    const pause: PauseHabitude = { id: 'p', habitId: 'h', startDate: '2026-11-03', endDate: '2026-11-05', createdAt: '' };
     const completions = done('2026-10-26', '2026-10-28', '2026-10-30', '2026-11-02', '2026-11-09');
     expect(calculateCurrentStreak(completions, [pause], now, rhythm)).toBe(5);
   });

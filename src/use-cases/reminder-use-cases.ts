@@ -13,7 +13,7 @@ import { ReminderRepository } from '../repositories/reminder-repository';
 import { syncReminderNotifications } from '../services/reminder-notification-service';
 import { NotificationService } from '../services/notification-service';
 import { getNextOccurrence, computeSnoozeUntil, computeSnoozeTomorrowSameTime, UNDO_DELETE_TIMEOUT_MS } from '../domain/rules/reminder-rules';
-import { AlertLevel, Reminder, RecurrenceRule } from '../domain/entities';
+import { NiveauAlerte, Rappel, RegleRecurrence } from '../domain/entities';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { interactionTypeForAction } from '../domain/rules/person-link-rules';
 import { recordLinkedInteraction } from './person-use-cases';
@@ -26,8 +26,8 @@ export interface CreateReminderInput {
   notes?: string;
   scheduledAt: Date;
   timezone: string;
-  priority?: Reminder['priority'];
-  actionType?: Reminder['actionType'];
+  priority?: Rappel['priority'];
+  actionType?: Rappel['actionType'];
   personId?: string;
   /** All the people of the reminder, the main one first; personId alone means just that one. */
   personIds?: string[];
@@ -36,12 +36,12 @@ export interface CreateReminderInput {
   /** Rings again every few minutes until completed or snoozed. */
   requiresConfirmation?: boolean;
   /** How it warns (sheet 023); null or absent is "Auto". */
-  alertLevel?: AlertLevel | null;
+  alertLevel?: NiveauAlerte | null;
   /** Its time to do it, in minutes (sheet 033). */
   estimatedMinutes?: number;
   /** The colour of its card (sheet 043); absent is the colour of its family. */
   color?: IdCouleur;
-  recurrenceRule?: Omit<RecurrenceRule, 'id'>;
+  recurrenceRule?: Omit<RegleRecurrence, 'id'>;
   checklistItems?: { title: string; position: number }[];
 }
 
@@ -110,8 +110,8 @@ export interface UpdateReminderInput {
   title?: string;
   notes?: string;
   scheduledAt?: Date;
-  priority?: Reminder['priority'];
-  actionType?: Reminder['actionType'];
+  priority?: Rappel['priority'];
+  actionType?: Rappel['actionType'];
   /** null takes the person off the reminder. */
   personId?: string | null;
   /** All its people, the main one first: replaces the ones it had. */
@@ -120,13 +120,13 @@ export interface UpdateReminderInput {
   tagIds?: string[];
   requiresConfirmation?: boolean;
   /** How it warns (sheet 023): null is "Auto", undefined keeps it. */
-  alertLevel?: AlertLevel | null;
+  alertLevel?: NiveauAlerte | null;
   /** Its time to do it (sheet 033): null takes it off, undefined keeps it. */
   estimatedMinutes?: number | null;
   /** The colour of its card (sheet 043): null is its family's, undefined keeps it. */
   color?: IdCouleur | null;
   /** A new repeat (a new rule; the old one stays in the data), null to stop it, undefined to keep it. */
-  recurrenceRule?: Omit<RecurrenceRule, 'id'> | null;
+  recurrenceRule?: Omit<RegleRecurrence, 'id'> | null;
 }
 
 export async function updateReminder(input: UpdateReminderInput): Promise<void> {
@@ -163,7 +163,7 @@ export async function updateReminder(input: UpdateReminderInput): Promise<void> 
 
 // ─── Complétion ───────────────────────────────────────────────────────────────
 
-export async function completeReminder(reminder: Reminder): Promise<void> {
+export async function completeReminder(reminder: Rappel): Promise<void> {
   const now = new Date().toISOString();
 
   // 1. Marquer ce rappel comme complété
@@ -232,7 +232,7 @@ export type SnoozeInput =
   | { kind: 'custom';  until: Date };
 
 export async function snoozeReminder(
-  reminder: Reminder,
+  reminder: Rappel,
   input: SnoozeInput
 ): Promise<void> {
   // Calcule la nouvelle échéance selon la forme choisie
@@ -272,7 +272,7 @@ export interface DeleteReminderResult {
 }
 
 export async function deleteReminder(
-  reminder: Reminder,
+  reminder: Rappel,
   onUndoExpired?: () => void
 ): Promise<DeleteReminderResult> {
   const now = new Date().toISOString();

@@ -4,18 +4,18 @@
  * Deterministic and testable without React or SQLite.
  */
 
-import { ReminderPriority } from '../enums';
+import { PrioriteRappel } from '../enums';
 import { FocusState } from './focus-rules';
 import { isNightHour, MascotMood } from './mascot-mood-rules';
 import { MascotPresence } from './mascot-preferences';
 
 export type MascotEvent =
-  | { type: 'TASK_COMPLETED'; priority: ReminderPriority; subtaskCount?: number }
+  | { type: 'TASK_COMPLETED'; priority: PrioriteRappel; subtaskCount?: number }
   | { type: 'DAY_CLEARED' }
-  | { type: 'REMINDER_COMPLETED'; priority: ReminderPriority }
+  | { type: 'REMINDER_COMPLETED'; priority: PrioriteRappel }
   | { type: 'REMINDER_SNOOZED' }
-  | { type: 'REMINDER_ARRIVED'; priority: ReminderPriority }
-  | { type: 'REMINDER_MISSED'; priority: ReminderPriority }
+  | { type: 'REMINDER_ARRIVED'; priority: PrioriteRappel }
+  | { type: 'REMINDER_MISSED'; priority: PrioriteRappel }
   | { type: 'EVENT_APPROACHING'; minutesUntilStart: number }
   | { type: 'HABIT_COMPLETED'; streakDays: number }
   | { type: 'GOAL_COMPLETED' }
@@ -53,7 +53,7 @@ export const REACTION_BASE_WEIGHTS = {
 /** Contacting a person who had been forgotten (past their threshold) deserves a stronger reaction. */
 export const FORGOTTEN_CONTACT_WEIGHT = 0.5;
 
-export const PRIORITY_BONUS: Record<ReminderPriority, number> = {
+export const PRIORITY_BONUS: Record<PrioriteRappel, number> = {
   URGENT: 0.25,
   HIGH: 0.15,
   NORMAL: 0.05,

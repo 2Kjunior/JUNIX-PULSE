@@ -1,15 +1,15 @@
-import { ReminderPriority } from "./reminder";
+import { PrioriteRappel } from "./reminder";
 
-export type TaskStatus = "INBOX" | "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "POSTPONED";
+export type StatutTache = "INBOX" | "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "POSTPONED";
 
-export interface Task {
+export interface Tache {
     id: string;
     title: string;
     description?: string;
-    status: TaskStatus;
+    status: StatutTache;
     scheduledDate?: Date;
     estimatedDuration?: number;
-    priority: ReminderPriority;
+    priority: PrioriteRappel;
     personId?: string;
     createdAt: Date;
     updatedAt: Date;

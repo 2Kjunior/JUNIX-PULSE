@@ -5,7 +5,7 @@
 
 import { format } from 'date-fns';
 
-import type { RecurrenceRule, TaskStatus } from '../entities';
+import type { RegleRecurrence, StatutTache } from '../entities';
 
 /** The repeats the form offers: every day, every week, every month. */
 export type SimpleRecurrence = 'DAILY' | 'WEEKLY' | 'MONTHLY';
@@ -14,7 +14,7 @@ export type SimpleRecurrence = 'DAILY' | 'WEEKLY' | 'MONTHLY';
  * A task given a day leaves the Inbox, a task whose day is taken off goes back to it; any other
  * status (in progress, done, postponed) stays what it was.
  */
-export function taskStatusAfterEdit(status: TaskStatus, scheduledDate: string | undefined): TaskStatus {
+export function taskStatusAfterEdit(status: StatutTache, scheduledDate: string | undefined): StatutTache {
   if (status === 'INBOX' && scheduledDate) return 'SCHEDULED';
   if (status === 'SCHEDULED' && !scheduledDate) return 'INBOX';
   return status;
@@ -26,7 +26,7 @@ export function taskStatusAfterEdit(status: TaskStatus, scheduledDate: string | 
  * changes the repeat.
  */
 export function simpleRecurrenceOf(
-  rule: Pick<RecurrenceRule, 'type' | 'interval' | 'daysOfWeek' | 'weekPosition'> | null | undefined
+  rule: Pick<RegleRecurrence, 'type' | 'interval' | 'daysOfWeek' | 'weekPosition'> | null | undefined
 ): SimpleRecurrence | null {
   if (!rule || rule.interval !== 1 || rule.weekPosition) return null;
   if (rule.type === 'WEEKLY' && (rule.daysOfWeek?.length ?? 0) > 1) return null;

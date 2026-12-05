@@ -7,7 +7,7 @@
 import { useMemo } from 'react';
 import { estChoixParDefaut, couleursDuChoix } from '@/constants/themes-couleurs';
 import { colorer, paletteSombre, paletteClaire, neutreDe, PaletteTheme } from '@/constants/palettes';
-import { AppearanceMode } from '@/domain/entities';
+import { ModeApparence } from '@/domain/entities';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useEtatAppli } from '@/store/etat-appli';
 import { schemaEffectif } from '@/utils/couleur';
@@ -28,9 +28,9 @@ export interface ResultatTheme {
   /** Neutre : uni, sans lueur, ni verre, ni fond d'ambiance (fiche 041) */
   estNeutre: boolean;
   /** Réglage choisi ('system' | 'light' | 'dark' | 'neutral') */
-  themeMode: AppearanceMode;
+  themeMode: ModeApparence;
   /** Méthode pour changer le mode */
-  setThemeMode: (mode: AppearanceMode) => void;
+  setThemeMode: (mode: ModeApparence) => void;
 
   // ── Raccourcis directs vers les sections clés de la palette ──
   surface: PaletteTheme['surface'];

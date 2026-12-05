@@ -14,7 +14,7 @@
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 
-import type { MomentKind } from '../enums';
+import type { SorteMoment } from '../enums';
 import { translate } from '../../i18n/translate';
 import type { AppLanguage } from './language-rules';
 import { momentKindOf } from './moment-kind-rules';
@@ -34,7 +34,7 @@ export interface Invite {
   start?: string;
   end?: string;
   place?: string;
-  momentKind?: MomentKind;
+  momentKind?: SorteMoment;
   /** The name of who sends it. */
   from?: string;
 }

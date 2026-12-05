@@ -1,4 +1,4 @@
-import type { Reminder, Task } from '../../entities';
+import type { Rappel, Tache } from '../../entities';
 import {
   entryFromReminder,
   entryFromTask,
@@ -11,10 +11,10 @@ import {
 /** Monday 23 November 2026, 10:00. */
 const now = new Date(2026, 10, 23, 10, 0);
 
-const task = (over: Partial<Task>): Task =>
-  ({ id: 't', title: 'Tâche', status: 'SCHEDULED', priority: 'NORMAL', createdAt: '', updatedAt: '', ...over }) as Task;
-const reminder = (over: Partial<Reminder>): Reminder =>
-  ({ id: 'r', title: 'Rappel', status: 'UPCOMING', priority: 'NORMAL', scheduledAt: '', createdAt: '', updatedAt: '', ...over }) as Reminder;
+const task = (over: Partial<Tache>): Tache =>
+  ({ id: 't', title: 'Tâche', status: 'SCHEDULED', priority: 'NORMAL', createdAt: '', updatedAt: '', ...over }) as Tache;
+const reminder = (over: Partial<Rappel>): Rappel =>
+  ({ id: 'r', title: 'Rappel', status: 'UPCOMING', priority: 'NORMAL', scheduledAt: '', createdAt: '', updatedAt: '', ...over }) as Rappel;
 const at = (day: number, hour: number) => new Date(2026, 10, day, hour, 0).toISOString();
 
 const entries = [

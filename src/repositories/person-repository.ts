@@ -4,7 +4,7 @@
 
 import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
-import { Person, Interaction } from '../domain/entities';
+import { Personne, Interaction } from '../domain/entities';
 import { isPersonForgotten } from '../domain/rules/person-rules';
 import {
   isValidTimezone,
@@ -16,9 +16,9 @@ type NullableFields<T> = {
   [K in keyof T]?: T[K] | null;
 };
 
-export type UpdatePersonParams = NullableFields<Omit<Person, 'id' | 'createdAt'>> & { id: string; updatedAt: string };
+export type UpdatePersonParams = NullableFields<Omit<Personne, 'id' | 'createdAt'>> & { id: string; updatedAt: string };
 
-function rowToPerson(row: Record<string, unknown>): Person {
+function rowToPerson(row: Record<string, unknown>): Personne {
   return {
     id: row.id as string,
     displayName: row.display_name as string,
@@ -53,7 +53,7 @@ function rowToInteraction(row: Record<string, unknown>): Interaction {
 }
 
 export const PersonRepository = {
-  async create(person: Omit<Person, 'deletedAt'>): Promise<void> {
+  async create(person: Omit<Personne, 'deletedAt'>): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO persons (id, display_name, relationship, phone, email, birth_date,
@@ -158,7 +158,7 @@ export const PersonRepository = {
     );
   },
 
-  async findById(id: string): Promise<Person | null> {
+  async findById(id: string): Promise<Personne | null> {
     const db = await getDatabase();
     const row = await db.getFirstAsync<Record<string, unknown>>(
       'SELECT * FROM persons WHERE id = ? AND deleted_at IS NULL', id
@@ -166,7 +166,7 @@ export const PersonRepository = {
     return row ? rowToPerson(row) : null;
   },
 
-  async findAll(): Promise<Person[]> {
+  async findAll(): Promise<Personne[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM persons WHERE deleted_at IS NULL ORDER BY display_name ASC`
@@ -177,7 +177,7 @@ export const PersonRepository = {
   /**
    * Retourne les personnes non contactées depuis leur seuil d'oubli (forgotten_threshold_days).
    */
-  async findForgotten(): Promise<Person[]> {
+  async findForgotten(): Promise<Personne[]> {
     const all = await this.findAll();
     const now = new Date();
 

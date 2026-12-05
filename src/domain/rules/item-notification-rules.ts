@@ -6,7 +6,7 @@
  *   travel time (the "Leave … min before" of the form).
  */
 
-import { Event, Task } from '../entities';
+import { Evenement, Tache } from '../entities';
 import { translate } from '../../i18n/translate';
 import type { AppLanguage } from './language-rules';
 import { MOMENT_KIND_TONES, momentKindOf, type MomentTone } from './moment-kind-rules';
@@ -51,8 +51,8 @@ export interface PlannedItemNotification {
 }
 
 export interface ItemPlanInput {
-  tasks: readonly Task[];
-  events: readonly Event[];
+  tasks: readonly Tache[];
+  events: readonly Evenement[];
   now: Date;
   language?: AppLanguage;
   quietHours?: QuietHours;
@@ -84,9 +84,9 @@ export function planItemNotifications({
   const planned: PlannedItemNotification[] = [];
   const add = (
     item: Omit<PlannedItemNotification, 'identifier' | 'level' | 'tone' | 'insists'>,
-    priority?: Task['priority'],
+    priority?: Tache['priority'],
     // A moment: its type and the level chosen for it (sheet 023)
-    moment?: Pick<Event, 'momentKind' | 'alertLevel'>
+    moment?: Pick<Evenement, 'momentKind' | 'alertLevel'>
   ) => {
     if (item.scheduledAt <= now) return;
     const level = notificationLevelFor({

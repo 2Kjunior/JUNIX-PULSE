@@ -15,20 +15,20 @@
  */
 
 import { addDays, addHours, addMinutes, addMonths, nextDay, nextMonday, startOfDay, startOfMonth } from 'date-fns';
-import { ActionType, ReminderPriority } from '../enums';
-import { Person, RecurrenceRule } from '../entities';
+import { SorteAction, PrioriteRappel } from '../enums';
+import { Personne, RegleRecurrence } from '../entities';
 
 export type CaptureKind = 'reminder' | 'task';
 export type CaptureLanguage = 'fr' | 'en';
-export type CaptureRecurrence = Omit<RecurrenceRule, 'id'>;
+export type CaptureRecurrence = Omit<RegleRecurrence, 'id'>;
 
 export interface ParsedQuickCapture {
   cleanTitle: string;
-  actionType: ActionType;
-  targetPerson?: Person;
+  actionType: SorteAction;
+  targetPerson?: Personne;
   targetDate: Date;
   targetTime: string; // 'HH:mm'
-  priority: ReminderPriority;
+  priority: PrioriteRappel;
   /** A task when the text describes something to do without an hour, a reminder otherwise. */
   kind: CaptureKind;
   /** "tous les lundis", "every day"...: the reminder repeats. */
@@ -107,7 +107,7 @@ function upcomingDate(day: number, month: number, year: number | null, now: Date
   return date;
 }
 
-function detectAction(lower: string): ActionType {
+function detectAction(lower: string): SorteAction {
   if (hasWords(lower, 'appeler|rappeler|relancer|recontacter|t[ée]l[ée]phoner|coup de fil|call|call back|phone|ring|follow up')) {
     return 'CALL';
   }
@@ -122,7 +122,7 @@ function detectAction(lower: string): ActionType {
   return 'NONE';
 }
 
-function detectPerson(raw: string, persons: Person[]): Person | undefined {
+function detectPerson(raw: string, persons: Personne[]): Personne | undefined {
   for (const person of persons) {
     const fullName = person.displayName.trim();
     if (!fullName) continue;
@@ -284,7 +284,7 @@ function atTime(date: Date, time: string): Date {
  */
 export function parseQuickCapture(
   input: string,
-  persons: Person[] = [],
+  persons: Personne[] = [],
   now: Date = new Date(),
   language: CaptureLanguage = 'fr'
 ): ParsedQuickCapture {
@@ -320,7 +320,7 @@ export function parseQuickCapture(
   const givenTime = moment.time ?? explicitTime(timeText);
   const targetTime = givenTime ?? vagueTime(lower) ?? '09:00';
 
-  let priority: ReminderPriority = 'NORMAL';
+  let priority: PrioriteRappel = 'NORMAL';
   if (hasWords(lower, 'urgente?|importante?|critique|asap|critical|important')) priority = 'URGENT';
 
   // A thing to do without an hour nor repetition is a task of the day, not a reminder

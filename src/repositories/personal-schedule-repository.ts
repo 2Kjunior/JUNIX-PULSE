@@ -5,26 +5,26 @@
  */
 
 import { getDatabase } from '../database/sqlite';
-import { PersonalSchedule, PlanningBlock } from '../domain/entities';
+import { EmploiDuTemps, BlocPlanning } from '../domain/entities';
 
-function rowToSchedule(row: Record<string, unknown>): PersonalSchedule {
+function rowToSchedule(row: Record<string, unknown>): EmploiDuTemps {
   return {
     id: row.id as string,
     name: row.name as string,
     validFrom: row.valid_from as string,
     validUntil: (row.valid_until as string | null) ?? undefined,
-    status: row.status as PersonalSchedule['status'],
+    status: row.status as EmploiDuTemps['status'],
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };
 }
 
-function rowToBlock(row: Record<string, unknown>): PlanningBlock {
+function rowToBlock(row: Record<string, unknown>): BlocPlanning {
   return {
     id: row.id as string,
     scheduleId: row.schedule_id as string,
     label: row.label as string,
-    type: row.type as PlanningBlock['type'],
+    type: row.type as BlocPlanning['type'],
     dayOfWeek: row.day_of_week as number,
     startTime: row.start_time as string,
     endTime: row.end_time as string,
@@ -35,7 +35,7 @@ function rowToBlock(row: Record<string, unknown>): PlanningBlock {
 }
 
 export const PersonalScheduleRepository = {
-  async createSchedule(schedule: PersonalSchedule): Promise<void> {
+  async createSchedule(schedule: EmploiDuTemps): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO personal_schedules (id, name, valid_from, valid_until, status, created_at, updated_at)
@@ -50,7 +50,7 @@ export const PersonalScheduleRepository = {
     );
   },
 
-  async findActiveSchedule(): Promise<PersonalSchedule | null> {
+  async findActiveSchedule(): Promise<EmploiDuTemps | null> {
     const db = await getDatabase();
     const now = new Date().toISOString();
     const row = await db.getFirstAsync<Record<string, unknown>>(
@@ -65,7 +65,7 @@ export const PersonalScheduleRepository = {
     return row ? rowToSchedule(row) : null;
   },
 
-  async findAllSchedules(): Promise<PersonalSchedule[]> {
+  async findAllSchedules(): Promise<EmploiDuTemps[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       'SELECT * FROM personal_schedules ORDER BY created_at DESC'
@@ -75,7 +75,7 @@ export const PersonalScheduleRepository = {
 
   // ── Blocs de planning ────────────────────────────────────────────────────────
 
-  async createBlock(block: PlanningBlock): Promise<void> {
+  async createBlock(block: BlocPlanning): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO planning_blocks (id, schedule_id, label, type, day_of_week, start_time, end_time, color, created_at, updated_at)
@@ -98,7 +98,7 @@ export const PersonalScheduleRepository = {
     await db.runAsync('DELETE FROM planning_blocks WHERE id = ?', id);
   },
 
-  async getBlocksForSchedule(scheduleId: string): Promise<PlanningBlock[]> {
+  async getBlocksForSchedule(scheduleId: string): Promise<BlocPlanning[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM planning_blocks WHERE schedule_id = ? ORDER BY day_of_week ASC, start_time ASC`,
@@ -107,7 +107,7 @@ export const PersonalScheduleRepository = {
     return rows.map(rowToBlock);
   },
 
-  async getBlocksForDay(scheduleId: string, dayOfWeek: number): Promise<PlanningBlock[]> {
+  async getBlocksForDay(scheduleId: string, dayOfWeek: number): Promise<BlocPlanning[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM planning_blocks WHERE schedule_id = ? AND day_of_week = ? ORDER BY start_time ASC`,

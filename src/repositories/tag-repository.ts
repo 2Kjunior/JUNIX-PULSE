@@ -4,16 +4,16 @@
  */
 
 import { getDatabase } from '../database/sqlite';
-import type { Tag, TagItemType } from '../domain/entities';
+import type { Etiquette, SorteElementEtiquette } from '../domain/entities';
 import { isTagColor, sortTags } from '../domain/rules/tag-rules';
 
-const LINKS: Record<TagItemType, { table: string; column: string }> = {
+const LINKS: Record<SorteElementEtiquette, { table: string; column: string }> = {
   task: { table: 'task_tags', column: 'task_id' },
   reminder: { table: 'reminder_tags', column: 'reminder_id' },
   event: { table: 'event_tags', column: 'event_id' },
 };
 
-function rowToTag(row: Record<string, unknown>): Tag {
+function rowToTag(row: Record<string, unknown>): Etiquette {
   return {
     id: row.id as string,
     name: row.name as string,
@@ -25,13 +25,13 @@ function rowToTag(row: Record<string, unknown>): Tag {
 
 export const TagRepository = {
   /** Every tag, in the order of their name. */
-  async findAll(): Promise<Tag[]> {
+  async findAll(): Promise<Etiquette[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>('SELECT * FROM tags');
     return sortTags(rows.map(rowToTag));
   },
 
-  async create(tag: Tag): Promise<void> {
+  async create(tag: Etiquette): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       'INSERT INTO tags (id, name, color, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
@@ -43,7 +43,7 @@ export const TagRepository = {
     );
   },
 
-  async update(id: string, changes: { name: string; color: Tag['color']; updatedAt: string }): Promise<void> {
+  async update(id: string, changes: { name: string; color: Etiquette['color']; updatedAt: string }): Promise<void> {
     const db = await getDatabase();
     await db.runAsync('UPDATE tags SET name = ?, color = ?, updated_at = ? WHERE id = ?', changes.name, changes.color, changes.updatedAt, id);
   },
@@ -55,7 +55,7 @@ export const TagRepository = {
   },
 
   /** The tags of one item, in the order they were chosen. */
-  async findIdsFor(type: TagItemType, itemId: string): Promise<string[]> {
+  async findIdsFor(type: SorteElementEtiquette, itemId: string): Promise<string[]> {
     const { table, column } = LINKS[type];
     const db = await getDatabase();
     const rows = await db.getAllAsync<{ tag_id: string }>(
@@ -66,7 +66,7 @@ export const TagRepository = {
   },
 
   /** Replaces the tags of one item. */
-  async setFor(type: TagItemType, itemId: string, tagIds: readonly string[]): Promise<void> {
+  async setFor(type: SorteElementEtiquette, itemId: string, tagIds: readonly string[]): Promise<void> {
     const { table, column } = LINKS[type];
     const db = await getDatabase();
     await db.runAsync(`DELETE FROM ${table} WHERE ${column} = ?`, itemId);
@@ -76,7 +76,7 @@ export const TagRepository = {
   },
 
   /** The tags of every item of a kind, by item: what the lists need in one read. */
-  async findLinks(type: TagItemType): Promise<Record<string, string[]>> {
+  async findLinks(type: SorteElementEtiquette): Promise<Record<string, string[]>> {
     const { table, column } = LINKS[type];
     const db = await getDatabase();
     const rows = await db.getAllAsync<{ item_id: string; tag_id: string }>(

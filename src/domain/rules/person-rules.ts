@@ -5,7 +5,7 @@
  */
 
 import { differenceInDays, parseISO, startOfDay } from 'date-fns';
-import { Person } from '../entities';
+import { Personne } from '../entities';
 
 export type ContactHealthStatus = 'OPTIMAL' | 'ATTENTION' | 'FORGOTTEN';
 
@@ -40,7 +40,7 @@ export function daysSinceLastInteraction(
  *   son seuil personnalisé (forgottenThresholdDays, par défaut 30).
  */
 export function isPersonForgotten(
-  person: Pick<Person, 'lastInteractionAt' | 'forgottenThresholdDays'>,
+  person: Pick<Personne, 'lastInteractionAt' | 'forgottenThresholdDays'>,
   now: Date = new Date()
 ): boolean {
   const threshold = person.forgottenThresholdDays ?? 30;
@@ -64,7 +64,7 @@ export function isPersonForgotten(
  * - OPTIMAL : moins de 50% du seuil (relation fraîchement entretenue).
  */
 export function getContactHealthStatus(
-  person: Pick<Person, 'lastInteractionAt' | 'forgottenThresholdDays'>,
+  person: Pick<Personne, 'lastInteractionAt' | 'forgottenThresholdDays'>,
   now: Date = new Date()
 ): ContactHealthStatus {
   const threshold = person.forgottenThresholdDays ?? 30;

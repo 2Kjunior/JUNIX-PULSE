@@ -7,12 +7,12 @@
  * the same in the app and in the tests.
  */
 
-import type { PersonAvailability } from '../entities';
+import type { DisponibilitePersonne } from '../entities';
 
-export type { PersonAvailability };
+export type { DisponibilitePersonne as PersonAvailability };
 
 /** Monday to Sunday, 9:00 to 20:00: where the form starts when availability is switched on. */
-export const DEFAULT_AVAILABILITY: PersonAvailability = {
+export const DEFAULT_AVAILABILITY: DisponibilitePersonne = {
   days: [1, 2, 3, 4, 5, 6, 7],
   startMinutes: 9 * 60,
   endMinutes: 20 * 60,
@@ -98,7 +98,7 @@ export function formatMinutes(minutesOfDay: number): string {
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
 
-export function isValidAvailability(value: PersonAvailability): boolean {
+export function isValidAvailability(value: DisponibilitePersonne): boolean {
   return (
     value.days.length > 0 &&
     value.days.every(day => Number.isInteger(day) && day >= 1 && day <= 7) &&
@@ -111,14 +111,14 @@ export function isValidAvailability(value: PersonAvailability): boolean {
 }
 
 /** Reads what was stored: null for nothing, or for anything that is not a valid availability. */
-export function parseAvailability(stored: string | null | undefined): PersonAvailability | null {
+export function parseAvailability(stored: string | null | undefined): DisponibilitePersonne | null {
   if (!stored) return null;
   try {
     const value: unknown = JSON.parse(stored);
     if (typeof value !== 'object' || value === null) return null;
     const { days, startMinutes, endMinutes } = value as Record<string, unknown>;
     if (!Array.isArray(days) || typeof startMinutes !== 'number' || typeof endMinutes !== 'number') return null;
-    const candidate: PersonAvailability = {
+    const candidate: DisponibilitePersonne = {
       days: [...new Set(days.filter((day): day is number => typeof day === 'number'))].sort((a, b) => a - b),
       startMinutes,
       endMinutes,
@@ -129,7 +129,7 @@ export function parseAvailability(stored: string | null | undefined): PersonAvai
   }
 }
 
-export function serializeAvailability(value: PersonAvailability): string {
+export function serializeAvailability(value: DisponibilitePersonne): string {
   return JSON.stringify({
     days: [...new Set(value.days)].sort((a, b) => a - b),
     startMinutes: value.startMinutes,
@@ -138,7 +138,7 @@ export function serializeAvailability(value: PersonAvailability): string {
 }
 
 /** True when the instant falls inside the window of the person, in their local time. */
-export function isAvailableAt(availability: PersonAvailability, timezone: string, instant: Date): boolean {
+export function isAvailableAt(availability: DisponibilitePersonne, timezone: string, instant: Date): boolean {
   const { weekday, hour, minute } = zonedParts(instant, timezone);
   const minutes = hour * 60 + minute;
   return (
@@ -152,7 +152,7 @@ export function isAvailableAt(availability: PersonAvailability, timezone: string
  * the horizon (a week and a day by default).
  */
 export function nextAvailableStart(
-  availability: PersonAvailability,
+  availability: DisponibilitePersonne,
   timezone: string,
   from: Date,
   horizonDays = 8
@@ -211,7 +211,7 @@ function momentLabel(instant: Date, timezone: string): MomentLabel {
  * time of the user.
  */
 export function personTimeState(
-  person: { timezone: string; availability?: PersonAvailability | null },
+  person: { timezone: string; availability?: DisponibilitePersonne | null },
   now: Date,
   userTimezone: string
 ): PersonTimeState {
@@ -255,7 +255,7 @@ export type CallAdvice =
  * nothing is known about where the person lives.
  */
 export function callAdvice(
-  person: { timezone?: string; availability?: PersonAvailability | null },
+  person: { timezone?: string; availability?: DisponibilitePersonne | null },
   at: Date,
   userTimezone: string
 ): CallAdvice | null {

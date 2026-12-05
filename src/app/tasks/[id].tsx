@@ -14,7 +14,7 @@ import { format } from 'date-fns';
 
 import { TaskRepository } from '@/repositories/task-repository';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
-import { Task, Subtask, TaskStatus } from '@/domain/entities';
+import { Tache, SousTache, StatutTache } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import { Espacement, Rayon, Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -28,7 +28,7 @@ import { useDateLocale, useT, type MessageKey } from '@/i18n';
 
 type ScreenState = 'loading' | 'content' | 'error';
 
-const PRIORITY_KEYS: Record<Task['priority'], MessageKey> = {
+const PRIORITY_KEYS: Record<Tache['priority'], MessageKey> = {
   LOW: 'form.priority.low',
   NORMAL: 'priority.normal',
   HIGH: 'priority.high',
@@ -45,12 +45,12 @@ export default function TaskDetailScreen() {
   const styles = useStylesDuTheme(makeTaskDetailStyles);
 
   const [screenState, setScreenState] = useState<ScreenState>('loading');
-  const [task, setTask] = useState<Task | null>(null);
-  const [subtasks, setSubtasks] = useState<Subtask[]>([]);
+  const [task, setTask] = useState<Tache | null>(null);
+  const [subtasks, setSubtasks] = useState<SousTache[]>([]);
   const [error, setError] = useState('');
   const [newSubtaskInput, setNewSubtaskInput] = useState('');
 
-  const statusLabels: Record<TaskStatus, { label: string; color: string; icon: keyof typeof Ionicons.glyphMap }> = useMemo(() => ({
+  const statusLabels: Record<StatutTache, { label: string; color: string; icon: keyof typeof Ionicons.glyphMap }> = useMemo(() => ({
     INBOX: { label: t('taskDetail.status.INBOX'), color: theme.texte.variante, icon: 'file-tray-outline' },
     SCHEDULED: { label: t('taskDetail.status.SCHEDULED'), color: theme.principal.defaut, icon: 'calendar-outline' },
     IN_PROGRESS: { label: t('taskDetail.status.IN_PROGRESS'), color: theme.tertiaire.defaut, icon: 'time-outline' },

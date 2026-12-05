@@ -2,7 +2,7 @@
  * Unit tests linking suggestions to the mascot's voice.
  */
 
-import { SuggestionType } from '../../enums';
+import { SorteSuggestion } from '../../enums';
 import { MASCOT_MESSAGES } from '../mascot-message-catalog';
 import { resolveMascotMessage, templateParams } from '../mascot-message-rules';
 import { DEFAULT_MASCOT_PREFERENCES, PROPOSAL_FAMILIES } from '../mascot-preferences';
@@ -16,7 +16,7 @@ import {
   suggestionToMascotMessage,
 } from '../mascot-suggestion-rules';
 
-const TYPES: SuggestionType[] = [
+const TYPES: SorteSuggestion[] = [
   'FORGOTTEN_CONTACT',
   'RESCHEDULE_REMINDER',
   'HABIT_REMINDER',

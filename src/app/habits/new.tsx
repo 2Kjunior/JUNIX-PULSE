@@ -20,7 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { HabitUseCases } from '@/use-cases/habit-use-cases';
 import { HabitReminderField } from '@/features/habits/HabitReminderField';
-import { HabitFrequency } from '@/domain/entities';
+import { FrequenceHabitude } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import { Espacement, Rayon, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
@@ -41,7 +41,7 @@ export default function NewHabitScreen() {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [frequency, setFrequency] = useState<HabitFrequency>('DAILY');
+  const [frequency, setFrequency] = useState<FrequenceHabitude>('DAILY');
   const [targetDaysPerWeek, setTargetDaysPerWeek] = useState(3);
   const [reminderTime, setReminderTime] = useState<string | undefined>(undefined);
   const [color, setColor] = useState('primary');

@@ -5,24 +5,24 @@
 
 import { randomUUID } from 'expo-crypto';
 
-import type { Tag } from '../domain/entities';
+import type { Etiquette } from '../domain/entities';
 import { cleanTagName, tagNameTaken, type TagColor } from '../domain/rules/tag-rules';
 import { TagRepository } from '../repositories/tag-repository';
 
-export type TagSaveResult = { ok: true; tag: Tag } | { ok: false; reason: 'empty' | 'taken' };
+export type TagSaveResult = { ok: true; tag: Etiquette } | { ok: false; reason: 'empty' | 'taken' };
 
 export const TagUseCases = {
-  async create(name: string, color: TagColor, existing: readonly Tag[]): Promise<TagSaveResult> {
+  async create(name: string, color: TagColor, existing: readonly Etiquette[]): Promise<TagSaveResult> {
     const clean = cleanTagName(name);
     if (!clean) return { ok: false, reason: 'empty' };
     if (tagNameTaken(clean, existing)) return { ok: false, reason: 'taken' };
     const now = new Date().toISOString();
-    const tag: Tag = { id: randomUUID(), name: clean, color, createdAt: now, updatedAt: now };
+    const tag: Etiquette = { id: randomUUID(), name: clean, color, createdAt: now, updatedAt: now };
     await TagRepository.create(tag);
     return { ok: true, tag };
   },
 
-  async update(tag: Tag, name: string, color: TagColor, existing: readonly Tag[]): Promise<TagSaveResult> {
+  async update(tag: Etiquette, name: string, color: TagColor, existing: readonly Etiquette[]): Promise<TagSaveResult> {
     const clean = cleanTagName(name);
     if (!clean) return { ok: false, reason: 'empty' };
     if (tagNameTaken(clean, existing, tag.id)) return { ok: false, reason: 'taken' };

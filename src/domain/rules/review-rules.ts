@@ -9,20 +9,20 @@
 
 import { addDays, format, startOfDay, startOfWeek } from 'date-fns';
 
-import type { ReminderStatus, TaskStatus } from '../enums';
+import type { StatutRappel, StatutTache } from '../enums';
 
 export type ReviewPeriod = 'day' | 'week';
 
 export interface ReviewTask {
   id: string;
-  status: TaskStatus;
+  status: StatutTache;
   /** Day it was planned for, YYYY-MM-DD; none for a task of the Inbox. */
   scheduledDate?: string;
   completedAt?: string;
 }
 
 export interface ReviewReminder {
-  status: ReminderStatus;
+  status: StatutRappel;
   scheduledAt: string;
   completedAt?: string;
 }

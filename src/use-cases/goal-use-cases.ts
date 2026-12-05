@@ -5,7 +5,7 @@
 
 import { GoalRepository } from '../repositories/goal-repository';
 import { HabitRepository } from '../repositories/habit-repository';
-import { Goal, Habit, Task, GoalStatus } from '../domain/entities';
+import { Objectif, Habitude, Tache, StatutObjectif } from '../domain/entities';
 import {
   calculateGoalProgress,
   calculateGoalProgressWithHabits,
@@ -17,7 +17,7 @@ import {
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 
 export interface GoalHabitLink {
-  habit: Habit;
+  habit: Habitude;
   doneThisWeek: number;
   target: number;
   /** From 0 to 1: how much of its week the habit reached. */
@@ -38,8 +38,8 @@ async function habitLinksOf(goalId: string, now: Date = new Date()): Promise<Goa
 }
 
 export interface GoalDetails {
-  goal: Goal;
-  associatedTasks: Task[];
+  goal: Objectif;
+  associatedTasks: Tache[];
   /** The habits linked to it (sheet 018), with this week's share. */
   associatedHabits: GoalHabitLink[];
   /** Tasks and habits together: what the bar shows. */
@@ -60,14 +60,14 @@ export interface UpdateGoalParams {
   id: string;
   title?: string;
   description?: string;
-  status?: GoalStatus;
+  status?: StatutObjectif;
   deadline?: string;
 }
 
 export const GoalUseCases = {
-  async createGoal(params: CreateGoalParams): Promise<Goal> {
+  async createGoal(params: CreateGoalParams): Promise<Objectif> {
     const now = new Date().toISOString();
-    const goal: Goal = {
+    const goal: Objectif = {
       id: `goal_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       title: params.title.trim(),
       description: params.description?.trim() || undefined,
@@ -82,7 +82,7 @@ export const GoalUseCases = {
     return goal;
   },
 
-  async updateGoal(params: UpdateGoalParams): Promise<Goal | null> {
+  async updateGoal(params: UpdateGoalParams): Promise<Objectif | null> {
     const now = new Date().toISOString();
     await GoalRepository.update({
       ...params,

@@ -4,27 +4,27 @@
 
 import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
-import { Task, Subtask } from '../domain/entities';
+import { Tache, SousTache } from '../domain/entities';
 import { couleurDeCarte } from '../constants/themes-couleurs';
 
 type NullableFields<T> = {
   [K in keyof T]?: T[K] | null;
 };
 
-export type UpdateTaskParams = NullableFields<Omit<Task, 'id' | 'createdAt'>> & { id: string; updatedAt: string };
+export type UpdateTaskParams = NullableFields<Omit<Tache, 'id' | 'createdAt'>> & { id: string; updatedAt: string };
 
-function rowToTask(row: Record<string, unknown>): Task {
+function rowToTask(row: Record<string, unknown>): Tache {
   return {
     id: row.id as string,
     title: row.title as string,
     description: (row.description as string | null) ?? undefined,
-    status: row.status as Task['status'],
+    status: row.status as Tache['status'],
     scheduledDate: (row.scheduled_date as string | null) ?? undefined,
     dueDate: (row.due_date as string | null) ?? undefined,
     estimatedMinutes: (row.estimated_minutes as number | null) ?? undefined,
     focusMinutes: (row.focus_minutes as number | null) ?? undefined,
     color: couleurDeCarte(row.color),
-    priority: row.priority as Task['priority'],
+    priority: row.priority as Tache['priority'],
     goalId: (row.goal_id as string | null) ?? undefined,
     personId: (row.person_id as string | null) ?? undefined,
     tags: (() => {
@@ -42,7 +42,7 @@ function rowToTask(row: Record<string, unknown>): Task {
   };
 }
 
-function rowToSubtask(row: Record<string, unknown>): Subtask {
+function rowToSubtask(row: Record<string, unknown>): SousTache {
   return {
     id: row.id as string,
     taskId: row.task_id as string,
@@ -55,7 +55,7 @@ function rowToSubtask(row: Record<string, unknown>): Subtask {
 }
 
 export const TaskRepository = {
-  async create(task: Omit<Task, 'deletedAt'>): Promise<void> {
+  async create(task: Omit<Tache, 'deletedAt'>): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO tasks (id, title, description, status, scheduled_date, due_date, estimated_minutes,
@@ -159,7 +159,7 @@ export const TaskRepository = {
     );
   },
 
-  async findById(id: string): Promise<Task | null> {
+  async findById(id: string): Promise<Tache | null> {
     const db = await getDatabase();
     const row = await db.getFirstAsync<Record<string, unknown>>(
       'SELECT * FROM tasks WHERE id = ? AND deleted_at IS NULL', id
@@ -168,7 +168,7 @@ export const TaskRepository = {
   },
 
   /** Inbox : tâches sans date, non supprimées */
-  async findInbox(): Promise<Task[]> {
+  async findInbox(): Promise<Tache[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM tasks
@@ -179,7 +179,7 @@ export const TaskRepository = {
   },
 
   /** Tâches planifiées pour une date donnée (YYYY-MM-DD) */
-  async findForDate(date: string): Promise<Task[]> {
+  async findForDate(date: string): Promise<Tache[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM tasks
@@ -194,7 +194,7 @@ export const TaskRepository = {
    * Toutes les tâches planifiées pour une date (YYYY-MM-DD), terminées comprises.
    * `findForDate` exclut les tâches terminées : il ne permet pas de savoir si la journée est faite.
    */
-  async findAllForDate(date: string): Promise<Task[]> {
+  async findAllForDate(date: string): Promise<Tache[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM tasks
@@ -206,7 +206,7 @@ export const TaskRepository = {
   },
 
   /** Tâches non terminées dont la date planifiée est dans le passé (pour end-of-day) */
-  async findOverdue(beforeDate: string): Promise<Task[]> {
+  async findOverdue(beforeDate: string): Promise<Tache[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM tasks
@@ -220,7 +220,7 @@ export const TaskRepository = {
   },
 
   /** The tasks linked to a person, as main person or among others. */
-  async findByPerson(personId: string): Promise<Task[]> {
+  async findByPerson(personId: string): Promise<Tache[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM tasks
@@ -261,7 +261,7 @@ export const TaskRepository = {
   },
 
 
-  async findAll(): Promise<Task[]> {
+  async findAll(): Promise<Tache[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM tasks WHERE deleted_at IS NULL ORDER BY created_at DESC`
@@ -269,7 +269,7 @@ export const TaskRepository = {
     return rows.map(rowToTask);
   },
 
-  async findAllActive(): Promise<Task[]> {
+  async findAllActive(): Promise<Tache[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM tasks WHERE deleted_at IS NULL AND status != 'COMPLETED' ORDER BY created_at DESC`
@@ -279,7 +279,7 @@ export const TaskRepository = {
 
   // ─── Sous-tâches ───────────────────────────────────────────────────────────
 
-  async createSubtask(subtask: Subtask): Promise<void> {
+  async createSubtask(subtask: SousTache): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO subtasks (id, task_id, title, is_completed, position, created_at)
@@ -301,7 +301,7 @@ export const TaskRepository = {
     await db.runAsync(`DELETE FROM subtasks WHERE id = ?`, id);
   },
 
-  async findSubtasks(taskId: string): Promise<Subtask[]> {
+  async findSubtasks(taskId: string): Promise<SousTache[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM subtasks WHERE task_id = ? ORDER BY position ASC`, taskId

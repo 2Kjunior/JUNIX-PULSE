@@ -29,7 +29,7 @@ import { format, isToday, isTomorrow, isPast, addHours } from 'date-fns';
 
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { deleteReminder, completeReminder, snoozeReminder } from '@/use-cases/reminder-use-cases';
-import { Reminder, type Tag } from '@/domain/entities';
+import { Rappel, type Etiquette } from '@/domain/entities';
 import { TagSummary } from '@/components/tags/TagChip';
 import { TagRepository } from '@/repositories/tag-repository';
 import { tagsOf } from '@/domain/rules/tag-rules';
@@ -53,7 +53,7 @@ interface ReminderSection {
   icon: keyof typeof Ionicons.glyphMap;
   iconColor: string;
   key: string;
-  data: Reminder[];
+  data: Rappel[];
 }
 
 const ACTION_KEYS: Record<string, MessageKey | undefined> = {
@@ -72,11 +72,11 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
   const styles = useStylesDuTheme(makeRemindersStyles);
 
   const [state, setState] = useState<ScreenState>('loading');
-  const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [reminders, setReminders] = useState<Rappel[]>([]);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterTab>('ALL');
-  const [tags, setTags] = useState<Tag[]>([]);
+  const [tags, setTags] = useState<Etiquette[]>([]);
   const [tagLinks, setTagLinks] = useState<Record<string, string[]>>({});
 
   const load = useCallback(async () => {
@@ -103,7 +103,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
     }, [load])
   );
 
-  const handleDelete = useCallback(async (reminder: Reminder) => {
+  const handleDelete = useCallback(async (reminder: Rappel) => {
     const result = await deleteReminder(reminder);
     setReminders(prev => prev.filter(r => r.id !== reminder.id));
 
@@ -117,13 +117,13 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
     });
   }, [load, afficherBandeau, t]);
 
-  const handleComplete = useCallback(async (reminder: Reminder) => {
+  const handleComplete = useCallback(async (reminder: Rappel) => {
     await completeReminder(reminder);
     setReminders(prev => prev.filter(r => r.id !== reminder.id));
     afficherBandeau(t('reminders.completed'));
   }, [afficherBandeau, t]);
 
-  const handleQuickSnooze = useCallback(async (reminder: Reminder) => {
+  const handleQuickSnooze = useCallback(async (reminder: Rappel) => {
     const twoHoursLater = addHours(new Date(), 2);
     await snoozeReminder(reminder, { kind: 'custom', until: twoHoursLater });
     afficherBandeau(t('reminders.snoozed'));
@@ -132,10 +132,10 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
 
   // Regroupement temporel selon les spécifications R-04
   const { sections, counts } = useMemo(() => {
-    const missed: Reminder[] = [];
-    const tonight: Reminder[] = [];
-    const tomorrow: Reminder[] = [];
-    const upcoming: Reminder[] = [];
+    const missed: Rappel[] = [];
+    const tonight: Rappel[] = [];
+    const tomorrow: Rappel[] = [];
+    const upcoming: Rappel[] = [];
 
     for (const r of reminders) {
       if (r.status === 'MISSED') {
@@ -427,8 +427,8 @@ function ReminderCardR04({
   onComplete,
   onQuickSnooze,
 }: {
-  reminder: Reminder;
-  tags: Tag[];
+  reminder: Rappel;
+  tags: Etiquette[];
   onComplete: () => void;
   onQuickSnooze: () => void;
 }) {

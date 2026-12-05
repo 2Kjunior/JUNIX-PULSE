@@ -3,19 +3,19 @@
  * The caller loads the data; nothing here reads the database or the clock.
  */
 
-import { ReminderPriority, ReminderStatus, TaskStatus } from '../enums';
+import { PrioriteRappel, StatutRappel, StatutTache } from '../enums';
 import { FocusState } from './focus-rules';
 import { MascotMoodInput } from './mascot-mood-rules';
 
 export interface MascotDayReminder {
   id: string;
-  priority: ReminderPriority;
-  status: ReminderStatus;
+  priority: PrioriteRappel;
+  status: StatutRappel;
   scheduledAt: string; // ISO 8601
 }
 
 export interface MascotDayTask {
-  status: TaskStatus;
+  status: StatutTache;
 }
 
 export interface MascotDayPerson {
@@ -36,7 +36,7 @@ export interface MascotDayInput {
 }
 
 /** Statuses of a reminder that no longer needs the user's attention. */
-const SETTLED_STATUSES: readonly ReminderStatus[] = ['COMPLETED', 'DELETED'];
+const SETTLED_STATUSES: readonly StatutRappel[] = ['COMPLETED', 'DELETED'];
 
 /** True when the month and the day of the birth date are today's, whatever the year. */
 export function isBirthdayToday(birthDate: string | null | undefined, now: Date): boolean {

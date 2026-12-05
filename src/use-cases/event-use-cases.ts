@@ -5,7 +5,7 @@
 import { randomUUID } from 'expo-crypto';
 import { TagRepository } from '../repositories/tag-repository';
 import { EventRepository } from '../repositories/event-repository';
-import { AlertLevel, EventType, MomentKind, ReminderPriority } from '../domain/entities';
+import { NiveauAlerte, SorteEvenement, SorteMoment, PrioriteRappel } from '../domain/entities';
 import { t } from '../i18n';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { syncItemNotifications } from '../services/item-notification-service';
@@ -20,14 +20,14 @@ export interface CreateEventInput {
   endAt: Date;
   timezone?: string;
   location?: string;
-  type?: EventType;
+  type?: SorteEvenement;
   travelBufferMinutes?: number;
   /** Its type (sheet 023); absent is "Autre". */
-  momentKind?: MomentKind;
+  momentKind?: SorteMoment;
   /** How it warns (sheet 023); null or absent is "Auto". */
-  alertLevel?: AlertLevel | null;
+  alertLevel?: NiveauAlerte | null;
   /** It chooses how it rings (sheet 032). */
-  priority?: ReminderPriority;
+  priority?: PrioriteRappel;
   /** The colour of its card (sheet 043); absent is the colour of its family. */
   color?: IdCouleur;
   personIds?: string[];
@@ -42,13 +42,13 @@ export interface UpdateEventInput {
   startAt?: Date;
   endAt?: Date;
   location?: string;
-  type?: EventType;
+  type?: SorteEvenement;
   travelBufferMinutes?: number;
-  momentKind?: MomentKind;
+  momentKind?: SorteMoment;
   /** null is "Auto", undefined keeps it. */
-  alertLevel?: AlertLevel | null;
+  alertLevel?: NiveauAlerte | null;
   /** It chooses how it rings (sheet 032). */
-  priority?: ReminderPriority;
+  priority?: PrioriteRappel;
   /** The colour of its card (sheet 043): null is its family's, undefined keeps it. */
   color?: IdCouleur | null;
   personIds?: string[];

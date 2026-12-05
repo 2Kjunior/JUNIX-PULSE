@@ -28,7 +28,7 @@ import {
   deleteReminder,
   SnoozeInput,
 } from '@/use-cases/reminder-use-cases';
-import { Reminder, ReminderChecklistItem, Person, type Tag } from '@/domain/entities';
+import { Rappel, ElementListeRappel, Personne, type Etiquette } from '@/domain/entities';
 import { SORTES_AVEC_SOUS_TACHES } from '@/constants/familles';
 import { ShareItemCard } from '@/features/share/ShareItemCard';
 import { TagChip } from '@/components/tags/TagChip';
@@ -77,12 +77,12 @@ export default function ReminderDetailScreen() {
   const styles = useStylesDuTheme(makeReminderDetailStyles);
 
   const [state, setState] = useState<ScreenState>('loading');
-  const [reminder, setReminder] = useState<Reminder | null>(null);
+  const [reminder, setReminder] = useState<Rappel | null>(null);
   // Every person of the reminder; the first one is the main one, the one the action calls
-  const [persons, setPersons] = useState<Person[]>([]);
+  const [persons, setPersons] = useState<Personne[]>([]);
   const person = persons[0] ?? null;
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [checklist, setChecklist] = useState<ReminderChecklistItem[]>([]);
+  const [tags, setTags] = useState<Etiquette[]>([]);
+  const [checklist, setChecklist] = useState<ElementListeRappel[]>([]);
   const [error, setError] = useState('');
   const [showSnoozeSheet, setShowSnoozeSheet] = useState(false);
   const [snoozeSheet, setSnoozeSheet] = useState<SnoozeSheet>('hidden');
@@ -109,7 +109,7 @@ export default function ReminderDetailScreen() {
 
       const ids = await ReminderRepository.findPersonIds(rem.id);
       const found = await Promise.all(ids.map(personId => PersonRepository.findById(personId)));
-      setPersons(found.filter((item): item is Person => item !== null));
+      setPersons(found.filter((item): item is Personne => item !== null));
       const [tagIds, allTags] = await Promise.all([
         TagRepository.findIdsFor('reminder', rem.id).catch(() => []),
         TagRepository.findAll().catch(() => []),
@@ -173,7 +173,7 @@ export default function ReminderDetailScreen() {
     router.back();
   }
 
-  async function toggleChecklistItem(item: ReminderChecklistItem) {
+  async function toggleChecklistItem(item: ElementListeRappel) {
     await ReminderRepository.updateChecklistItem(item.id, !item.isCompleted);
     setChecklist(prev =>
       prev.map(i => (i.id === item.id ? { ...i, isCompleted: !i.isCompleted } : i))

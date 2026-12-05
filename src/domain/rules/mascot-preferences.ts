@@ -4,17 +4,17 @@
  * the rules never read the database themselves.
  */
 
-import type { MascotAddress, MascotPresence, MascotProposalsLevel } from '../enums';
+import type { AdresseMascotte, PresenceMascotte, NiveauPropositions } from '../enums';
 import type { AppLanguage } from './language-rules';
 
-export type { MascotAddress, MascotPresence, MascotProposalsLevel };
+export type { AdresseMascotte as MascotAddress, PresenceMascotte as MascotPresence, NiveauPropositions as MascotProposalsLevel };
 export type MascotTone = 'warm' | 'sober';
 export type MascotProposalFrequency = 'normal' | 'rare';
 
 export interface MascotPreferences {
   language: AppLanguage; // The mascot speaks French or English; tu and vous only exist in French
-  presence: MascotPresence;
-  address: MascotAddress;
+  presence: PresenceMascotte;
+  address: AdresseMascotte;
   useFirstName: boolean;
   tone: MascotTone;
   proposalsEnabled: boolean;
@@ -43,9 +43,9 @@ export const DEFAULT_MASCOT_PREFERENCES: MascotPreferences = {
  * the name is used whenever one was given, and no proposal family is switched off on its own.
  */
 export interface MascotSettings {
-  presence: MascotPresence;
-  address: MascotAddress;
-  proposals: MascotProposalsLevel;
+  presence: PresenceMascotte;
+  address: AdresseMascotte;
+  proposals: NiveauPropositions;
   briefings: boolean;
 }
 

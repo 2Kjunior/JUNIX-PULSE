@@ -8,13 +8,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
 import { valeurCouleurEtiquette } from '@/constants/couleurs-etiquettes';
-import type { Tag } from '@/domain/entities';
+import type { Etiquette } from '@/domain/entities';
 import { cardTags } from '@/domain/rules/tag-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
-export function TagDot({ color, size = 8 }: { color: Tag['color']; size?: number }) {
+export function TagDot({ color, size = 8 }: { color: Etiquette['color']; size?: number }) {
   const { palette } = useTheme();
   return (
     <View
@@ -25,7 +25,7 @@ export function TagDot({ color, size = 8 }: { color: Tag['color']; size?: number
 }
 
 /** The name with its dot, on a quiet pill: the colour says the group, the text stays neutral. */
-export function TagChip({ tag }: { tag: Pick<Tag, 'name' | 'color'> }) {
+export function TagChip({ tag }: { tag: Pick<Etiquette, 'name' | 'color'> }) {
   const styles = useStylesDuTheme(makeTagChipStyles);
   return (
     <View style={styles.pill}>
@@ -38,7 +38,7 @@ export function TagChip({ tag }: { tag: Pick<Tag, 'name' | 'color'> }) {
 }
 
 /** The tags of a card: the first one, then "+2". Read out whole by the screen reader. */
-export function TagSummary({ tags }: { tags: readonly Tag[] }) {
+export function TagSummary({ tags }: { tags: readonly Etiquette[] }) {
   const t = useT();
   const styles = useStylesDuTheme(makeTagChipStyles);
   if (tags.length === 0) return null;

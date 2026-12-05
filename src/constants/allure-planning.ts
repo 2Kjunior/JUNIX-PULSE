@@ -12,7 +12,7 @@ import type { Ionicons } from '@expo/vector-icons';
 import type { TonLueur } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
 import { couleurMoment, allureMoment } from '@/constants/sortes-moments';
-import type { MomentKind, ReminderPriority } from '@/domain/entities';
+import type { SorteMoment, PrioriteRappel } from '@/domain/entities';
 import type { MessageKey } from '@/i18n';
 
 export type SortePlanning = 'event' | 'reminder' | 'task' | 'device';
@@ -38,7 +38,7 @@ export function accentTache(palette: Pick<PaletteTheme, 'mode'>): string {
 export function allurePlanning(
   palette: PaletteTheme,
   sorte: SortePlanning,
-  details: { sorteMoment?: MomentKind; priorite?: ReminderPriority } = {}
+  details: { sorteMoment?: SorteMoment; priorite?: PrioriteRappel } = {}
 ): AllurePlanning {
   if (sorte === 'event') {
     const aUneSorte = !!details.sorteMoment && details.sorteMoment !== 'other';

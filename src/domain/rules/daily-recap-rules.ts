@@ -5,7 +5,7 @@
  * when the day's tasks are not known yet.
  */
 
-import { Settings } from '../entities';
+import { Reglages } from '../entities';
 import { translate } from '../../i18n/translate';
 import type { AppLanguage } from './language-rules';
 
@@ -19,7 +19,7 @@ export interface DailyRecapNotification {
 }
 
 export type DailyRecapSettings = Pick<
-  Settings,
+  Reglages,
   | 'onboardingCompleted'
   | 'notificationsEnabled'
   | 'mascotPresence'

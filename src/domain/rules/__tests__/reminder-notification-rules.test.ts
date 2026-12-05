@@ -1,4 +1,4 @@
-import { RecurrenceRule, Reminder } from '../../entities';
+import { RegleRecurrence, Rappel } from '../../entities';
 import {
   MAX_RECURRING_OCCURRENCES,
   MAX_SCHEDULED_REMINDERS,
@@ -7,9 +7,9 @@ import {
 } from '../reminder-notification-rules';
 
 const NOW = new Date('2026-06-15T12:00:00.000Z');
-const DAILY: RecurrenceRule = { id: 'rule', type: 'DAILY', interval: 1 };
+const DAILY: RegleRecurrence = { id: 'rule', type: 'DAILY', interval: 1 };
 
-const reminder = (overrides: Partial<Reminder> = {}): Reminder => ({
+const reminder = (overrides: Partial<Rappel> = {}): Rappel => ({
   id: 'r1',
   title: 'Appeler',
   scheduledAt: '2026-06-15T18:00:00.000Z',
@@ -59,7 +59,7 @@ describe('planReminderNotifications', () => {
     expect(planReminderNotifications([{ reminder: late, rule: null }], NOW)).toEqual([]);
   });
 
-  it.each<Reminder['status']>(['COMPLETED', 'DELETED', 'MISSED'])('skips a reminder that is %s', status => {
+  it.each<Rappel['status']>(['COMPLETED', 'DELETED', 'MISSED'])('skips a reminder that is %s', status => {
     expect(planReminderNotifications([{ reminder: reminder({ status }), rule: null }], NOW)).toEqual([]);
   });
 

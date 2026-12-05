@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { libelleFuseau } from '@/constants/fuseaux-horaires';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
-import type { Person } from '@/domain/entities';
+import type { Personne } from '@/domain/entities';
 import { MomentLabel, personTimeState } from '@/domain/rules/person-availability-rules';
 import { useLanguage, useT } from '@/i18n';
 import type { TFunction } from '@/i18n';
@@ -28,7 +28,7 @@ import { PersonUseCases } from '@/use-cases/person-use-cases';
 const REFRESH_MS = 30_000;
 
 interface PersonTimeCardProps {
-  person: Person;
+  person: Personne;
   userTimezone: string;
   /** Called after the card saved a change, so the screen reads the person again. */
   onSaved: () => void;

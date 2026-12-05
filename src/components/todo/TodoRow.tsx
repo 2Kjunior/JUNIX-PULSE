@@ -17,7 +17,7 @@ import { openFocusForTask } from '@/features/focus/open-focus';
 import { useSwipeAccessibilityProps } from '@/components/ui/swipe-accessibility';
 import { couleurCarte } from '@/constants/familles';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
-import type { Tag } from '@/domain/entities';
+import type { Etiquette } from '@/domain/entities';
 import type { TodoEntry } from '@/domain/rules/todo-list-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useDateLocale, useT } from '@/i18n';
@@ -30,7 +30,7 @@ export function TodoRow({
   menuTour = false,
 }: {
   entry: TodoEntry;
-  tags: readonly Tag[];
+  tags: readonly Etiquette[];
   onPress: () => void;
   onToggle: () => void;
   /** The first card: the tour of À faire points at its ⋯ (sheet 045). */

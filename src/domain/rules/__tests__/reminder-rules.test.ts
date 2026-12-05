@@ -13,7 +13,7 @@ import {
   SNOOZE_OPTIONS_MINUTES,
   UNDO_DELETE_TIMEOUT_MS,
 } from '../reminder-rules';
-import { RecurrenceRule } from '../../entities';
+import { RegleRecurrence } from '../../entities';
 
 // --- isReminderTerminal ------------------------------------------------------
 
@@ -65,7 +65,7 @@ describe('isReminderMissed (BR-002)', () => {
 
 describe('getNextOccurrence (BR-004)', () => {
   it('DAILY interval=1 ajoute 1 jour', () => {
-    const rule: RecurrenceRule = { id: 'r1', type: 'DAILY', interval: 1 };
+    const rule: RegleRecurrence = { id: 'r1', type: 'DAILY', interval: 1 };
     const result = getNextOccurrence('2025-06-15T09:00:00.000Z', rule);
     expect(result).not.toBeNull();
     const d = new Date(result!);
@@ -73,7 +73,7 @@ describe('getNextOccurrence (BR-004)', () => {
   });
 
   it('DAILY interval=3 ajoute 3 jours', () => {
-    const rule: RecurrenceRule = { id: 'r2', type: 'DAILY', interval: 3 };
+    const rule: RegleRecurrence = { id: 'r2', type: 'DAILY', interval: 3 };
     const result = getNextOccurrence('2025-06-15T09:00:00.000Z', rule);
     expect(result).not.toBeNull();
     const d = new Date(result!);
@@ -81,7 +81,7 @@ describe('getNextOccurrence (BR-004)', () => {
   });
 
   it('WEEKLY sans daysOfWeek ajoute N semaines', () => {
-    const rule: RecurrenceRule = { id: 'r3', type: 'WEEKLY', interval: 2 };
+    const rule: RegleRecurrence = { id: 'r3', type: 'WEEKLY', interval: 2 };
     const result = getNextOccurrence('2025-06-15T09:00:00.000Z', rule);
     expect(result).not.toBeNull();
     const d = new Date(result!);
@@ -89,7 +89,7 @@ describe('getNextOccurrence (BR-004)', () => {
   });
 
   it('MONTHLY ajoute N mois', () => {
-    const rule: RecurrenceRule = { id: 'r4', type: 'MONTHLY', interval: 1 };
+    const rule: RegleRecurrence = { id: 'r4', type: 'MONTHLY', interval: 1 };
     const result = getNextOccurrence('2025-06-15T09:00:00.000Z', rule);
     expect(result).not.toBeNull();
     const d = new Date(result!);
@@ -97,7 +97,7 @@ describe('getNextOccurrence (BR-004)', () => {
   });
 
   it('retourne null si la date de fin de la regle est depassee', () => {
-    const rule: RecurrenceRule = {
+    const rule: RegleRecurrence = {
       id: 'r5',
       type: 'DAILY',
       interval: 1,
@@ -108,7 +108,7 @@ describe('getNextOccurrence (BR-004)', () => {
   });
 
   it('CUSTOM_INTERVAL fonctionne comme DAILY', () => {
-    const rule: RecurrenceRule = { id: 'r6', type: 'CUSTOM_INTERVAL', interval: 5 };
+    const rule: RegleRecurrence = { id: 'r6', type: 'CUSTOM_INTERVAL', interval: 5 };
     const result = getNextOccurrence('2025-06-10T09:00:00.000Z', rule);
     expect(result).not.toBeNull();
     const d = new Date(result!);
@@ -118,7 +118,7 @@ describe('getNextOccurrence (BR-004)', () => {
   it('DEF-04 : avec referenceNow, avance jusqu’à la première occurrence strictement future', () => {
     // Rappel DAILY prévu le 1er juin 2025 à 09:00
     // Complété en retard le 15 juin 2025 à 14:00
-    const rule: RecurrenceRule = { id: 'r-daily', type: 'DAILY', interval: 1 };
+    const rule: RegleRecurrence = { id: 'r-daily', type: 'DAILY', interval: 1 };
     const referenceNow = new Date('2025-06-15T14:00:00.000Z');
 
     const result = getNextOccurrence('2025-06-01T09:00:00.000Z', rule, referenceNow);
@@ -133,7 +133,7 @@ describe('getNextOccurrence (BR-004)', () => {
   });
 
   it('DEF-04 : retourne null si la règle expire avant d’atteindre une date future', () => {
-    const rule: RecurrenceRule = {
+    const rule: RegleRecurrence = {
       id: 'r-exp',
       type: 'DAILY',
       interval: 1,
@@ -146,7 +146,7 @@ describe('getNextOccurrence (BR-004)', () => {
   });
 
   it('DEF-15 : MONTHLY préserve le jour d’origine du mois (dayOfMonth) sans dérive', () => {
-    const rule: RecurrenceRule = { id: 'r-monthly', type: 'MONTHLY', interval: 1 };
+    const rule: RegleRecurrence = { id: 'r-monthly', type: 'MONTHLY', interval: 1 };
     // Le 31 janvier 2025 (non bissextile)
     const jan31 = '2025-01-31T10:00:00.000Z';
     const nextFeb = getNextOccurrence(jan31, rule);
@@ -158,7 +158,7 @@ describe('getNextOccurrence (BR-004)', () => {
   });
 
   it('DEF-15 : MONTHLY sur une année bissextile (2024) gère correctement le 29 février', () => {
-    const rule: RecurrenceRule = { id: 'r-leap', type: 'MONTHLY', interval: 1, dayOfMonth: 31 };
+    const rule: RegleRecurrence = { id: 'r-leap', type: 'MONTHLY', interval: 1, dayOfMonth: 31 };
     const jan31Leap = '2024-01-31T10:00:00.000Z';
     const nextFebLeap = getNextOccurrence(jan31Leap, rule);
     expect(nextFebLeap).not.toBeNull();
@@ -170,7 +170,7 @@ describe('getNextOccurrence (BR-004)', () => {
 
   it('WEEKLY multi-jours (Lun, Mer, Ven) en retard de 3 semaines saute vers le prochain jour futur', () => {
     // Règle : Lundi (1), Mercredi (3), Vendredi (5)
-    const rule: RecurrenceRule = {
+    const rule: RegleRecurrence = {
       id: 'r-weekly-multi',
       type: 'WEEKLY',
       interval: 1,

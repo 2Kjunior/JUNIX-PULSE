@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { FUSEAUX_COURANTS, villeFuseau, libelleFuseau } from '@/constants/fuseaux-horaires';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
-import type { PersonAvailability } from '@/domain/entities';
+import type { DisponibilitePersonne } from '@/domain/entities';
 import { DEFAULT_AVAILABILITY, formatMinutes } from '@/domain/rules/person-availability-rules';
 import { useLanguage, useT } from '@/i18n';
 import { WEEKDAY_KEYS, WEEKDAY_SHORT_KEYS } from '@/i18n/weekdays';
@@ -22,7 +22,7 @@ import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 
 export interface PersonTimeValue {
   timezone?: string;
-  availability?: PersonAvailability;
+  availability?: DisponibilitePersonne;
 }
 
 interface PersonTimeFieldsProps {
@@ -51,7 +51,7 @@ export function PersonTimeFields({ value, onChange }: PersonTimeFieldsProps) {
     setListOpen(false);
   };
 
-  const setWindow = (next: PersonAvailability | undefined) => onChange({ timezone, availability: next });
+  const setWindow = (next: DisponibilitePersonne | undefined) => onChange({ timezone, availability: next });
 
   const toggleDay = (day: number) => {
     if (!availability) return;

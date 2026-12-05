@@ -26,7 +26,7 @@ import { TourInfoButton } from '@/features/mascot/TourInfoButton';
 import { tourTargetIf } from '@/features/mascot/TourTarget';
 
 import { PersonRepository } from '@/repositories/person-repository';
-import { Person } from '@/domain/entities';
+import { Personne } from '@/domain/entities';
 import { daysSinceLastInteraction, isPersonForgotten } from '@/domain/rules/person-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -51,7 +51,7 @@ export default function PeopleScreen() {
 
   const [screenState, setScreenState] = useState<ScreenState>('loading');
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
-  const [persons, setPersons] = useState<Person[]>([]);
+  const [persons, setPersons] = useState<Personne[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [forgottenCount, setForgottenCount] = useState(0);
   const [error, setError] = useState('');
@@ -165,7 +165,7 @@ function PersonCardR09({
   theme,
   styles,
 }: {
-  person: Person;
+  person: Personne;
   theme: PaletteTheme;
   styles: ReturnType<typeof makePeopleStyles>;
 }) {

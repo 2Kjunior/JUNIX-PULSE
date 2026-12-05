@@ -3,7 +3,7 @@
  * BR-012 : un objectif calcule sa progression à partir des tâches associées.
  */
 
-import { Task, Goal } from '../entities';
+import { Tache, Objectif } from '../entities';
 
 /**
  * Calcule le pourcentage de progression d'un objectif (0–100).
@@ -11,7 +11,7 @@ import { Task, Goal } from '../entities';
  * Ne jamais afficher 0% comme si l'objectif était en échec sans tâches.
  */
 export function calculateGoalProgress(
-  associatedTasks: Task[]
+  associatedTasks: Tache[]
 ): number | null {
   if (associatedTasks.length === 0) return null;
 
@@ -42,7 +42,7 @@ export function doneThisWeek(completions: readonly { completedDate: string }[], 
  * The progress of a goal with its tasks and its habits (sheet 018): each task done counts 1, each
  * habit counts the share of its week it reached (at most 1). Null when nothing is linked.
  */
-export function calculateGoalProgressWithHabits(associatedTasks: readonly Task[], habitShares: readonly number[]): number | null {
+export function calculateGoalProgressWithHabits(associatedTasks: readonly Tache[], habitShares: readonly number[]): number | null {
   const parts = associatedTasks.length + habitShares.length;
   if (parts === 0) return null;
   const done =
@@ -51,7 +51,7 @@ export function calculateGoalProgressWithHabits(associatedTasks: readonly Task[]
   return Math.round((done / parts) * 100);
 }
 
-export function isGoalOverdue(goal: Goal, now: Date = new Date()): boolean {
+export function isGoalOverdue(goal: Objectif, now: Date = new Date()): boolean {
   if (!goal.deadline || goal.status === 'COMPLETED') return false;
   return new Date(goal.deadline) < now;
 }
@@ -60,7 +60,7 @@ export function isGoalOverdue(goal: Goal, now: Date = new Date()): boolean {
  * Détermine les jours restants avant la deadline.
  * Retourne null si pas de deadline.
  */
-export function daysUntilDeadline(goal: Goal, now: Date = new Date()): number | null {
+export function daysUntilDeadline(goal: Objectif, now: Date = new Date()): number | null {
   if (!goal.deadline) return null;
   const deadline = new Date(goal.deadline);
   const diff = deadline.getTime() - now.getTime();

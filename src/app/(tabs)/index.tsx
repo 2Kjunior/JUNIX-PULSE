@@ -37,7 +37,7 @@ import { TaskUseCases } from '@/use-cases/task-use-cases';
 import { SuggestionUseCases } from '@/use-cases/suggestion-use-cases';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { seedDatabase } from '@/database/seed';
-import { Reminder, Task, Event, Suggestion } from '@/domain/entities';
+import { Rappel, Tache, Evenement, Suggestion } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import { Espacement, HAUTEUR_BARRE_ONGLETS } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -78,7 +78,7 @@ interface TimelineItem {
   subtitle?: string;
   isCompleted?: boolean;
   priority?: string;
-  raw: Reminder | Event | Task;
+  raw: Rappel | Evenement | Tache;
 }
 
 export default function TodayScreen() {
@@ -92,11 +92,11 @@ export default function TodayScreen() {
   const { urgentReminderId, birthdayPerson } = useMascotDayMood();
 
   const [state, setState] = useState<ScreenState>('loading');
-  const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [reminders, setReminders] = useState<Rappel[]>([]);
   const [totalActiveReminders, setTotalActiveReminders] = useState(0);
-  const [dueTodayReminders, setDueTodayReminders] = useState<Reminder[]>([]);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [events, setEvents] = useState<Event[]>([]);
+  const [dueTodayReminders, setDueTodayReminders] = useState<Rappel[]>([]);
+  const [tasks, setTasks] = useState<Tache[]>([]);
+  const [events, setEvents] = useState<Evenement[]>([]);
   const [habits, setHabits] = useState<HabitStats[]>([]);
   const [goals, setGoals] = useState<GoalDetails[]>([]);
   const [topSuggestion, setTopSuggestion] = useState<Suggestion | null>(null);
@@ -180,7 +180,7 @@ export default function TodayScreen() {
     }
   };
 
-  const handleCompleteTask = async (task: Task) => {
+  const handleCompleteTask = async (task: Tache) => {
     try {
       await TaskUseCases.toggleComplete(task.id);
       afficherBandeau(t('home.task.updated', { title: task.title }));
@@ -601,11 +601,11 @@ export default function TodayScreen() {
                 accentColor={item.priority !== 'URGENT' && cardColorOf(item) ? couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille) : undefined}
                 onPress={() => {
                   if (item.type === 'reminder') {
-                    router.push({ pathname: '/reminders/[id]', params: { id: (item.raw as Reminder).id } });
+                    router.push({ pathname: '/reminders/[id]', params: { id: (item.raw as Rappel).id } });
                   } else if (item.type === 'event') {
-                    router.push(`/events/${(item.raw as Event).id}`);
+                    router.push(`/events/${(item.raw as Evenement).id}`);
                   } else {
-                    router.push(`/tasks/${(item.raw as Task).id}`);
+                    router.push(`/tasks/${(item.raw as Tache).id}`);
                   }
                 }}
                 accessibilityLabel={`${item.title}, ${t(allureSorte(item.type).cleLibelle)}${allureSorte(item.type).avecAlerte ? `, ${t('itemFamily.withAlert')}` : ''}`}
@@ -654,7 +654,7 @@ export default function TodayScreen() {
                   {item.type === 'task' && (
                     <TouchableOpacity
                       style={styles.timelineActionBtn}
-                      onPress={() => handleCompleteTask(item.raw as Task)}
+                      onPress={() => handleCompleteTask(item.raw as Tache)}
                       accessibilityLabel={t('home.timeline.completeA11y')}
                     >
                       <Ionicons

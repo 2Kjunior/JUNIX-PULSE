@@ -1,9 +1,10 @@
 /**
- * Enums de statut des rappels.
+ * Les listes de valeurs du domaine : statuts, priorités, sortes.
+ * Les valeurs (entre guillemets) sont celles rangées dans la base : elles restent en anglais.
  * BR-002 : un rappel manqué est distinct d'un rappel terminé.
- * BR-003 : un snooze crée une nouvelle échéance pour l'occurrence concernée.
+ * BR-003 : un report crée une nouvelle échéance pour l'occurrence concernée.
  */
-export type ReminderStatus =
+export type StatutRappel =
   | 'UPCOMING'    // Programmé, pas encore déclenché
   | 'TRIGGERED'   // L'heure est passée, la notification a été envoyée
   | 'SNOOZED'     // Reporté par l'utilisateur
@@ -11,13 +12,13 @@ export type ReminderStatus =
   | 'COMPLETED'   // Terminé consciemment par l'utilisateur
   | 'DELETED';    // Supprimé logiquement (soft delete)
 
-export type ReminderPriority =
+export type PrioriteRappel =
   | 'URGENT'   // Rouge
   | 'HIGH'     // Orange
   | 'NORMAL'   // Cyan/Bleu
   | 'LOW';     // Blanc/Neutre
 
-export type ActionType =
+export type SorteAction =
   | 'NONE'
   | 'CALL'
   | 'MESSAGE'   // SMS, WhatsApp, autre message
@@ -26,56 +27,56 @@ export type ActionType =
   | 'TASK';     // Faire quelque chose (action générique)
 
 
-export type RecurrenceType =
+export type SorteRecurrence =
   | 'DAILY'
   | 'WEEKLY'
   | 'MONTHLY'
   | 'CUSTOM_INTERVAL';  // ex: tous les 3 jours
 
-export type WeekPosition =
+export type PositionSemaine =
   | 'FIRST'
   | 'SECOND'
   | 'THIRD'
   | 'FOURTH'
   | 'LAST';
 
-export type TaskStatus =
+export type StatutTache =
   | 'INBOX'       // Sans date, dans la liste générale (BR-005)
   | 'SCHEDULED'   // Planifiée à une date précise
   | 'IN_PROGRESS' // En cours
   | 'COMPLETED'
   | 'POSTPONED';
 
-export type EventType =
+export type SorteEvenement =
   | 'FREE'        // Temps libre (n'affecte pas les calculs de disponibilité)
   | 'BUSY';       // Occupé
 
 /**
- * The types of a moment (study 001, 6-C; sheet 023), in the order the form shows them.
- * What they do: domain/rules/moment-kind-rules.ts; how they look: constants/moment-kinds.ts.
+ * Les sortes de moment (étude 001, 6-C ; fiche 023), dans l'ordre du formulaire.
+ * Ce qu'elles font : domain/rules/moment-kind-rules.ts ; leur allure : constants/sortes-moments.ts.
  */
-export const MOMENT_KINDS = ['appointment', 'work', 'health', 'birthday', 'party', 'ceremony', 'mourning', 'travel', 'other'] as const;
-export type MomentKind = (typeof MOMENT_KINDS)[number];
+export const SORTES_MOMENTS = ['appointment', 'work', 'health', 'birthday', 'party', 'ceremony', 'mourning', 'travel', 'other'] as const;
+export type SorteMoment = (typeof SORTES_MOMENTS)[number];
 
-/** How loud a notification is (study 001, 6-B), from the quietest to the loudest. */
-export const ALERT_LEVELS = ['discreet', 'normal', 'alarm'] as const;
-export type AlertLevel = (typeof ALERT_LEVELS)[number];
+/** La force d'une notification (étude 001, 6-B), de la plus discrète à la plus forte. */
+export const NIVEAUX_ALERTE = ['discreet', 'normal', 'alarm'] as const;
+export type NiveauAlerte = (typeof NIVEAUX_ALERTE)[number];
 
-export type HabitFrequency =
+export type FrequenceHabitude =
   | 'DAILY'
   | 'WEEKLY';     // X fois par semaine
 
-export type HabitStatus =
+export type StatutHabitude =
   | 'ACTIVE'
   | 'PAUSED'
   | 'ARCHIVED';
 
-export type GoalStatus =
+export type StatutObjectif =
   | 'ACTIVE'
   | 'COMPLETED'
   | 'ARCHIVED';
 
-export type SuggestionType =
+export type SorteSuggestion =
   | 'RESCHEDULE_REMINDER'    // Rappel manqué → replanifier
   | 'POSTPONE_TASK'          // Tâche non terminée en fin de journée
   | 'FORGOTTEN_CONTACT'      // Personne non contactée depuis X jours
@@ -91,19 +92,19 @@ export type SuggestionType =
 // ─── Réglages de la mascotte ─────────────────────────────────────────────────
 
 /** Complète : réagit et se montre ; Discrète : ton sobre, seulement les réactions marquées ; Désactivée : silence. */
-export type MascotPresence = 'full' | 'discreet' | 'off';
-export type MascotAddress = 'tu' | 'vous';
+export type PresenceMascotte = 'full' | 'discreet' | 'off';
+export type AdresseMascotte = 'tu' | 'vous';
 /** Fréquence de ses propositions : normale (3 par jour au plus), rare (1 par jour) ou aucune. */
-export type MascotProposalsLevel = 'normal' | 'rare' | 'off';
+export type NiveauPropositions = 'normal' | 'rare' | 'off';
 
-export type SuggestionStatus =
+export type StatutSuggestion =
   | 'PENDING'    // Affichée, en attente de décision
   | 'ACCEPTED'
   | 'MODIFIED'   // Acceptée après modification
   | 'REFUSED'
   | 'EXPIRED';   // Obsolète car la situation a changé
 
-export type PlanningBlockType =
+export type SorteBloc =
   | 'WORK'
   | 'STUDY'
   | 'REST'
@@ -112,12 +113,12 @@ export type PlanningBlockType =
   | 'FREE'
   | 'OTHER';
 
-export type PlanningStatus =
+export type StatutPlanning =
   | 'ACTIVE'
   | 'INACTIVE'
   | 'DELETED';
 
-export type InteractionType =
+export type SorteInteraction =
   | 'CALL'
   | 'SMS'
   | 'WHATSAPP'

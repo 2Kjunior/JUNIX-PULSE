@@ -7,7 +7,7 @@
  * - Gestion d'erreur et restauration de l'état précédent en cas d'échec d'écriture.
  */
 
-import { AppearanceMode } from '../domain/entities';
+import { ModeApparence } from '../domain/entities';
 import { useEtatAppli } from '../store/etat-appli';
 
 describe('Phase P4 — Section Apparence dans Réglages', () => {
@@ -19,7 +19,7 @@ describe('Phase P4 — Section Apparence dans Réglages', () => {
   });
 
   it('les modes supportés incluent bien light, dark et system', () => {
-    const validModes: AppearanceMode[] = ['light', 'dark', 'system'];
+    const validModes: ModeApparence[] = ['light', 'dark', 'system'];
     expect(validModes).toHaveLength(3);
   });
 
@@ -35,7 +35,7 @@ describe('Phase P4 — Section Apparence dans Réglages', () => {
 
   it('la gestion d\'erreur rollback l\'état si la persistance échoue', async () => {
     const previousMode = useEtatAppli.getState().modeTheme; // 'dark'
-    const newMode: AppearanceMode = 'light';
+    const newMode: ModeApparence = 'light';
 
     // Simulation de l'action de sélection
     useEtatAppli.getState().changerModeTheme(newMode);

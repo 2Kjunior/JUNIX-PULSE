@@ -9,12 +9,12 @@ import {
   calculateBestStreak,
   isCompletedToday,
 } from '../habit-rules';
-import { HabitCompletion, HabitPause } from '../../entities';
+import { HabitudeFaite, PauseHabitude } from '../../entities';
 
 // --- Helpers -----------------------------------------------------------------
 
 /** Cree une completion factice pour une date donnee (YYYY-MM-DD). */
-function makeCompletion(date: string): HabitCompletion {
+function makeCompletion(date: string): HabitudeFaite {
   return {
     id: `c-${date}`,
     habitId: 'h1',
@@ -24,7 +24,7 @@ function makeCompletion(date: string): HabitCompletion {
 }
 
 /** Cree une pause factice. */
-function makePause(startDate: string, endDate?: string): HabitPause {
+function makePause(startDate: string, endDate?: string): PauseHabitude {
   return {
     id: `p-${startDate}`,
     habitId: 'h1',

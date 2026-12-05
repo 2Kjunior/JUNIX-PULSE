@@ -19,13 +19,13 @@ import {
   startOfWeek,
   subWeeks,
 } from 'date-fns';
-import { Habit, HabitCompletion, HabitPause } from '../entities';
+import { Habitude, HabitudeFaite, PauseHabitude } from '../entities';
 
 /**
  * A habit "n times a week" keeps its streak as long as each week reaches its target: a day of
  * rest is part of the plan. The streak still counts the times it was done.
  */
-export type HabitRhythm = Pick<Habit, 'frequency' | 'targetDaysPerWeek' | 'createdAt'>;
+export type HabitRhythm = Pick<Habitude, 'frequency' | 'targetDaysPerWeek' | 'createdAt'>;
 
 const WEEK_OPTIONS = { weekStartsOn: 1 } as const;
 
@@ -41,7 +41,7 @@ function weekDays(weekStart: Date): Date[] {
 function weekResult(
   weekStart: Date,
   completedDates: ReadonlySet<string>,
-  pauses: HabitPause[],
+  pauses: PauseHabitude[],
   rhythm: HabitRhythm
 ): { done: number; reached: boolean } {
   const createdOn = startOfDay(parseISO(rhythm.createdAt));
@@ -52,7 +52,7 @@ function weekResult(
   return { done, reached: done >= target };
 }
 
-function weeklyCurrentStreak(completions: HabitCompletion[], pauses: HabitPause[], now: Date, rhythm: HabitRhythm): number {
+function weeklyCurrentStreak(completions: HabitudeFaite[], pauses: PauseHabitude[], now: Date, rhythm: HabitRhythm): number {
   const completedDates = new Set(completions.map(c => c.completedDate));
   const createdWeek = startOfWeek(parseISO(rhythm.createdAt), WEEK_OPTIONS);
   const thisWeek = startOfWeek(now, WEEK_OPTIONS);
@@ -67,7 +67,7 @@ function weeklyCurrentStreak(completions: HabitCompletion[], pauses: HabitPause[
   return streak;
 }
 
-function weeklyBestStreak(completions: HabitCompletion[], pauses: HabitPause[], rhythm: HabitRhythm, now: Date): number {
+function weeklyBestStreak(completions: HabitudeFaite[], pauses: PauseHabitude[], rhythm: HabitRhythm, now: Date): number {
   const completedDates = new Set(completions.map(c => c.completedDate));
   const thisWeek = startOfWeek(now, WEEK_OPTIONS);
   let best = 0;
@@ -87,7 +87,7 @@ function weeklyBestStreak(completions: HabitCompletion[], pauses: HabitPause[], 
 /**
  * Détermine si un jour donné est couvert par une période de pause.
  */
-export function isDayPaused(date: Date, pauses: HabitPause[]): boolean {
+export function isDayPaused(date: Date, pauses: PauseHabitude[]): boolean {
   return pauses.some(pause => {
     const start = parseISO(pause.startDate);
     const end = pause.endDate ? parseISO(pause.endDate) : new Date();
@@ -104,8 +104,8 @@ export function isDayPaused(date: Date, pauses: HabitPause[]): boolean {
  * Les jours en pause sont ignorés (ni comptés, ni rompants).
  */
 export function calculateCurrentStreak(
-  completions: HabitCompletion[],
-  pauses: HabitPause[],
+  completions: HabitudeFaite[],
+  pauses: PauseHabitude[],
   now: Date = new Date(),
   rhythm?: HabitRhythm
 ): number {
@@ -148,8 +148,8 @@ export function calculateCurrentStreak(
  * Calcule le meilleur streak jamais atteint.
  */
 export function calculateBestStreak(
-  completions: HabitCompletion[],
-  pauses: HabitPause[],
+  completions: HabitudeFaite[],
+  pauses: PauseHabitude[],
   createdAt: string,
   rhythm?: HabitRhythm
 ): number {
@@ -186,7 +186,7 @@ export function calculateBestStreak(
 /**
  * Détermine si l'habitude a été validée aujourd'hui.
  */
-export function isCompletedToday(completions: HabitCompletion[], now: Date = new Date()): boolean {
+export function isCompletedToday(completions: HabitudeFaite[], now: Date = new Date()): boolean {
   const todayStr = format(startOfDay(now), 'yyyy-MM-dd');
   return completions.some(c => c.completedDate === todayStr);
 }

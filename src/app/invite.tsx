@@ -16,7 +16,7 @@ import { GlowCard } from '@/components/ui/GlowCard';
 import { couleurFamille } from '@/constants/familles';
 import { allureMoment } from '@/constants/sortes-moments';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
-import type { Person } from '@/domain/entities';
+import type { Personne } from '@/domain/entities';
 import { findInvite, inviteWhen, parseInviteParams, receivedKind, type Invite } from '@/domain/rules/invite-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguage, useT, type MessageKey } from '@/i18n';
@@ -42,7 +42,7 @@ export default function InviteScreen() {
   const fromPaste = useMemo(() => (pasted ? findInvite(pasted) : null), [pasted]);
   const invite = fromLink ?? fromPaste;
 
-  const [sender, setSender] = useState<Person | null>(null);
+  const [sender, setSender] = useState<Personne | null>(null);
   const [addSender, setAddSender] = useState(false);
   const [saving, setSaving] = useState(false);
 

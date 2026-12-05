@@ -18,7 +18,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import type { SortePlanning, AllurePlanning } from '@/constants/allure-planning';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Rayon, Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
-import type { Event, Reminder, Task } from '@/domain/entities';
+import type { Evenement, Rappel, Tache } from '@/domain/entities';
 import { dayDots, dayKey, monthGrid, monthStrip, type WeekStart } from '@/domain/rules/planning-move-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -40,9 +40,9 @@ export interface MonthItem {
   /** Its day, YYYY-MM-DD. */
   day: string;
   /** The thing itself, so it can still be moved once the page has turned to another month. */
-  event?: Event;
-  reminder?: Reminder;
-  task?: Task;
+  event?: Evenement;
+  reminder?: Rappel;
+  task?: Tache;
 }
 
 export interface MonthViewProps {

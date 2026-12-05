@@ -8,11 +8,11 @@ import {
   isGoalOverdue,
   daysUntilDeadline,
 } from '../goal-rules';
-import { Task, Goal } from '../../entities';
+import { Tache, Objectif } from '../../entities';
 
 // --- Helpers -----------------------------------------------------------------
 
-function makeTask(status: Task['status']): Task {
+function makeTask(status: Tache['status']): Tache {
   return {
     id: `t-${Math.random()}`,
     title: 'Tache test',
@@ -23,7 +23,7 @@ function makeTask(status: Task['status']): Task {
   };
 }
 
-function makeGoal(overrides: Partial<Goal> = {}): Goal {
+function makeGoal(overrides: Partial<Objectif> = {}): Objectif {
   return {
     id: 'g1',
     title: 'Objectif test',

@@ -15,13 +15,13 @@ import {
   isBefore,
   isAfter,
 } from 'date-fns';
-import { ReminderStatus, WeekPosition } from '../enums';
-import { RecurrenceRule } from '../entities';
+import { StatutRappel, PositionSemaine } from '../enums';
+import { RegleRecurrence } from '../entities';
 
 /**
  * Détermine si un rappel est dans un état terminal (pas de nouvelle occurrence possible).
  */
-export function isReminderTerminal(status: ReminderStatus): boolean {
+export function isReminderTerminal(status: StatutRappel): boolean {
   return status === 'COMPLETED' || status === 'DELETED';
 }
 
@@ -44,7 +44,7 @@ export function isReminderMissed(scheduledAt: string, now: Date = new Date()): b
  *
  * La date retournée conserve l'heure locale de la règle originale.
  */
-function computeSingleStepNext(current: Date, rule: RecurrenceRule): Date | null {
+function computeSingleStepNext(current: Date, rule: RegleRecurrence): Date | null {
   const interval = Math.max(1, rule.interval || 1);
 
   switch (rule.type) {
@@ -109,7 +109,7 @@ function computeSingleStepNext(current: Date, rule: RecurrenceRule): Date | null
  */
 export function getNextOccurrence(
   currentScheduledAt: string,
-  rule: RecurrenceRule,
+  rule: RegleRecurrence,
   referenceNow?: Date
 ): string | null {
   const current = parseISO(currentScheduledAt);
@@ -149,7 +149,7 @@ export function getNextOccurrence(
 function getNthWeekdayOfMonth(
   monthDate: Date,
   dayOfWeek: number,
-  position: WeekPosition
+  position: PositionSemaine
 ): Date {
   const year = monthDate.getFullYear();
   const month = monthDate.getMonth();

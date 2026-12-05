@@ -3,7 +3,7 @@
  * It compares both sides, so it is safe to call after any change and only touches what differs.
  */
 
-import { RecurrenceRule } from '@/domain/entities';
+import { RegleRecurrence } from '@/domain/entities';
 import {
   planReminderNotifications,
   REMINDER_CATEGORY_ID,
@@ -49,7 +49,7 @@ export function onReminderSyncProblem(listener: ReportListener): () => void {
 
 async function loadReminders(): Promise<ReminderToPlan[]> {
   const reminders = await ReminderRepository.findAll();
-  const rules = new Map<string, RecurrenceRule | null>();
+  const rules = new Map<string, RegleRecurrence | null>();
   const items: ReminderToPlan[] = [];
   for (const reminder of reminders) {
     const ruleId = reminder.recurrenceRuleId;

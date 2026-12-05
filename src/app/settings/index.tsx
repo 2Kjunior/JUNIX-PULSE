@@ -23,7 +23,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import { SettingsRepository } from '@/repositories/settings-repository';
-import { AppearanceMode, Settings } from '@/domain/entities';
+import { ModeApparence, Reglages } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import { Espacement } from '@/constants/theme';
 import { Button } from '@/components/ui/Button';
@@ -83,11 +83,11 @@ import { PlanningSetting } from '@/components/settings/PlanningSetting';
 import { GlassDialog } from '@/components/feedback/GlassDialog';
 import { DEFAULT_ALERT_DEFAULTS, type AlertFamily } from '@/domain/rules/notification-level-rules';
 import { DEFAULT_PLANNING_PREFS, type PlanningPrefs } from '@/domain/rules/planning-settings-rules';
-import type { AlertLevel } from '@/domain/entities';
+import type { NiveauAlerte } from '@/domain/entities';
 import { makeSettingsStyles } from '@/styles/settings/settings-styles';
 
 const APPEARANCE_OPTIONS: {
-  value: AppearanceMode;
+  value: ModeApparence;
   labelKey: MessageKey;
   icon: keyof typeof Ionicons.glyphMap;
 }[] = [
@@ -138,7 +138,7 @@ export default function SettingsScreen() {
     hexVersRgba(palette[color].defaut, palette.mode === 'light' ? 0.14 : 0.18);
 
 
-  const [settings, setSettings] = useState<Settings | null>(null);
+  const [settings, setSettings] = useState<Reglages | null>(null);
   const [autoBackup, setAutoBackup] = useState<AutoBackupConfig | null>(null);
   // A backup made from the card: its button turns while it runs
   const [backupRunning, setBackupRunning] = useState(false);
@@ -347,7 +347,7 @@ export default function SettingsScreen() {
   };
 
 
-  const handleSelectAppearance = async (newMode: AppearanceMode) => {
+  const handleSelectAppearance = async (newMode: ModeApparence) => {
     const previousMode = modeTheme;
     changerModeTheme(newMode);
     setSettings(s => s ? { ...s, appearanceMode: newMode } : s);
@@ -488,7 +488,7 @@ export default function SettingsScreen() {
   };
 
   // The default level of each family (sheet 023): the planned notifications follow at once
-  const handleUpdateAlertDefault = async (family: AlertFamily, level: AlertLevel) => {
+  const handleUpdateAlertDefault = async (family: AlertFamily, level: NiveauAlerte) => {
     if (!settings) return;
     const alertLevels = { ...(settings.alertLevels ?? DEFAULT_ALERT_DEFAULTS), [family]: level };
     try {

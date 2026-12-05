@@ -5,7 +5,7 @@
 
 import { format } from 'date-fns';
 
-import type { Person } from '../domain/entities';
+import type { Personne } from '../domain/entities';
 import { receivedKind, senderAmong, type Invite, type InviteKind, type InviteStatus } from '../domain/rules/invite-rules';
 import { momentKindOf } from '../domain/rules/moment-kind-rules';
 import { EventRepository } from '../repositories/event-repository';
@@ -20,7 +20,7 @@ import { createReminder } from './reminder-use-cases';
 import { TaskUseCases } from './task-use-cases';
 
 export interface InvitePerson {
-  person: Person;
+  person: Personne;
   status: InviteStatus | null;
 }
 
@@ -60,7 +60,7 @@ export const InviteUseCases = {
     const [ids, statuses] = await Promise.all([personIdsOf(kind, itemId), InviteRepository.findFor(kind, itemId)]);
     const people = await Promise.all(ids.map(id => PersonRepository.findById(id)));
     return people
-      .filter((person): person is Person => person !== null)
+      .filter((person): person is Personne => person !== null)
       .map(person => ({ person, status: statuses[person.id] ?? null }));
   },
 
@@ -76,7 +76,7 @@ export const InviteUseCases = {
   },
 
   /** The sender among the people, by name, or null. */
-  async senderOf(invite: Invite): Promise<Person | null> {
+  async senderOf(invite: Invite): Promise<Personne | null> {
     return senderAmong(invite.from, await PersonRepository.findAll());
   },
 

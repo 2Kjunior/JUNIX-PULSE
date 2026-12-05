@@ -21,7 +21,7 @@ import { GoalUseCases, GoalDetails } from '@/use-cases/goal-use-cases';
 import { GoalHabitsSection } from '@/features/goals/GoalHabitsSection';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 import { TaskRepository } from '@/repositories/task-repository';
-import { Task } from '@/domain/entities';
+import { Tache } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import {
   Espacement,
@@ -47,7 +47,7 @@ export default function GoalDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [details, setDetails] = useState<GoalDetails | null>(null);
-  const [availableTasks, setAvailableTasks] = useState<Task[]>([]);
+  const [availableTasks, setAvailableTasks] = useState<Tache[]>([]);
   const [showTaskPicker, setShowTaskPicker] = useState(false);
 
   const loadData = useCallback(async () => {

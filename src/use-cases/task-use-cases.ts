@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 import { GoalUseCases } from './goal-use-cases';
 import { TagRepository } from '../repositories/tag-repository';
 import { TaskRepository } from '../repositories/task-repository';
-import { Subtask, Task, TaskStatus, ReminderPriority } from '../domain/entities';
+import { SousTache, Tache, StatutTache, PrioriteRappel } from '../domain/entities';
 import { resolveTaskReopenStatus } from '../domain/rules/task-rules';
 import { t } from '../i18n';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
@@ -20,13 +20,13 @@ import type { IdCouleur } from '@/constants/themes-couleurs';
 export interface CreateTaskInput {
   title: string;
   description?: string;
-  status?: TaskStatus;
+  status?: StatutTache;
   scheduledDate?: string;      // YYYY-MM-DD
   dueDate?: string;            // YYYY-MM-DD, à rendre au plus tard ce jour-là
   estimatedMinutes?: number;   // 15, 30, 60...
   /** The colour of its card (sheet 043); absent is the colour of its family. */
   color?: IdCouleur;
-  priority?: ReminderPriority;
+  priority?: PrioriteRappel;
   goalId?: string;
   personId?: string;
   /** All the people of the task, the main one first. */
@@ -41,7 +41,7 @@ export interface UpdateTaskInput {
   id: string;
   title?: string;
   description?: string;
-  status?: TaskStatus;
+  status?: StatutTache;
   /** null puts the task back in the Inbox (no day). */
   scheduledDate?: string | null;
   /** null takes the deadline off the task. */
@@ -50,7 +50,7 @@ export interface UpdateTaskInput {
   estimatedMinutes?: number | null;
   /** The colour of its card (sheet 043): null is its family's, undefined keeps it. */
   color?: IdCouleur | null;
-  priority?: ReminderPriority;
+  priority?: PrioriteRappel;
   goalId?: string;
   /** null takes the person off the task. */
   personId?: string | null;
@@ -66,7 +66,7 @@ export interface UpdateTaskInput {
  * today's tasks, otherwise the task itself with its priority and subtasks.
  * The mascot is decoration, so any failure here is ignored.
  */
-async function announceTaskCompleted(task: Task): Promise<void> {
+async function announceTaskCompleted(task: Tache): Promise<void> {
   try {
     const today = format(new Date(), 'yyyy-MM-dd');
     if (task.scheduledDate === today) {
@@ -95,7 +95,7 @@ export const TaskUseCases = {
     const now = new Date().toISOString();
 
     // Si une date est planifiée, le statut par défaut devient SCHEDULED au lieu d'INBOX
-    const initialStatus: TaskStatus =
+    const initialStatus: StatutTache =
       input.status ?? resolveTaskReopenStatus(input.scheduledDate);
 
     await TaskRepository.create({
@@ -161,14 +161,14 @@ export const TaskUseCases = {
    * Bascule l'état de complétion d'une tâche (COMPLETED <-> INBOX/SCHEDULED).
    * Retourne le nouveau statut.
    */
-  async toggleComplete(id: string): Promise<TaskStatus> {
+  async toggleComplete(id: string): Promise<StatutTache> {
     const task = await TaskRepository.findById(id);
     if (!task) throw new Error(t('taskDetail.notFound'));
 
     const now = new Date().toISOString();
     const isNowCompleted = task.status !== 'COMPLETED';
 
-    let newStatus: TaskStatus;
+    let newStatus: StatutTache;
     if (isNowCompleted) {
       newStatus = 'COMPLETED';
     } else {
@@ -230,10 +230,10 @@ export const TaskUseCases = {
   /**
    * Ajoute une sous-tâche à une tâche.
    */
-  async addSubtask(taskId: string, title: string): Promise<Subtask> {
+  async addSubtask(taskId: string, title: string): Promise<SousTache> {
     const now = new Date().toISOString();
     const existing = await TaskRepository.findSubtasks(taskId);
-    const subtask: Subtask = {
+    const subtask: SousTache = {
       id: randomUUID(),
       taskId,
       title: title.trim(),

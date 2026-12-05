@@ -1,22 +1,22 @@
-export type ReminderPriority = "LOW" | "NORMAL" | "HIGH" | "URGENT";
+export type PrioriteRappel = "LOW" | "NORMAL" | "HIGH" | "URGENT";
 
-export type ReminderStatus =
+export type StatutRappel =
     | "PENDING"
     | "SNOOZED"
     | "MISSED"
     | "COMPLETED"
     | "DELETED";
 
-export type ActionType = "NONE" | "CALL" | "SMS" | "WHATSAPP" | "EMAIL";
+export type SorteAction = "NONE" | "CALL" | "SMS" | "WHATSAPP" | "EMAIL";
 
-export interface Reminder {
+export interface Rappel {
     id: string;
     title: string;
     notes?: string;
     scheduledAt: Date;
-    priority: ReminderPriority;
-    status: ReminderStatus;
-    actionType: ActionType;
+    priority: PrioriteRappel;
+    status: StatutRappel;
+    actionType: SorteAction;
     personId?: string;
     recurrenceRuleId?: string;
     createdAt: Date;

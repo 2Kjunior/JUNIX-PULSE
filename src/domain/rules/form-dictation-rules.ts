@@ -8,7 +8,7 @@
 
 import { format } from 'date-fns';
 
-import type { ActionType, Person, ReminderPriority } from '../entities';
+import type { SorteAction, Personne, PrioriteRappel } from '../entities';
 import { parseQuickCapture, type CaptureLanguage } from './capture-rules';
 
 /** A moment without a said end lasts one hour. */
@@ -24,8 +24,8 @@ export interface TodoFill {
   day?: string;
   alert: boolean;
   time: { hour: number; minute: number };
-  priority: ReminderPriority;
-  actionType: ActionType;
+  priority: PrioriteRappel;
+  actionType: SorteAction;
   personId?: string;
   recurrence?: FormRecurrence;
   confirm: boolean;
@@ -77,7 +77,7 @@ const PLACE_PATTERNS: readonly RegExp[] = [
 ];
 
 /** Checked in this order: "pas urgent" is low before "urgent" is urgent, "assez urgent" is high. */
-const PRIORITY_PATTERNS: readonly [ReminderPriority, RegExp][] = [
+const PRIORITY_PATTERNS: readonly [PrioriteRappel, RegExp][] = [
   ['LOW', new RegExp(LEAD + String.raw`(pas\s+(?:très\s+|trop\s+|si\s+)?(?:urgente?|pressée?|importante?)|priorité\s+(?:basse|faible)|(?:basse|faible)\s+priorité|quand\s+j['’]ai\s+le\s+temps|not\s+urgent|low\s+priority|no\s+rush)` + SEP, 'i')],
   ['HIGH', new RegExp(LEAD + String.raw`(assez\s+urgente?|priorité\s+(?:haute|élevée)|haute\s+priorité|high\s+priority)` + SEP, 'i')],
   ['URGENT', new RegExp(LEAD + String.raw`((?:(?:situation|c['’]est)\s+)?(?:(?:très|tres)\s+)*urgente?|urgentissime|critique|priorité\s+(?:max(?:imale|imum)?|absolue)|(?:top|max(?:imum)?)\s+priority|very\s+urgent|asap)` + SEP, 'i')],
@@ -126,7 +126,7 @@ export function placeOf(sentence: string): string | undefined {
 }
 
 /** The priority said, or undefined: the form then keeps Normal. */
-export function priorityOf(sentence: string): Found<ReminderPriority> | undefined {
+export function priorityOf(sentence: string): Found<PrioriteRappel> | undefined {
   for (const [value, pattern] of PRIORITY_PATTERNS) {
     const match = pattern.exec(sentence);
     if (match) return { value, raw: match[0] };
@@ -262,7 +262,7 @@ function without(sentence: string, parts: readonly (Found<unknown> | undefined)[
 
 export function todoFromSentence(
   sentence: string,
-  persons: readonly Person[],
+  persons: readonly Personne[],
   now: Date,
   language: CaptureLanguage = 'fr'
 ): TodoFill {
@@ -296,7 +296,7 @@ export function todoFromSentence(
 
 export function momentFromSentence(
   sentence: string,
-  persons: readonly Person[],
+  persons: readonly Personne[],
   now: Date,
   language: CaptureLanguage = 'fr'
 ): MomentFill {

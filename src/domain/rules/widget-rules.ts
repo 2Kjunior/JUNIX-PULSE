@@ -5,7 +5,7 @@
 
 import { format } from 'date-fns';
 
-import type { ReminderStatus, TaskStatus } from '../enums';
+import type { StatutRappel, StatutTache } from '../enums';
 import { isNightHour, type MascotMood, WORRIED_ITEM_THRESHOLD } from './mascot-mood-rules';
 
 export const TODAY_WIDGET_NAME = 'Today';
@@ -13,11 +13,11 @@ export const TODAY_WIDGET_NAME = 'Today';
 export interface WidgetReminder {
   title: string;
   scheduledAt: string;
-  status: ReminderStatus;
+  status: StatutRappel;
 }
 
 export interface WidgetTask {
-  status: TaskStatus;
+  status: StatutTache;
 }
 
 export interface TodayWidgetData {
@@ -29,7 +29,7 @@ export interface TodayWidgetData {
   remindersLeftToday: number;
 }
 
-const DONE_REMINDER: readonly ReminderStatus[] = ['COMPLETED', 'DELETED'];
+const DONE_REMINDER: readonly StatutRappel[] = ['COMPLETED', 'DELETED'];
 
 export function buildTodayWidgetData(
   reminders: readonly WidgetReminder[],

@@ -3,16 +3,16 @@ import { champsPlusVisibles } from '../constants/formulaires';
 import { couleurCarte, couleurFamille } from '../constants/familles';
 import { paletteSombre, paletteClaire } from '../constants/palettes';
 import { MIGRATIONS } from '../database/migrations';
-import type { Event, Reminder, Task } from '../domain/entities';
+import type { Evenement, Rappel, Tache } from '../domain/entities';
 import { planItemNotifications } from '../domain/rules/item-notification-rules';
 import { planReminderNotifications } from '../domain/rules/reminder-notification-rules';
 import { entryFromReminder, entryFromTask } from '../domain/rules/todo-list-rules';
 
 describe('the colour of a card (sheet 043)', () => {
   const now = new Date(2026, 10, 20, 12, 0);
-  const task = (over: Partial<Task> = {}): Task =>
-    ({ id: 't1', title: 'Rendre le dossier', status: 'SCHEDULED', priority: 'NORMAL', dueDate: '2026-11-25', createdAt: '', updatedAt: '', ...over }) as Task;
-  const event = (over: Partial<Event> = {}): Event => ({
+  const task = (over: Partial<Tache> = {}): Tache =>
+    ({ id: 't1', title: 'Rendre le dossier', status: 'SCHEDULED', priority: 'NORMAL', dueDate: '2026-11-25', createdAt: '', updatedAt: '', ...over }) as Tache;
+  const event = (over: Partial<Evenement> = {}): Evenement => ({
     id: 'e1',
     title: 'Dîner chez Léa',
     startAt: new Date(2026, 10, 22, 19, 0).toISOString(),
@@ -23,7 +23,7 @@ describe('the colour of a card (sheet 043)', () => {
     updatedAt: '',
     ...over,
   });
-  const reminder = (over: Partial<Reminder> = {}): Reminder =>
+  const reminder = (over: Partial<Rappel> = {}): Rappel =>
     ({
       id: 'r1',
       title: 'Appeler Léa',
@@ -35,7 +35,7 @@ describe('the colour of a card (sheet 043)', () => {
       createdAt: '',
       updatedAt: '',
       ...over,
-    }) as Reminder;
+    }) as Rappel;
 
   it('takes the chosen colour in the tone of the mode, or else the colour of its family', () => {
     expect(couleurCarte(paletteClaire, 'coral', 'todo')).toBe(PASTILLES.coral.light.defaut);

@@ -7,7 +7,7 @@ import { VALEURS_COULEURS_ETIQUETTES } from '@/constants/couleurs-etiquettes';
 import { paletteSombre, paletteClaire } from '@/constants/palettes';
 import { MIGRATIONS } from '@/database/migrations';
 import { getDatabase } from '@/database/sqlite';
-import type { Tag } from '@/domain/entities';
+import type { Etiquette } from '@/domain/entities';
 import {
   cardTags,
   cleanTagName,
@@ -27,7 +27,7 @@ import { rapportContraste } from '@/utils/couleur';
 jest.mock('@/database/sqlite', () => ({ getDatabase: jest.fn() }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'new-tag' }));
 
-const tag = (id: string, name: string, color: Tag['color'] = 'violet'): Tag => ({
+const tag = (id: string, name: string, color: Etiquette['color'] = 'violet'): Etiquette => ({
   id,
   name,
   color,

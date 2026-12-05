@@ -9,7 +9,7 @@ import {
   areAllSubtasksCompleted,
   calculateTaskProgress,
 } from '../task-rules';
-import { Subtask } from '../../entities';
+import { SousTache } from '../../entities';
 
 describe('task-rules', () => {
   describe('resolveTaskReopenStatus', () => {
@@ -85,7 +85,7 @@ describe('task-rules', () => {
     });
 
     it('retourne true si toutes les sous-tâches sont complétées', () => {
-      const subtasks: Subtask[] = [
+      const subtasks: SousTache[] = [
         { id: '1', taskId: 't1', title: 'A', isCompleted: true, position: 0, createdAt: '' },
         { id: '2', taskId: 't1', title: 'B', isCompleted: true, position: 1, createdAt: '' },
       ];
@@ -93,7 +93,7 @@ describe('task-rules', () => {
     });
 
     it('retourne false si au moins une sous-tâche n\'est pas complétée', () => {
-      const subtasks: Subtask[] = [
+      const subtasks: SousTache[] = [
         { id: '1', taskId: 't1', title: 'A', isCompleted: true, position: 0, createdAt: '' },
         { id: '2', taskId: 't1', title: 'B', isCompleted: false, position: 1, createdAt: '' },
       ];
@@ -124,7 +124,7 @@ describe('task-rules', () => {
     });
 
     it('avec sous-tâches : calcule le ratio correct de complétion', () => {
-      const subtasks: Subtask[] = [
+      const subtasks: SousTache[] = [
         { id: '1', taskId: 't1', title: 'A', isCompleted: true, position: 0, createdAt: '' },
         { id: '2', taskId: 't1', title: 'B', isCompleted: false, position: 1, createdAt: '' },
         { id: '3', taskId: 't1', title: 'C', isCompleted: true, position: 2, createdAt: '' },
@@ -140,7 +140,7 @@ describe('task-rules', () => {
     });
 
     it('avec sous-tâches toutes terminées : retourne 100%', () => {
-      const subtasks: Subtask[] = [
+      const subtasks: SousTache[] = [
         { id: '1', taskId: 't1', title: 'A', isCompleted: true, position: 0, createdAt: '' },
         { id: '2', taskId: 't1', title: 'B', isCompleted: true, position: 1, createdAt: '' },
       ];

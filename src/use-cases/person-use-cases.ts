@@ -4,7 +4,7 @@
 
 import { randomUUID } from 'expo-crypto';
 import { PersonRepository } from '../repositories/person-repository';
-import { Interaction, InteractionType, PersonAvailability } from '../domain/entities';
+import { Interaction, SorteInteraction, DisponibilitePersonne } from '../domain/entities';
 import { isValidAvailability, isValidTimezone } from '../domain/rules/person-availability-rules';
 import { isPersonForgotten } from '../domain/rules/person-rules';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
@@ -19,7 +19,7 @@ export interface CreatePersonInput {
   forgottenThresholdDays?: number;
   importedFromContacts?: boolean;
   timezone?: string;
-  availability?: PersonAvailability;
+  availability?: DisponibilitePersonne;
 }
 
 export interface UpdatePersonInput {
@@ -35,14 +35,14 @@ export interface UpdatePersonInput {
   /** Null clears it. */
   timezone?: string | null;
   /** Null clears it. */
-  availability?: PersonAvailability | null;
+  availability?: DisponibilitePersonne | null;
 }
 
 /** A window means nothing without the zone it is in, and an invalid one is dropped. */
 function cleanTimeInfo(
   timezone: string | null | undefined,
-  availability: PersonAvailability | null | undefined
-): { timezone: string | null | undefined; availability: PersonAvailability | null | undefined } {
+  availability: DisponibilitePersonne | null | undefined
+): { timezone: string | null | undefined; availability: DisponibilitePersonne | null | undefined } {
   const validZone = timezone === undefined || timezone === null ? timezone : isValidTimezone(timezone) ? timezone : null;
   const validWindow =
     availability && validZone && isValidAvailability(availability) ? availability : availability === undefined ? undefined : null;
@@ -51,7 +51,7 @@ function cleanTimeInfo(
 
 export interface LogInteractionInput {
   personId: string;
-  type: InteractionType;
+  type: SorteInteraction;
   notes?: string;
   occurredAt?: Date;
   reminderId?: string;

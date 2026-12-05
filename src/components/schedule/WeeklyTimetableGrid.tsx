@@ -35,7 +35,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { format, isToday } from 'date-fns';
 import { useDateLocale, useT } from '@/i18n';
 
-import { PlanningBlock, PlanningBlockType } from '@/domain/entities';
+import { BlocPlanning, SorteBloc } from '@/domain/entities';
 import type { PaletteTheme } from '@/constants/palettes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -60,15 +60,15 @@ import {
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
 export interface WeeklyTimetableGridProps {
-  blocks: PlanningBlock[];
+  blocks: BlocPlanning[];
   onAddBlock: (dayNum: number, defaultTime?: string) => void;
   onDeleteBlock: (id: string, label: string) => void;
-  onSelectBlock?: (block: PlanningBlock) => void;
+  onSelectBlock?: (block: BlocPlanning) => void;
   weekDays?: Date[];
   tasksCountByDay?: Record<number, number>;
   onPressTasksDay?: (dayNum: number) => void;
   /** A moment or a reminder let go elsewhere (sheet 026): minutes and days; the others do not move. */
-  onMoveBlock?: (block: PlanningBlock, minutes: number, days: number) => void;
+  onMoveBlock?: (block: BlocPlanning, minutes: number, days: number) => void;
   /** A card is lifted: the page stops scrolling meanwhile. */
   onLift?: (lifted: boolean) => void;
   /** The step of a move, in minutes (Planning settings, sheet 028). */
@@ -105,7 +105,7 @@ function timeToMinutes(timeStr: string): number {
 }
 
 interface PositionedForegroundBlock {
-  block: PlanningBlock;
+  block: BlocPlanning;
   colIndex: number;
   totalCols: number;
   hasConflict: boolean;
@@ -120,7 +120,7 @@ interface PositionedForegroundBlock {
  * Permet d'afficher côte à côte les événements qui ont lieu à la même heure sans aucune superposition.
  */
 function layoutForegroundBlocks(
-  blocks: PlanningBlock[],
+  blocks: BlocPlanning[],
   columnWidth: number,
   startHour: number = DEFAULT_START_HOUR,
   hourHeight: number = HOUR_HEIGHT
@@ -347,7 +347,7 @@ export function WeeklyTimetableGrid({
   }, [blocks]);
 
   // Obtenir la configuration visuelle d'un bloc selon son type (Identique aux GlowCards de la liste)
-  const getBlockStyleConfig = (type: PlanningBlockType) => {
+  const getBlockStyleConfig = (type: SorteBloc) => {
     switch (type) {
       case 'WORK':
         return {

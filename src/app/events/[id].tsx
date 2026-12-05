@@ -19,7 +19,7 @@ import { format, differenceInMinutes } from 'date-fns';
 
 import { EventRepository } from '@/repositories/event-repository';
 import { EventUseCases } from '@/use-cases/event-use-cases';
-import { Event, Person } from '@/domain/entities';
+import { Evenement, Personne } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import { Espacement } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -48,10 +48,10 @@ export default function EventDetailScreen() {
   const styles = useStylesDuTheme(makeEventDetailStyles);
 
   const [screenState, setScreenState] = useState<ScreenState>('loading');
-  const [event, setEvent] = useState<Event | null>(null);
-  const [associatedPersons, setAssociatedPersons] = useState<Person[]>([]);
+  const [event, setEvent] = useState<Evenement | null>(null);
+  const [associatedPersons, setAssociatedPersons] = useState<Personne[]>([]);
   // Their people and tags also change here, saved at once; the rest in the form (sheet 022)
-  const [allPersons, setAllPersons] = useState<Person[]>([]);
+  const [allPersons, setAllPersons] = useState<Personne[]>([]);
   const [pickingPersons, setPickingPersons] = useState(false);
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [error, setError] = useState('');
@@ -90,7 +90,7 @@ export default function EventDetailScreen() {
 
   const changePersons = async (ids: string[]) => {
     if (!event) return;
-    setAssociatedPersons(ids.map(personId => allPersons.find(person => person.id === personId)).filter((person): person is Person => !!person));
+    setAssociatedPersons(ids.map(personId => allPersons.find(person => person.id === personId)).filter((person): person is Personne => !!person));
     try {
       await EventUseCases.updateEvent({ id: event.id, personIds: ids });
     } catch {

@@ -4,19 +4,19 @@
 
 import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
-import { Event, Person, ReminderPriority } from '../domain/entities';
+import { Evenement, Personne, PrioriteRappel } from '../domain/entities';
 import { chosenLevelOf } from '../domain/rules/notification-level-rules';
 import { couleurDeCarte } from '../constants/themes-couleurs';
 
-const PRIORITIES: readonly ReminderPriority[] = ['LOW', 'NORMAL', 'HIGH', 'URGENT'];
+const PRIORITIES: readonly PrioriteRappel[] = ['LOW', 'NORMAL', 'HIGH', 'URGENT'];
 
 type NullableFields<T> = {
   [K in keyof T]?: T[K] | null;
 };
 
-export type UpdateEventParams = NullableFields<Omit<Event, 'id' | 'createdAt'>> & { id: string; updatedAt: string };
+export type UpdateEventParams = NullableFields<Omit<Evenement, 'id' | 'createdAt'>> & { id: string; updatedAt: string };
 
-function rowToEvent(row: Record<string, unknown>): Event {
+function rowToEvent(row: Record<string, unknown>): Evenement {
   return {
     id: row.id as string,
     title: row.title as string,
@@ -25,12 +25,12 @@ function rowToEvent(row: Record<string, unknown>): Event {
     endAt: row.end_at as string,
     timezone: row.timezone as string,
     location: (row.location as string | null) ?? undefined,
-    type: row.type as Event['type'],
+    type: row.type as Evenement['type'],
     travelBufferMinutes: (row.travel_buffer_minutes as number | null) ?? undefined,
-    momentKind: (row.moment_kind as Event['momentKind'] | null) ?? undefined,
+    momentKind: (row.moment_kind as Evenement['momentKind'] | null) ?? undefined,
     alertLevel: chosenLevelOf(row.alert_level) ?? undefined,
     // Its priority (sheet 032); an unknown or empty one is Normale
-    priority: PRIORITIES.includes(row.priority as ReminderPriority) ? (row.priority as ReminderPriority) : undefined,
+    priority: PRIORITIES.includes(row.priority as PrioriteRappel) ? (row.priority as PrioriteRappel) : undefined,
     color: couleurDeCarte(row.color),
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
@@ -38,7 +38,7 @@ function rowToEvent(row: Record<string, unknown>): Event {
   };
 }
 
-function rowToPerson(row: Record<string, unknown>): Person {
+function rowToPerson(row: Record<string, unknown>): Personne {
   return {
     id: row.id as string,
     displayName: row.display_name as string,
@@ -57,7 +57,7 @@ function rowToPerson(row: Record<string, unknown>): Person {
 }
 
 export const EventRepository = {
-  async create(event: Omit<Event, 'deletedAt'>, personIds?: string[]): Promise<void> {
+  async create(event: Omit<Evenement, 'deletedAt'>, personIds?: string[]): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO events (id, title, notes, start_at, end_at, timezone, location, type, travel_buffer_minutes, moment_kind, alert_level, priority, color, created_at, updated_at)
@@ -184,7 +184,7 @@ export const EventRepository = {
     );
   },
 
-  async findById(id: string): Promise<Event | null> {
+  async findById(id: string): Promise<Evenement | null> {
     const db = await getDatabase();
     const row = await db.getFirstAsync<Record<string, unknown>>(
       'SELECT * FROM events WHERE id = ? AND deleted_at IS NULL', id
@@ -192,7 +192,7 @@ export const EventRepository = {
     return row ? rowToEvent(row) : null;
   },
 
-  async findForDate(dateYmd: string): Promise<Event[]> {
+  async findForDate(dateYmd: string): Promise<Evenement[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM events
@@ -205,7 +205,7 @@ export const EventRepository = {
     return rows.map(rowToEvent);
   },
 
-  async findForRange(startDateIso: string, endDateIso: string): Promise<Event[]> {
+  async findForRange(startDateIso: string, endDateIso: string): Promise<Evenement[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM events
@@ -216,7 +216,7 @@ export const EventRepository = {
     return rows.map(rowToEvent);
   },
 
-  async findAll(): Promise<Event[]> {
+  async findAll(): Promise<Evenement[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM events WHERE deleted_at IS NULL ORDER BY start_at ASC`
@@ -225,7 +225,7 @@ export const EventRepository = {
   },
 
   /** The events this person takes part in, oldest first. */
-  async findByPerson(personId: string): Promise<Event[]> {
+  async findByPerson(personId: string): Promise<Evenement[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT e.* FROM events e
@@ -238,7 +238,7 @@ export const EventRepository = {
   },
 
   /** Events with people that ended in this window: the ones that may count as meetings. */
-  async findEndedWithPersons(fromIso: string, toIso: string): Promise<{ event: Event; personIds: string[] }[]> {
+  async findEndedWithPersons(fromIso: string, toIso: string): Promise<{ event: Evenement; personIds: string[] }[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT e.*, ep.person_id AS linked_person_id FROM events e
@@ -248,7 +248,7 @@ export const EventRepository = {
       fromIso,
       toIso
     );
-    const byEvent = new Map<string, { event: Event; personIds: string[] }>();
+    const byEvent = new Map<string, { event: Evenement; personIds: string[] }>();
     for (const row of rows) {
       const id = row.id as string;
       const entry = byEvent.get(id) ?? { event: rowToEvent(row), personIds: [] };
@@ -258,7 +258,7 @@ export const EventRepository = {
     return [...byEvent.values()];
   },
 
-  async findEventPersons(eventId: string): Promise<Person[]> {
+  async findEventPersons(eventId: string): Promise<Personne[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT p.* FROM persons p

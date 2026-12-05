@@ -38,7 +38,7 @@ import { loadDeviceEvents } from '@/services/device-calendar-service';
 import { DeviceEvent, deviceEventsForDay } from '@/domain/rules/device-calendar-rules';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TaskRepository } from '@/repositories/task-repository';
-import { Event, Reminder, Task, PlanningBlock } from '@/domain/entities';
+import { Evenement, Rappel, Tache, BlocPlanning } from '@/domain/entities';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import {
@@ -84,17 +84,17 @@ export default function CalendarScreen() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedSlotHour, setSelectedSlotHour] = useState<number | null>(null);
   const [showActionModal, setShowActionModal] = useState(false);
-  const [events, setEvents] = useState<Event[]>([]);
+  const [events, setEvents] = useState<Evenement[]>([]);
   const [deviceEvents, setDeviceEvents] = useState<DeviceEvent[]>([]);
-  const [reminders, setReminders] = useState<Reminder[]>([]);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [allWeeklyBlocks, setAllWeeklyBlocks] = useState<PlanningBlock[]>([]);
+  const [reminders, setReminders] = useState<Rappel[]>([]);
+  const [tasks, setTasks] = useState<Tache[]>([]);
+  const [allWeeklyBlocks, setAllWeeklyBlocks] = useState<BlocPlanning[]>([]);
   const [tasksCountByDay, setTasksCountByDay] = useState<Record<number, number>>({});
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   // The moments and reminders of the week, to move them from the Week view (sheet 026)
-  const [weekEventsById, setWeekEventsById] = useState<Map<string, Event>>(new Map());
-  const [weekRemindersById, setWeekRemindersById] = useState<Map<string, Reminder>>(new Map());
+  const [weekEventsById, setWeekEventsById] = useState<Map<string, Evenement>>(new Map());
+  const [weekRemindersById, setWeekRemindersById] = useState<Map<string, Rappel>>(new Map());
   // The Month view: the things of the month shown, and that month, apart from the chosen day (sheet 027)
   const [monthItems, setMonthItems] = useState<MonthItem[]>([]);
   const [shownMonth, setShownMonth] = useState<Date>(() => new Date());
@@ -137,7 +137,7 @@ export default function CalendarScreen() {
       setTasks(tsks);
 
       // Conversion des événements réels de la semaine en créneaux (dédoublonnés par ID)
-      const eventBlocksMap = new Map<string, PlanningBlock>();
+      const eventBlocksMap = new Map<string, BlocPlanning>();
       weekEvts.flat().forEach(e => {
         if (!eventBlocksMap.has(e.id)) {
           const s = new Date(e.startAt);
@@ -161,7 +161,7 @@ export default function CalendarScreen() {
       const eventBlocks = Array.from(eventBlocksMap.values());
 
       // Conversion des rappels ponctuels de la semaine en créneaux (dédoublonnés par ID)
-      const reminderBlocksMap = new Map<string, PlanningBlock>();
+      const reminderBlocksMap = new Map<string, BlocPlanning>();
       weekRems.flat().forEach(r => {
         if (!reminderBlocksMap.has(r.id)) {
           const s = new Date(r.scheduledAt);
@@ -185,7 +185,7 @@ export default function CalendarScreen() {
       const reminderBlocks = Array.from(reminderBlocksMap.values());
 
       // Les rendez-vous de l'agenda du téléphone, à leur place dans la semaine (hors journées entières)
-      const deviceBlocks: PlanningBlock[] = weekDeviceEvts
+      const deviceBlocks: BlocPlanning[] = weekDeviceEvts
         .filter(e => !e.allDay)
         .map(e => ({
           id: `device-${e.id}`,

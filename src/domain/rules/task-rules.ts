@@ -5,14 +5,14 @@
  */
 
 import { format } from 'date-fns';
-import { Task, Subtask, TaskStatus } from '../entities';
+import { Tache, SousTache, StatutTache } from '../entities';
 
 /**
  * Détermine le statut cible lors de la réouverture d'une tâche terminée.
  * Si une date d'échéance est présente, la tâche redevient 'SCHEDULED'.
  * Sinon, elle retourne dans l'Inbox ('INBOX').
  */
-export function resolveTaskReopenStatus(scheduledDate?: string | null): TaskStatus {
+export function resolveTaskReopenStatus(scheduledDate?: string | null): StatutTache {
   if (scheduledDate && scheduledDate.trim().length > 0) {
     return 'SCHEDULED';
   }
@@ -25,7 +25,7 @@ export function resolveTaskReopenStatus(scheduledDate?: string | null): TaskStat
  * Une tâche terminée n'est jamais en retard.
  */
 export function isTaskOverdue(
-  task: Pick<Task, 'status' | 'scheduledDate'>,
+  task: Pick<Tache, 'status' | 'scheduledDate'>,
   now: Date = new Date()
 ): boolean {
   if (task.status === 'COMPLETED') return false;
@@ -39,7 +39,7 @@ export function isTaskOverdue(
  * Vérifie si une tâche est planifiée pour un jour donné (comparaison YYYY-MM-DD).
  */
 export function isTaskScheduledForDate(
-  task: Pick<Task, 'scheduledDate'>,
+  task: Pick<Tache, 'scheduledDate'>,
   targetDate: string | Date
 ): boolean {
   if (!task.scheduledDate) return false;
@@ -54,7 +54,7 @@ export function isTaskScheduledForDate(
  * Vérifie si toutes les sous-tâches sont complétées.
  * Si la liste est vide, retourne true.
  */
-export function areAllSubtasksCompleted(subtasks: Subtask[]): boolean {
+export function areAllSubtasksCompleted(subtasks: SousTache[]): boolean {
   if (subtasks.length === 0) return true;
   return subtasks.every(s => s.isCompleted);
 }
@@ -74,8 +74,8 @@ export interface TaskProgress {
  *   - Sinon -> 0%
  */
 export function calculateTaskProgress(
-  task: Pick<Task, 'status'>,
-  subtasks: Subtask[] = []
+  task: Pick<Tache, 'status'>,
+  subtasks: SousTache[] = []
 ): TaskProgress {
   const total = subtasks.length;
   const completed = subtasks.filter(s => s.isCompleted).length;

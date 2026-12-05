@@ -18,7 +18,7 @@ import { format, differenceInDays } from 'date-fns';
 
 import { PersonRepository } from '@/repositories/person-repository';
 import { PersonUseCases } from '@/use-cases/person-use-cases';
-import { Person, Interaction, InteractionType } from '@/domain/entities';
+import { Personne, Interaction, SorteInteraction } from '@/domain/entities';
 import { EventRepository } from '@/repositories/event-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TaskRepository } from '@/repositories/task-repository';
@@ -65,7 +65,7 @@ export default function PersonDetailScreen() {
   const styles = useStylesDuTheme(makePersonDetailStyles);
 
   const [screenState, setScreenState] = useState<ScreenState>('loading');
-  const [person, setPerson] = useState<Person | null>(null);
+  const [person, setPerson] = useState<Personne | null>(null);
   const [interactions, setInteractions] = useState<Interaction[]>([]);
   const [agenda, setAgenda] = useState<PersonAgendaItem[]>([]);
   const [error, setError] = useState('');
@@ -109,7 +109,7 @@ export default function PersonDetailScreen() {
 
   // ─── Enregistrer une interaction ───────────────────────────────────────────
 
-  async function handleLogInteraction(type: InteractionType, notes: string) {
+  async function handleLogInteraction(type: SorteInteraction, notes: string) {
     if (!id || !person) return;
     try {
       await PersonUseCases.logInteraction({ personId: id, type, notes: notes || undefined });

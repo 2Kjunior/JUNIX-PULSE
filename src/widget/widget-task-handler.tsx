@@ -9,7 +9,7 @@ import { enUS, fr } from 'date-fns/locale';
 import { Appearance, Platform } from 'react-native';
 import { requestWidgetUpdate, type WidgetTaskHandlerProps } from 'react-native-android-widget';
 
-import type { AppearanceMode } from '@/domain/entities';
+import type { ModeApparence } from '@/domain/entities';
 import { resolveLanguage } from '@/domain/rules/language-rules';
 import {
   buildTodayWidgetData,
@@ -29,7 +29,7 @@ import { TodayWidget, TodayWidgetTexts, WidgetTheme } from './TodayWidget';
 import type { ChoixCouleurs } from '@/constants/themes-couleurs';
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 
-function themeOf(mode: AppearanceMode): WidgetTheme {
+function themeOf(mode: ModeApparence): WidgetTheme {
   if (mode === 'light' || mode === 'dark') return mode;
   // Neutre is a light theme (sheet 041)
   if (mode === 'neutral') return 'light';

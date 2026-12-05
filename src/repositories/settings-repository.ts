@@ -6,11 +6,11 @@
 import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
 import {
-  AppearanceMode,
-  MascotAddress,
-  MascotPresence,
-  MascotProposalsLevel,
-  Settings,
+  ModeApparence,
+  AdresseMascotte,
+  PresenceMascotte,
+  NiveauPropositions,
+  Reglages,
 } from '../domain/entities';
 import { DEFAULT_MASCOT_SETTINGS } from '../domain/rules/mascot-preferences';
 import { DEFAULT_LANGUAGE_SETTING, isLanguageSetting } from '../domain/rules/language-rules';
@@ -20,21 +20,21 @@ import { planningPrefsOf, planningPrefsText } from '../domain/rules/planning-set
 import { soundPrefsOf, soundPrefsText } from '../domain/rules/sound-rules';
 import { lireChoixCouleurs, lireBibliotheque } from '../constants/themes-couleurs';
 
-const VALID_APPEARANCE_MODES: ReadonlySet<AppearanceMode> = new Set(['system', 'light', 'dark', 'neutral']);
-const VALID_MASCOT_PRESENCE: ReadonlySet<string> = new Set<MascotPresence>(['full', 'discreet', 'off']);
-const VALID_MASCOT_ADDRESS: ReadonlySet<string> = new Set<MascotAddress>(['tu', 'vous']);
-const VALID_MASCOT_PROPOSALS: ReadonlySet<string> = new Set<MascotProposalsLevel>(['normal', 'rare', 'off']);
+const VALID_APPEARANCE_MODES: ReadonlySet<ModeApparence> = new Set(['system', 'light', 'dark', 'neutral']);
+const VALID_MASCOT_PRESENCE: ReadonlySet<string> = new Set<PresenceMascotte>(['full', 'discreet', 'off']);
+const VALID_MASCOT_ADDRESS: ReadonlySet<string> = new Set<AdresseMascotte>(['tu', 'vous']);
+const VALID_MASCOT_PROPOSALS: ReadonlySet<string> = new Set<NiveauPropositions>(['normal', 'rare', 'off']);
 
 /** Valeur lue si elle est valide, sinon la valeur par défaut : une ligne ancienne ou altérée ne casse rien. */
 function validOr<T extends string>(raw: unknown, valid: ReadonlySet<string>, fallback: T): T {
   return typeof raw === 'string' && valid.has(raw) ? (raw as T) : fallback;
 }
 
-function rowToSettings(row: Record<string, unknown>): Settings {
+function rowToSettings(row: Record<string, unknown>): Reglages {
   const rawMode = row.appearance_mode as string | undefined;
-  const appearanceMode: AppearanceMode =
-    rawMode && VALID_APPEARANCE_MODES.has(rawMode as AppearanceMode)
-      ? (rawMode as AppearanceMode)
+  const appearanceMode: ModeApparence =
+    rawMode && VALID_APPEARANCE_MODES.has(rawMode as ModeApparence)
+      ? (rawMode as ModeApparence)
       : 'dark';
 
   return {
@@ -77,7 +77,7 @@ function rowToSettings(row: Record<string, unknown>): Settings {
 }
 
 export const SettingsRepository = {
-  async get(): Promise<Settings> {
+  async get(): Promise<Reglages> {
     const db = await getDatabase();
     let row = await db.getFirstAsync<Record<string, unknown>>(
       'SELECT * FROM settings WHERE id = ?', '1'
@@ -98,7 +98,7 @@ export const SettingsRepository = {
     return rowToSettings(row);
   },
 
-  async update(params: Partial<Omit<Settings, 'id' | 'createdAt'>> & { updatedAt: string }): Promise<void> {
+  async update(params: Partial<Omit<Reglages, 'id' | 'createdAt'>> & { updatedAt: string }): Promise<void> {
     const setClauses: string[] = [];
     const values: SQLiteBindValue[] = [];
 

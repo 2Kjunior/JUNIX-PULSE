@@ -7,14 +7,14 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
-import type { Tag } from '@/domain/entities';
+import type { Etiquette } from '@/domain/entities';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
 
 import { TagDot } from './TagChip';
 
 interface TagFilterRowProps {
-  tags: readonly Tag[];
+  tags: readonly Etiquette[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
 }

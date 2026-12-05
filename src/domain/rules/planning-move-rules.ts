@@ -3,7 +3,7 @@
  * Pure rules: where a card lands, how a repeat follows it, the month grid and its dots,
  * and how the cards of a day share the width. The screens draw, these rules decide.
  */
-import type { RecurrenceRule } from '../entities';
+import type { RegleRecurrence } from '../entities';
 
 /** A card lands on a quarter of an hour: 19:00 or 19:15, never 19:07 (the default step). */
 export const SNAP_MINUTES = 15;
@@ -116,12 +116,12 @@ export function daysBetween(from: Date, to: Date): number {
  * the 8th becomes "the 8th". Null when the repeat does not need to change (same day, daily).
  */
 export function shiftedRecurrence(
-  saved: RecurrenceRule | Omit<RecurrenceRule, 'id'>,
+  saved: RegleRecurrence | Omit<RegleRecurrence, 'id'>,
   from: Date,
   to: Date
-): Omit<RecurrenceRule, 'id'> | null {
+): Omit<RegleRecurrence, 'id'> | null {
   // The new repeat is a new rule: it never takes the id of the old one
-  const { id: _oldId, ...rule } = saved as RecurrenceRule;
+  const { id: _oldId, ...rule } = saved as RegleRecurrence;
   const days = daysBetween(from, to);
   if (days === 0) return null;
   if (rule.type === 'WEEKLY' && rule.daysOfWeek && rule.daysOfWeek.length > 0) {

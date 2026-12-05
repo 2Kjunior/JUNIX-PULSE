@@ -3,16 +3,16 @@
  */
 
 import { getDatabase } from '../database/sqlite';
-import { Habit, HabitCompletion, HabitPause } from '../domain/entities';
+import { Habitude, HabitudeFaite, PauseHabitude } from '../domain/entities';
 
-function rowToHabit(row: Record<string, unknown>): Habit {
+function rowToHabit(row: Record<string, unknown>): Habitude {
   return {
     id: row.id as string,
     title: row.title as string,
     description: (row.description as string | null) ?? undefined,
-    frequency: row.frequency as Habit['frequency'],
+    frequency: row.frequency as Habitude['frequency'],
     targetDaysPerWeek: (row.target_days_per_week as number | null) ?? undefined,
-    status: row.status as Habit['status'],
+    status: row.status as Habitude['status'],
     color: (row.color as string | null) ?? undefined,
     reminderTime: (row.reminder_time as string | null) ?? undefined,
     createdAt: row.created_at as string,
@@ -21,7 +21,7 @@ function rowToHabit(row: Record<string, unknown>): Habit {
   };
 }
 
-function rowToCompletion(row: Record<string, unknown>): HabitCompletion {
+function rowToCompletion(row: Record<string, unknown>): HabitudeFaite {
   return {
     id: row.id as string,
     habitId: row.habit_id as string,
@@ -30,7 +30,7 @@ function rowToCompletion(row: Record<string, unknown>): HabitCompletion {
   };
 }
 
-function rowToPause(row: Record<string, unknown>): HabitPause {
+function rowToPause(row: Record<string, unknown>): PauseHabitude {
   return {
     id: row.id as string,
     habitId: row.habit_id as string,
@@ -42,7 +42,7 @@ function rowToPause(row: Record<string, unknown>): HabitPause {
 }
 
 export const HabitRepository = {
-  async create(habit: Habit): Promise<void> {
+  async create(habit: Habitude): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO habits (id, title, description, frequency, target_days_per_week, status, color, reminder_time, created_at, updated_at)
@@ -60,7 +60,7 @@ export const HabitRepository = {
     );
   },
 
-  async update(params: Partial<Habit> & { id: string; updatedAt: string }): Promise<void> {
+  async update(params: Partial<Habitude> & { id: string; updatedAt: string }): Promise<void> {
     const db = await getDatabase();
     const fields: string[] = [];
     const values: (string | number | null)[] = [];
@@ -91,7 +91,7 @@ export const HabitRepository = {
     await db.runAsync('UPDATE habits SET deleted_at = NULL, updated_at = ? WHERE id = ?', now, id);
   },
 
-  async findById(id: string): Promise<Habit | null> {
+  async findById(id: string): Promise<Habitude | null> {
     const db = await getDatabase();
     const row = await db.getFirstAsync<Record<string, unknown>>(
       'SELECT * FROM habits WHERE id = ? AND deleted_at IS NULL',
@@ -100,7 +100,7 @@ export const HabitRepository = {
     return row ? rowToHabit(row) : null;
   },
 
-  async findAllActive(): Promise<Habit[]> {
+  async findAllActive(): Promise<Habitude[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM habits WHERE deleted_at IS NULL AND status != 'ARCHIVED' ORDER BY created_at DESC`
@@ -108,7 +108,7 @@ export const HabitRepository = {
     return rows.map(rowToHabit);
   },
 
-  async findAll(): Promise<Habit[]> {
+  async findAll(): Promise<Habitude[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM habits WHERE deleted_at IS NULL ORDER BY status ASC, created_at DESC`
@@ -118,7 +118,7 @@ export const HabitRepository = {
 
   // ── Complétions ─────────────────────────────────────────────────────────────
 
-  async getCompletions(habitId: string): Promise<HabitCompletion[]> {
+  async getCompletions(habitId: string): Promise<HabitudeFaite[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       'SELECT * FROM habit_completions WHERE habit_id = ? ORDER BY completed_date ASC',
@@ -127,7 +127,7 @@ export const HabitRepository = {
     return rows.map(rowToCompletion);
   },
 
-  async addCompletion(completion: HabitCompletion): Promise<void> {
+  async addCompletion(completion: HabitudeFaite): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT OR IGNORE INTO habit_completions (id, habit_id, completed_date, created_at)
@@ -160,7 +160,7 @@ export const HabitRepository = {
 
   // ── Pauses ──────────────────────────────────────────────────────────────────
 
-  async getPauses(habitId: string): Promise<HabitPause[]> {
+  async getPauses(habitId: string): Promise<PauseHabitude[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       'SELECT * FROM habit_pauses WHERE habit_id = ? ORDER BY start_date ASC',
@@ -169,7 +169,7 @@ export const HabitRepository = {
     return rows.map(rowToPause);
   },
 
-  async addPause(pause: HabitPause): Promise<void> {
+  async addPause(pause: PauseHabitude): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO habit_pauses (id, habit_id, start_date, end_date, reason, created_at)

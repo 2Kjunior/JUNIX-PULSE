@@ -1,7 +1,7 @@
-import type { Task } from '../../entities';
+import type { Tache } from '../../entities';
 import { calculateGoalProgress, calculateGoalProgressWithHabits, doneThisWeek, weeklyTarget } from '../goal-rules';
 
-const task = (status: Task['status']) => ({ status }) as Task;
+const task = (status: Tache['status']) => ({ status }) as Tache;
 /** Wednesday 25 November 2026. */
 const now = new Date(2026, 10, 25, 15, 0);
 

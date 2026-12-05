@@ -1,9 +1,9 @@
-import { Event, Task } from '../../entities';
+import { Evenement, Tache } from '../../entities';
 import { MAX_SCHEDULED_ITEMS, planItemNotifications } from '../item-notification-rules';
 
 const now = new Date(2026, 10, 20, 12, 0);
 
-const task = (over: Partial<Task> = {}): Task =>
+const task = (over: Partial<Tache> = {}): Tache =>
   ({
     id: 't1',
     title: 'Rendre le dossier',
@@ -13,9 +13,9 @@ const task = (over: Partial<Task> = {}): Task =>
     createdAt: '',
     updatedAt: '',
     ...over,
-  }) as Task;
+  }) as Tache;
 
-const event = (over: Partial<Event> = {}): Event => ({
+const event = (over: Partial<Evenement> = {}): Evenement => ({
   id: 'e1',
   title: 'Dîner chez Léa',
   startAt: new Date(2026, 10, 22, 19, 0).toISOString(),

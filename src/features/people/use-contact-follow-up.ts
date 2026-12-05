@@ -9,12 +9,12 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AppState, Linking } from 'react-native';
 
 import { GlassAlert } from '@/components/feedback/GlassAlert';
-import type { InteractionType } from '@/domain/entities';
+import type { SorteInteraction } from '@/domain/entities';
 import { useT } from '@/i18n';
 
-export function useContactFollowUp(name: string | undefined, onReached: (type: InteractionType) => void) {
+export function useContactFollowUp(name: string | undefined, onReached: (type: SorteInteraction) => void) {
   const t = useT();
-  const pending = useRef<InteractionType | null>(null);
+  const pending = useRef<SorteInteraction | null>(null);
   const away = useRef(false);
   // The latest values, read when the user comes back
   const latest = useRef({ name, onReached });
@@ -39,7 +39,7 @@ export function useContactFollowUp(name: string | undefined, onReached: (type: I
     return () => subscription.remove();
   }, [t]);
 
-  return useCallback((type: InteractionType, url: string) => {
+  return useCallback((type: SorteInteraction, url: string) => {
     pending.current = type;
     away.current = false;
     Linking.openURL(url).catch(() => {

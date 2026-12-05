@@ -1,11 +1,11 @@
-import type { Habit } from '../../entities';
+import type { Habitude } from '../../entities';
 import { notificationActionFor, notificationRoute } from '../reminder-notification-rules';
 import { HABIT_ACTION_DONE, parseReminderTime, planHabitNotifications } from '../habit-notification-rules';
 
 /** Wednesday 25 November 2026, 10:00. */
 const now = new Date(2026, 10, 25, 10, 0);
 
-const habit = (over: Partial<Habit> = {}): Habit =>
+const habit = (over: Partial<Habitude> = {}): Habitude =>
   ({
     id: 'h1',
     title: 'Méditer',
@@ -15,7 +15,7 @@ const habit = (over: Partial<Habit> = {}): Habit =>
     createdAt: '2026-11-01T00:00:00Z',
     updatedAt: '',
     ...over,
-  }) as Habit;
+  }) as Habitude;
 
 const days = (planned: ReturnType<typeof planHabitNotifications>) =>
   planned.map(item => `${item.scheduledAt.getDate()} ${item.scheduledAt.getHours()}:${item.scheduledAt.getMinutes()}`);

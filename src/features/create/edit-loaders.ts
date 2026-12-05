@@ -3,7 +3,7 @@
  * returns the values the form shows, or null when the item no longer exists.
  */
 
-import type { AlertLevel, EventType, MomentKind, Reminder, ReminderPriority, TaskStatus } from '@/domain/entities';
+import type { NiveauAlerte, SorteEvenement, SorteMoment, Rappel, PrioriteRappel, StatutTache } from '@/domain/entities';
 import { simpleRecurrenceOf, splitAlertMoment, type SimpleRecurrence } from '@/domain/rules/item-edit-rules';
 import { momentKindOf } from '@/domain/rules/moment-kind-rules';
 import { chosenLevelOf } from '@/domain/rules/notification-level-rules';
@@ -24,14 +24,14 @@ export interface TodoEditValues {
   notes: string;
   day: string | undefined;
   time: { hour: number; minute: number };
-  priority: ReminderPriority;
-  actionType: Reminder['actionType'];
+  priority: PrioriteRappel;
+  actionType: Rappel['actionType'];
   /** It repeats; `recurrence` is null when the form cannot show how (the rule is kept). */
   repeat: boolean;
   recurrence: SimpleRecurrence | null;
   confirm: boolean;
   /** The level chosen for a reminder (sheet 023), null for "Auto". */
-  alertLevel: AlertLevel | null;
+  alertLevel: NiveauAlerte | null;
   dueDate: string | undefined;
   estimatedMinutes: number | undefined;
   /** The colour of its card (sheet 043), null for its family's. */
@@ -41,7 +41,7 @@ export interface TodoEditValues {
   /** The saved alert time of a reminder, to tell whether the person moved it. */
   scheduledAt: Date | null;
   /** The saved status of a task, from which the new one follows. */
-  status: TaskStatus | null;
+  status: StatutTache | null;
 }
 
 export async function loadTodoForEdit(target: TodoEditTarget): Promise<TodoEditValues | null> {
@@ -110,11 +110,11 @@ export interface MomentEditValues {
   endAt: Date;
   location: string;
   travelBufferMinutes: number;
-  type: EventType;
-  momentKind: MomentKind;
-  alertLevel: AlertLevel | null;
+  type: SorteEvenement;
+  momentKind: SorteMoment;
+  alertLevel: NiveauAlerte | null;
   /** Normale when none was chosen (sheet 032). */
-  priority: ReminderPriority;
+  priority: PrioriteRappel;
   /** The colour of its card (sheet 043), null for its family's. */
   color: IdCouleur | null;
   personIds: string[];

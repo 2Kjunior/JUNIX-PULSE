@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
 import { valeurCouleurEtiquette } from '@/constants/couleurs-etiquettes';
-import type { Tag } from '@/domain/entities';
+import type { Etiquette } from '@/domain/entities';
 import { nextTagColor, sortTags, TAG_COLORS, TAG_NAME_MAX, type TagColor } from '@/domain/rules/tag-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -26,11 +26,11 @@ import { TagDot } from './TagChip';
 
 interface TagPickerProps {
   visible: boolean;
-  tags: readonly Tag[];
+  tags: readonly Etiquette[];
   selectedIds: readonly string[];
   onChange: (ids: string[]) => void;
   /** The list of tags changed: one was created, renamed, recoloured or deleted. */
-  onTagsChange: (tags: Tag[]) => void;
+  onTagsChange: (tags: Etiquette[]) => void;
   onClose: () => void;
 }
 
@@ -69,7 +69,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
 
   const [newName, setNewName] = useState('');
   const [newColor, setNewColor] = useState<TagColor | null>(null);
-  const [editing, setEditing] = useState<{ tag: Tag; name: string; color: TagColor } | null>(null);
+  const [editing, setEditing] = useState<{ tag: Etiquette; name: string; color: TagColor } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const close = () => {
@@ -84,7 +84,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
     onChange(selectedIds.includes(id) ? selectedIds.filter(item => item !== id) : [...selectedIds, id]);
 
   /** Keeps the tag, or says why not; a failure of the database is shown once, never thrown. */
-  const save = async (run: () => Promise<TagSaveResult>): Promise<Tag | null> => {
+  const save = async (run: () => Promise<TagSaveResult>): Promise<Etiquette | null> => {
     try {
       const result = await run();
       if (!result.ok) {
@@ -117,7 +117,7 @@ export function TagPicker({ visible, tags, selectedIds, onChange, onTagsChange, 
     setEditing(null);
   };
 
-  const remove = (tag: Tag) => {
+  const remove = (tag: Etiquette) => {
     GlassAlert.alert(t('tagPicker.deleteTitle', { name: tag.name }), t('tagPicker.deleteBody'), [
       { text: t('form.cancel'), style: 'cancel' },
       {

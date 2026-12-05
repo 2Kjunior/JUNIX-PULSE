@@ -4,7 +4,7 @@
  * Pure: a section or a filter added tomorrow is a line here and its test.
  */
 
-import type { Reminder, ReminderPriority, Task } from '../entities';
+import type { Rappel, PrioriteRappel, Tache } from '../entities';
 import { ringsAsAlarm } from './notification-level-rules';
 import type { IdCouleur } from '../../constants/themes-couleurs';
 
@@ -17,7 +17,7 @@ export const TODO_SECTION_ORDER: readonly TodoSectionId[] = ['overdue', 'today',
 /** The things done that stay in sight, the most recent first. */
 export const MAX_DONE_SHOWN = 15;
 
-const PRIORITY_WEIGHT: Readonly<Record<ReminderPriority, number>> = { URGENT: 0, HIGH: 1, NORMAL: 2, LOW: 3 };
+const PRIORITY_WEIGHT: Readonly<Record<PrioriteRappel, number>> = { URGENT: 0, HIGH: 1, NORMAL: 2, LOW: 3 };
 
 export interface TodoEntry {
   kind: 'task' | 'reminder';
@@ -29,7 +29,7 @@ export interface TodoEntry {
   dayOnly: boolean;
   done: boolean;
   doneAt?: string;
-  priority: ReminderPriority;
+  priority: PrioriteRappel;
   tagIds: readonly string[];
   /** A reminder set to ring as an Alarm (sheet 031): its card shows the alarm clock. */
   alarm?: boolean;
@@ -56,7 +56,7 @@ function noonOf(ymd: string): Date | null {
   return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0, 0) : null;
 }
 
-export function entryFromTask(task: Task, tagIds: readonly string[] = []): TodoEntry {
+export function entryFromTask(task: Tache, tagIds: readonly string[] = []): TodoEntry {
   const day = task.scheduledDate ?? task.dueDate;
   return {
     kind: 'task',
@@ -74,7 +74,7 @@ export function entryFromTask(task: Task, tagIds: readonly string[] = []): TodoE
   };
 }
 
-export function entryFromReminder(reminder: Reminder, tagIds: readonly string[] = []): TodoEntry {
+export function entryFromReminder(reminder: Rappel, tagIds: readonly string[] = []): TodoEntry {
   const when = new Date(reminder.scheduledAt);
   return {
     kind: 'reminder',

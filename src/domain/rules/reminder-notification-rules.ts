@@ -4,7 +4,7 @@
  * iOS only keeps 64 pending notifications: the nearest ones win, and the next sync plans the rest.
  */
 
-import { RecurrenceRule, Reminder } from '../entities';
+import { RegleRecurrence, Rappel } from '../entities';
 import { translate } from '../../i18n/translate';
 import type { AppLanguage } from './language-rules';
 import { getNextOccurrence } from './reminder-rules';
@@ -27,7 +27,7 @@ export const CONFIRMATION_INTERVAL_MINUTES = 5;
 export const MAX_SCHEDULED_REMINDERS = 60;
 export const REMINDER_IDENTIFIER_PREFIX = 'reminder-';
 
-const ACTIVE_STATUSES: readonly Reminder['status'][] = ['UPCOMING', 'SNOOZED'];
+const ACTIVE_STATUSES: readonly Rappel['status'][] = ['UPCOMING', 'SNOOZED'];
 
 export interface PlannedReminderNotification {
   identifier: string;
@@ -44,8 +44,8 @@ export interface PlannedReminderNotification {
 }
 
 export interface ReminderToPlan {
-  reminder: Reminder;
-  rule: RecurrenceRule | null;
+  reminder: Rappel;
+  rule: RegleRecurrence | null;
 }
 
 function occurrencesOf({ reminder, rule }: ReminderToPlan, now: Date): string[] {
@@ -64,7 +64,7 @@ function occurrencesOf({ reminder, rule }: ReminderToPlan, now: Date): string[] 
 
 /** Its level, and whether it insists (Haute, sheet 032). */
 function levelAndInsistOf(
-  reminder: Reminder,
+  reminder: Rappel,
   at: Date,
   quietHours: QuietHours,
   defaults: AlertDefaults
@@ -74,11 +74,11 @@ function levelAndInsistOf(
 }
 
 /** The level of a reminder: the one chosen for it, or its priority and the settings (sheet 023). */
-function levelOfReminder(reminder: Reminder, at: Date, quietHours: QuietHours, defaults: AlertDefaults) {
+function levelOfReminder(reminder: Rappel, at: Date, quietHours: QuietHours, defaults: AlertDefaults) {
   return notificationLevelFor({ moment: 'reminder', priority: reminder.priority, at, quietHours, chosen: reminder.alertLevel, defaults });
 }
 
-function bodyOf(reminder: Reminder, language: AppLanguage): string {
+function bodyOf(reminder: Rappel, language: AppLanguage): string {
   if (reminder.status !== 'SNOOZED') return reminder.notes ?? translate(language, 'reminderNotif.default');
   return reminder.notes
     ? translate(language, 'reminderNotif.snoozedNotes', { notes: reminder.notes })

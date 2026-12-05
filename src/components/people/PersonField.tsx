@@ -9,7 +9,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { takePickedPerson } from '@/features/people/picked-person';
 
-import type { Person } from '@/domain/entities';
+import type { Personne } from '@/domain/entities';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -37,7 +37,7 @@ export function PersonField({ selectedIds, onChange, multiple = false, look = 'f
   const { palette } = useTheme();
   const formStyles = useStylesDuTheme(makeFormStyles);
   const reminderStyles = useStylesDuTheme(makeNewReminderStyles);
-  const [persons, setPersons] = useState<Person[]>([]);
+  const [persons, setPersons] = useState<Personne[]>([]);
   const [picking, setPicking] = useState(false);
 
   // Read again when the form comes back into view: a person may just have been created, from
@@ -64,7 +64,7 @@ export function PersonField({ selectedIds, onChange, multiple = false, look = 'f
 
   const selected = selectedIds
     .map(id => persons.find(person => person.id === id))
-    .filter((person): person is Person => person !== undefined);
+    .filter((person): person is Personne => person !== undefined);
   const canAdd = multiple || selected.length === 0;
 
   return (

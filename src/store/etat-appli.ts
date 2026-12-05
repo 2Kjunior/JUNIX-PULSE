@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import { AppearanceMode } from '@/domain/entities';
+import { ModeApparence } from '@/domain/entities';
 import { CHOIX_COULEURS_DEFAUT, BIBLIOTHEQUE_VIDE, type ChoixCouleurs, type BibliothequeCouleurs } from '@/constants/themes-couleurs';
 import type { AppLanguage, LanguageSetting } from '@/domain/rules/language-rules';
 
@@ -33,8 +33,8 @@ interface EtatAppli {
   changerAccueilTermine: (termine: boolean) => void;
 
   // Thème & Apparence
-  modeTheme: AppearanceMode;
-  changerModeTheme: (mode: AppearanceMode) => void;
+  modeTheme: ModeApparence;
+  changerModeTheme: (mode: ModeApparence) => void;
   /** Verre coupé dans les paramètres : cartes et barres sur un fond uni. */
   transparenceReduite: boolean;
   changerTransparenceReduite: (reduite: boolean) => void;

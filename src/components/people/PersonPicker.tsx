@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
-import type { Person } from '@/domain/entities';
+import type { Personne } from '@/domain/entities';
 import { pickerPersons } from '@/domain/rules/person-picker-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -24,7 +24,7 @@ import { PersonAvatar } from './PersonAvatar';
 
 interface PersonPickerProps {
   visible: boolean;
-  persons: readonly Person[];
+  persons: readonly Personne[];
   selectedIds: readonly string[];
   multiple?: boolean;
   onChange: (ids: string[]) => void;

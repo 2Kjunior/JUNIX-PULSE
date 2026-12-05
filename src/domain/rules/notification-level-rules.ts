@@ -10,14 +10,14 @@
  * Pure: no phone, no database, so every case is tested. A new criterion belongs here.
  */
 
-import type { AlertLevel, MomentKind, ReminderPriority } from '../entities';
-import { ALERT_LEVELS } from '../enums';
+import type { NiveauAlerte, SorteMoment, PrioriteRappel } from '../entities';
+import { NIVEAUX_ALERTE } from '../enums';
 import { MOMENT_KIND_ALERT_SHIFT } from './moment-kind-rules';
 
-export type NotificationLevel = AlertLevel;
+export type NotificationLevel = NiveauAlerte;
 
 /** From the quietest to the loudest: one level up or down is one step in this list. */
-export const NOTIFICATION_LEVELS: readonly NotificationLevel[] = ALERT_LEVELS;
+export const NOTIFICATION_LEVELS: readonly NotificationLevel[] = NIVEAUX_ALERTE;
 
 /** What rings: a reminder, a deadline (the day before, the day itself), a moment (before it, time to leave). */
 export type NotificationMoment = 'reminder' | 'taskEve' | 'taskDay' | 'momentBefore' | 'momentLeave' | 'habit';
@@ -105,13 +105,13 @@ export function isQuietTime(at: Date, quiet: QuietHours): boolean {
 
 export interface NotificationLevelInput {
   moment: NotificationMoment;
-  priority?: ReminderPriority;
+  priority?: PrioriteRappel;
   at: Date;
   quietHours?: QuietHours;
   /** The level chosen for this item; null or absent is "Auto". */
   chosen?: NotificationLevel | null;
   /** The type of the moment, for momentBefore and momentLeave. */
-  momentKind?: MomentKind;
+  momentKind?: SorteMoment;
   /** The default level of each family, from the settings. */
   defaults?: AlertDefaults;
 }
@@ -156,7 +156,7 @@ export function notificationLevelFor({
  * Haute rings at the normal level but insists (sheet 032): a longer vibration, on channels of
  * their own. An alarm already insists; a discreet notification never does.
  */
-export function insistsFor(priority: ReminderPriority | undefined, level: NotificationLevel): boolean {
+export function insistsFor(priority: PrioriteRappel | undefined, level: NotificationLevel): boolean {
   return priority === 'HIGH' && level === 'normal';
 }
 
@@ -164,7 +164,7 @@ export function insistsFor(priority: ReminderPriority | undefined, level: Notifi
  * Whether a thing rings as an alarm, for its alarm clock on the cards (sheets 031 and 033): a level
  * chosen before sheet 032 decides; otherwise Urgente is an alarm.
  */
-export function ringsAsAlarm(item: { alertLevel?: NotificationLevel | null; priority?: ReminderPriority }): boolean {
+export function ringsAsAlarm(item: { alertLevel?: NotificationLevel | null; priority?: PrioriteRappel }): boolean {
   if (item.alertLevel) return item.alertLevel === 'alarm';
   return item.priority === 'URGENT';
 }

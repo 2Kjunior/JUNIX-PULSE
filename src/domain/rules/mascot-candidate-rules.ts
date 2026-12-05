@@ -10,7 +10,7 @@
 
 import { addDays, differenceInCalendarDays, parseISO, startOfDay } from 'date-fns';
 
-import { EventType, SuggestionType, TaskStatus } from '../enums';
+import { SorteEvenement, SorteSuggestion, StatutTache } from '../enums';
 import { daysSinceLastInteraction, isPersonForgotten } from './person-rules';
 import { formatFrenchTime } from './mascot-suggestion-rules';
 import { makeHabitCandidates, type DoneTaskFact, type RepeatedReminderFact } from './habit-candidate-rules';
@@ -55,7 +55,7 @@ export interface CandidateHabit {
 export interface CandidateTask {
   id: string;
   title: string;
-  status: TaskStatus;
+  status: StatutTache;
   createdAt: string;
 }
 
@@ -63,7 +63,7 @@ export interface CandidateEvent {
   id: string;
   startAt: string;
   endAt: string;
-  type: EventType;
+  type: SorteEvenement;
 }
 
 export interface CandidateGoal {
@@ -100,7 +100,7 @@ export interface CandidateFacts {
 }
 
 export interface SuggestionCandidate {
-  type: SuggestionType;
+  type: SorteSuggestion;
   targetId: string;
   targetType: string;
   title: string;
@@ -342,7 +342,7 @@ export function buildSuggestionCandidates(facts: CandidateFacts): SuggestionCand
 
 export interface StoredSuggestion {
   id: string;
-  type: SuggestionType;
+  type: SorteSuggestion;
   status: string;
   targetId?: string | null;
   expiresAt?: string | null;
@@ -355,7 +355,7 @@ export interface Reconciliation {
   toExpire: string[];
 }
 
-const keyOf = (type: SuggestionType, targetId: string | null | undefined) => `${type}:${targetId ?? ''}`;
+const keyOf = (type: SorteSuggestion, targetId: string | null | undefined) => `${type}:${targetId ?? ''}`;
 
 export function reconcileSuggestions(params: {
   candidates: readonly SuggestionCandidate[];

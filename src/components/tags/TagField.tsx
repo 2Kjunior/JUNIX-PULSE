@@ -9,7 +9,7 @@ import { useCallback, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 
-import type { Tag } from '@/domain/entities';
+import type { Etiquette } from '@/domain/entities';
 import { tagsOf } from '@/domain/rules/tag-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -33,7 +33,7 @@ export function TagField({ selectedIds, onChange, look = 'form' }: TagFieldProps
   const { palette } = useTheme();
   const formStyles = useStylesDuTheme(makeFormStyles);
   const reminderStyles = useStylesDuTheme(makeNewReminderStyles);
-  const [tags, setTags] = useState<Tag[]>([]);
+  const [tags, setTags] = useState<Etiquette[]>([]);
   const [picking, setPicking] = useState(false);
 
   useFocusEffect(

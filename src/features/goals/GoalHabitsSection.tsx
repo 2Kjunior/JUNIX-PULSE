@@ -8,7 +8,7 @@ import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
-import type { Habit } from '@/domain/entities';
+import type { Habitude } from '@/domain/entities';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { HabitRepository } from '@/repositories/habit-repository';
@@ -26,7 +26,7 @@ export function GoalHabitsSection({
   const t = useT();
   const { palette } = useTheme();
   const [picking, setPicking] = useState(false);
-  const [available, setAvailable] = useState<Habit[]>([]);
+  const [available, setAvailable] = useState<Habitude[]>([]);
 
   const togglePicker = async () => {
     if (picking) {
@@ -38,13 +38,13 @@ export function GoalHabitsSection({
     setPicking(true);
   };
 
-  const link = async (habit: Habit) => {
+  const link = async (habit: Habitude) => {
     await GoalUseCases.linkHabit(goalId, habit.id);
     setPicking(false);
     onChange();
   };
 
-  const unlink = async (habit: Habit) => {
+  const unlink = async (habit: Habitude) => {
     await GoalUseCases.unlinkHabit(goalId, habit.id);
     onChange();
   };

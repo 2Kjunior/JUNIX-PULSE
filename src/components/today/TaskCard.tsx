@@ -6,7 +6,7 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Task } from '@/domain/entities';
+import { Tache } from '@/domain/entities';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { styles } from '@/styles/tabs/today-styles';
 import { useTheme } from '@/hooks/use-theme';
@@ -14,7 +14,7 @@ import { useT } from '@/i18n';
 import { DeadlineBadge } from '@/components/tasks/DeadlineBadge';
 
 interface TaskCardProps {
-  task: Task;
+  task: Tache;
   onComplete: () => void;
 }
 

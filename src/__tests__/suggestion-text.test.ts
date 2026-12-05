@@ -1,14 +1,14 @@
 import { translate } from '@/i18n/translate';
 import { suggestionTexts } from '@/i18n/suggestion-text';
 import { formatSpokenTime, localizeSpokenTime } from '@/domain/rules/mascot-suggestion-rules';
-import type { SuggestionType } from '@/domain/enums';
+import type { SorteSuggestion } from '@/domain/enums';
 
 const french = (key: Parameters<typeof translate>[1], params?: Parameters<typeof translate>[2]) =>
   translate('fr', key, params);
 const english = (key: Parameters<typeof translate>[1], params?: Parameters<typeof translate>[2]) =>
   translate('en', key, params);
 
-const make = (type: SuggestionType, data: object | null) => ({
+const make = (type: SorteSuggestion, data: object | null) => ({
   type,
   title: 'Titre stocké',
   explanation: 'Explication stockée',

@@ -4,7 +4,7 @@
  * its target is reached. Their notification has one button, "Fait", which ticks the day.
  */
 
-import type { Habit } from '../entities';
+import type { Habitude } from '../entities';
 import { translate } from '../../i18n/translate';
 import { doneThisWeek, weeklyTarget } from './goal-rules';
 import type { AppLanguage } from './language-rules';
@@ -18,7 +18,7 @@ export const HABIT_DAYS_AHEAD = 7;
 export const MAX_SCHEDULED_HABITS = 20;
 
 export interface HabitToPlan {
-  habit: Habit;
+  habit: Habitude;
   completedDates: readonly string[];
 }
 

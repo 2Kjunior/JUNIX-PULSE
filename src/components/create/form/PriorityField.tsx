@@ -10,7 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { ChoiceChips, FieldLabel, type Choice } from '@/components/create/form/FormBricks';
 import { Espacement } from '@/constants/theme';
-import type { MomentKind, ReminderPriority, Settings } from '@/domain/entities';
+import type { SorteMoment, PrioriteRappel, Reglages } from '@/domain/entities';
 import { MOMENT_KIND_TONES, momentKindOf } from '@/domain/rules/moment-kind-rules';
 import { notificationLevelFor, type NotificationMoment } from '@/domain/rules/notification-level-rules';
 import { SOUNDS, deviceSoundFor, soundFor } from '@/domain/rules/sound-rules';
@@ -21,7 +21,7 @@ import { useT, type MessageKey } from '@/i18n';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { NotificationSoundService } from '@/services/sound/NotificationSoundService';
 
-export const PRIORITY_CHOICES: readonly { value: ReminderPriority; labelKey: MessageKey }[] = [
+export const PRIORITY_CHOICES: readonly { value: PrioriteRappel; labelKey: MessageKey }[] = [
   { value: 'LOW', labelKey: 'form.priority.low' },
   { value: 'NORMAL', labelKey: 'priority.normal' },
   { value: 'HIGH', labelKey: 'priority.high' },
@@ -38,16 +38,16 @@ export function PriorityField({
   rings,
   testIDPrefix,
 }: {
-  value: ReminderPriority;
-  onChange: (priority: ReminderPriority) => void;
+  value: PrioriteRappel;
+  onChange: (priority: PrioriteRappel) => void;
   accent: string;
   /** What rings (a reminder, a deadline, a moment); without it, no line under the choice. */
-  rings?: { moment: NotificationMoment; momentKind?: MomentKind };
+  rings?: { moment: NotificationMoment; momentKind?: SorteMoment };
   testIDPrefix?: string;
 }) {
   const t = useT();
   const { palette } = useTheme();
-  const [settings, setSettings] = useState<Settings | null>(null);
+  const [settings, setSettings] = useState<Reglages | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -59,7 +59,7 @@ export function PriorityField({
     };
   }, []);
 
-  const options: Choice<ReminderPriority>[] = PRIORITY_CHOICES.map(option => ({ value: option.value, label: t(option.labelKey) }));
+  const options: Choice<PrioriteRappel>[] = PRIORITY_CHOICES.map(option => ({ value: option.value, label: t(option.labelKey) }));
   const level = rings
     ? notificationLevelFor({ moment: rings.moment, priority: value, at: MIDDAY, momentKind: rings.momentKind, defaults: settings?.alertLevels })
     : null;

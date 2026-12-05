@@ -5,7 +5,7 @@
  * parameters fall back to their stored title.
  */
 
-import { SuggestionType } from '../enums';
+import { SorteSuggestion } from '../enums';
 import type { AppLanguage } from './language-rules';
 import { MascotMessageId } from './mascot-message-catalog';
 import { MascotMessageParams } from './mascot-message-rules';
@@ -13,7 +13,7 @@ import { MascotMood } from './mascot-mood-rules';
 import { MascotProposalId } from './mascot-preferences';
 
 /** The twelve proposals of the brief that an existing suggestion type stands for. */
-const PROPOSAL_BY_TYPE: Record<SuggestionType, MascotProposalId> = {
+const PROPOSAL_BY_TYPE: Record<SorteSuggestion, MascotProposalId> = {
   FORGOTTEN_CONTACT: 'P1',
   RESCHEDULE_REMINDER: 'P2',
   HABIT_REMINDER: 'P3',
@@ -27,7 +27,7 @@ const PROPOSAL_BY_TYPE: Record<SuggestionType, MascotProposalId> = {
   MAKE_HABIT: 'P13',
 };
 
-const MESSAGE_BY_TYPE: Record<SuggestionType, MascotMessageId> = {
+const MESSAGE_BY_TYPE: Record<SorteSuggestion, MascotMessageId> = {
   FORGOTTEN_CONTACT: 'FORGOTTEN_CONTACT',
   RESCHEDULE_REMINDER: 'MISSED_REMINDER',
   HABIT_REMINDER: 'STREAK_AT_RISK',
@@ -42,7 +42,7 @@ const MESSAGE_BY_TYPE: Record<SuggestionType, MascotMessageId> = {
 };
 
 /** Mood of the small mascot shown with a proposal: it follows the type, never alarms. */
-const MOOD_BY_TYPE: Record<SuggestionType, MascotMood> = {
+const MOOD_BY_TYPE: Record<SorteSuggestion, MascotMood> = {
   FORGOTTEN_CONTACT: 'calm',
   RESCHEDULE_REMINDER: 'alert',
   HABIT_REMINDER: 'happy',
@@ -57,7 +57,7 @@ const MOOD_BY_TYPE: Record<SuggestionType, MascotMood> = {
 };
 
 /** Parameters each message needs, with the type each one must have. */
-const REQUIRED_PARAMS: Record<SuggestionType, Readonly<Record<string, 'string' | 'number'>>> = {
+const REQUIRED_PARAMS: Record<SorteSuggestion, Readonly<Record<string, 'string' | 'number'>>> = {
   FORGOTTEN_CONTACT: { days: 'number', person: 'string' },
   RESCHEDULE_REMINDER: { title: 'string', time: 'string' },
   HABIT_REMINDER: { streak: 'number', title: 'string' },
@@ -72,7 +72,7 @@ const REQUIRED_PARAMS: Record<SuggestionType, Readonly<Record<string, 'string' |
 };
 
 export interface SuggestionLike {
-  type: SuggestionType;
+  type: SorteSuggestion;
   title: string;
   proposedData?: string | null;
 }
@@ -82,11 +82,11 @@ export interface MascotSuggestionMessage {
   params: MascotMessageParams;
 }
 
-export function suggestionProposalId(type: SuggestionType): MascotProposalId {
+export function suggestionProposalId(type: SorteSuggestion): MascotProposalId {
   return PROPOSAL_BY_TYPE[type];
 }
 
-export function suggestionMood(type: SuggestionType): MascotMood {
+export function suggestionMood(type: SorteSuggestion): MascotMood {
   return MOOD_BY_TYPE[type];
 }
 
@@ -153,7 +153,7 @@ export function suggestionToMascotMessage(
 // ─── What the answers do ─────────────────────────────────────────────────────────────────────
 
 /** Types whose answer only opens the screen where the user decides, instead of acting. */
-const VIEW_ONLY_TYPES: readonly SuggestionType[] = [
+const VIEW_ONLY_TYPES: readonly SorteSuggestion[] = [
   'OVERLOADED_DAY',
   'PLANNING_CONFLICT',
   'GOAL_APPROACHING',
@@ -161,17 +161,17 @@ const VIEW_ONLY_TYPES: readonly SuggestionType[] = [
 ];
 
 /** Whether accepting only opens the screen where the user decides. */
-export function isViewOnlySuggestion(type: SuggestionType): boolean {
+export function isViewOnlySuggestion(type: SorteSuggestion): boolean {
   return VIEW_ONLY_TYPES.includes(type);
 }
 
-export function suggestionAcceptLabel(type: SuggestionType): string {
+export function suggestionAcceptLabel(type: SorteSuggestion): string {
   return isViewOnlySuggestion(type) ? 'Voir' : 'Accepter';
 }
 
 /** Where a view-only suggestion leads once accepted, or null when it acts in place. */
 export function suggestionDestination(suggestion: {
-  type: SuggestionType;
+  type: SorteSuggestion;
   targetId?: string | null;
 }): string | null {
   switch (suggestion.type) {

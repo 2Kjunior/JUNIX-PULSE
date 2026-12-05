@@ -3,14 +3,14 @@
  */
 
 import { getDatabase } from '../database/sqlite';
-import { Goal, Task } from '../domain/entities';
+import { Objectif, Tache } from '../domain/entities';
 
-function rowToGoal(row: Record<string, unknown>): Goal {
+function rowToGoal(row: Record<string, unknown>): Objectif {
   return {
     id: row.id as string,
     title: row.title as string,
     description: (row.description as string | null) ?? undefined,
-    status: row.status as Goal['status'],
+    status: row.status as Objectif['status'],
     deadline: (row.deadline as string | null) ?? undefined,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
@@ -18,15 +18,15 @@ function rowToGoal(row: Record<string, unknown>): Goal {
   };
 }
 
-function rowToTask(row: Record<string, unknown>): Task {
+function rowToTask(row: Record<string, unknown>): Tache {
   return {
     id: row.id as string,
     title: row.title as string,
     description: (row.description as string | null) ?? undefined,
-    status: row.status as Task['status'],
+    status: row.status as Tache['status'],
     scheduledDate: (row.scheduled_date as string | null) ?? undefined,
     estimatedMinutes: (row.estimated_minutes as number | null) ?? undefined,
-    priority: row.priority as Task['priority'],
+    priority: row.priority as Tache['priority'],
     goalId: (row.goal_id as string | null) ?? undefined,
     personId: (row.person_id as string | null) ?? undefined,
     createdAt: row.created_at as string,
@@ -37,7 +37,7 @@ function rowToTask(row: Record<string, unknown>): Task {
 }
 
 export const GoalRepository = {
-  create: async (goal: Goal): Promise<void> => {
+  create: async (goal: Objectif): Promise<void> => {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO goals (id, title, description, status, deadline, created_at, updated_at)
@@ -52,7 +52,7 @@ export const GoalRepository = {
     );
   },
 
-  update: async (params: Partial<Goal> & { id: string; updatedAt: string }): Promise<void> => {
+  update: async (params: Partial<Objectif> & { id: string; updatedAt: string }): Promise<void> => {
     const db = await getDatabase();
     const fields: string[] = [];
     const values: (string | number | null)[] = [];
@@ -79,7 +79,7 @@ export const GoalRepository = {
     await db.runAsync('UPDATE goals SET deleted_at = NULL, updated_at = ? WHERE id = ?', now, id);
   },
 
-  async findById(id: string): Promise<Goal | null> {
+  async findById(id: string): Promise<Objectif | null> {
     const db = await getDatabase();
     const row = await db.getFirstAsync<Record<string, unknown>>(
       'SELECT * FROM goals WHERE id = ? AND deleted_at IS NULL',
@@ -88,7 +88,7 @@ export const GoalRepository = {
     return row ? rowToGoal(row) : null;
   },
 
-  async findAll(): Promise<Goal[]> {
+  async findAll(): Promise<Objectif[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       'SELECT * FROM goals WHERE deleted_at IS NULL ORDER BY status ASC, created_at DESC'
@@ -151,7 +151,7 @@ export const GoalRepository = {
     return rows.map(row => row.goal_id);
   },
 
-  async getAssociatedTasks(goalId: string): Promise<Task[]> {
+  async getAssociatedTasks(goalId: string): Promise<Tache[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT t.* FROM tasks t

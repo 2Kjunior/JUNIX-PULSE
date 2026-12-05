@@ -6,7 +6,7 @@
 
 import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
-import { AlertLevel, Reminder, ReminderChecklistItem, RecurrenceRule } from '../domain/entities';
+import { NiveauAlerte, Rappel, ElementListeRappel, RegleRecurrence } from '../domain/entities';
 import { chosenLevelOf } from '../domain/rules/notification-level-rules';
 import { couleurDeCarte, type IdCouleur } from '../constants/themes-couleurs';
 
@@ -18,11 +18,11 @@ export interface CreateReminderParams {
   notes?: string;
   scheduledAt: string;
   timezone: string;
-  priority: Reminder['priority'];
-  actionType: Reminder['actionType'];
+  priority: Rappel['priority'];
+  actionType: Rappel['actionType'];
   personId?: string;
   requiresConfirmation?: boolean;
-  alertLevel?: AlertLevel | null;
+  alertLevel?: NiveauAlerte | null;
   /** Its time to do it, in minutes (sheet 033). */
   estimatedMinutes?: number | null;
   /** The colour of its card (sheet 043). */
@@ -37,15 +37,15 @@ export interface UpdateReminderParams {
   title?: string;
   notes?: string | null;
   scheduledAt?: string;
-  priority?: Reminder['priority'];
-  status?: Reminder['status'];
-  actionType?: Reminder['actionType'];
+  priority?: Rappel['priority'];
+  status?: Rappel['status'];
+  actionType?: Rappel['actionType'];
   personId?: string | null;
   requiresConfirmation?: boolean;
   /** null: it no longer repeats. */
   recurrenceRuleId?: string | null;
   /** null: "Auto". */
-  alertLevel?: AlertLevel | null;
+  alertLevel?: NiveauAlerte | null;
   /** null: no time to do it (sheet 033). */
   estimatedMinutes?: number | null;
   /** null: the colour of its family (sheet 043). */
@@ -59,16 +59,16 @@ export interface UpdateReminderParams {
 
 // ─── Conversion row → entité ──────────────────────────────────────────────────
 
-function rowToReminder(row: Record<string, unknown>): Reminder {
+function rowToReminder(row: Record<string, unknown>): Rappel {
   return {
     id: row.id as string,
     title: row.title as string,
     notes: (row.notes as string | null) ?? undefined,
     scheduledAt: row.scheduled_at as string,
     timezone: (row.timezone as string) || 'UTC',
-    priority: row.priority as Reminder['priority'],
-    status: row.status as Reminder['status'],
-    actionType: row.action_type as Reminder['actionType'],
+    priority: row.priority as Rappel['priority'],
+    status: row.status as Rappel['status'],
+    actionType: row.action_type as Rappel['actionType'],
     personId: (row.person_id as string | null) ?? undefined,
     requiresConfirmation: (row.requires_confirmation as number | null) === 1,
     alertLevel: chosenLevelOf(row.alert_level) ?? undefined,
@@ -84,7 +84,7 @@ function rowToReminder(row: Record<string, unknown>): Reminder {
   };
 }
 
-function rowToChecklistItem(row: Record<string, unknown>): ReminderChecklistItem {
+function rowToChecklistItem(row: Record<string, unknown>): ElementListeRappel {
   return {
     id: row.id as string,
     reminderId: row.reminder_id as string,
@@ -235,7 +235,7 @@ export const ReminderRepository = {
   /**
    * Récupère un rappel par son ID (sans les supprimés).
    */
-  async findById(id: string): Promise<Reminder | null> {
+  async findById(id: string): Promise<Rappel | null> {
     const db = await getDatabase();
     const row = await db.getFirstAsync<Record<string, unknown>>(
       'SELECT * FROM reminders WHERE id = ? AND deleted_at IS NULL',
@@ -248,7 +248,7 @@ export const ReminderRepository = {
    * Récupère tous les rappels actifs (non supprimés), triés par date.
    */
   /** The reminders linked to a person, as main person or among others, oldest first. */
-  async findByPerson(personId: string): Promise<Reminder[]> {
+  async findByPerson(personId: string): Promise<Rappel[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM reminders
@@ -289,7 +289,7 @@ export const ReminderRepository = {
   },
 
 
-  async findAll(): Promise<Reminder[]> {
+  async findAll(): Promise<Rappel[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM reminders WHERE deleted_at IS NULL ORDER BY scheduled_at ASC`
@@ -300,7 +300,7 @@ export const ReminderRepository = {
   /**
    * Rappels du jour : prévus pour la date donnée (comparaison en date locale).
    */
-  async findForDate(dateIso: string): Promise<Reminder[]> {
+  async findForDate(dateIso: string): Promise<Rappel[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM reminders
@@ -316,7 +316,7 @@ export const ReminderRepository = {
   /**
    * Rappels dans un état donné (ex: tous les UPCOMING pour le scheduler).
    */
-  async findByStatus(status: Reminder['status']): Promise<Reminder[]> {
+  async findByStatus(status: Rappel['status']): Promise<Rappel[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM reminders WHERE status = ? AND deleted_at IS NULL ORDER BY scheduled_at ASC`,
@@ -329,7 +329,7 @@ export const ReminderRepository = {
    * Rappels manqués (TRIGGERED mais sans action de l'utilisateur).
    * Utilisé pour générer les suggestions de replanification.
    */
-  async findMissed(): Promise<Reminder[]> {
+  async findMissed(): Promise<Rappel[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM reminders WHERE status = 'MISSED' AND deleted_at IS NULL ORDER BY scheduled_at DESC`
@@ -341,7 +341,7 @@ export const ReminderRepository = {
    * Rappels récurrents actifs dont scheduledAt est dans le passé (DEF-03).
    * Utilisé par la réconciliation au démarrage pour avancer les occurrences en retard.
    */
-  async findOverdueRecurring(nowIso: string): Promise<Reminder[]> {
+  async findOverdueRecurring(nowIso: string): Promise<Rappel[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM reminders
@@ -357,7 +357,7 @@ export const ReminderRepository = {
 
   // ─── Checklist ─────────────────────────────────────────────────────────────
 
-  async createChecklistItem(item: Omit<ReminderChecklistItem, 'isCompleted'>): Promise<void> {
+  async createChecklistItem(item: Omit<ElementListeRappel, 'isCompleted'>): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO reminder_checklist_items (id, reminder_id, title, is_completed, position)
@@ -381,7 +381,7 @@ export const ReminderRepository = {
     );
   },
 
-  async findChecklistItems(reminderId: string): Promise<ReminderChecklistItem[]> {
+  async findChecklistItems(reminderId: string): Promise<ElementListeRappel[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
       `SELECT * FROM reminder_checklist_items WHERE reminder_id = ? ORDER BY position ASC`,
@@ -392,7 +392,7 @@ export const ReminderRepository = {
 
   // ─── Règle de récurrence ───────────────────────────────────────────────────
 
-  async createRecurrenceRule(rule: RecurrenceRule): Promise<void> {
+  async createRecurrenceRule(rule: RegleRecurrence): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO recurrence_rules (id, type, interval_val, days_of_week, day_of_month, week_position, end_date)
@@ -407,7 +407,7 @@ export const ReminderRepository = {
     );
   },
 
-  async findRecurrenceRule(id: string): Promise<RecurrenceRule | null> {
+  async findRecurrenceRule(id: string): Promise<RegleRecurrence | null> {
     const db = await getDatabase();
     const row = await db.getFirstAsync<Record<string, unknown>>(
       `SELECT * FROM recurrence_rules WHERE id = ?`, id
@@ -415,7 +415,7 @@ export const ReminderRepository = {
     if (!row) return null;
     return {
       id: row.id as string,
-      type: row.type as RecurrenceRule['type'],
+      type: row.type as RegleRecurrence['type'],
       interval: row.interval_val as number,
       daysOfWeek: (() => {
         if (!row.days_of_week || typeof row.days_of_week !== 'string') return undefined;
@@ -426,7 +426,7 @@ export const ReminderRepository = {
         }
       })(),
       dayOfMonth: (row.day_of_month as number | null) ?? undefined,
-      weekPosition: (row.week_position as RecurrenceRule['weekPosition'] | null) ?? undefined,
+      weekPosition: (row.week_position as RegleRecurrence['weekPosition'] | null) ?? undefined,
       endDate: (row.end_date as string | null) ?? undefined,
     };
   },

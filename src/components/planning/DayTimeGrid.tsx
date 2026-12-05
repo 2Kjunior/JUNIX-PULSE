@@ -17,7 +17,7 @@ import { GlowCard } from '@/components/ui/GlowCard';
 import { allurePlanning, accentTache, accentMoment } from '@/constants/allure-planning';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Rayon, Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
-import type { Event, Reminder, Task } from '@/domain/entities';
+import type { Evenement, Rappel, Tache } from '@/domain/entities';
 import type { DeviceEvent } from '@/domain/rules/device-calendar-rules';
 import {
   DAY_HOUR_HEIGHT,
@@ -43,15 +43,15 @@ const NARROW_CARD_WIDTH = 150;
 
 export interface DayTimeGridProps {
   date: Date;
-  events: Event[];
-  reminders: Reminder[];
-  tasks: Task[];
+  events: Evenement[];
+  reminders: Rappel[];
+  tasks: Tache[];
   deviceEvents: DeviceEvent[];
-  onOpenEvent: (event: Event) => void;
-  onOpenReminder: (reminder: Reminder) => void;
-  onOpenTask: (task: Task) => void;
-  onMoveEvent: (event: Event, minutes: number, days: number) => void;
-  onMoveReminder: (reminder: Reminder, minutes: number, days: number) => void;
+  onOpenEvent: (event: Evenement) => void;
+  onOpenReminder: (reminder: Rappel) => void;
+  onOpenTask: (task: Tache) => void;
+  onMoveEvent: (event: Evenement, minutes: number, days: number) => void;
+  onMoveReminder: (reminder: Rappel, minutes: number, days: number) => void;
   onAddAt: (hour: number) => void;
   onDeviceTouched: (title: string) => void;
   /** The step of a move, in minutes (Planning settings, sheet 028); a quarter of an hour by default. */
@@ -59,13 +59,13 @@ export interface DayTimeGridProps {
 }
 
 type DayCard =
-  | { key: string; kind: 'event'; event: Event; startMin: number; endMin: number }
-  | { key: string; kind: 'reminder'; reminder: Reminder; startMin: number; endMin: number }
+  | { key: string; kind: 'event'; event: Evenement; startMin: number; endMin: number }
+  | { key: string; kind: 'reminder'; reminder: Rappel; startMin: number; endMin: number }
   | { key: string; kind: 'device'; device: DeviceEvent; startMin: number; endMin: number };
 
 /** Minutes since the start of the day shown, kept inside the day for a card that starts or ends on another. */
 /** "14:00", or "14:00 – 16:30" when it has a time to do it (sheet 033). */
-function reminderTime(reminder: Reminder): string {
+function reminderTime(reminder: Rappel): string {
   const start = new Date(reminder.scheduledAt);
   if (!reminder.estimatedMinutes) return format(start, 'HH:mm');
   return `${format(start, 'HH:mm')} – ${format(new Date(start.getTime() + reminder.estimatedMinutes * 60_000), 'HH:mm')}`;

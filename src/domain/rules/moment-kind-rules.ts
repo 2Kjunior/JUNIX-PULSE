@@ -4,22 +4,22 @@
  * constants/moment-kinds.ts, keyed by the same ids, so TypeScript asks for both when a type is added.
  */
 
-import { MOMENT_KINDS, type MomentKind } from '../enums';
+import { SORTES_MOMENTS, type SorteMoment } from '../enums';
 import type { AppLanguage } from './language-rules';
 
-export { MOMENT_KINDS, type MomentKind };
+export { SORTES_MOMENTS as MOMENT_KINDS, type SorteMoment as MomentKind };
 
 /** A moment saved before the types, or with a type this version does not know, is "Autre". */
-export const DEFAULT_MOMENT_KIND: MomentKind = 'other';
+export const DEFAULT_MOMENT_KIND: SorteMoment = 'other';
 
-export function momentKindOf(value: unknown): MomentKind {
-  return (MOMENT_KINDS as readonly string[]).includes(value as string) ? (value as MomentKind) : DEFAULT_MOMENT_KIND;
+export function momentKindOf(value: unknown): SorteMoment {
+  return (SORTES_MOMENTS as readonly string[]).includes(value as string) ? (value as SorteMoment) : DEFAULT_MOMENT_KIND;
 }
 
 /** The tone of a type: Pulse and, later, the sounds follow it (a funeral is not a party). */
 export type MomentTone = 'festive' | 'neutral' | 'sober';
 
-export const MOMENT_KIND_TONES: Readonly<Record<MomentKind, MomentTone>> = {
+export const MOMENT_KIND_TONES: Readonly<Record<SorteMoment, MomentTone>> = {
   appointment: 'neutral',
   work: 'neutral',
   health: 'neutral',
@@ -36,7 +36,7 @@ export const MOMENT_KIND_TONES: Readonly<Record<MomentKind, MomentTone>> = {
  * the time to leave for a journey is an alarm (a plane does not wait). The other types keep the
  * level of the settings.
  */
-export const MOMENT_KIND_ALERT_SHIFT: Readonly<Record<MomentKind, { before: -1 | 0 | 1; leave: -1 | 0 | 1 }>> = {
+export const MOMENT_KIND_ALERT_SHIFT: Readonly<Record<SorteMoment, { before: -1 | 0 | 1; leave: -1 | 0 | 1 }>> = {
   appointment: { before: 0, leave: 0 },
   work: { before: 0, leave: 0 },
   health: { before: 0, leave: 0 },
@@ -53,7 +53,7 @@ export const MOMENT_KIND_ALERT_SHIFT: Readonly<Record<MomentKind, { before: -1 |
  * "fête d'anniversaire" is a birthday and "rendez-vous chez le médecin" is health.
  * Written without accents, as the sentence is read without them.
  */
-const KIND_WORDS: readonly { kind: MomentKind; fr: readonly string[]; en: readonly string[] }[] = [
+const KIND_WORDS: readonly { kind: SorteMoment; fr: readonly string[]; en: readonly string[] }[] = [
   { kind: 'mourning', fr: ['enterrement', 'obseques', 'funerailles', 'deuil', 'veillee funebre', 'inhumation'], en: ['funeral', 'burial', 'wake', 'memorial'] },
   { kind: 'birthday', fr: ['anniversaire', 'anniv'], en: ['birthday', 'bday'] },
   { kind: 'health', fr: ['medecin', 'docteur', 'dentiste', 'hopital', 'clinique', 'kine', 'kinesitherapeute', 'ophtalmo', 'gyneco', 'pediatre', 'vaccin', 'prise de sang', 'pharmacie'], en: ['doctor', 'dentist', 'hospital', 'clinic', 'physio', 'vaccine', 'blood test', 'pharmacy'] },
@@ -74,7 +74,7 @@ function plain(text: string): string {
 }
 
 /** The type a title or a sentence speaks of, or null when it says none. Whole words only. */
-export function guessMomentKind(text: string, language: AppLanguage = 'fr'): MomentKind | null {
+export function guessMomentKind(text: string, language: AppLanguage = 'fr'): SorteMoment | null {
   const words = ` ${plain(text).replace(/[^a-z0-9- ]/g, ' ').replace(/\s+/g, ' ')} `;
   for (const entry of KIND_WORDS) {
     // Both languages are read: a French title may say "meeting"

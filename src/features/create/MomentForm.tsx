@@ -40,7 +40,7 @@ import type { IdCouleur } from '@/constants/themes-couleurs';
 import { CardColorField } from '@/components/create/form/CardColorField';
 import { ALLURES_MOMENTS } from '@/constants/sortes-moments';
 import { Espacement } from '@/constants/theme';
-import type { EventType, MomentKind, Person, ReminderPriority } from '@/domain/entities';
+import type { SorteEvenement, SorteMoment, Personne, PrioriteRappel } from '@/domain/entities';
 import { momentFromSentence } from '@/domain/rules/form-dictation-rules';
 import { guessMomentKind, MOMENT_KINDS } from '@/domain/rules/moment-kind-rules';
 import { loadMomentForEdit } from '@/features/create/edit-loaders';
@@ -88,18 +88,18 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
   const [endAt, setEndAt] = useState(() => addHours(initialStart(defaultDate, defaultHour), 1));
   const [location, setLocation] = useState('');
   const [travelBufferMinutes, setTravelBufferMinutes] = useState(0);
-  const [eventType, setEventType] = useState<EventType>('BUSY');
+  const [eventType, setEventType] = useState<SorteEvenement>('BUSY');
   // Its type (sheet 023): guessed from the title until the person picks one
-  const [momentKind, setMomentKind] = useState<MomentKind>('other');
+  const [momentKind, setMomentKind] = useState<SorteMoment>('other');
   const [kindPicked, setKindPicked] = useState(Boolean(editingId));
   // How much it matters: it chooses how it rings (sheet 032)
-  const [priority, setPriority] = useState<ReminderPriority>('NORMAL');
+  const [priority, setPriority] = useState<PrioriteRappel>('NORMAL');
   const [personIds, setPersonIds] = useState<string[]>(() => (personId ? [personId] : []));
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [picker, setPicker] = useState<'start' | 'end' | null>(null);
   const [saving, setSaving] = useState(false);
   // The people, so that "avec Paul" in a dictated sentence finds Paul
-  const [persons, setPersons] = useState<Person[]>([]);
+  const [persons, setPersons] = useState<Personne[]>([]);
 
   useEffect(() => {
     PersonRepository.findAll()
@@ -257,7 +257,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
   const renderMore = (field: IdChampPlus) => {
     switch (field) {
       case 'availability': {
-        const options: Choice<EventType>[] = [
+        const options: Choice<SorteEvenement>[] = [
           { value: 'BUSY', label: t('eventNew.busy'), icon: 'lock-closed-outline' },
           { value: 'FREE', label: t('eventNew.free'), icon: 'leaf-outline' },
         ];

@@ -21,14 +21,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
-import type { InteractionType } from '@/domain/entities';
+import type { SorteInteraction } from '@/domain/entities';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { MessageKey, useT } from '@/i18n';
 import { makePersonDetailStyles } from '@/styles/people/person-detail-styles';
 
 export interface InteractionTypeConfig {
-  type: InteractionType;
+  type: SorteInteraction;
   labelKey: MessageKey;
   icon: 'call-outline' | 'chatbubble-outline' | 'logo-whatsapp' | 'people-outline' | 'mail-outline' | 'document-text-outline';
 }
@@ -45,7 +45,7 @@ export const INTERACTION_TYPES: readonly InteractionTypeConfig[] = [
 interface LogInteractionSheetProps {
   visible: boolean;
   onClose: () => void;
-  onSave: (type: InteractionType, notes: string) => Promise<void>;
+  onSave: (type: SorteInteraction, notes: string) => Promise<void>;
 }
 
 export function LogInteractionSheet({ visible, onClose, onSave }: LogInteractionSheetProps) {
@@ -54,7 +54,7 @@ export function LogInteractionSheet({ visible, onClose, onSave }: LogInteraction
   const { theme } = useTheme();
   const styles = useStylesDuTheme(makePersonDetailStyles);
   const sheetStyles = useStylesDuTheme(makeSheetStyles);
-  const [type, setType] = useState<InteractionType>('CALL');
+  const [type, setType] = useState<SorteInteraction>('CALL');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
 

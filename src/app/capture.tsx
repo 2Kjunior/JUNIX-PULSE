@@ -25,7 +25,7 @@ import { createReminder } from '@/use-cases/reminder-use-cases';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 import { useDictation, type DictationProblem } from '@/features/capture/use-dictation';
 import { PersonRepository } from '@/repositories/person-repository';
-import { Person, ActionType, ReminderPriority } from '@/domain/entities';
+import { Personne, SorteAction, PrioriteRappel } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import {
   Espacement,
@@ -52,15 +52,15 @@ export default function QuickCaptureScreen() {
   const styles = useStylesDuTheme(makeQuickCaptureStyles);
 
   const [input, setInput] = useState('');
-  const [persons, setPersons] = useState<Person[]>([]);
+  const [persons, setPersons] = useState<Personne[]>([]);
   const [saving, setSaving] = useState(false);
 
   // Valeurs interprétées / ajustables
-  const [actionType, setActionType] = useState<ActionType>('NONE');
-  const [targetPerson, setTargetPerson] = useState<Person | null>(null);
+  const [actionType, setActionType] = useState<SorteAction>('NONE');
+  const [targetPerson, setTargetPerson] = useState<Personne | null>(null);
   const [targetDate, setTargetDate] = useState<Date>(() => addDays(new Date(), 1));
   const [targetTime, setTargetTime] = useState<string>('09:00');
-  const [priority, setPriority] = useState<ReminderPriority>('NORMAL');
+  const [priority, setPriority] = useState<PrioriteRappel>('NORMAL');
   const [cleanTitle, setCleanTitle] = useState('');
   const [kind, setKind] = useState<CaptureKind>('reminder');
   const [recurrence, setRecurrence] = useState<CaptureRecurrence | undefined>(undefined);
@@ -162,13 +162,13 @@ export default function QuickCaptureScreen() {
   };
 
   const cycleAction = () => {
-    const actions: ActionType[] = ['NONE', 'CALL', 'MESSAGE', 'EMAIL', 'MEET', 'TASK'];
+    const actions: SorteAction[] = ['NONE', 'CALL', 'MESSAGE', 'EMAIL', 'MEET', 'TASK'];
     const nextIdx = (actions.indexOf(actionType) + 1) % actions.length;
     setActionType(actions[nextIdx]);
   };
 
   const cyclePriority = () => {
-    const priorities: ReminderPriority[] = ['LOW', 'NORMAL', 'URGENT'];
+    const priorities: PrioriteRappel[] = ['LOW', 'NORMAL', 'URGENT'];
     const nextIdx = (priorities.indexOf(priority) + 1) % priorities.length;
     setPriority(priorities[nextIdx]);
   };

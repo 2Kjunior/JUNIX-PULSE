@@ -9,7 +9,7 @@
 
 import type { AppLanguage } from '../domain/rules/language-rules';
 import { suggestionToMascotMessage } from '../domain/rules/mascot-suggestion-rules';
-import type { SuggestionType } from '../domain/enums';
+import type { SorteSuggestion } from '../domain/enums';
 import type { TFunction } from './index';
 
 export interface SuggestionTexts {
@@ -18,7 +18,7 @@ export interface SuggestionTexts {
 }
 
 interface SuggestionTextSource {
-  type: SuggestionType;
+  type: SorteSuggestion;
   title: string;
   explanation: string;
   proposedData?: string | null;

@@ -7,7 +7,7 @@ import { format } from 'date-fns';
 import { useCallback } from 'react';
 
 import { GlassAlert } from '@/components/feedback/GlassAlert';
-import type { Event, Reminder, Task } from '@/domain/entities';
+import type { Evenement, Rappel, Tache } from '@/domain/entities';
 import { useDateLocale, useT } from '@/i18n';
 import { useEtatAppli } from '@/store/etat-appli';
 import { moveEvent, moveReminder, moveTask, repeatOf, type Undo } from '@/use-cases/planning-move-use-cases';
@@ -47,14 +47,14 @@ export function usePlanningMove(reload: () => void | Promise<void>, step?: numbe
   }, [reload, afficherBandeau, t]);
 
   const moveEventBy = useCallback(
-    (event: Event, minutes: number, days: number) => {
+    (event: Evenement, minutes: number, days: number) => {
       moveEvent(event, minutes, days, step).then(result => done(result, true), failed);
     },
     [done, failed, step]
   );
 
   const moveReminderBy = useCallback(
-    (reminder: Reminder, minutes: number, days: number) => {
+    (reminder: Rappel, minutes: number, days: number) => {
       void repeatOf(reminder)
         .then(repeat => {
           const go = () => moveReminder(reminder, minutes, days, repeat, step).then(result => done(result, true), failed);
@@ -70,7 +70,7 @@ export function usePlanningMove(reload: () => void | Promise<void>, step?: numbe
   );
 
   const moveTaskTo = useCallback(
-    (task: Task, day: Date) => {
+    (task: Tache, day: Date) => {
       moveTask(task, day).then(result => done(result, false), failed);
     },
     [done, failed]

@@ -10,11 +10,11 @@
 
 import { t } from '../i18n';
 import { PersonalScheduleRepository } from '../repositories/personal-schedule-repository';
-import { PersonalSchedule, PlanningBlock, PlanningBlockType } from '../domain/entities';
+import { EmploiDuTemps, BlocPlanning, SorteBloc } from '../domain/entities';
 
 export interface CreateBlockParams {
   label: string;
-  type: PlanningBlockType;
+  type: SorteBloc;
   dayOfWeek: number; // 0=dimanche ... 6=samedi
   startTime: string; // HH:MM
   endTime: string;   // HH:MM
@@ -43,7 +43,7 @@ function overlaps(s1: number, e1: number, s2: number, e2: number): boolean {
 // ─── Use cases ─────────────────────────────────────────────────────────────────
 
 export const ScheduleUseCases = {
-  async getOrCreateActiveSchedule(): Promise<PersonalSchedule> {
+  async getOrCreateActiveSchedule(): Promise<EmploiDuTemps> {
     let schedule = await PersonalScheduleRepository.findActiveSchedule();
     if (!schedule) {
       const now = new Date().toISOString();
@@ -60,7 +60,7 @@ export const ScheduleUseCases = {
     return schedule;
   },
 
-  async createBlock(params: CreateBlockParams): Promise<PlanningBlock> {
+  async createBlock(params: CreateBlockParams): Promise<BlocPlanning> {
     // BR-015 : Validation du format HH:MM
     const startMin = timeToMinutes(params.startTime);
     const endMin = timeToMinutes(params.endTime);
@@ -99,7 +99,7 @@ export const ScheduleUseCases = {
       ? params.customLabel.trim()
       : params.label.trim();
 
-    const block: PlanningBlock = {
+    const block: BlocPlanning = {
       id: `block_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       scheduleId: schedule.id,
       label: finalLabel,
@@ -120,12 +120,12 @@ export const ScheduleUseCases = {
     await PersonalScheduleRepository.deleteBlock(blockId);
   },
 
-  async getActiveScheduleBlocks(): Promise<PlanningBlock[]> {
+  async getActiveScheduleBlocks(): Promise<BlocPlanning[]> {
     const schedule = await ScheduleUseCases.getOrCreateActiveSchedule();
     return PersonalScheduleRepository.getBlocksForSchedule(schedule.id);
   },
 
-  async getBlocksForToday(): Promise<PlanningBlock[]> {
+  async getBlocksForToday(): Promise<BlocPlanning[]> {
     const schedule = await ScheduleUseCases.getOrCreateActiveSchedule();
     const todayNum = new Date().getDay(); // 0..6
     return PersonalScheduleRepository.getBlocksForDay(schedule.id, todayNum);

@@ -9,7 +9,7 @@
  * an action ("Paul's birthday").
  */
 
-import type { ActionType, EventType, InteractionType, ReminderStatus, TaskStatus } from '../enums';
+import type { SorteAction, SorteEvenement, SorteInteraction, StatutRappel, StatutTache } from '../enums';
 
 /** How far back an ended event may still count as a meeting, for an app not opened for a while. */
 export const MEETING_LOOKBACK_DAYS = 14;
@@ -19,7 +19,7 @@ export const PERSON_AGENDA_PREVIEW = 3;
 export const FOLLOW_UP_DAYS = [1, 3, 7] as const;
 export const FOLLOW_UP_HOUR = 10;
 
-export function interactionTypeForAction(action: ActionType | undefined): InteractionType | null {
+export function interactionTypeForAction(action: SorteAction | undefined): SorteInteraction | null {
   switch (action) {
     case 'CALL':
       return 'CALL';
@@ -38,13 +38,13 @@ export interface AgendaReminder {
   id: string;
   title: string;
   scheduledAt: string;
-  status: ReminderStatus;
+  status: StatutRappel;
 }
 
 export interface AgendaTask {
   id: string;
   title: string;
-  status: TaskStatus;
+  status: StatutTache;
   scheduledDate?: string;
 }
 
@@ -53,7 +53,7 @@ export interface AgendaEvent {
   title: string;
   startAt: string;
   endAt: string;
-  type?: EventType;
+  type?: SorteEvenement;
 }
 
 export type PersonAgendaKind = 'reminder' | 'task' | 'event';

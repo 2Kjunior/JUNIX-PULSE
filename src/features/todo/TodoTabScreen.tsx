@@ -24,7 +24,7 @@ import { openFocusForTask } from '@/features/focus/open-focus';
 import { useGestureTip } from '@/features/mascot/GestureTip';
 import { couleurFamille } from '@/constants/familles';
 import { Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
-import type { Reminder, Tag, Task } from '@/domain/entities';
+import type { Rappel, Etiquette, Tache } from '@/domain/entities';
 import { tagsOf } from '@/domain/rules/tag-rules';
 import {
   entryFromReminder,
@@ -69,9 +69,9 @@ export function TodoTabScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<TodoFilter>(() => filterFromParam(params.filter));
   const [tagFilter, setTagFilter] = useState<string | null>(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [reminders, setReminders] = useState<Reminder[]>([]);
-  const [tags, setTags] = useState<Tag[]>([]);
+  const [tasks, setTasks] = useState<Tache[]>([]);
+  const [reminders, setReminders] = useState<Rappel[]>([]);
+  const [tags, setTags] = useState<Etiquette[]>([]);
   const [taskTags, setTaskTags] = useState<Record<string, string[]>>({});
   const [reminderTags, setReminderTags] = useState<Record<string, string[]>>({});
 
@@ -86,7 +86,7 @@ export function TodoTabScreen() {
         TaskRepository.findAll(),
         ReminderRepository.findAll(),
         // The tags never keep the list from showing
-        TagRepository.findAll().catch(() => [] as Tag[]),
+        TagRepository.findAll().catch(() => [] as Etiquette[]),
         TagRepository.findLinks('task').catch(() => ({})),
         TagRepository.findLinks('reminder').catch(() => ({})),
       ]);
@@ -146,7 +146,7 @@ export function TodoTabScreen() {
       const result =
         entry.kind === 'task'
           ? await TaskUseCases.deleteTask(entry.id)
-          : await deleteReminder(reminders.find(item => item.id === entry.id) as Reminder);
+          : await deleteReminder(reminders.find(item => item.id === entry.id) as Rappel);
       void load();
       afficherBandeau(t(entry.kind === 'task' ? 'tasks.deleted' : 'reminders.deleted'), {
         libelleAction: t('common.undo30'),

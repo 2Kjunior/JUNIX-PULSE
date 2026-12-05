@@ -5,7 +5,7 @@
 
 import { format } from 'date-fns';
 import { HabitRepository } from '../repositories/habit-repository';
-import { Habit, HabitCompletion, HabitPause, HabitFrequency, HabitStatus } from '../domain/entities';
+import { Habitude, HabitudeFaite, PauseHabitude, FrequenceHabitude, StatutHabitude } from '../domain/entities';
 import {
   calculateCurrentStreak,
   calculateBestStreak,
@@ -15,9 +15,9 @@ import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { syncHabitNotifications } from '../services/habit-notification-service';
 
 export interface HabitStats {
-  habit: Habit;
-  completions: HabitCompletion[];
-  pauses: HabitPause[];
+  habit: Habitude;
+  completions: HabitudeFaite[];
+  pauses: PauseHabitude[];
   currentStreak: number;
   bestStreak: number;
   completedToday: boolean;
@@ -26,7 +26,7 @@ export interface HabitStats {
 export interface CreateHabitParams {
   title: string;
   description?: string;
-  frequency: HabitFrequency;
+  frequency: FrequenceHabitude;
   targetDaysPerWeek?: number;
   color?: string;
   /** "HH:mm": the habit rings at this time (sheet 019). */
@@ -37,9 +37,9 @@ export interface UpdateHabitParams {
   id: string;
   title?: string;
   description?: string;
-  frequency?: HabitFrequency;
+  frequency?: FrequenceHabitude;
   targetDaysPerWeek?: number;
-  status?: HabitStatus;
+  status?: StatutHabitude;
   color?: string;
   /** "HH:mm", or "" to stop the habit ringing (sheet 019). */
   reminderTime?: string;
@@ -56,9 +56,9 @@ async function announceHabitCompleted(habitId: string): Promise<void> {
 }
 
 export const HabitUseCases = {
-  async createHabit(params: CreateHabitParams): Promise<Habit> {
+  async createHabit(params: CreateHabitParams): Promise<Habitude> {
     const now = new Date().toISOString();
-    const habit: Habit = {
+    const habit: Habitude = {
       id: `habit_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       title: params.title.trim(),
       description: params.description?.trim() || undefined,
@@ -77,7 +77,7 @@ export const HabitUseCases = {
     return habit;
   },
 
-  async updateHabit(params: UpdateHabitParams): Promise<Habit | null> {
+  async updateHabit(params: UpdateHabitParams): Promise<Habitude | null> {
     const now = new Date().toISOString();
     await HabitRepository.update({
       ...params,
@@ -109,7 +109,7 @@ export const HabitUseCases = {
       void syncHabitNotifications();
       return false; // Désormais non complétée
     } else {
-      const completion: HabitCompletion = {
+      const completion: HabitudeFaite = {
         id: `hcomp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
         habitId,
         completedDate: targetDate,
@@ -123,9 +123,9 @@ export const HabitUseCases = {
     }
   },
 
-  async pauseHabit(habitId: string, startDate: string, endDate?: string, reason?: string): Promise<HabitPause> {
+  async pauseHabit(habitId: string, startDate: string, endDate?: string, reason?: string): Promise<PauseHabitude> {
     const now = new Date().toISOString();
-    const pause: HabitPause = {
+    const pause: PauseHabitude = {
       id: `hpause_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       habitId,
       startDate,

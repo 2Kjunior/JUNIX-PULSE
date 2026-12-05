@@ -1,10 +1,10 @@
-import type { Person } from '../../entities';
+import type { Personne } from '../../entities';
 import { endOf, momentFromSentence, placeOf, priorityOf, todoFromSentence } from '../form-dictation-rules';
 import { mapsDirectionsUrl, mapsSearchUrl } from '../maps-links';
 
 /** Monday 23 November 2026, 10:00. */
 const now = new Date(2026, 10, 23, 10, 0);
-const paul = { id: 'p1', displayName: 'Paul' } as Person;
+const paul = { id: 'p1', displayName: 'Paul' } as Personne;
 const ymd = (date: Date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()];
 
 describe('dictating a todo', () => {

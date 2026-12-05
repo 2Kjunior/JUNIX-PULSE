@@ -45,7 +45,7 @@ import { couleurCarte } from '@/constants/familles';
 import type { IdCouleur } from '@/constants/themes-couleurs';
 import { CardColorField } from '@/components/create/form/CardColorField';
 import { Rayon, Espacement } from '@/constants/theme';
-import type { Person, Reminder, ReminderPriority, TaskStatus } from '@/domain/entities';
+import type { Personne, Rappel, PrioriteRappel, StatutTache } from '@/domain/entities';
 import { todoFromSentence } from '@/domain/rules/form-dictation-rules';
 import { alertTimeRefused, taskStatusAfterEdit, type SimpleRecurrence } from '@/domain/rules/item-edit-rules';
 import { loadTodoForEdit, type TodoEditTarget } from '@/features/create/edit-loaders';
@@ -60,10 +60,10 @@ import { makeFormStyles } from '@/styles/common/form-styles';
 import { createReminder, updateReminder } from '@/use-cases/reminder-use-cases';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 
-type ActionType = Reminder['actionType'];
+type ActionType = Rappel['actionType'];
 type Recurrence = SimpleRecurrence;
 
-const PRIORITIES: readonly { value: ReminderPriority; labelKey: MessageKey }[] = [
+const PRIORITIES: readonly { value: PrioriteRappel; labelKey: MessageKey }[] = [
   { value: 'LOW', labelKey: 'form.priority.low' },
   { value: 'NORMAL', labelKey: 'priority.normal' },
   { value: 'HIGH', labelKey: 'priority.high' },
@@ -123,7 +123,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
     hour: paramHeure(defaultHour) ?? (new Date().getHours() + 1) % 24,
     minute: 0,
   }));
-  const [priority, setPriority] = useState<ReminderPriority>('NORMAL');
+  const [priority, setPriority] = useState<PrioriteRappel>('NORMAL');
   const [actionType, setActionType] = useState<ActionType>('NONE');
   const [repeat, setRepeat] = useState(false);
   // null: a saved repeat the form cannot show (every 3 days...), kept unless the person changes it
@@ -140,10 +140,10 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
   const [picker, setPicker] = useState<'day' | 'time' | null>(null);
   const [saving, setSaving] = useState(false);
   // The people, so that "Appeler Paul" in a dictated sentence finds Paul
-  const [persons, setPersons] = useState<Person[]>([]);
+  const [persons, setPersons] = useState<Personne[]>([]);
   // What was saved, read once when changing an item
   const [ready, setReady] = useState(!editing);
-  const savedRef = useRef<{ scheduledAt: Date | null; status: TaskStatus | null }>({ scheduledAt: null, status: null });
+  const savedRef = useRef<{ scheduledAt: Date | null; status: StatutTache | null }>({ scheduledAt: null, status: null });
 
   useEffect(() => {
     PersonRepository.findAll()

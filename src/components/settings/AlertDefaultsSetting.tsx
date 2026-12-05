@@ -14,7 +14,7 @@ import { GlassDialog } from '@/components/feedback/GlassDialog';
 import { Button } from '@/components/ui/Button';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Espacement, Typographie } from '@/constants/theme';
-import type { AlertLevel } from '@/domain/entities';
+import type { NiveauAlerte } from '@/domain/entities';
 import { ALERT_FAMILIES, type AlertDefaults, type AlertFamily } from '@/domain/rules/notification-level-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -29,7 +29,7 @@ const FAMILIES: Readonly<Record<AlertFamily, { labelKey: MessageKey; icon: IconN
   habit: { labelKey: 'alertDefaults.habit', icon: 'repeat-outline' },
 };
 
-const LEVELS: readonly { value: AlertLevel; labelKey: MessageKey; hintKey: MessageKey }[] = [
+const LEVELS: readonly { value: NiveauAlerte; labelKey: MessageKey; hintKey: MessageKey }[] = [
   { value: 'discreet', labelKey: 'alertLevel.discreet', hintKey: 'alertDefaults.discreetHint' },
   { value: 'normal', labelKey: 'alertLevel.normal', hintKey: 'alertDefaults.normalHint' },
   { value: 'alarm', labelKey: 'alertLevel.alarm', hintKey: 'alertDefaults.alarmHint' },
@@ -40,14 +40,14 @@ export function AlertDefaultsSetting({
   onChange,
 }: {
   value: AlertDefaults;
-  onChange: (family: AlertFamily, level: AlertLevel) => void;
+  onChange: (family: AlertFamily, level: NiveauAlerte) => void;
 }) {
   const t = useT();
   const { palette } = useTheme();
   const styles = useStylesDuTheme(makeStyles);
   const [picking, setPicking] = useState<AlertFamily | null>(null);
-  const [ticked, setTicked] = useState<AlertLevel>('normal');
-  const levelName = (level: AlertLevel) => t(`alertLevel.${level}`);
+  const [ticked, setTicked] = useState<NiveauAlerte>('normal');
+  const levelName = (level: NiveauAlerte) => t(`alertLevel.${level}`);
 
   const open = (family: AlertFamily) => {
     setTicked(value[family]);

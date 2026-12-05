@@ -2,13 +2,13 @@
  * Loads the user's mascot settings from the database into the runtime, and saves a change.
  */
 
-import { Settings } from '../../domain/entities';
+import { Reglages } from '../../domain/entities';
 import { MascotSettings } from '../../domain/rules/mascot-preferences';
 import { SettingsRepository } from '../../repositories/settings-repository';
 import { syncDailyRecapNotifications } from '../daily-recap-service';
 import { getMascotSettings, setMascotSettings } from './mascot-runtime';
 
-export function mascotSettingsFrom(settings: Settings): MascotSettings {
+export function mascotSettingsFrom(settings: Reglages): MascotSettings {
   return {
     presence: settings.mascotPresence,
     address: settings.mascotAddress,

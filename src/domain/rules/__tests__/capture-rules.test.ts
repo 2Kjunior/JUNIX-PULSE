@@ -9,11 +9,11 @@
  */
 
 import { parseQuickCapture } from '../capture-rules';
-import { Person } from '../../entities';
+import { Personne } from '../../entities';
 
 const FIXED_NOW = new Date('2025-06-15T10:00:00.000Z'); // Dimanche 15 Juin 2025
 
-const SAMPLE_PERSONS: Person[] = [
+const SAMPLE_PERSONS: Personne[] = [
   {
     id: 'p-1',
     displayName: 'Marc Dupont',
@@ -178,7 +178,7 @@ describe('parseQuickCapture (DEF-10)', () => {
 
   // ─── 6. Accents et heures passées ──────────────────────────────────────────
   describe('Mots accentués et heure deja passee', () => {
-    const accented: Person[] = [
+    const accented: Personne[] = [
       { ...SAMPLE_PERSONS[0], id: 'p-3', displayName: 'André Leroy' },
       { ...SAMPLE_PERSONS[0], id: 'p-4', displayName: 'Zoé' },
     ];

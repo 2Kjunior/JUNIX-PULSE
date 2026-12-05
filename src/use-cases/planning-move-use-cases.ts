@@ -3,7 +3,7 @@
  * gives back a way to undo it, for the "Annuler" of the banner. The notifications follow, through
  * the same use-cases as the forms. The phone's own calendar is never changed.
  */
-import type { Event, Reminder, RecurrenceRule, Task } from '@/domain/entities';
+import type { Evenement, Rappel, RegleRecurrence, Tache } from '@/domain/entities';
 import { dayKey, movedRange, movedStart, shiftedRecurrence } from '@/domain/rules/planning-move-rules';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TaskRepository } from '@/repositories/task-repository';
@@ -15,7 +15,7 @@ export type Undo = () => Promise<void>;
 
 /** A moment moves: the start by minutes and days, the length stays. */
 export async function moveEvent(
-  event: Event,
+  event: Evenement,
   minutes: number,
   days: number,
   step?: number
@@ -32,7 +32,7 @@ export async function moveEvent(
 }
 
 /** The repeat of a reminder, or null when it has none. */
-export async function repeatOf(reminder: Reminder): Promise<RecurrenceRule | null> {
+export async function repeatOf(reminder: Rappel): Promise<RegleRecurrence | null> {
   if (!reminder.recurrenceRuleId) return null;
   return ReminderRepository.findRecurrenceRule(reminder.recurrenceRuleId);
 }
@@ -42,10 +42,10 @@ export async function repeatOf(reminder: Reminder): Promise<RecurrenceRule | nul
  * "every Monday" dropped on a Tuesday becomes "every Tuesday".
  */
 export async function moveReminder(
-  reminder: Reminder,
+  reminder: Rappel,
   minutes: number,
   days: number,
-  repeat: RecurrenceRule | null,
+  repeat: RegleRecurrence | null,
   step?: number
 ): Promise<{ undo: Undo; start: Date } | null> {
   const before = new Date(reminder.scheduledAt);
@@ -64,7 +64,7 @@ export async function moveReminder(
 }
 
 /** A task changes day (it has no time); its state comes back too on undo. */
-export async function moveTask(task: Task, toDay: Date): Promise<{ undo: Undo; start: Date } | null> {
+export async function moveTask(task: Tache, toDay: Date): Promise<{ undo: Undo; start: Date } | null> {
   const day = dayKey(toDay);
   if (task.scheduledDate === day) return null;
   const now = () => new Date().toISOString();
