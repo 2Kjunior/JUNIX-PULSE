@@ -4,16 +4,16 @@
  * and only touches what differs, so it is safe to call after any change.
  */
 
-import { ITEM_IDENTIFIER_PREFIX, planItemNotifications, type PlannedItemNotification } from '@/domain/rules/item-notification-rules';
+import { PREFIXE_ID_ELEMENT, prevoirNotifsElements, type NotifElementPrevue } from '@/domain/rules/regles-notif-elements';
 import { deviceSoundFor, soundFor } from '@/domain/rules/sound-rules';
-import { levelOf, quietHoursOf } from '@/domain/rules/notification-level-rules';
+import { niveauDe, heuresCalmesDe } from '@/domain/rules/regles-niveau-notif';
 import { EventRepository } from '@/repositories/event-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { TaskRepository } from '@/repositories/task-repository';
 import { NotificationService } from '@/services/notification-service';
 import { useEtatAppli } from '@/store/etat-appli';
 import { journal } from '@/utils/journal';
-import { alarmOf, splitAlarms } from '@/domain/rules/alarm-handover-rules';
+import { alarmeDe, separerAlarmes } from '@/domain/rules/regles-relais-alarme';
 import { handOverAlarms, nativeAlarmsOn, phoneSoundOf, syncPhoneChannels } from '@/services/alarm-bridge';
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -22,18 +22,18 @@ async function sync(force: boolean): Promise<void> {
   try {
     const settings = await SettingsRepository.get();
     const allPlanned = settings.notificationsEnabled
-      ? planItemNotifications({
-          tasks: await TaskRepository.findAllActive(),
-          events: await EventRepository.findAll(),
-          now: new Date(),
+      ? prevoirNotifsElements({
+          taches: await TaskRepository.findAllActive(),
+          evenements: await EventRepository.findAll(),
+          maintenant: new Date(),
           language: useEtatAppli.getState().langue,
-          quietHours: quietHoursOf(settings),
-          alertDefaults: settings.alertLevels,
+          heuresCalmes: heuresCalmesDe(settings),
+          niveauxParDefaut: settings.alertLevels,
         })
       : [];
 
     // The sound of each notification: its level, the tone of its moment, the settings (sheet 031)
-    const soundOf = (item: { level: PlannedItemNotification['level']; tone?: PlannedItemNotification['tone'] }) =>
+    const soundOf = (item: { level: NotifElementPrevue['level']; tone?: NotifElementPrevue['tone'] }) =>
       soundFor({ level: item.level, tone: item.tone, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled });
 
     // The Alarm level rings until a gesture, through the alarm of Junix (sheet 034); if Android
@@ -43,25 +43,25 @@ async function sync(force: boolean): Promise<void> {
     const deviceUri = deviceSoundFor({ level: 'alarm', prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled })?.uri ?? '';
     // The musics of the phone of the ordinary notifications, their channels first (sheet 039)
     syncPhoneChannels(settings.soundPrefs, language);
-    const phoneOf = (item: { level: PlannedItemNotification['level']; tone?: PlannedItemNotification['tone']; insists?: boolean }) =>
+    const phoneOf = (item: { level: NotifElementPrevue['level']; tone?: NotifElementPrevue['tone']; insists?: boolean }) =>
       phoneSoundOf(
         item.level,
         deviceSoundFor({ level: item.level, tone: item.tone, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled }),
         item.insists
       );
-    const split = splitAlarms(allPlanned, nativeAlarmsOn());
+    const split = separerAlarmes(allPlanned, nativeAlarmsOn());
     const handed = await handOverAlarms(
       'item',
-      split.alarms.map(item =>
+      split.alarmes.map(item =>
         item.itemType === 'TASK'
-          ? alarmOf(item, soundOf(item), `/tasks/${item.itemId}`, language, 'task', deviceUri, item.itemId)
-          : alarmOf(item, soundOf(item), `/events/${item.itemId}`, language, 'moment', deviceUri)
+          ? alarmeDe(item, soundOf(item), `/tasks/${item.itemId}`, language, 'task', deviceUri, item.itemId)
+          : alarmeDe(item, soundOf(item), `/events/${item.itemId}`, language, 'moment', deviceUri)
       )
     );
     const planned = handed ? split.notifications : allPlanned;
 
     const held = (await NotificationService.getAllScheduled()).filter(request =>
-      request.identifier.startsWith(ITEM_IDENTIFIER_PREFIX)
+      request.identifier.startsWith(PREFIXE_ID_ELEMENT)
     );
     const plannedById = new Map(planned.map(item => [item.identifier, item]));
     const upToDate = new Set<string>();
@@ -73,7 +73,7 @@ async function sync(force: boolean): Promise<void> {
         item &&
         item.title === request.content.title &&
         item.body === request.content.body &&
-        levelOf(request.content.data?.level) === item.level &&
+        niveauDe(request.content.data?.level) === item.level &&
         // A sound changed in the settings moves it to the channel of its new sound (sheet 031)
         request.content.data?.sound === (phoneOf(item)?.key ?? soundOf(item)) &&
         // Haute moves it to the insisting channel, and back (sheet 032)

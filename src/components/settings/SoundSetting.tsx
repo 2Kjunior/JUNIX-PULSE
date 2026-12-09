@@ -16,20 +16,20 @@ import { GlassDialog } from '@/components/feedback/GlassDialog';
 import { Button } from '@/components/ui/Button';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Espacement, Typographie } from '@/constants/theme';
-import type { NotificationLevel } from '@/domain/rules/notification-level-rules';
+import type { NiveauNotif } from '@/domain/rules/regles-niveau-notif';
 import { SOUNDS, SOUND_CHOICES, type DeviceSound, type SoundChoice, type SoundPrefs } from '@/domain/rules/sound-rules';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
 
-const LEVELS: readonly NotificationLevel[] = ['discreet', 'normal', 'alarm'];
+const LEVELS: readonly NiveauNotif[] = ['discreet', 'normal', 'alarm'];
 /** Each level is named by the priorities that ring with it (sheet 032). */
-const ROW_LABELS: Readonly<Record<NotificationLevel, MessageKey>> = {
+const ROW_LABELS: Readonly<Record<NiveauNotif, MessageKey>> = {
   discreet: 'soundSettings.rowLow',
   normal: 'soundSettings.rowNormal',
   alarm: 'soundSettings.rowUrgent',
 };
-const PICKER_TITLES: Readonly<Record<NotificationLevel, MessageKey>> = {
+const PICKER_TITLES: Readonly<Record<NiveauNotif, MessageKey>> = {
   discreet: 'soundSettings.pickLow',
   normal: 'soundSettings.pickNormal',
   alarm: 'soundSettings.pickUrgent',
@@ -52,7 +52,7 @@ export function SoundSetting({
   const t = useT();
   const { palette } = useTheme();
   const styles = useStylesDuTheme(makeStyles);
-  const [picking, setPicking] = useState<NotificationLevel | null>(null);
+  const [picking, setPicking] = useState<NiveauNotif | null>(null);
   // A sound of Junix, or "device": the music of the phone below (sheets 037 and 039)
   const [ticked, setTicked] = useState<SoundChoice | 'device'>('pulse');
   const [draftDevice, setDraftDevice] = useState<DeviceSound | undefined>(undefined);
@@ -60,19 +60,19 @@ export function SoundSetting({
   const phoneName = (device: DeviceSound) =>
     t(device.kind === 'ringtone' ? 'soundSettings.ringtoneName' : 'soundSettings.musicName', { name: device.name || '…' });
   /** What the row of a level says: its music of the phone, when chosen, or its sound of Junix. */
-  const rowValue = (level: NotificationLevel) => {
+  const rowValue = (level: NiveauNotif) => {
     const phone = value.devices?.[level];
     return phone ? phoneName(phone) : nameOf(value[level]);
   };
   /** The musics of the phone, with the one of this level changed (or taken away: undefined). */
-  const devicesWith = (level: NotificationLevel, device: DeviceSound | undefined) => {
+  const devicesWith = (level: NiveauNotif, device: DeviceSound | undefined) => {
     const next = { ...value.devices };
     if (device) next[level] = device;
     else delete next[level];
     return Object.keys(next).length > 0 ? next : undefined;
   };
 
-  const open = (level: NotificationLevel) => {
+  const open = (level: NiveauNotif) => {
     const phone = value.devices?.[level];
     setDraftDevice(phone);
     setTicked(phone ? 'device' : value[level]);

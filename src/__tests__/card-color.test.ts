@@ -4,9 +4,9 @@ import { couleurCarte, couleurFamille } from '../constants/familles';
 import { paletteSombre, paletteClaire } from '../constants/palettes';
 import { MIGRATIONS } from '../database/migrations';
 import type { Evenement, Rappel, Tache } from '../domain/entities';
-import { planItemNotifications } from '../domain/rules/item-notification-rules';
+import { prevoirNotifsElements } from '../domain/rules/regles-notif-elements';
 import { planReminderNotifications } from '../domain/rules/reminder-notification-rules';
-import { entryFromReminder, entryFromTask } from '../domain/rules/todo-list-rules';
+import { entreeDeRappel, entreeDeTache } from '../domain/rules/regles-a-faire';
 
 describe('the colour of a card (sheet 043)', () => {
   const now = new Date(2026, 10, 20, 12, 0);
@@ -65,16 +65,16 @@ describe('the colour of a card (sheet 043)', () => {
   });
 
   it('follows the card into the To-do list', () => {
-    expect(entryFromTask(task({ color: 'pink' })).color).toBe('pink');
-    expect(entryFromReminder(reminder({ color: 'blue' })).color).toBe('blue');
-    expect(entryFromTask(task()).color).toBeUndefined();
+    expect(entreeDeTache(task({ color: 'pink' })).color).toBe('pink');
+    expect(entreeDeRappel(reminder({ color: 'blue' })).color).toBe('blue');
+    expect(entreeDeTache(task()).color).toBeUndefined();
   });
 
   it('goes with its notifications, and changes nothing for a card without colour', () => {
-    const tasks = planItemNotifications({ tasks: [task({ color: 'green' })], events: [event({ color: 'slate' })], now });
+    const tasks = prevoirNotifsElements({ taches: [task({ color: 'green' })], evenements: [event({ color: 'slate' })], maintenant: now });
     expect(tasks.filter(item => item.itemType === 'TASK').every(item => item.color === 'green')).toBe(true);
     expect(tasks.filter(item => item.itemType === 'EVENT').every(item => item.color === 'slate')).toBe(true);
-    expect(planItemNotifications({ tasks: [task()], events: [], now }).every(item => !('color' in item))).toBe(true);
+    expect(prevoirNotifsElements({ taches: [task()], evenements: [], maintenant: now }).every(item => !('color' in item))).toBe(true);
 
     const reminders = planReminderNotifications([{ reminder: reminder({ color: 'amber' }), rule: null }], now);
     expect(reminders.length).toBeGreaterThan(0);

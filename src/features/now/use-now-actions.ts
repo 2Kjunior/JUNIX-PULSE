@@ -7,7 +7,7 @@ import { format, isToday } from 'date-fns';
 import { useCallback } from 'react';
 
 import { GlassAlert } from '@/components/feedback/GlassAlert';
-import type { NowItem } from '@/domain/rules/now-rules';
+import type { ElementMaintenant } from '@/domain/rules/regles-maintenant';
 import { useDateLocale, useT } from '@/i18n';
 import { useEtatAppli } from '@/store/etat-appli';
 import { NowUseCases } from '@/use-cases/now-use-cases';
@@ -17,7 +17,7 @@ export function useNowActions(onChanged: () => void) {
   const showSnackbar = useEtatAppli(state => state.afficherBandeau);
 
   const done = useCallback(
-    async (item: NowItem) => {
+    async (item: ElementMaintenant) => {
       try {
         await NowUseCases.done(item);
         showSnackbar(t('now.doneSnack', { title: item.title }));
@@ -30,10 +30,10 @@ export function useNowActions(onChanged: () => void) {
   );
 
   const later = useCallback(
-    async (item: NowItem) => {
+    async (item: ElementMaintenant) => {
       try {
         await NowUseCases.later(item);
-        showSnackbar(t(item.kind === 'reminder' ? 'now.laterReminderSnack' : 'now.laterTaskSnack', { title: item.title }));
+        showSnackbar(t(item.sorte === 'reminder' ? 'now.laterReminderSnack' : 'now.laterTaskSnack', { title: item.title }));
       } catch {
         showSnackbar(t('now.error'));
       }
@@ -82,12 +82,12 @@ export function useNowSubtitle() {
   const t = useT();
   const locale = useDateLocale();
   return useCallback(
-    (item: NowItem) => {
-      if (item.kind === 'task') return t('now.task');
-      if (!item.overdue) return t('now.reminder', { time: format(item.at, 'HH:mm') });
-      return isToday(item.at)
-        ? t('now.reminderLate', { time: format(item.at, 'HH:mm') })
-        : t('now.reminderOtherDay', { day: format(item.at, 'd MMM', { locale }) });
+    (item: ElementMaintenant) => {
+      if (item.sorte === 'task') return t('now.task');
+      if (!item.enRetard) return t('now.reminder', { time: format(item.instant, 'HH:mm') });
+      return isToday(item.instant)
+        ? t('now.reminderLate', { time: format(item.instant, 'HH:mm') })
+        : t('now.reminderOtherDay', { day: format(item.instant, 'd MMM', { locale }) });
     },
     [locale, t]
   );

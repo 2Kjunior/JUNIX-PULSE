@@ -12,15 +12,15 @@ import {
 } from '@/domain/rules/reminder-notification-rules';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
-import { levelOf, quietHoursOf } from '@/domain/rules/notification-level-rules';
+import { niveauDe, heuresCalmesDe } from '@/domain/rules/regles-niveau-notif';
 import { NotificationService } from '@/services/notification-service';
 import { syncItemNotifications } from '@/services/item-notification-service';
 import { syncHabitNotifications } from '@/services/habit-notification-service';
 import { useEtatAppli } from '@/store/etat-appli';
 import { journal } from '@/utils/journal';
 import { deviceSoundFor, soundFor } from '@/domain/rules/sound-rules';
-import type { NotificationLevel } from '@/domain/rules/notification-level-rules';
-import { alarmOf, splitAlarms } from '@/domain/rules/alarm-handover-rules';
+import type { NiveauNotif } from '@/domain/rules/regles-niveau-notif';
+import { alarmeDe, separerAlarmes } from '@/domain/rules/regles-relais-alarme';
 import { handOverAlarms, nativeAlarmsOn, phoneSoundOf, syncPhoneChannels } from '@/services/alarm-bridge';
 
 export interface ReminderSyncOptions {
@@ -64,14 +64,14 @@ async function sync({ interactive = false, force = false }: ReminderSyncOptions)
   try {
     const settings = await SettingsRepository.get();
     // The sound of each notification, from its level and the settings (sheet 031)
-    const soundOf = (level: NotificationLevel) =>
+    const soundOf = (level: NiveauNotif) =>
       soundFor({ level, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled });
     const allPlanned = settings.notificationsEnabled
       ? planReminderNotifications(
           await loadReminders(),
           new Date(),
           useEtatAppli.getState().langue,
-          quietHoursOf(settings),
+          heuresCalmesDe(settings),
           settings.alertLevels
         )
       : [];
@@ -82,12 +82,12 @@ async function sync({ interactive = false, force = false }: ReminderSyncOptions)
     const deviceUri = deviceSoundFor({ level: 'alarm', prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled })?.uri ?? '';
     // The musics of the phone of the ordinary notifications, their channels first (sheet 039)
     syncPhoneChannels(settings.soundPrefs, language);
-    const phoneOf = (item: { level: NotificationLevel; insists?: boolean }) =>
+    const phoneOf = (item: { level: NiveauNotif; insists?: boolean }) =>
       phoneSoundOf(item.level, deviceSoundFor({ level: item.level, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled }), item.insists);
-    const split = splitAlarms(allPlanned, nativeAlarmsOn());
+    const split = separerAlarmes(allPlanned, nativeAlarmsOn());
     const handed = await handOverAlarms(
       'reminder',
-      split.alarms.map(item => alarmOf(item, soundOf(item.level), `/reminders/${item.reminderId}`, language, 'reminder', deviceUri, item.reminderId))
+      split.alarmes.map(item => alarmeDe(item, soundOf(item.level), `/reminders/${item.reminderId}`, language, 'reminder', deviceUri, item.reminderId))
     );
     const planned = handed ? split.notifications : allPlanned;
 
@@ -105,7 +105,7 @@ async function sync({ interactive = false, force = false }: ReminderSyncOptions)
         item.title === request.content.title &&
         item.body === request.content.body &&
         // A reminder whose level changed (night, urgency) moves to the channel of its new level
-        levelOf(request.content.data?.level) === item.level &&
+        niveauDe(request.content.data?.level) === item.level &&
         // A sound changed in the settings moves it to the channel of its new sound (sheet 031)
         request.content.data?.sound === (phoneOf(item)?.key ?? soundOf(item.level)) &&
         // Haute moves it to the insisting channel, and back (sheet 032)

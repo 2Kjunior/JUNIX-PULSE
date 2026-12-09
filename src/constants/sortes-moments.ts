@@ -1,7 +1,7 @@
 /**
  * L'allure de chaque sorte de moment (étude 001, 6-C ; fiche 023) : son icône, son nom et sa
- * couleur dans chaque mode. Ce que fait une sorte vit dans domain/rules/moment-kind-rules.ts ;
- * les deux sont rangés par les mêmes ids (MOMENT_KINDS) : ajouter une sorte, c'est une ligne ici,
+ * couleur dans chaque mode. Ce que fait une sorte vit dans domain/rules/regles-sortes-moments.ts ;
+ * les deux sont rangés par les mêmes ids (SORTES_MOMENTS) : ajouter une sorte, c'est une ligne ici,
  * une là-bas, et ses deux noms. Les couleurs se lisent sur chaque surface ; celle du deuil reste
  * grise et discrète.
  */
@@ -9,7 +9,7 @@
 import type { Ionicons } from '@expo/vector-icons';
 
 import type { PaletteTheme } from '@/constants/palettes';
-import { momentKindOf, type MomentKind } from '@/domain/rules/moment-kind-rules';
+import { sorteMomentDe, type SorteMoment } from '@/domain/rules/regles-sortes-moments';
 import type { MessageKey } from '@/i18n';
 
 export interface AllureMoment {
@@ -18,7 +18,7 @@ export interface AllureMoment {
   couleur: { dark: string; light: string };
 }
 
-export const ALLURES_MOMENTS: Readonly<Record<MomentKind, AllureMoment>> = {
+export const ALLURES_MOMENTS: Readonly<Record<SorteMoment, AllureMoment>> = {
   appointment: { icone: 'calendar-outline', cleLibelle: 'momentKind.appointment', couleur: { dark: '#F5B942', light: '#A8500A' } },
   work: { icone: 'briefcase-outline', cleLibelle: 'momentKind.work', couleur: { dark: '#7AA2F7', light: '#1D4ED8' } },
   health: { icone: 'medkit-outline', cleLibelle: 'momentKind.health', couleur: { dark: '#5EEAD4', light: '#0F766E' } },
@@ -33,7 +33,7 @@ export const ALLURES_MOMENTS: Readonly<Record<MomentKind, AllureMoment>> = {
 
 /** L'allure d'une sorte rangée ; une inconnue ressemble à « Autre ». */
 export function allureMoment(sorte: unknown): AllureMoment {
-  return ALLURES_MOMENTS[momentKindOf(sorte)];
+  return ALLURES_MOMENTS[sorteMomentDe(sorte)];
 }
 
 export function couleurMoment(palette: Pick<PaletteTheme, 'mode'>, sorte: unknown): string {

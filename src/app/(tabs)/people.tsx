@@ -27,7 +27,7 @@ import { tourTargetIf } from '@/features/mascot/TourTarget';
 
 import { PersonRepository } from '@/repositories/person-repository';
 import { Personne } from '@/domain/entities';
-import { daysSinceLastInteraction, isPersonForgotten } from '@/domain/rules/person-rules';
+import { joursDepuisDerniereInteraction, personneOubliee } from '@/domain/rules/regles-personnes';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { HAUTEUR_BARRE_ONGLETS } from '@/constants/theme';
@@ -170,8 +170,8 @@ function PersonCardR09({
   styles: ReturnType<typeof makePeopleStyles>;
 }) {
   const t = useT();
-  const daysSinceLast = daysSinceLastInteraction(person.lastInteractionAt);
-  const isForgotten = isPersonForgotten(person);
+  const daysSinceLast = joursDepuisDerniereInteraction(person.lastInteractionAt);
+  const isForgotten = personneOubliee(person);
 
   const initials = person.displayName
     .split(' ')

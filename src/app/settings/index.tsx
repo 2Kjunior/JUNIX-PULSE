@@ -81,7 +81,7 @@ import { DEFAULT_SOUND_PREFS, type SoundChoice, type SoundPrefs } from '@/domain
 import { NotificationSoundService } from '@/services/sound/NotificationSoundService';
 import { PlanningSetting } from '@/components/settings/PlanningSetting';
 import { GlassDialog } from '@/components/feedback/GlassDialog';
-import { DEFAULT_ALERT_DEFAULTS, type AlertFamily } from '@/domain/rules/notification-level-rules';
+import { NIVEAUX_PAR_DEFAUT_DE_BASE, type FamilleAlerte } from '@/domain/rules/regles-niveau-notif';
 import { PREFS_PLANNING_DEFAUT, type PrefsPlanning } from '@/domain/rules/regles-reglages-planning';
 import type { NiveauAlerte } from '@/domain/entities';
 import { makeSettingsStyles } from '@/styles/settings/settings-styles';
@@ -488,9 +488,9 @@ export default function SettingsScreen() {
   };
 
   // The default level of each family (sheet 023): the planned notifications follow at once
-  const handleUpdateAlertDefault = async (family: AlertFamily, level: NiveauAlerte) => {
+  const handleUpdateAlertDefault = async (family: FamilleAlerte, level: NiveauAlerte) => {
     if (!settings) return;
-    const alertLevels = { ...(settings.alertLevels ?? DEFAULT_ALERT_DEFAULTS), [family]: level };
+    const alertLevels = { ...(settings.alertLevels ?? NIVEAUX_PAR_DEFAUT_DE_BASE), [family]: level };
     try {
       await SettingsRepository.update({ alertLevels, updatedAt: new Date().toISOString() });
       setSettings(s => (s ? { ...s, alertLevels } : s));
@@ -886,7 +886,7 @@ export default function SettingsScreen() {
         <View style={styles.rowCol}>
           <Text style={styles.rowLabel}>{t('alertDefaults.title')}</Text>
           <Text style={styles.rowSub}>{t('alertDefaults.hint')}</Text>
-          <AlertDefaultsSetting value={settings.alertLevels ?? DEFAULT_ALERT_DEFAULTS} onChange={handleUpdateAlertDefault} />
+          <AlertDefaultsSetting value={settings.alertLevels ?? NIVEAUX_PAR_DEFAUT_DE_BASE} onChange={handleUpdateAlertDefault} />
         </View>
       )}
 

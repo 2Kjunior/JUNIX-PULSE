@@ -20,7 +20,7 @@ import {
   type CouleurHex,
 } from '../constants/themes-couleurs';
 import { colorer, paletteSombre, paletteClaire, neutreDe } from '../constants/palettes';
-import { hexToHsv, hsvToHex, quickThemes, readabilityOf } from '../domain/rules/color-picker-rules';
+import { hexVersHsv, hsvVersHex, themesRapides, lisibiliteDe } from '../domain/rules/regles-choix-couleur';
 import { rapportContraste } from '../utils/couleur';
 
 // Pale, dark, grey, saturated and in-between colours, the hard cases first
@@ -65,9 +65,9 @@ describe('the colours of the user (sheet 051)', () => {
 
   it('keeps a colour already readable, and says what it changed', () => {
     expect(pastilleDepuisHex('#B3192E').light.defaut).toBe('#B3192E');
-    expect(readabilityOf('#FFFF00')).toBe('darkened');
-    expect(readabilityOf('#1E1B4B')).toBe('lightened');
-    expect(readabilityOf('#808080')).toBe('both');
+    expect(lisibiliteDe('#FFFF00')).toBe('darkened');
+    expect(lisibiliteDe('#1E1B4B')).toBe('lightened');
+    expect(lisibiliteDe('#808080')).toBe('both');
   });
 
   it('gives the 14 of Junix as written, and the others made once', () => {
@@ -76,10 +76,10 @@ describe('the colours of the user (sheet 051)', () => {
   });
 
   it('goes from the square and the bar to the code, and back', () => {
-    expect(hsvToHex({ h: 0, s: 1, v: 1 })).toBe('#FF0000');
-    expect(hsvToHex({ h: 120, s: 1, v: 1 })).toBe('#00FF00');
-    expect(hsvToHex({ h: 0, s: 0, v: 0 })).toBe('#000000');
-    for (const hex of SAMPLES) expect(hsvToHex(hexToHsv(hex))).toBe(hex);
+    expect(hsvVersHex({ h: 0, s: 1, v: 1 })).toBe('#FF0000');
+    expect(hsvVersHex({ h: 120, s: 1, v: 1 })).toBe('#00FF00');
+    expect(hsvVersHex({ h: 0, s: 0, v: 0 })).toBe('#000000');
+    for (const hex of SAMPLES) expect(hsvVersHex(hexVersHsv(hex))).toBe(hex);
   });
 
   it('keeps the list in order, without double, and within the limit', () => {
@@ -88,7 +88,7 @@ describe('the colours of the user (sheet 051)', () => {
     library = avecCouleurPerso(library, '#C2185B');
     expect(library.colors).toEqual(['#C2185B', '#00695C']);
     expect(sansCouleurPerso(library, '#C2185B').colors).toEqual(['#00695C']);
-    for (let index = 0; index < 30; index += 1) library = avecCouleurPerso(library, hsvToHex({ h: index * 10, s: 0.8, v: 0.7 }));
+    for (let index = 0; index < 30; index += 1) library = avecCouleurPerso(library, hsvVersHex({ h: index * 10, s: 0.8, v: 0.7 }));
     expect(library.colors).toHaveLength(MAX_COULEURS_PERSO);
   });
 
@@ -126,14 +126,14 @@ describe('the themes of the user (sheet 052)', () => {
   });
 
   it('shows 3 themes on the page, the one in use first, and counts the others', () => {
-    expect(quickThemes({ theme: 'junix' }, BIBLIOTHEQUE_VIDE)).toEqual({
-      shown: [{ kind: 'junix', id: 'junix' }, { kind: 'junix', id: 'ruby' }, { kind: 'junix', id: 'ocean' }],
-      more: 6,
+    expect(themesRapides({ theme: 'junix' }, BIBLIOTHEQUE_VIDE)).toEqual({
+      montres: [{ sorte: 'junix', id: 'junix' }, { sorte: 'junix', id: 'ruby' }, { sorte: 'junix', id: 'ocean' }],
+      enPlus: 6,
     });
-    expect(quickThemes({ theme: 'night' }, BIBLIOTHEQUE_VIDE).shown[0]).toEqual({ kind: 'junix', id: 'night' });
+    expect(themesRapides({ theme: 'night' }, BIBLIOTHEQUE_VIDE).montres[0]).toEqual({ sorte: 'junix', id: 'night' });
     const library = avecThemePerso(BIBLIOTHEQUE_VIDE, theme);
-    const mine = quickThemes(choixThemePerso(theme), library);
-    expect(mine.shown[0]).toEqual({ kind: 'mine', theme });
-    expect(mine.more).toBe(7);
+    const mine = themesRapides(choixThemePerso(theme), library);
+    expect(mine.montres[0]).toEqual({ sorte: 'mine', theme });
+    expect(mine.enPlus).toBe(7);
   });
 });

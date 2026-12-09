@@ -9,7 +9,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
 import { SwitchRow } from '@/components/create/form/FormBricks';
 import { Espacement, Typographie } from '@/constants/theme';
-import { parseReminderTime } from '@/domain/rules/habit-notification-rules';
+import { lireHeureRappel } from '@/domain/rules/regles-notif-habitudes';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguage, useT } from '@/i18n';
 
@@ -21,7 +21,7 @@ export function HabitReminderField({ value, onChange }: { value?: string; onChan
   const language = useLanguage();
   const { palette } = useTheme();
   const [picking, setPicking] = useState(false);
-  const time = parseReminderTime(value) ?? parseReminderTime(DEFAULT_TIME)!;
+  const time = lireHeureRappel(value) ?? lireHeureRappel(DEFAULT_TIME)!;
 
   return (
     <View style={{ gap: Espacement.xs, marginTop: Espacement.sm }} testID="habit-reminder">
@@ -49,7 +49,7 @@ export function HabitReminderField({ value, onChange }: { value?: string; onChan
       <DateTimePickerModal
         isVisible={picking}
         mode="time"
-        date={new Date(2000, 0, 1, time.hour, time.minute)}
+        date={new Date(2000, 0, 1, time.heure, time.minute)}
         onConfirm={picked => {
           setPicking(false);
           onChange(`${pad(picked.getHours())}:${pad(picked.getMinutes())}`);

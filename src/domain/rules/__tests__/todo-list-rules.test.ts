@@ -1,12 +1,12 @@
 import type { Rappel, Tache } from '../../entities';
 import {
-  entryFromReminder,
-  entryFromTask,
-  filterFromParam,
-  MAX_DONE_SHOWN,
-  todoCounts,
-  todoSections,
-} from '../todo-list-rules';
+  entreeDeRappel,
+  entreeDeTache,
+  filtreDuParametre,
+  MAX_FAITS_AFFICHES,
+  comptesAFaire,
+  sectionsAFaire,
+} from '../regles-a-faire';
 
 /** Monday 23 November 2026, 10:00. */
 const now = new Date(2026, 10, 23, 10, 0);
@@ -18,22 +18,22 @@ const reminder = (over: Partial<Rappel>): Rappel =>
 const at = (day: number, hour: number) => new Date(2026, 10, day, hour, 0).toISOString();
 
 const entries = [
-  entryFromTask(task({ id: 't-late', scheduledDate: '2026-11-20' })),
-  entryFromTask(task({ id: 't-today', scheduledDate: '2026-11-23' })),
-  entryFromTask(task({ id: 't-due', dueDate: '2026-11-24' })),
-  entryFromTask(task({ id: 't-none' })),
-  entryFromTask(task({ id: 't-done', status: 'COMPLETED', completedAt: '2026-11-22T10:00:00Z' })),
-  entryFromReminder(reminder({ id: 'r-missed', scheduledAt: at(23, 8) })),
-  entryFromReminder(reminder({ id: 'r-today', scheduledAt: at(23, 18) })),
-  entryFromReminder(reminder({ id: 'r-later', scheduledAt: at(30, 9) })),
+  entreeDeTache(task({ id: 't-late', scheduledDate: '2026-11-20' })),
+  entreeDeTache(task({ id: 't-today', scheduledDate: '2026-11-23' })),
+  entreeDeTache(task({ id: 't-due', dueDate: '2026-11-24' })),
+  entreeDeTache(task({ id: 't-none' })),
+  entreeDeTache(task({ id: 't-done', status: 'COMPLETED', completedAt: '2026-11-22T10:00:00Z' })),
+  entreeDeRappel(reminder({ id: 'r-missed', scheduledAt: at(23, 8) })),
+  entreeDeRappel(reminder({ id: 'r-today', scheduledAt: at(23, 18) })),
+  entreeDeRappel(reminder({ id: 'r-later', scheduledAt: at(30, 9) })),
 ];
 
-const shape = (sections: ReturnType<typeof todoSections>) =>
-  sections.map(section => [section.id, section.entries.map(entry => entry.id)]);
+const shape = (sections: ReturnType<typeof sectionsAFaire>) =>
+  sections.map(section => [section.id, section.entrees.map(entry => entry.id)]);
 
 describe('the single To do list', () => {
   it('sorts reminders and tasks together by moment', () => {
-    expect(shape(todoSections(entries, 'all', now))).toEqual([
+    expect(shape(sectionsAFaire(entries, 'all', now))).toEqual([
       ['overdue', ['t-late', 'r-missed']],
       ['today', ['t-today', 'r-today']],
       ['tomorrow', ['t-due']],
@@ -44,40 +44,40 @@ describe('the single To do list', () => {
   });
 
   it('filters what rings and what does not', () => {
-    expect(shape(todoSections(entries, 'alert', now))).toEqual([
+    expect(shape(sectionsAFaire(entries, 'alert', now))).toEqual([
       ['overdue', ['r-missed']],
       ['today', ['r-today']],
       ['later', ['r-later']],
     ]);
-    expect(todoSections(entries, 'noAlert', now).flatMap(section => section.entries).every(entry => entry.kind === 'task')).toBe(true);
+    expect(sectionsAFaire(entries, 'noAlert', now).flatMap(section => section.entrees).every(entry => entry.sorte === 'task')).toBe(true);
   });
 
   it('puts the most urgent first at the same time, and filters by tag', () => {
     const same = [
-      entryFromTask(task({ id: 'normal', scheduledDate: '2026-11-23' })),
-      entryFromTask(task({ id: 'urgent', scheduledDate: '2026-11-23', priority: 'URGENT' }), ['tag-a']),
+      entreeDeTache(task({ id: 'normal', scheduledDate: '2026-11-23' })),
+      entreeDeTache(task({ id: 'urgent', scheduledDate: '2026-11-23', priority: 'URGENT' }), ['tag-a']),
     ];
-    expect(shape(todoSections(same, 'all', now))).toEqual([['today', ['urgent', 'normal']]]);
-    expect(shape(todoSections(same, 'all', now, 'tag-a'))).toEqual([['today', ['urgent']]]);
+    expect(shape(sectionsAFaire(same, 'all', now))).toEqual([['today', ['urgent', 'normal']]]);
+    expect(shape(sectionsAFaire(same, 'all', now, 'tag-a'))).toEqual([['today', ['urgent']]]);
   });
 
   it('counts the open things of each filter', () => {
-    expect(todoCounts(entries)).toEqual({ all: 7, alert: 3, noAlert: 4 });
+    expect(comptesAFaire(entries)).toEqual({ all: 7, alert: 3, noAlert: 4 });
   });
 
-  it(`keeps the last ${MAX_DONE_SHOWN} things done in sight`, () => {
+  it(`keeps the last ${MAX_FAITS_AFFICHES} things done in sight`, () => {
     const done = Array.from({ length: 20 }, (_, n) =>
-      entryFromTask(task({ id: `d${n}`, status: 'COMPLETED', completedAt: `2026-11-${String(n + 1).padStart(2, '0')}T10:00:00Z` }))
+      entreeDeTache(task({ id: `d${n}`, status: 'COMPLETED', completedAt: `2026-11-${String(n + 1).padStart(2, '0')}T10:00:00Z` }))
     );
-    const [section] = todoSections(done, 'all', now);
-    expect(section.entries).toHaveLength(MAX_DONE_SHOWN);
-    expect(section.entries[0].id).toBe('d19');
+    const [section] = sectionsAFaire(done, 'all', now);
+    expect(section.entrees).toHaveLength(MAX_FAITS_AFFICHES);
+    expect(section.entrees[0].id).toBe('d19');
   });
 
   it('reads the filter asked by a link', () => {
-    expect(filterFromParam('alert')).toBe('alert');
-    expect(filterFromParam(['noAlert'])).toBe('noAlert');
-    expect(filterFromParam('reminders')).toBe('all');
-    expect(filterFromParam(undefined)).toBe('all');
+    expect(filtreDuParametre('alert')).toBe('alert');
+    expect(filtreDuParametre(['noAlert'])).toBe('noAlert');
+    expect(filtreDuParametre('reminders')).toBe('all');
+    expect(filtreDuParametre(undefined)).toBe('all');
   });
 });

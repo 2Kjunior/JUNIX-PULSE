@@ -1,4 +1,4 @@
-import { makeHabitCandidates, normalizeTitle } from '../habit-candidate-rules';
+import { propositionsHabitude, simplifierTitre } from '../regles-proposition-habitude';
 import { suggestionToMascotMessage } from '../mascot-suggestion-rules';
 
 /** Monday 23 November 2026. */
@@ -7,43 +7,43 @@ const doneOn = (day: number, title = 'Ranger le bureau') => ({ id: `t${day}`, ti
 
 describe('make it a habit', () => {
   it('proposes a reminder repeated every day, ringing at the same time', () => {
-    const [candidate] = makeHabitCandidates({
-      now,
-      repeatedReminders: [{ id: 'r1', title: 'Prendre mes vitamines', time: '08:00', frequency: 'DAILY' }],
+    const [candidate] = propositionsHabitude({
+      maintenant: now,
+      rappelsRepetes: [{ id: 'r1', title: 'Prendre mes vitamines', time: '08:00', frequency: 'DAILY' }],
     });
     expect(candidate.type).toBe('MAKE_HABIT');
     expect(JSON.parse(candidate.proposedData)).toMatchObject({ source: 'reminder', reminderId: 'r1', frequency: 'DAILY', time: '08:00' });
   });
 
   it('proposes a task done 3 times in 14 days, as a weekly habit', () => {
-    const [candidate] = makeHabitCandidates({ now, recentDoneTasks: [doneOn(10), doneOn(15), doneOn(20), doneOn(22)] });
+    const [candidate] = propositionsHabitude({ maintenant: now, tachesFaitesRecentes: [doneOn(10), doneOn(15), doneOn(20), doneOn(22)] });
     expect(JSON.parse(candidate.proposedData)).toMatchObject({ source: 'task', frequency: 'WEEKLY', targetDaysPerWeek: 2 });
   });
 
   it('waits for 3 times, inside the 14 days', () => {
-    expect(makeHabitCandidates({ now, recentDoneTasks: [doneOn(20), doneOn(22)] })).toEqual([]);
-    expect(makeHabitCandidates({ now, recentDoneTasks: [doneOn(1), doneOn(2), doneOn(3)] })).toEqual([]);
+    expect(propositionsHabitude({ maintenant: now, tachesFaitesRecentes: [doneOn(20), doneOn(22)] })).toEqual([]);
+    expect(propositionsHabitude({ maintenant: now, tachesFaitesRecentes: [doneOn(1), doneOn(2), doneOn(3)] })).toEqual([]);
   });
 
   it('never proposes what is a habit already, whatever its capitals or accents', () => {
-    expect(normalizeTitle('  Méditer  le Matin ')).toBe('mediter le matin');
+    expect(simplifierTitre('  Méditer  le Matin ')).toBe('mediter le matin');
     expect(
-      makeHabitCandidates({
-        now,
-        repeatedReminders: [{ id: 'r1', title: 'Méditer', time: '07:00', frequency: 'DAILY' }],
-        habitTitles: ['mediter'],
+      propositionsHabitude({
+        maintenant: now,
+        rappelsRepetes: [{ id: 'r1', title: 'Méditer', time: '07:00', frequency: 'DAILY' }],
+        titresHabitudes: ['mediter'],
       })
     ).toEqual([]);
   });
 
   it('makes one proposal at a time', () => {
-    const candidates = makeHabitCandidates({
-      now,
-      repeatedReminders: [
+    const candidates = propositionsHabitude({
+      maintenant: now,
+      rappelsRepetes: [
         { id: 'r1', title: 'Vitamines', time: '08:00', frequency: 'DAILY' },
         { id: 'r2', title: 'Sport', time: '18:00', frequency: 'WEEKLY' },
       ],
-      recentDoneTasks: [doneOn(20), doneOn(21), doneOn(22)],
+      tachesFaitesRecentes: [doneOn(20), doneOn(21), doneOn(22)],
     });
     expect(candidates).toHaveLength(1);
   });

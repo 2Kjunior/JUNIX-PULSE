@@ -8,19 +8,19 @@
 import { addDays, format } from 'date-fns';
 
 import {
-  isDayOverloaded,
-  NOW_LATER_MINUTES,
-  nowQueue,
-  tasksToLighten,
-  type NowItem,
-} from '../domain/rules/now-rules';
+  journeeChargee,
+  MAINTENANT_PLUS_TARD_MINUTES,
+  fileMaintenant,
+  tachesAAlleger,
+  type ElementMaintenant,
+} from '../domain/rules/regles-maintenant';
 import { ReminderRepository } from '../repositories/reminder-repository';
 import { TaskRepository } from '../repositories/task-repository';
 import { completeReminder, snoozeReminder } from './reminder-use-cases';
 import { TaskUseCases } from './task-use-cases';
 
 export interface NowState {
-  queue: NowItem[];
+  queue: ElementMaintenant[];
   /** As many open things today as worry Pulse. */
   overloaded: boolean;
   /** How many tasks "Alléger" would move to tomorrow. */
@@ -36,14 +36,14 @@ export const NowUseCases = {
       TaskRepository.findForDate(format(now, 'yyyy-MM-dd')),
     ]);
     return {
-      queue: nowQueue(reminders, tasks, now),
-      overloaded: isDayOverloaded(reminders, tasks, now),
-      lightenCount: tasksToLighten(tasks, now).length,
+      queue: fileMaintenant(reminders, tasks, now),
+      overloaded: journeeChargee(reminders, tasks, now),
+      lightenCount: tachesAAlleger(tasks, now).length,
     };
   },
 
-  async done(item: NowItem): Promise<void> {
-    if (item.kind === 'reminder') {
+  async done(item: ElementMaintenant): Promise<void> {
+    if (item.sorte === 'reminder') {
       const reminder = await ReminderRepository.findById(item.id);
       if (reminder && reminder.status !== 'COMPLETED') await completeReminder(reminder);
       return;
@@ -52,10 +52,10 @@ export const NowUseCases = {
     if (task && task.status !== 'COMPLETED') await TaskUseCases.toggleComplete(item.id);
   },
 
-  async later(item: NowItem, now = new Date()): Promise<void> {
-    if (item.kind === 'reminder') {
+  async later(item: ElementMaintenant, now = new Date()): Promise<void> {
+    if (item.sorte === 'reminder') {
       const reminder = await ReminderRepository.findById(item.id);
-      if (reminder) await snoozeReminder(reminder, { kind: 'quick', minutes: NOW_LATER_MINUTES });
+      if (reminder) await snoozeReminder(reminder, { kind: 'quick', minutes: MAINTENANT_PLUS_TARD_MINUTES });
       return;
     }
     await TaskUseCases.rescheduleTasks([item.id], tomorrow(now));
@@ -63,7 +63,7 @@ export const NowUseCases = {
 
   /** Moves the tasks that can wait to tomorrow; undo puts each back where it was. */
   async lighten(now = new Date()): Promise<{ count: number; undo: () => Promise<void> }> {
-    const tasks = tasksToLighten(await TaskRepository.findForDate(format(now, 'yyyy-MM-dd')), now);
+    const tasks = tachesAAlleger(await TaskRepository.findForDate(format(now, 'yyyy-MM-dd')), now);
     await TaskUseCases.rescheduleTasks(
       tasks.map(task => task.id),
       tomorrow(now)

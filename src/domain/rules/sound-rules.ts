@@ -10,8 +10,8 @@
  * Pure: the screens and the services read it, the tests check every case. A new sound is a line
  * in SOUNDS (and its file in assets/sounds, made by scripts/sons/composer-sons.js).
  */
-import type { NotificationLevel } from './notification-level-rules';
-import type { MomentTone } from './moment-kind-rules';
+import type { NiveauNotif } from './regles-niveau-notif';
+import type { TonMoment } from './regles-sortes-moments';
 
 export const SOUND_IDS = ['pulse', 'soft', 'festive', 'sober', 'alarm', 'wake', 'crystal', 'drop', 'dawn', 'march'] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
@@ -42,7 +42,7 @@ export const SOUNDS: Readonly<Record<SoundId, SoundDefinition>> = {
 };
 
 /** The sounds each level can choose, in the order the settings show them. */
-export const SOUND_CHOICES: Readonly<Record<NotificationLevel, readonly SoundChoice[]>> = {
+export const SOUND_CHOICES: Readonly<Record<NiveauNotif, readonly SoundChoice[]>> = {
   discreet: ['soft', 'none'],
   normal: ['pulse', 'crystal', 'drop', 'soft'],
   alarm: ['alarm', 'wake', 'dawn', 'march'],
@@ -68,11 +68,11 @@ export interface SoundPrefs {
    * The sound of the phone of each priority, rather than the sound of Junix (sheets 037 and 039);
    * the sound of Junix of the level stays its safety net.
    */
-  devices?: Partial<Record<NotificationLevel, DeviceSound>>;
+  devices?: Partial<Record<NiveauNotif, DeviceSound>>;
 }
 
 /** The key of each level in the text of the settings: "device" stays the one of the alarms (sheet 037). */
-const DEVICE_KEYS: Readonly<Record<NotificationLevel, string>> = {
+const DEVICE_KEYS: Readonly<Record<NiveauNotif, string>> = {
   alarm: 'device',
   normal: 'device.normal',
   discreet: 'device.discreet',
@@ -90,7 +90,7 @@ export function soundPrefsOf(text: string | null | undefined): SoundPrefs {
     const [key, value] = pair.split('=').map(part => part.trim());
     if (key === 'tones') prefs.momentTones = value !== '0';
     else if (key.startsWith('device')) {
-      const level = (Object.keys(DEVICE_KEYS) as NotificationLevel[]).find(each => DEVICE_KEYS[each] === key);
+      const level = (Object.keys(DEVICE_KEYS) as NiveauNotif[]).find(each => DEVICE_KEYS[each] === key);
       const device = deviceSoundOf(value);
       if (level && device) prefs.devices = { ...prefs.devices, [level]: device };
     }
@@ -135,8 +135,8 @@ export function deviceSoundFor({
   prefs = DEFAULT_SOUND_PREFS,
   soundOn = true,
 }: {
-  level: NotificationLevel;
-  tone?: MomentTone;
+  level: NiveauNotif;
+  tone?: TonMoment;
   prefs?: SoundPrefs;
   soundOn?: boolean;
 }): DeviceSound | undefined {
@@ -161,7 +161,7 @@ export function phoneSoundKey(device: DeviceSound): string {
  * The channel of Android that rings a sound of the phone at a level (sheet 039): its sound is fixed
  * when it is made, so each music has its own; Haute insists on its own one, as the sounds of Junix.
  */
-export function phoneChannelId(level: NotificationLevel, device: DeviceSound, insists = false): string {
+export function phoneChannelId(level: NiveauNotif, device: DeviceSound, insists = false): string {
   return `junix-pulse-phone-${level}${insists && level === 'normal' ? '-insist' : ''}-${markOf(device.uri)}-v1`;
 }
 
@@ -172,8 +172,8 @@ export function soundFor({
   prefs = DEFAULT_SOUND_PREFS,
   soundOn = true,
 }: {
-  level: NotificationLevel;
-  tone?: MomentTone;
+  level: NiveauNotif;
+  tone?: TonMoment;
   prefs?: SoundPrefs;
   soundOn?: boolean;
 }): SoundChoice {
@@ -188,7 +188,7 @@ export function soundFor({
  * The Android channel of a level and a sound. A channel's sound cannot change once created
  * (Android): each pair has its own. Without sound, the channels that existed before keep serving.
  */
-export function soundChannelId(level: NotificationLevel, sound: SoundChoice, insists = false): string {
+export function soundChannelId(level: NiveauNotif, sound: SoundChoice, insists = false): string {
   if (sound === 'none') return level === 'discreet' ? 'junix-pulse-level-discreet-v1' : 'junix-pulse-reminders-silent-v1';
   // Haute (sheet 032): the same sound, a longer vibration; only the normal level insists
   if (insists && level === 'normal') return `junix-pulse-sound-normal-${sound}-insist-v1`;
@@ -196,12 +196,12 @@ export function soundChannelId(level: NotificationLevel, sound: SoundChoice, ins
 }
 
 /** Every pair of level and sound a notification can use, and the insisting ones: the channels to create. */
-export function soundChannels(): { level: NotificationLevel; sound: SoundId; insists?: boolean }[] {
-  const pairs: { level: NotificationLevel; sound: SoundId; insists?: boolean }[] = [];
-  const add = (level: NotificationLevel, sound: SoundChoice) => {
+export function soundChannels(): { level: NiveauNotif; sound: SoundId; insists?: boolean }[] {
+  const pairs: { level: NiveauNotif; sound: SoundId; insists?: boolean }[] = [];
+  const add = (level: NiveauNotif, sound: SoundChoice) => {
     if (sound !== 'none' && !pairs.some(pair => pair.level === level && pair.sound === sound)) pairs.push({ level, sound });
   };
-  (Object.keys(SOUND_CHOICES) as NotificationLevel[]).forEach(level => SOUND_CHOICES[level].forEach(sound => add(level, sound)));
+  (Object.keys(SOUND_CHOICES) as NiveauNotif[]).forEach(level => SOUND_CHOICES[level].forEach(sound => add(level, sound)));
   // The tones of the moments
   add('discreet', 'sober');
   add('normal', 'sober');

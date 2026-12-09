@@ -11,8 +11,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { ChoiceChips, FieldLabel, type Choice } from '@/components/create/form/FormBricks';
 import { Espacement } from '@/constants/theme';
 import type { SorteMoment, PrioriteRappel, Reglages } from '@/domain/entities';
-import { MOMENT_KIND_TONES, momentKindOf } from '@/domain/rules/moment-kind-rules';
-import { notificationLevelFor, type NotificationMoment } from '@/domain/rules/notification-level-rules';
+import { TONS_SORTES_MOMENTS, sorteMomentDe } from '@/domain/rules/regles-sortes-moments';
+import { niveauNotifPour, type MomentNotif } from '@/domain/rules/regles-niveau-notif';
 import { SOUNDS, deviceSoundFor, soundFor } from '@/domain/rules/sound-rules';
 import { previewPhoneSound } from '@/services/alarm-bridge';
 import { offerExactAlarmsForAlarmLevel } from '@/features/reminders/offer-exact-alarms';
@@ -42,7 +42,7 @@ export function PriorityField({
   onChange: (priority: PrioriteRappel) => void;
   accent: string;
   /** What rings (a reminder, a deadline, a moment); without it, no line under the choice. */
-  rings?: { moment: NotificationMoment; momentKind?: SorteMoment };
+  rings?: { moment: MomentNotif; momentKind?: SorteMoment };
   testIDPrefix?: string;
 }) {
   const t = useT();
@@ -61,9 +61,9 @@ export function PriorityField({
 
   const options: Choice<PrioriteRappel>[] = PRIORITY_CHOICES.map(option => ({ value: option.value, label: t(option.labelKey) }));
   const level = rings
-    ? notificationLevelFor({ moment: rings.moment, priority: value, at: MIDDAY, momentKind: rings.momentKind, defaults: settings?.alertLevels })
+    ? niveauNotifPour({ moment: rings.moment, priority: value, instant: MIDDAY, momentKind: rings.momentKind, parDefaut: settings?.alertLevels })
     : null;
-  const tone = rings?.momentKind ? MOMENT_KIND_TONES[momentKindOf(rings.momentKind)] : undefined;
+  const tone = rings?.momentKind ? TONS_SORTES_MOMENTS[sorteMomentDe(rings.momentKind)] : undefined;
   const sound = level
     ? soundFor({ level, tone, prefs: settings?.soundPrefs, soundOn: settings ? settings.notificationSoundEnabled : true })
     : null;

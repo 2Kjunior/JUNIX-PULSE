@@ -17,7 +17,7 @@ import { enUS, fr } from 'date-fns/locale';
 import type { SorteMoment } from '../enums';
 import { translate } from '../../i18n/translate';
 import type { LangueAppli } from './regles-langue';
-import { momentKindOf } from './moment-kind-rules';
+import { sorteMomentDe } from './regles-sortes-moments';
 
 export const INVITE_SCHEME_PREFIX = 'junixpulse://invite?';
 
@@ -100,7 +100,7 @@ export function parseInviteParams(params: Readonly<Record<string, string | strin
     if (!invite.start || !invite.end || invite.end <= invite.start) return null;
     invite.place = clip(read(KEYS.place), INVITE_LIMITS.place);
     const momentKind = read(KEYS.momentKind);
-    if (momentKind) invite.momentKind = momentKindOf(momentKind);
+    if (momentKind) invite.momentKind = sorteMomentDe(momentKind);
   }
   return invite;
 }

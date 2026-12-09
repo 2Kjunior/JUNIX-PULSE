@@ -15,7 +15,7 @@ import {
 import { DEFAULT_MASCOT_SETTINGS } from '../domain/rules/mascot-preferences';
 import { REGLAGE_LANGUE_DEFAUT, estReglageLangue } from '../domain/rules/regles-langue';
 import { estDelaiVerrou } from '../domain/rules/regles-verrou';
-import { alertDefaultsOf, alertDefaultsText } from '../domain/rules/notification-level-rules';
+import { niveauxParDefautDe, texteNiveauxParDefaut } from '../domain/rules/regles-niveau-notif';
 import { prefsPlanningDe, textePrefsPlanning } from '../domain/rules/regles-reglages-planning';
 import { soundPrefsOf, soundPrefsText } from '../domain/rules/sound-rules';
 import { lireChoixCouleurs, lireBibliotheque } from '../constants/themes-couleurs';
@@ -53,7 +53,7 @@ function rowToSettings(row: Record<string, unknown>): Reglages {
     morningBriefingHour: (row.morning_briefing_hour as number) ?? 8,
     quietHoursStart: (row.quiet_hours_start as number | undefined) ?? 22,
     quietHoursEnd: (row.quiet_hours_end as number | undefined) ?? 7,
-    alertLevels: alertDefaultsOf(row.alert_levels as string | null | undefined),
+    alertLevels: niveauxParDefautDe(row.alert_levels as string | null | undefined),
     planningPrefs: prefsPlanningDe(row.planning_prefs as string | null | undefined),
     soundPrefs: soundPrefsOf(row.sound_prefs as string | null | undefined),
     appearanceMode,
@@ -176,7 +176,7 @@ export const SettingsRepository = {
     }
     if (params.alertLevels !== undefined) {
       setClauses.push('alert_levels = ?');
-      values.push(alertDefaultsText(params.alertLevels));
+      values.push(texteNiveauxParDefaut(params.alertLevels));
     }
     if (params.planningPrefs !== undefined) {
       setClauses.push('planning_prefs = ?');

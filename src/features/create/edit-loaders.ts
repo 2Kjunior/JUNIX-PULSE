@@ -5,8 +5,8 @@
 
 import type { NiveauAlerte, SorteEvenement, SorteMoment, Rappel, PrioriteRappel, StatutTache } from '@/domain/entities';
 import { recurrenceSimpleDe, separerMomentAlerte, type RecurrenceSimple } from '@/domain/rules/regles-modification';
-import { momentKindOf } from '@/domain/rules/moment-kind-rules';
-import { chosenLevelOf } from '@/domain/rules/notification-level-rules';
+import { sorteMomentDe } from '@/domain/rules/regles-sortes-moments';
+import { niveauChoisiDe } from '@/domain/rules/regles-niveau-notif';
 import { EventRepository } from '@/repositories/event-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TagRepository } from '@/repositories/tag-repository';
@@ -65,7 +65,7 @@ export async function loadTodoForEdit(target: TodoEditTarget): Promise<TodoEditV
       repeat: Boolean(rule),
       recurrence: recurrenceSimpleDe(rule),
       confirm: Boolean(reminder.requiresConfirmation),
-      alertLevel: chosenLevelOf(reminder.alertLevel),
+      alertLevel: niveauChoisiDe(reminder.alertLevel),
       dueDate: undefined,
       estimatedMinutes: reminder.estimatedMinutes,
       color: reminder.color ?? null,
@@ -133,8 +133,8 @@ export async function loadMomentForEdit(id: string): Promise<MomentEditValues | 
     location: event.location ?? '',
     travelBufferMinutes: event.travelBufferMinutes ?? 0,
     type: event.type,
-    momentKind: momentKindOf(event.momentKind),
-    alertLevel: chosenLevelOf(event.alertLevel),
+    momentKind: sorteMomentDe(event.momentKind),
+    alertLevel: niveauChoisiDe(event.alertLevel),
     priority: event.priority ?? 'NORMAL',
     color: event.color ?? null,
     personIds: persons.map(person => person.id),

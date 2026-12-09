@@ -1,5 +1,5 @@
 import { Evenement, Tache } from '../../entities';
-import { MAX_SCHEDULED_ITEMS, planItemNotifications } from '../item-notification-rules';
+import { MAX_ELEMENTS_PREVUS, prevoirNotifsElements } from '../regles-notif-elements';
 
 const now = new Date(2026, 10, 20, 12, 0);
 
@@ -27,12 +27,12 @@ const event = (over: Partial<Evenement> = {}): Evenement => ({
   ...over,
 });
 
-const summary = (items: ReturnType<typeof planItemNotifications>) =>
+const summary = (items: ReturnType<typeof prevoirNotifsElements>) =>
   items.map(item => [item.moment, item.scheduledAt.getDate(), item.scheduledAt.getHours(), item.scheduledAt.getMinutes(), item.level]);
 
 describe('notifications of tasks and moments', () => {
   it('warns of a deadline the day before at 18:00, quietly, and the day itself at 9:00', () => {
-    const planned = planItemNotifications({ tasks: [task()], events: [], now });
+    const planned = prevoirNotifsElements({ taches: [task()], evenements: [], maintenant: now });
     expect(summary(planned)).toEqual([
       ['taskEve', 24, 18, 0, 'discreet'],
       ['taskDay', 25, 9, 0, 'normal'],
@@ -43,7 +43,7 @@ describe('notifications of tasks and moments', () => {
   });
 
   it('rings the alarm on the day of an urgent deadline', () => {
-    const planned = planItemNotifications({ tasks: [task({ priority: 'URGENT' })], events: [], now });
+    const planned = prevoirNotifsElements({ taches: [task({ priority: 'URGENT' })], evenements: [], maintenant: now });
     expect(planned.map(item => item.level)).toEqual(['normal', 'alarm']);
   });
 
@@ -55,58 +55,58 @@ describe('notifications of tasks and moments', () => {
       task({ id: 't4', dueDate: '2026-11-20' }),
       task({ id: 't5', dueDate: 'demain' }),
     ];
-    expect(planItemNotifications({ tasks, events: [], now })).toEqual([]);
+    expect(prevoirNotifsElements({ taches: tasks, evenements: [], maintenant: now })).toEqual([]);
   });
 
   it('warns 15 minutes before a moment', () => {
-    const planned = planItemNotifications({ tasks: [], events: [event()], now });
+    const planned = prevoirNotifsElements({ taches: [], evenements: [event()], maintenant: now });
     expect(summary(planned)).toEqual([['momentBefore', 22, 18, 45, 'normal']]);
     expect(planned[0].body).toBe('Commence à 19:00.');
   });
 
   it('says when to leave for a moment with a place, instead of a second early notice', () => {
-    const far = planItemNotifications({ tasks: [], events: [event({ location: 'Chez Léa', travelBufferMinutes: 30 })], now });
+    const far = prevoirNotifsElements({ taches: [], evenements: [event({ location: 'Chez Léa', travelBufferMinutes: 30 })], maintenant: now });
     expect(summary(far)).toEqual([['momentLeave', 22, 18, 30, 'normal']]);
     expect(far[0].body).toBe('Il est temps de partir : Chez Léa, à 19:00.');
 
-    const near = planItemNotifications({ tasks: [], events: [event({ location: 'Chez Léa', travelBufferMinutes: 10 })], now });
+    const near = prevoirNotifsElements({ taches: [], evenements: [event({ location: 'Chez Léa', travelBufferMinutes: 10 })], maintenant: now });
     expect(summary(near)).toEqual([
       ['momentBefore', 22, 18, 45, 'normal'],
       ['momentLeave', 22, 18, 50, 'normal'],
     ]);
 
-    const noPlace = planItemNotifications({ tasks: [], events: [event({ travelBufferMinutes: 30 })], now });
+    const noPlace = prevoirNotifsElements({ taches: [], evenements: [event({ travelBufferMinutes: 30 })], maintenant: now });
     expect(summary(noPlace)).toEqual([['momentBefore', 22, 18, 45, 'normal']]);
   });
 
   it('gives a new identifier when the date moves, so the old notification is cancelled', () => {
-    const before = planItemNotifications({ tasks: [task()], events: [], now });
-    const after = planItemNotifications({ tasks: [task({ dueDate: '2026-11-26' })], events: [], now });
+    const before = prevoirNotifsElements({ taches: [task()], evenements: [], maintenant: now });
+    const after = prevoirNotifsElements({ taches: [task({ dueDate: '2026-11-26' })], evenements: [], maintenant: now });
     expect(after[0].identifier).not.toBe(before[0].identifier);
   });
 
   it('plans only the moments of the next 30 days, and at most 40 notifications', () => {
     const later = event({ startAt: new Date(2026, 11, 31, 19, 0).toISOString() });
-    expect(planItemNotifications({ tasks: [], events: [later], now })).toEqual([]);
+    expect(prevoirNotifsElements({ taches: [], evenements: [later], maintenant: now })).toEqual([]);
 
     const many = Array.from({ length: 30 }, (_, n) => task({ id: `t${n}` }));
-    expect(planItemNotifications({ tasks: many, events: [], now })).toHaveLength(MAX_SCHEDULED_ITEMS);
+    expect(prevoirNotifsElements({ taches: many, evenements: [], maintenant: now })).toHaveLength(MAX_ELEMENTS_PREVUS);
   });
 
   it('speaks English when the app does', () => {
-    const planned = planItemNotifications({ tasks: [task()], events: [], now, language: 'en' });
+    const planned = prevoirNotifsElements({ taches: [task()], evenements: [], maintenant: now, language: 'en' });
     expect(planned.map(item => item.body)).toEqual(['Due tomorrow.', 'Due today.']);
   });
 
   it('rings a moment as its priority says (sheet 032)', () => {
-    const urgent = planItemNotifications({ tasks: [], events: [event({ priority: 'URGENT' })], now });
+    const urgent = prevoirNotifsElements({ taches: [], evenements: [event({ priority: 'URGENT' })], maintenant: now });
     expect(urgent.map(item => item.level)).toEqual(['alarm']);
-    const high = planItemNotifications({ tasks: [], events: [event({ priority: 'HIGH' })], now });
+    const high = prevoirNotifsElements({ taches: [], evenements: [event({ priority: 'HIGH' })], maintenant: now });
     expect(high.map(item => [item.level, item.insists])).toEqual([['normal', true]]);
-    const plain = planItemNotifications({ tasks: [], events: [event()], now });
+    const plain = prevoirNotifsElements({ taches: [], evenements: [event()], maintenant: now });
     expect(plain[0].insists).toBeUndefined();
     // An urgent deadline: normal the evening before, an alarm on the day
-    const due = planItemNotifications({ tasks: [task({ priority: 'URGENT' })], events: [], now });
+    const due = prevoirNotifsElements({ taches: [task({ priority: 'URGENT' })], evenements: [], maintenant: now });
     expect(due.map(item => item.level)).toEqual(['normal', 'alarm']);
   });
 });

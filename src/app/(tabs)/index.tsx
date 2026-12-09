@@ -58,7 +58,7 @@ import { useMascotDayMood } from '@/features/mascot/use-mascot-day-mood';
 import { NowCard } from '@/components/today/NowCard';
 import { DEFINITIONS_SORTES, couleurCarte, allureSorte } from '@/constants/familles';
 import { NewItemChooser } from '@/components/create/NewItemChooser';
-import { isDayOverloaded, nowQueue, tasksToLighten } from '@/domain/rules/now-rules';
+import { journeeChargee, fileMaintenant, tachesAAlleger } from '@/domain/rules/regles-maintenant';
 import { useNowActions } from '@/features/now/use-now-actions';
 import { makeTodayStyles } from '@/styles/tabs/today-styles';
 import type { IdCouleur } from '@/constants/themes-couleurs';
@@ -286,13 +286,13 @@ export default function TodayScreen() {
   const now = useMemo(() => {
     const at = new Date();
     return {
-      queue: nowQueue(reminders, tasks, at),
-      overloaded: isDayOverloaded(reminders, tasks, at),
-      lightenCount: tasksToLighten(tasks, at).length,
+      queue: fileMaintenant(reminders, tasks, at),
+      overloaded: journeeChargee(reminders, tasks, at),
+      lightenCount: tachesAAlleger(tasks, at).length,
     };
   }, [reminders, tasks]);
   const nowItem = now.queue[0] ?? null;
-  const nowFeedId = nowItem ? `${nowItem.kind === 'reminder' ? 'rem' : 'task'}-${nowItem.id}` : null;
+  const nowFeedId = nowItem ? `${nowItem.sorte === 'reminder' ? 'rem' : 'task'}-${nowItem.id}` : null;
   // The rest of the feed, without the one already shown above it
   const feedItems = timelineItems.filter(item => item.id !== nowFeedId);
   const nowActions = useNowActions(load);
@@ -575,7 +575,7 @@ export default function TodayScreen() {
               onLighten={() => nowActions.lighten(now.lightenCount)}
               onOpenNow={() => router.push('/now')}
               onOpenItem={() =>
-                nowItem.kind === 'reminder'
+                nowItem.sorte === 'reminder'
                   ? router.push({ pathname: '/reminders/[id]', params: { id: nowItem.id } })
                   : router.push(`/tasks/${nowItem.id}`)
               }

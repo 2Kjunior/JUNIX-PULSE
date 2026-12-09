@@ -31,7 +31,7 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
-import { ringsAsAlarm } from '@/domain/rules/notification-level-rules';
+import { sonneCommeAlarme } from '@/domain/rules/regles-niveau-notif';
 
 import { DraggableBlock } from './DraggableBlock';
 import { PlanningCard } from './PlanningCard';
@@ -309,7 +309,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
                     note={card.kind === 'reminder' ? card.reminder.notes : null}
                     showOptions={card.kind === 'reminder' && box.columns <= 2}
                     narrow={columnWidth < NARROW_CARD_WIDTH}
-                    alarm={card.kind === 'reminder' ? ringsAsAlarm(card.reminder) : card.kind === 'event' ? ringsAsAlarm(card.event) : false}
+                    alarm={card.kind === 'reminder' ? sonneCommeAlarme(card.reminder) : card.kind === 'event' ? sonneCommeAlarme(card.event) : false}
                   />
                 </DraggableBlock>
               );

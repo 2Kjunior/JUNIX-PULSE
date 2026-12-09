@@ -15,11 +15,11 @@ import { Button } from '@/components/ui/Button';
 import { normaliserHex, pastillePour, type CouleurHex } from '@/constants/themes-couleurs';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
-import { hexToHsv, hsvToHex, hueColor, readabilityOf, type Hsv } from '@/domain/rules/color-picker-rules';
+import { hexVersHsv, hsvVersHex, couleurTeinte, lisibiliteDe, type Hsv } from '@/domain/rules/regles-choix-couleur';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
 
-const NOTE_KEYS: Record<ReturnType<typeof readabilityOf>, MessageKey> = {
+const NOTE_KEYS: Record<ReturnType<typeof lisibiliteDe>, MessageKey> = {
   keptAsIs: 'colorPicker.keptAsIs',
   darkened: 'colorPicker.darkened',
   lightened: 'colorPicker.lightened',
@@ -40,13 +40,13 @@ export const colorPickerTitleKey = (editing: boolean): MessageKey => (editing ? 
 export function ColorPickerPanel({ initial, onSave }: ColorPickerPanelProps) {
   const t = useT();
   const styles = useStylesDuTheme(makeStyles);
-  const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(initial ?? START));
+  const [hsv, setHsv] = useState<Hsv>(() => hexVersHsv(initial ?? START));
   const [code, setCode] = useState<string>(initial ?? START);
   const [codeError, setCodeError] = useState(false);
   const [square, setSquare] = useState({ width: 1, height: 1 });
   const [bar, setBar] = useState(1);
 
-  const hex = hsvToHex(hsv);
+  const hex = hsvVersHex(hsv);
   const swatch = pastillePour(hex);
 
   const pickSquare = (event: GestureResponderEvent) => {
@@ -57,21 +57,21 @@ export function ColorPickerPanel({ initial, onSave }: ColorPickerPanelProps) {
       v: 1 - Math.min(1, Math.max(0, locationY / square.height)),
     };
     setHsv(next);
-    setCode(hsvToHex(next));
+    setCode(hsvVersHex(next));
     setCodeError(false);
   };
   const pickHue = (event: GestureResponderEvent) => {
     const h = Math.round(Math.min(359, Math.max(0, (event.nativeEvent.locationX / bar) * 359)));
     const next = { ...hsv, h };
     setHsv(next);
-    setCode(hsvToHex(next));
+    setCode(hsvVersHex(next));
     setCodeError(false);
   };
   const typeCode = (text: string) => {
     setCode(text);
     const typed = normaliserHex(text);
     setCodeError(!typed);
-    if (typed) setHsv(hexToHsv(typed));
+    if (typed) setHsv(hexVersHsv(typed));
   };
 
   const responder = (pick: (event: GestureResponderEvent) => void) => ({
@@ -85,7 +85,7 @@ export function ColorPickerPanel({ initial, onSave }: ColorPickerPanelProps) {
   return (
     <View testID="color-picker-panel">
       <View
-        style={[styles.square, { backgroundColor: hueColor(hsv.h) }]}
+        style={[styles.square, { backgroundColor: couleurTeinte(hsv.h) }]}
         onLayout={(event: LayoutChangeEvent) => setSquare(event.nativeEvent.layout)}
         accessible
         accessibilityLabel={t('colorPicker.area')}
@@ -157,7 +157,7 @@ export function ColorPickerPanel({ initial, onSave }: ColorPickerPanelProps) {
         </View>
       </View>
       <Text style={styles.note} testID="color-picker-note">
-        {t(NOTE_KEYS[readabilityOf(hex)])}
+        {t(NOTE_KEYS[lisibiliteDe(hex)])}
       </Text>
 
       <Button

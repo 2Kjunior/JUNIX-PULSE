@@ -8,16 +8,16 @@ import { RegleRecurrence, Rappel } from '../entities';
 import { translate } from '../../i18n/translate';
 import type { LangueAppli } from './regles-langue';
 import { getNextOccurrence } from './reminder-rules';
-import { HABIT_ACTION_DONE } from './habit-notification-rules';
+import { ACTION_HABITUDE_FAITE } from './regles-notif-habitudes';
 import {
-  AlertDefaults,
-  insistsFor,
-  DEFAULT_ALERT_DEFAULTS,
-  DEFAULT_QUIET_HOURS,
-  NotificationLevel,
-  notificationLevelFor,
-  QuietHours,
-} from './notification-level-rules';
+  NiveauxParDefaut,
+  insiste,
+  NIVEAUX_PAR_DEFAUT_DE_BASE,
+  HEURES_CALMES_DEFAUT,
+  NiveauNotif,
+  niveauNotifPour,
+  HeuresCalmes,
+} from './regles-niveau-notif';
 import type { IdCouleur } from '../../constants/themes-couleurs';
 
 export const MAX_RECURRING_OCCURRENCES = 14;
@@ -36,7 +36,7 @@ export interface PlannedReminderNotification {
   body: string;
   scheduledAt: Date;
   /** How loud it rings (sheet 011). */
-  level: NotificationLevel;
+  level: NiveauNotif;
   /** Haute: it insists, with a longer vibration (sheet 032). */
   insists?: boolean;
   /** The colour chosen for its card (sheet 043): the notification takes it. */
@@ -66,16 +66,16 @@ function occurrencesOf({ reminder, rule }: ReminderToPlan, now: Date): string[] 
 function levelAndInsistOf(
   reminder: Rappel,
   at: Date,
-  quietHours: QuietHours,
-  defaults: AlertDefaults
-): { level: NotificationLevel; insists?: boolean } {
+  quietHours: HeuresCalmes,
+  defaults: NiveauxParDefaut
+): { level: NiveauNotif; insists?: boolean } {
   const level = levelOfReminder(reminder, at, quietHours, defaults);
-  return insistsFor(reminder.priority, level) ? { level, insists: true } : { level };
+  return insiste(reminder.priority, level) ? { level, insists: true } : { level };
 }
 
 /** The level of a reminder: the one chosen for it, or its priority and the settings (sheet 023). */
-function levelOfReminder(reminder: Rappel, at: Date, quietHours: QuietHours, defaults: AlertDefaults) {
-  return notificationLevelFor({ moment: 'reminder', priority: reminder.priority, at, quietHours, chosen: reminder.alertLevel, defaults });
+function levelOfReminder(reminder: Rappel, at: Date, quietHours: HeuresCalmes, defaults: NiveauxParDefaut) {
+  return niveauNotifPour({ moment: 'reminder', priority: reminder.priority, instant: at, heuresCalmes: quietHours, choisi: reminder.alertLevel, parDefaut: defaults });
 }
 
 function bodyOf(reminder: Rappel, language: LangueAppli): string {
@@ -94,8 +94,8 @@ function confirmationRepeats(
   item: ReminderToPlan,
   now: Date,
   language: LangueAppli,
-  quietHours: QuietHours,
-  defaults: AlertDefaults
+  quietHours: HeuresCalmes,
+  defaults: NiveauxParDefaut
 ): PlannedReminderNotification[] {
   if (!item.reminder.requiresConfirmation) return [];
   const anchors = new Set([new Date(item.reminder.scheduledAt).getTime()]);
@@ -126,8 +126,8 @@ export function planReminderNotifications(
   items: ReminderToPlan[],
   now: Date,
   language: LangueAppli = 'fr',
-  quietHours: QuietHours = DEFAULT_QUIET_HOURS,
-  defaults: AlertDefaults = DEFAULT_ALERT_DEFAULTS
+  quietHours: HeuresCalmes = HEURES_CALMES_DEFAUT,
+  defaults: NiveauxParDefaut = NIVEAUX_PAR_DEFAUT_DE_BASE
 ): PlannedReminderNotification[] {
   const active = items.filter(({ reminder }) => ACTIVE_STATUSES.includes(reminder.status) && !reminder.deletedAt);
   const planned = active
@@ -170,7 +170,7 @@ export type ReminderNotificationAction = 'complete' | 'snooze' | 'habitDone' | '
 export function notificationActionFor(actionIdentifier: string): ReminderNotificationAction {
   if (actionIdentifier === REMINDER_ACTION_COMPLETE) return 'complete';
   if (actionIdentifier === REMINDER_ACTION_SNOOZE) return 'snooze';
-  if (actionIdentifier === HABIT_ACTION_DONE) return 'habitDone';
+  if (actionIdentifier === ACTION_HABITUDE_FAITE) return 'habitDone';
   return 'open';
 }
 

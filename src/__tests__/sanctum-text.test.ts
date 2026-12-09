@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/translate';
 import { sanctumFolderLabel, translateSanctumError } from '@/i18n/sanctum-text';
-import { validateNewSanctumPin, validateSanctumNoteInput, validateSanctumPin } from '@/domain/rules/sanctum-rules';
+import { validerNouveauPinSanctuaire, validerNoteSanctuaire, validerPinSanctuaire } from '@/domain/rules/regles-sanctuaire';
 
 const french = (key: Parameters<typeof translate>[1], params?: Parameters<typeof translate>[2]) =>
   translate('fr', key, params);
@@ -9,22 +9,22 @@ const english = (key: Parameters<typeof translate>[1], params?: Parameters<typeo
 
 describe('translateSanctumError', () => {
   it('keeps the French message in French', () => {
-    const error = validateSanctumPin('').error ?? '';
+    const error = validerPinSanctuaire('').error ?? '';
     expect(translateSanctumError(error, french)).toBe(error);
   });
 
   it('translates the messages of the PIN and note rules', () => {
-    expect(translateSanctumError(validateSanctumPin('').error ?? '', english)).toBe('The PIN code cannot be empty');
-    expect(translateSanctumError(validateSanctumPin('12ab').error ?? '', english)).toBe(
+    expect(translateSanctumError(validerPinSanctuaire('').error ?? '', english)).toBe('The PIN code cannot be empty');
+    expect(translateSanctumError(validerPinSanctuaire('12ab').error ?? '', english)).toBe(
       'The PIN code must contain digits only'
     );
-    expect(translateSanctumError(validateSanctumPin('123456789').error ?? '', english)).toBe(
+    expect(translateSanctumError(validerPinSanctuaire('123456789').error ?? '', english)).toBe(
       'The PIN code cannot be longer than 8 digits'
     );
-    expect(translateSanctumError(validateNewSanctumPin('1234').error ?? '', english)).toMatch(
+    expect(translateSanctumError(validerNouveauPinSanctuaire('1234').error ?? '', english)).toMatch(
       /^The PIN code must contain at least \d+ digits$/
     );
-    expect(translateSanctumError(validateSanctumNoteInput('', '').error ?? '', english)).toBe(
+    expect(translateSanctumError(validerNoteSanctuaire('', '').error ?? '', english)).toBe(
       'The notebook cannot be completely empty'
     );
   });

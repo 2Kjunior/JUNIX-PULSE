@@ -17,13 +17,13 @@ import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
 import type { MascotMood } from '@/domain/rules/mascot-mood-rules';
 import {
-  buildReviewStats,
-  ReviewPeriod,
-  ReviewStats,
-  ReviewTone,
-  reviewDays,
-  reviewTone,
-} from '@/domain/rules/review-rules';
+  statsRevue,
+  PeriodeRevue,
+  StatsRevue,
+  TonRevue,
+  joursRevue,
+  tonRevue,
+} from '@/domain/rules/regles-revue';
 import { PulseMascot } from '@/features/mascot/PulseMascot';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -32,14 +32,14 @@ import { HabitRepository } from '@/repositories/habit-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TaskRepository } from '@/repositories/task-repository';
 
-const TONE_MOOD: Record<ReviewTone, MascotMood> = { great: 'party', good: 'happy', light: 'calm', empty: 'calm' };
-const TONE_TEXT: Record<ReviewPeriod, Record<ReviewTone, MessageKey>> = {
+const TONE_MOOD: Record<TonRevue, MascotMood> = { great: 'party', good: 'happy', light: 'calm', empty: 'calm' };
+const TONE_TEXT: Record<PeriodeRevue, Record<TonRevue, MessageKey>> = {
   day: { great: 'review.day.great', good: 'review.day.good', light: 'review.day.light', empty: 'review.day.empty' },
   week: { great: 'review.week.great', good: 'review.week.good', light: 'review.week.light', empty: 'review.week.empty' },
 };
 
-async function loadStats(period: ReviewPeriod): Promise<ReviewStats> {
-  const days = reviewDays(period, new Date());
+async function loadStats(period: PeriodeRevue): Promise<StatsRevue> {
+  const days = joursRevue(period, new Date());
   const [tasks, reminders, habits] = await Promise.all([
     // All of them: a task done today from the Inbox, or planned for another day, counts today
     TaskRepository.findAll(),
@@ -47,14 +47,14 @@ async function loadStats(period: ReviewPeriod): Promise<ReviewStats> {
     HabitRepository.findAllActive(),
   ]);
   const completions = await Promise.all(habits.map(habit => HabitRepository.getCompletions(habit.id)));
-  return buildReviewStats({
+  return statsRevue({
     days,
-    tasks,
-    reminders,
-    habits: habits.map((habit, index) => ({
+    taches: tasks,
+    rappels: reminders,
+    habitudes: habits.map((habit, index) => ({
       id: habit.id,
       title: habit.title,
-      completedDates: completions[index].map(completion => completion.completedDate),
+      datesFaites: completions[index].map(completion => completion.completedDate),
     })),
   });
 }
@@ -66,8 +66,8 @@ export default function ReviewScreen() {
   const { palette } = useTheme();
   const styles = useStylesDuTheme(makeReviewStyles);
   const params = useLocalSearchParams<{ period?: string }>();
-  const [period, setPeriod] = useState<ReviewPeriod>(params.period === 'week' ? 'week' : 'day');
-  const [stats, setStats] = useState<ReviewStats | null>(null);
+  const [period, setPeriod] = useState<PeriodeRevue>(params.period === 'week' ? 'week' : 'day');
+  const [stats, setStats] = useState<StatsRevue | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -85,7 +85,7 @@ export default function ReviewScreen() {
     }, [load])
   );
 
-  const tone = stats ? reviewTone(stats) : 'empty';
+  const tone = stats ? tonRevue(stats) : 'empty';
 
   return (
     <View style={styles.container}>
@@ -144,11 +144,11 @@ export default function ReviewScreen() {
               <View style={styles.cardBody}>
                 <Text style={styles.cardLabel}>{t('review.tasks')}</Text>
                 <Text style={styles.cardValue}>
-                  {t('review.tasksValue', { done: stats.tasksDone, total: stats.tasksTotal })}
+                  {t('review.tasksValue', { done: stats.tachesFaites, total: stats.tachesTotal })}
                 </Text>
-                {stats.completionRate !== null && (
-                  <View style={styles.bar} accessibilityLabel={t('review.rate', { rate: stats.completionRate })}>
-                    <View style={[styles.barFill, { width: `${stats.completionRate}%` }]} />
+                {stats.tauxReussite !== null && (
+                  <View style={styles.bar} accessibilityLabel={t('review.rate', { rate: stats.tauxReussite })}>
+                    <View style={[styles.barFill, { width: `${stats.tauxReussite}%` }]} />
                   </View>
                 )}
               </View>
@@ -161,7 +161,7 @@ export default function ReviewScreen() {
               <View style={styles.cardBody}>
                 <Text style={styles.cardLabel}>{t('review.reminders')}</Text>
                 <Text style={styles.cardValue}>
-                  {t('review.remindersValue', { done: stats.remindersDone, missed: stats.remindersMissed })}
+                  {t('review.remindersValue', { done: stats.rappelsFaits, missed: stats.rappelsManques })}
                 </Text>
               </View>
             </View>
@@ -172,17 +172,17 @@ export default function ReviewScreen() {
               <Ionicons name="repeat-outline" size={22} color={palette.succes.defaut} />
               <View style={styles.cardBody}>
                 <Text style={styles.cardLabel}>{t('review.habits')}</Text>
-                <Text style={styles.cardValue}>{t('review.habitsValue', { count: stats.habitChecks })}</Text>
-                {stats.bestHabit && (
+                <Text style={styles.cardValue}>{t('review.habitsValue', { count: stats.habitudesCochees })}</Text>
+                {stats.meilleureHabitude && (
                   <Text style={styles.cardHint}>
-                    {t('review.bestHabit', { title: stats.bestHabit.title, count: stats.bestHabit.count })}
+                    {t('review.bestHabit', { title: stats.meilleureHabitude.title, count: stats.meilleureHabitude.nombre })}
                   </Text>
                 )}
               </View>
             </View>
           </GlowCard>
 
-          {period === 'week' && stats.bestDay && (
+          {period === 'week' && stats.meilleurJour && (
             <GlowCard index={3} tone="info" intensity="soft" accessibilityLabel={t('review.bestDayLabel')}>
               <View style={styles.cardRow}>
                 <Ionicons name="trophy-outline" size={22} color={palette.tertiaire.defaut} />
@@ -190,8 +190,8 @@ export default function ReviewScreen() {
                   <Text style={styles.cardLabel}>{t('review.bestDayLabel')}</Text>
                   <Text style={styles.cardValue}>
                     {t('review.bestDay', {
-                      day: format(stats.bestDay.date, 'EEEE', { locale: dateLocale }),
-                      count: stats.bestDay.done,
+                      day: format(stats.meilleurJour.date, 'EEEE', { locale: dateLocale }),
+                      count: stats.meilleurJour.faites,
                     })}
                   </Text>
                 </View>

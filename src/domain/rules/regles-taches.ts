@@ -12,7 +12,7 @@ import { Tache, SousTache, StatutTache } from '../entities';
  * Si une date d'échéance est présente, la tâche redevient 'SCHEDULED'.
  * Sinon, elle retourne dans l'Inbox ('INBOX').
  */
-export function resolveTaskReopenStatus(scheduledDate?: string | null): StatutTache {
+export function statutReouvertureTache(scheduledDate?: string | null): StatutTache {
   if (scheduledDate && scheduledDate.trim().length > 0) {
     return 'SCHEDULED';
   }
@@ -24,45 +24,45 @@ export function resolveTaskReopenStatus(scheduledDate?: string | null): StatutTa
  * Une tâche Inbox (sans date) n'est jamais en retard.
  * Une tâche terminée n'est jamais en retard.
  */
-export function isTaskOverdue(
-  task: Pick<Tache, 'status' | 'scheduledDate'>,
-  now: Date = new Date()
+export function tacheEnRetard(
+  tache: Pick<Tache, 'status' | 'scheduledDate'>,
+  maintenant: Date = new Date()
 ): boolean {
-  if (task.status === 'COMPLETED') return false;
-  if (!task.scheduledDate || task.scheduledDate.trim().length === 0) return false;
+  if (tache.status === 'COMPLETED') return false;
+  if (!tache.scheduledDate || tache.scheduledDate.trim().length === 0) return false;
 
-  const todayStr = format(now, 'yyyy-MM-dd');
-  return task.scheduledDate < todayStr;
+  const aujourdhuiTexte = format(maintenant, 'yyyy-MM-dd');
+  return tache.scheduledDate < aujourdhuiTexte;
 }
 
 /**
  * Vérifie si une tâche est planifiée pour un jour donné (comparaison YYYY-MM-DD).
  */
-export function isTaskScheduledForDate(
-  task: Pick<Tache, 'scheduledDate'>,
-  targetDate: string | Date
+export function tachePrevueLe(
+  tache: Pick<Tache, 'scheduledDate'>,
+  dateCible: string | Date
 ): boolean {
-  if (!task.scheduledDate) return false;
-  const targetStr = typeof targetDate === 'string'
-    ? targetDate.slice(0, 10)
-    : format(targetDate, 'yyyy-MM-dd');
+  if (!tache.scheduledDate) return false;
+  const cibleTexte = typeof dateCible === 'string'
+    ? dateCible.slice(0, 10)
+    : format(dateCible, 'yyyy-MM-dd');
 
-  return task.scheduledDate === targetStr;
+  return tache.scheduledDate === cibleTexte;
 }
 
 /**
  * Vérifie si toutes les sous-tâches sont complétées.
  * Si la liste est vide, retourne true.
  */
-export function areAllSubtasksCompleted(subtasks: SousTache[]): boolean {
-  if (subtasks.length === 0) return true;
-  return subtasks.every(s => s.isCompleted);
+export function sousTachesToutesFaites(sousTaches: SousTache[]): boolean {
+  if (sousTaches.length === 0) return true;
+  return sousTaches.every(s => s.isCompleted);
 }
 
-export interface TaskProgress {
-  completed: number;
+export interface ProgressionTache {
+  faites: number;
   total: number;
-  percentage: number;
+  pourcentage: number;
 }
 
 /**
@@ -73,25 +73,25 @@ export interface TaskProgress {
  *   - Si la tâche est COMPLETED -> 100%
  *   - Sinon -> 0%
  */
-export function calculateTaskProgress(
-  task: Pick<Tache, 'status'>,
-  subtasks: SousTache[] = []
-): TaskProgress {
-  const total = subtasks.length;
-  const completed = subtasks.filter(s => s.isCompleted).length;
+export function progressionTache(
+  tache: Pick<Tache, 'status'>,
+  sousTaches: SousTache[] = []
+): ProgressionTache {
+  const total = sousTaches.length;
+  const faites = sousTaches.filter(s => s.isCompleted).length;
 
   if (total === 0) {
     return {
-      completed: 0,
+      faites: 0,
       total: 0,
-      percentage: task.status === 'COMPLETED' ? 100 : 0,
+      pourcentage: tache.status === 'COMPLETED' ? 100 : 0,
     };
   }
 
-  const percentage = Math.round((completed / total) * 100);
+  const pourcentage = Math.round((faites / total) * 100);
   return {
-    completed,
+    faites,
     total,
-    percentage,
+    pourcentage,
   };
 }

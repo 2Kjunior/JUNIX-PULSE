@@ -3,7 +3,7 @@
  * Couvre la validation des codes PIN, le filtrage des carnets, l'extraction de dossiers et l'affichage.
  */
 
-export interface SanctumNoteItem {
+export interface NoteSanctuaire {
   id: string;
   title: string;
   content: string;
@@ -13,7 +13,7 @@ export interface SanctumNoteItem {
   unreadable?: boolean;
 }
 
-export const DEFAULT_SANCTUM_FOLDERS = [
+export const DOSSIERS_SANCTUAIRE_DEFAUT = [
   'Général',
   'Personnel',
   'Idées',
@@ -25,18 +25,18 @@ export const DEFAULT_SANCTUM_FOLDERS = [
  * Valide la saisie d'un code PIN existant pour le déverrouillage du Sanctuaire.
  * Accepte de 4 à 8 chiffres pour assurer la rétrocompatibilité des anciens PINs.
  */
-export function validateSanctumPin(pin: string, minLength: number = 4): { valid: boolean; error?: string } {
-  const trimmed = pin.trim();
-  if (!trimmed) {
+export function validerPinSanctuaire(pin: string, longueurMin: number = 4): { valid: boolean; error?: string } {
+  const nettoye = pin.trim();
+  if (!nettoye) {
     return { valid: false, error: 'Le code PIN ne peut pas être vide' };
   }
-  if (!/^\d+$/.test(trimmed)) {
+  if (!/^\d+$/.test(nettoye)) {
     return { valid: false, error: 'Le code PIN doit comporter uniquement des chiffres' };
   }
-  if (trimmed.length < minLength) {
-    return { valid: false, error: `Le code PIN doit contenir au moins ${minLength} chiffres` };
+  if (nettoye.length < longueurMin) {
+    return { valid: false, error: `Le code PIN doit contenir au moins ${longueurMin} chiffres` };
   }
-  if (trimmed.length > 8) {
+  if (nettoye.length > 8) {
     return { valid: false, error: 'Le code PIN ne peut pas dépasser 8 chiffres' };
   }
   return { valid: true };
@@ -46,18 +46,18 @@ export function validateSanctumPin(pin: string, minLength: number = 4): { valid:
  * Valide la création ou modification d'un code PIN (V-02 : 6 à 8 chiffres recommandés).
  * Un PIN de 6 chiffres offre 1 000 000 de combinaisons (contre 10 000 pour 4 chiffres).
  */
-export function validateNewSanctumPin(pin: string): { valid: boolean; error?: string } {
-  return validateSanctumPin(pin, 6);
+export function validerNouveauPinSanctuaire(pin: string): { valid: boolean; error?: string } {
+  return validerPinSanctuaire(pin, 6);
 }
 
 // ─── Règles de limitation des tentatives & Lockout (V-03) ───────────────────
 
-export interface SanctumLockoutState {
+export interface EtatBlocageSanctuaire {
   failedAttempts: number;
   lockedUntil: number | null; // Timestamp en millisecondes ou null si non verrouillé
 }
 
-export const INITIAL_SANCTUM_LOCKOUT: SanctumLockoutState = {
+export const BLOCAGE_SANCTUAIRE_INITIAL: EtatBlocageSanctuaire = {
   failedAttempts: 0,
   lockedUntil: null,
 };
@@ -69,43 +69,43 @@ export const INITIAL_SANCTUM_LOCKOUT: SanctumLockoutState = {
  * - 5 à 7 échecs : 120 secondes (2 minutes).
  * - 8 échecs et plus : 900 secondes (15 minutes).
  */
-export function getSanctumLockoutDurationMs(failedAttempts: number): number {
-  if (failedAttempts < 3) return 0;
-  if (failedAttempts < 5) return 30 * 1000;
-  if (failedAttempts < 8) return 120 * 1000;
+export function dureeBlocageSanctuaireMs(echecs: number): number {
+  if (echecs < 3) return 0;
+  if (echecs < 5) return 30 * 1000;
+  if (echecs < 8) return 120 * 1000;
   return 900 * 1000;
 }
 
 /**
  * Calcule le nouvel état de verrouillage suite à une tentative infructueuse.
  */
-export function registerSanctumFailedAttempt(
-  currentState: SanctumLockoutState,
-  nowMs: number = Date.now()
-): SanctumLockoutState {
-  const nextAttempts = currentState.failedAttempts + 1;
-  const penaltyDurationMs = getSanctumLockoutDurationMs(nextAttempts);
+export function noterEchecSanctuaire(
+  etatActuel: EtatBlocageSanctuaire,
+  maintenantMs: number = Date.now()
+): EtatBlocageSanctuaire {
+  const echecsSuivants = etatActuel.failedAttempts + 1;
+  const dureePenaliteMs = dureeBlocageSanctuaireMs(echecsSuivants);
 
   return {
-    failedAttempts: nextAttempts,
-    lockedUntil: penaltyDurationMs > 0 ? nowMs + penaltyDurationMs : null,
+    failedAttempts: echecsSuivants,
+    lockedUntil: dureePenaliteMs > 0 ? maintenantMs + dureePenaliteMs : null,
   };
 }
 
 /**
  * Détermine si le coffre est actuellement verrouillé et renvoie les secondes restantes.
  */
-export function getSanctumLockoutStatus(
-  state: SanctumLockoutState,
-  nowMs: number = Date.now()
+export function statutBlocageSanctuaire(
+  etat: EtatBlocageSanctuaire,
+  maintenantMs: number = Date.now()
 ): { isLocked: boolean; remainingSeconds: number } {
-  if (!state.lockedUntil || nowMs >= state.lockedUntil) {
+  if (!etat.lockedUntil || maintenantMs >= etat.lockedUntil) {
     return { isLocked: false, remainingSeconds: 0 };
   }
-  const remainingMs = state.lockedUntil - nowMs;
+  const resteMs = etat.lockedUntil - maintenantMs;
   return {
     isLocked: true,
-    remainingSeconds: Math.max(1, Math.ceil(remainingMs / 1000)),
+    remainingSeconds: Math.max(1, Math.ceil(resteMs / 1000)),
   };
 }
 
@@ -114,70 +114,70 @@ export function getSanctumLockoutStatus(
  * Formate un extrait d'une note secrète pour l'aperçu dans la liste.
  * Nettoie les retours à la ligne consécutifs et tronque avec élégance.
  */
-export function formatSanctumSnippet(content: string, maxLength: number = 90): string {
-  if (!content) return '';
-  const singleLine = content.replace(/\s+/g, ' ').trim();
-  if (singleLine.length <= maxLength) return singleLine;
-  return `${singleLine.slice(0, maxLength).trim()}...`;
+export function extraitNoteSanctuaire(contenu: string, longueurMax: number = 90): string {
+  if (!contenu) return '';
+  const uneLigne = contenu.replace(/\s+/g, ' ').trim();
+  if (uneLigne.length <= longueurMax) return uneLigne;
+  return `${uneLigne.slice(0, longueurMax).trim()}...`;
 }
 
 /**
  * Filtre et trie les notes secrètes par dossier et recherche textuelle.
  * Le tri est toujours antéchronologique (dernière modification en premier).
  */
-export function filterSanctumNotes(
-  notes: SanctumNoteItem[],
-  query: string = '',
-  folder: string = 'Tous'
-): SanctumNoteItem[] {
-  const normalizedQuery = query.trim().toLowerCase();
+export function filtrerNotesSanctuaire(
+  notes: NoteSanctuaire[],
+  recherche: string = '',
+  dossier: string = 'Tous'
+): NoteSanctuaire[] {
+  const rechercheSimplifiee = recherche.trim().toLowerCase();
 
   return [...notes]
     .filter((note) => {
       // Filtre dossier
-      if (folder !== 'Tous' && note.folder.toLowerCase() !== folder.toLowerCase()) {
+      if (dossier !== 'Tous' && note.folder.toLowerCase() !== dossier.toLowerCase()) {
         return false;
       }
       // Filtre recherche
-      if (normalizedQuery) {
-        const matchesTitle = note.title.toLowerCase().includes(normalizedQuery);
-        const matchesContent = note.content.toLowerCase().includes(normalizedQuery);
-        const matchesFolder = note.folder.toLowerCase().includes(normalizedQuery);
-        return matchesTitle || matchesContent || matchesFolder;
+      if (rechercheSimplifiee) {
+        const trouveTitre = note.title.toLowerCase().includes(rechercheSimplifiee);
+        const trouveContenu = note.content.toLowerCase().includes(rechercheSimplifiee);
+        const trouveDossier = note.folder.toLowerCase().includes(rechercheSimplifiee);
+        return trouveTitre || trouveContenu || trouveDossier;
       }
       return true;
     })
     .sort((a, b) => {
-      const timeA = new Date(a.updated_at).getTime() || 0;
-      const timeB = new Date(b.updated_at).getTime() || 0;
-      return timeB - timeA;
+      const instantA = new Date(a.updated_at).getTime() || 0;
+      const instantB = new Date(b.updated_at).getTime() || 0;
+      return instantB - instantA;
     });
 }
 
 /**
  * Extrait la liste ordonnée des dossiers disponibles, sans doublons.
  */
-export function extractUniqueFolders(
-  notes: SanctumNoteItem[],
-  baseFolders: readonly string[] = DEFAULT_SANCTUM_FOLDERS
+export function dossiersUniques(
+  notes: NoteSanctuaire[],
+  dossiersDeBase: readonly string[] = DOSSIERS_SANCTUAIRE_DEFAUT
 ): string[] {
-  const foldersSet = new Set<string>(baseFolders);
+  const ensembleDossiers = new Set<string>(dossiersDeBase);
   for (const note of notes) {
     if (note.folder && note.folder.trim()) {
-      foldersSet.add(note.folder.trim());
+      ensembleDossiers.add(note.folder.trim());
     }
   }
-  return ['Tous', ...Array.from(foldersSet)];
+  return ['Tous', ...Array.from(ensembleDossiers)];
 }
 
 /**
  * Valide les champs requis pour la création ou mise à jour d'un carnet secret.
  */
-export function validateSanctumNoteInput(
+export function validerNoteSanctuaire(
   title: string,
-  content: string
+  contenu: string
 ): { valid: boolean; error?: string } {
-  if (!title.trim() && !content.trim()) {
+  if (!title.trim() && !contenu.trim()) {
     return { valid: false, error: 'Le carnet ne peut pas être entièrement vide' };
   }
   return { valid: true };

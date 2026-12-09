@@ -9,7 +9,7 @@ import { GoalUseCases } from './goal-use-cases';
 import { TagRepository } from '../repositories/tag-repository';
 import { TaskRepository } from '../repositories/task-repository';
 import { SousTache, Tache, StatutTache, PrioriteRappel } from '../domain/entities';
-import { resolveTaskReopenStatus } from '../domain/rules/task-rules';
+import { statutReouvertureTache } from '../domain/rules/regles-taches';
 import { t } from '../i18n';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { syncItemNotifications } from '../services/item-notification-service';
@@ -96,7 +96,7 @@ export const TaskUseCases = {
 
     // Si une date est planifiée, le statut par défaut devient SCHEDULED au lieu d'INBOX
     const initialStatus: StatutTache =
-      input.status ?? resolveTaskReopenStatus(input.scheduledDate);
+      input.status ?? statutReouvertureTache(input.scheduledDate);
 
     await TaskRepository.create({
       id: taskId,
@@ -172,7 +172,7 @@ export const TaskUseCases = {
     if (isNowCompleted) {
       newStatus = 'COMPLETED';
     } else {
-      newStatus = resolveTaskReopenStatus(task.scheduledDate);
+      newStatus = statutReouvertureTache(task.scheduledDate);
     }
 
     await TaskRepository.update({

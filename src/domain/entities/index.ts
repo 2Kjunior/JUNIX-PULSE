@@ -28,7 +28,7 @@ import {
   SorteMoment,
 } from '../enums';
 import type { ReglageLangue } from '../rules/regles-langue';
-import type { AlertDefaults } from '../rules/notification-level-rules';
+import type { NiveauxParDefaut } from '../rules/regles-niveau-notif';
 import type { PrefsPlanning } from '../rules/regles-reglages-planning';
 import type { SoundPrefs } from '../rules/sound-rules';
 import type { CouleurEtiquette } from '../rules/regles-etiquettes';
@@ -331,7 +331,7 @@ export interface Reglages {
   quietHoursStart?: number;
   quietHoursEnd?: number;
   /** Le niveau par défaut des rappels, échéances, moments et habitudes (fiche 023) ; tous normaux au départ. */
-  alertLevels?: AlertDefaults;
+  alertLevels?: NiveauxParDefaut;
   /** Les halos colorés derrière les pages (fiche 041) ; allumés au départ. */
   ambientBackground?: boolean;
   /** Le thème de couleurs, et les couleurs changées à la main (fiche 042) ; Junix au départ. */

@@ -1,11 +1,11 @@
 import {
-  alertDefaultsOf,
-  alertDefaultsText,
-  alertFamilyOf,
-  chosenLevelOf,
-  DEFAULT_ALERT_DEFAULTS,
-  notificationLevelFor,
-} from '../notification-level-rules';
+  niveauxParDefautDe,
+  texteNiveauxParDefaut,
+  familleAlerteDe,
+  niveauChoisiDe,
+  NIVEAUX_PAR_DEFAUT_DE_BASE,
+  niveauNotifPour,
+} from '../regles-niveau-notif';
 
 // 15:00 is day, 23:00 is night with the default night (22 to 7)
 const DAY = new Date('2026-11-24T15:00:00');
@@ -13,69 +13,69 @@ const NIGHT = new Date('2026-11-24T23:00:00');
 
 describe('the alert hierarchy (study 001, 6-B; sheet 023)', () => {
   it('gives the same levels as before with the default settings', () => {
-    expect(notificationLevelFor({ moment: 'reminder', at: DAY })).toBe('normal');
-    expect(notificationLevelFor({ moment: 'taskEve', at: DAY })).toBe('discreet');
-    expect(notificationLevelFor({ moment: 'taskDay', at: DAY })).toBe('normal');
-    expect(notificationLevelFor({ moment: 'momentBefore', at: DAY })).toBe('normal');
-    expect(notificationLevelFor({ moment: 'reminder', priority: 'URGENT', at: DAY })).toBe('alarm');
-    expect(notificationLevelFor({ moment: 'reminder', at: NIGHT })).toBe('discreet');
+    expect(niveauNotifPour({ moment: 'reminder', instant: DAY })).toBe('normal');
+    expect(niveauNotifPour({ moment: 'taskEve', instant: DAY })).toBe('discreet');
+    expect(niveauNotifPour({ moment: 'taskDay', instant: DAY })).toBe('normal');
+    expect(niveauNotifPour({ moment: 'momentBefore', instant: DAY })).toBe('normal');
+    expect(niveauNotifPour({ moment: 'reminder', priority: 'URGENT', instant: DAY })).toBe('alarm');
+    expect(niveauNotifPour({ moment: 'reminder', instant: NIGHT })).toBe('discreet');
   });
 
   it('follows the default level of each family', () => {
-    const defaults = { ...DEFAULT_ALERT_DEFAULTS, reminder: 'alarm' as const, moment: 'discreet' as const, deadline: 'alarm' as const };
-    expect(notificationLevelFor({ moment: 'reminder', at: DAY, defaults })).toBe('alarm');
-    expect(notificationLevelFor({ moment: 'momentBefore', at: DAY, defaults })).toBe('discreet');
+    const defaults = { ...NIVEAUX_PAR_DEFAUT_DE_BASE, reminder: 'alarm' as const, moment: 'discreet' as const, deadline: 'alarm' as const };
+    expect(niveauNotifPour({ moment: 'reminder', instant: DAY, parDefaut: defaults })).toBe('alarm');
+    expect(niveauNotifPour({ moment: 'momentBefore', instant: DAY, parDefaut: defaults })).toBe('discreet');
     // The evening before stays one step below the day itself
-    expect(notificationLevelFor({ moment: 'taskDay', at: DAY, defaults })).toBe('alarm');
-    expect(notificationLevelFor({ moment: 'taskEve', at: DAY, defaults })).toBe('normal');
-    expect(notificationLevelFor({ moment: 'habit', at: DAY, defaults })).toBe('normal');
+    expect(niveauNotifPour({ moment: 'taskDay', instant: DAY, parDefaut: defaults })).toBe('alarm');
+    expect(niveauNotifPour({ moment: 'taskEve', instant: DAY, parDefaut: defaults })).toBe('normal');
+    expect(niveauNotifPour({ moment: 'habit', instant: DAY, parDefaut: defaults })).toBe('normal');
   });
 
   it('moves a moment by its type', () => {
-    expect(notificationLevelFor({ moment: 'momentBefore', momentKind: 'mourning', at: DAY })).toBe('discreet');
-    expect(notificationLevelFor({ moment: 'momentLeave', momentKind: 'mourning', at: DAY })).toBe('discreet');
-    expect(notificationLevelFor({ moment: 'momentLeave', momentKind: 'travel', at: DAY })).toBe('alarm');
-    expect(notificationLevelFor({ moment: 'momentBefore', momentKind: 'travel', at: DAY })).toBe('normal');
-    expect(notificationLevelFor({ moment: 'momentBefore', momentKind: 'birthday', at: DAY })).toBe('normal');
+    expect(niveauNotifPour({ moment: 'momentBefore', momentKind: 'mourning', instant: DAY })).toBe('discreet');
+    expect(niveauNotifPour({ moment: 'momentLeave', momentKind: 'mourning', instant: DAY })).toBe('discreet');
+    expect(niveauNotifPour({ moment: 'momentLeave', momentKind: 'travel', instant: DAY })).toBe('alarm');
+    expect(niveauNotifPour({ moment: 'momentBefore', momentKind: 'travel', instant: DAY })).toBe('normal');
+    expect(niveauNotifPour({ moment: 'momentBefore', momentKind: 'birthday', instant: DAY })).toBe('normal');
     // The type of a moment says nothing of a reminder
-    expect(notificationLevelFor({ moment: 'reminder', momentKind: 'mourning', at: DAY })).toBe('normal');
+    expect(niveauNotifPour({ moment: 'reminder', momentKind: 'mourning', instant: DAY })).toBe('normal');
   });
 
   it('keeps the level chosen for an item, whatever the settings, the type or the urgency', () => {
-    const defaults = { ...DEFAULT_ALERT_DEFAULTS, reminder: 'alarm' as const };
-    expect(notificationLevelFor({ moment: 'reminder', chosen: 'discreet', priority: 'URGENT', at: DAY, defaults })).toBe('discreet');
-    expect(notificationLevelFor({ moment: 'momentLeave', chosen: 'normal', momentKind: 'travel', at: DAY })).toBe('normal');
-    expect(notificationLevelFor({ moment: 'momentBefore', chosen: 'alarm', momentKind: 'mourning', at: DAY })).toBe('alarm');
+    const defaults = { ...NIVEAUX_PAR_DEFAUT_DE_BASE, reminder: 'alarm' as const };
+    expect(niveauNotifPour({ moment: 'reminder', choisi: 'discreet', priority: 'URGENT', instant: DAY, parDefaut: defaults })).toBe('discreet');
+    expect(niveauNotifPour({ moment: 'momentLeave', choisi: 'normal', momentKind: 'travel', instant: DAY })).toBe('normal');
+    expect(niveauNotifPour({ moment: 'momentBefore', choisi: 'alarm', momentKind: 'mourning', instant: DAY })).toBe('alarm');
   });
 
   it('lowers everything at night but the alarm, even a chosen level', () => {
-    expect(notificationLevelFor({ moment: 'reminder', chosen: 'normal', at: NIGHT })).toBe('discreet');
-    expect(notificationLevelFor({ moment: 'reminder', chosen: 'alarm', at: NIGHT })).toBe('alarm');
-    expect(notificationLevelFor({ moment: 'momentLeave', momentKind: 'travel', at: NIGHT })).toBe('alarm');
+    expect(niveauNotifPour({ moment: 'reminder', choisi: 'normal', instant: NIGHT })).toBe('discreet');
+    expect(niveauNotifPour({ moment: 'reminder', choisi: 'alarm', instant: NIGHT })).toBe('alarm');
+    expect(niveauNotifPour({ moment: 'momentLeave', momentKind: 'travel', instant: NIGHT })).toBe('alarm');
   });
 });
 
 describe('the default levels in the settings', () => {
   it('reads what was saved, and the default for anything missing or unknown', () => {
-    expect(alertDefaultsOf(undefined)).toEqual(DEFAULT_ALERT_DEFAULTS);
-    expect(alertDefaultsOf('')).toEqual(DEFAULT_ALERT_DEFAULTS);
-    expect(alertDefaultsOf('reminder=alarm;moment=loud;sound=alarm')).toEqual({ ...DEFAULT_ALERT_DEFAULTS, reminder: 'alarm' });
+    expect(niveauxParDefautDe(undefined)).toEqual(NIVEAUX_PAR_DEFAUT_DE_BASE);
+    expect(niveauxParDefautDe('')).toEqual(NIVEAUX_PAR_DEFAUT_DE_BASE);
+    expect(niveauxParDefautDe('reminder=alarm;moment=loud;sound=alarm')).toEqual({ ...NIVEAUX_PAR_DEFAUT_DE_BASE, reminder: 'alarm' });
   });
 
   it('writes what it reads', () => {
     const defaults = { reminder: 'alarm', deadline: 'discreet', moment: 'normal', habit: 'discreet' } as const;
-    expect(alertDefaultsOf(alertDefaultsText(defaults))).toEqual(defaults);
+    expect(niveauxParDefautDe(texteNiveauxParDefaut(defaults))).toEqual(defaults);
   });
 
   it('groups what rings in four families', () => {
-    expect(alertFamilyOf('taskEve')).toBe('deadline');
-    expect(alertFamilyOf('momentLeave')).toBe('moment');
-    expect(alertFamilyOf('habit')).toBe('habit');
+    expect(familleAlerteDe('taskEve')).toBe('deadline');
+    expect(familleAlerteDe('momentLeave')).toBe('moment');
+    expect(familleAlerteDe('habit')).toBe('habit');
   });
 
   it('reads a saved choice, Auto being none', () => {
-    expect(chosenLevelOf('alarm')).toBe('alarm');
-    expect(chosenLevelOf(null)).toBeNull();
-    expect(chosenLevelOf('loud')).toBeNull();
+    expect(niveauChoisiDe('alarm')).toBe('alarm');
+    expect(niveauChoisiDe(null)).toBeNull();
+    expect(niveauChoisiDe('loud')).toBeNull();
   });
 });

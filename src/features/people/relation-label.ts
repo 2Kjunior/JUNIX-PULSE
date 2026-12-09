@@ -3,7 +3,7 @@
  * « Friend » if the app was in English then. A known relation (friend, family…) is shown in
  * today's language; a free text (« Maman ») stays as written.
  */
-import { knownRelationKey } from '@/domain/rules/person-rules';
+import { cleRelationConnue } from '@/domain/rules/regles-personnes';
 import type { MessageKey, TFunction } from '@/i18n';
 import { MESSAGES } from '@/i18n/messages';
 
@@ -16,10 +16,10 @@ const RELATION_LABELS = Object.fromEntries(
 
 /** The known relation of a stored text, to tick it again when the person is edited (sheet 040). */
 export function relationKeyOf(stored: string | null | undefined): (typeof RELATION_KEYS)[number] | null {
-  return knownRelationKey(stored, RELATION_LABELS);
+  return cleRelationConnue(stored, RELATION_LABELS);
 }
 
 export function relationLabel(stored: string, t: TFunction): string {
-  const key = knownRelationKey(stored, RELATION_LABELS);
+  const key = cleRelationConnue(stored, RELATION_LABELS);
   return key ? t(key) : stored;
 }

@@ -11,9 +11,9 @@
 import { addDays, differenceInCalendarDays, parseISO, startOfDay } from 'date-fns';
 
 import { SorteEvenement, SorteSuggestion, StatutTache } from '../enums';
-import { daysSinceLastInteraction, isPersonForgotten } from './person-rules';
+import { joursDepuisDerniereInteraction, personneOubliee } from './regles-personnes';
 import { formatFrenchTime } from './mascot-suggestion-rules';
-import { makeHabitCandidates, type DoneTaskFact, type RepeatedReminderFact } from './habit-candidate-rules';
+import { propositionsHabitude, type TacheFaite, type RappelRepete } from './regles-proposition-habitude';
 
 // ─── Thresholds (decisions 3 to 6 of the reference document) ─────────────────────────────────
 
@@ -92,9 +92,9 @@ export interface CandidateFacts {
   /** Reminders that are due or missed and still wait for the user. */
   waitingReminderCount: number;
   /** Reminders that repeat every day or week, for "make it a habit" (sheet 020). */
-  repeatedReminders?: readonly RepeatedReminderFact[];
+  repeatedReminders?: readonly RappelRepete[];
   /** Tasks done lately, for "make it a habit" (sheet 020). */
-  recentDoneTasks?: readonly DoneTaskFact[];
+  recentDoneTasks?: readonly TacheFaite[];
   /** The titles of the habits that exist: nothing already a habit is proposed. */
   habitTitles?: readonly string[];
 }
@@ -239,8 +239,8 @@ export function buildSuggestionCandidates(facts: CandidateFacts): SuggestionCand
 
   // P1: a person who has not heard from the user for too long
   for (const person of facts.persons) {
-    if (!isPersonForgotten(person, now)) continue;
-    const days = daysSinceLastInteraction(person.lastInteractionAt, now) ?? person.forgottenThresholdDays;
+    if (!personneOubliee(person, now)) continue;
+    const days = joursDepuisDerniereInteraction(person.lastInteractionAt, now) ?? person.forgottenThresholdDays;
     candidates.push({
       type: 'FORGOTTEN_CONTACT',
       targetId: person.id,
@@ -327,11 +327,11 @@ export function buildSuggestionCandidates(facts: CandidateFacts): SuggestionCand
 
   // P13: what comes back often, made a habit (sheet 020)
   candidates.push(
-    ...makeHabitCandidates({
-      now: facts.now,
-      repeatedReminders: facts.repeatedReminders,
-      recentDoneTasks: facts.recentDoneTasks,
-      habitTitles: facts.habitTitles,
+    ...propositionsHabitude({
+      maintenant: facts.now,
+      rappelsRepetes: facts.repeatedReminders,
+      tachesFaitesRecentes: facts.recentDoneTasks,
+      titresHabitudes: facts.habitTitles,
     })
   );
 

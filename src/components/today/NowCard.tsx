@@ -12,7 +12,7 @@ import { DeadlineBadge } from '@/components/tasks/DeadlineBadge';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
-import type { NowItem } from '@/domain/rules/now-rules';
+import type { ElementMaintenant } from '@/domain/rules/regles-maintenant';
 import { useNowSubtitle } from '@/features/now/use-now-actions';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -20,7 +20,7 @@ import { useT } from '@/i18n';
 import { hexVersRgba } from '@/utils/couleur';
 
 interface NowCardProps {
-  item: NowItem;
+  item: ElementMaintenant;
   /** Everything left to do now, this one included. */
   total: number;
   overloaded: boolean;
@@ -39,7 +39,7 @@ export function NowCard({ item, total, overloaded, lightenCount, onDone, onLater
   const { palette } = useTheme();
   const styles = useStylesDuTheme(makeNowCardStyles);
   const subtitle = useNowSubtitle()(item);
-  const late = item.kind === 'reminder' && item.overdue;
+  const late = item.sorte === 'reminder' && item.enRetard;
 
   return (
     <GlowCard tone={item.priority === 'URGENT' || late ? 'attention' : 'primary'} testID="now-card">
@@ -62,12 +62,12 @@ export function NowCard({ item, total, overloaded, lightenCount, onDone, onLater
         </Text>
         <View style={styles.subRow}>
           <Ionicons
-            name={item.kind === 'reminder' ? 'notifications-outline' : 'checkbox-outline'}
+            name={item.sorte === 'reminder' ? 'notifications-outline' : 'checkbox-outline'}
             size={14}
             color={late ? palette.priorite.HIGH : palette.texte.variante}
           />
           <Text style={[styles.sub, late && { color: palette.priorite.HIGH }]}>{subtitle}</Text>
-          {item.kind === 'task' && <DeadlineBadge dueDate={item.dueDate} />}
+          {item.sorte === 'task' && <DeadlineBadge dueDate={item.dueDate} />}
         </View>
       </TouchableOpacity>
 
@@ -86,7 +86,7 @@ export function NowCard({ item, total, overloaded, lightenCount, onDone, onLater
           style={styles.action}
           onPress={onLater}
           accessibilityRole="button"
-          accessibilityLabel={t(item.kind === 'reminder' ? 'now.laterReminderA11y' : 'now.laterTaskA11y')}
+          accessibilityLabel={t(item.sorte === 'reminder' ? 'now.laterReminderA11y' : 'now.laterTaskA11y')}
           testID="now-later"
         >
           <Ionicons name="time-outline" size={18} color={palette.texte.principal} />

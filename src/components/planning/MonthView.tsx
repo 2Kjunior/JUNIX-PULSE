@@ -23,7 +23,7 @@ import { dayDots, dayKey, monthGrid, monthStrip, type WeekStart } from '@/domain
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useT } from '@/i18n';
-import { ringsAsAlarm } from '@/domain/rules/notification-level-rules';
+import { sonneCommeAlarme } from '@/domain/rules/regles-niveau-notif';
 
 import { DraggableBlock, type DropPoint } from './DraggableBlock';
 import { PlanningCard } from './PlanningCard';
@@ -289,7 +289,7 @@ export const MonthView = memo(function MonthView({
                 place={item.place}
                 done={item.done}
                 index={index}
-                alarm={item.reminder ? ringsAsAlarm(item.reminder) : item.event ? ringsAsAlarm(item.event) : false}
+                alarm={item.reminder ? sonneCommeAlarme(item.reminder) : item.event ? sonneCommeAlarme(item.event) : false}
               />
             </DraggableBlock>
           ))}

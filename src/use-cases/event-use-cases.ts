@@ -9,7 +9,7 @@ import { NiveauAlerte, SorteEvenement, SorteMoment, PrioriteRappel } from '../do
 import { t } from '../i18n';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { syncItemNotifications } from '../services/item-notification-service';
-import { meetingWindow } from '../domain/rules/person-link-rules';
+import { fenetreRencontres } from '../domain/rules/regles-lien-personne';
 import { recordLinkedInteraction } from './person-use-cases';
 import type { IdCouleur } from '@/constants/themes-couleurs';
 
@@ -143,8 +143,8 @@ export const EventUseCases = {
    * Retourne le nombre d'échanges ajoutés.
    */
   async recordPastMeetings(now: Date = new Date()): Promise<number> {
-    const { from, to } = meetingWindow(now);
-    const ended = await EventRepository.findEndedWithPersons(from.toISOString(), to.toISOString());
+    const { depuis, jusqua } = fenetreRencontres(now);
+    const ended = await EventRepository.findEndedWithPersons(depuis.toISOString(), jusqua.toISOString());
     let added = 0;
     for (const { event, personIds } of ended) {
       for (const personId of personIds) {

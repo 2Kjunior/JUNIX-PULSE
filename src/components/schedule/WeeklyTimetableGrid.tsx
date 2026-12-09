@@ -46,15 +46,15 @@ import { accentMoment, allurePlanning, accentTache, type AllurePlanning } from '
 import { columnsForOffset, MIN_CARD_HEIGHT, minutesForOffset, SNAP_MINUTES } from '@/domain/rules/planning-move-rules';
 import { avecOpacite } from '@/utils/couleur';
 import {
-  DEFAULT_WEEK_ZOOM,
-  FIT_WEEK_ZOOM,
-  WEEK_ZOOM_LEVELS,
-  clampZoom,
-  scrollTargetFor,
-  weekBandItems,
-  weekSizes,
-  zoomAfterPinch,
-} from '@/domain/rules/week-view-rules';
+  ZOOM_SEMAINE_DEFAUT,
+  ZOOM_SEMAINE_ENTIERE,
+  NIVEAUX_ZOOM_SEMAINE,
+  bornerZoom,
+  cibleDefilement,
+  elementsBandeSemaine,
+  taillesSemaine,
+  zoomApresPincement,
+} from '@/domain/rules/regles-vue-semaine';
 
 // The gestures' ScrollView, driven on the UI thread: the days and the hours follow it (sheet 047)
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
@@ -431,12 +431,12 @@ export function WeeklyTimetableGrid({
   };
 
   // ─── The frame (sheet 047): the days' row and the hours' column stay in view ─────────────
-  const [zoom, setZoom] = useState(DEFAULT_WEEK_ZOOM);
+  const [zoom, setZoom] = useState(ZOOM_SEMAINE_DEFAUT);
   // The visible part of the days' area, measured
   const [frame, setFrame] = useState({ width: 0, height: 0 });
-  const { dayWidth, hourHeight } = weekSizes(zoom, frame.width, displayedDays.length);
-  const daysWidth = displayedDays.length * dayWidth;
-  const gridHeight = totalHours * hourHeight;
+  const { largeurJour, hauteurHeure } = taillesSemaine(zoom, frame.width, displayedDays.length);
+  const daysWidth = displayedDays.length * largeurJour;
+  const gridHeight = totalHours * hauteurHeure;
   const todayIndex = displayedDays.findIndex(d => d.isCurrentDay);
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
@@ -469,19 +469,19 @@ export function WeeklyTimetableGrid({
   const goTo = useCallback(
     (dayIndex: number, minutes: number, animated = true) => {
       if (frame.width === 0) return;
-      const target = scrollTargetFor({
-        dayIndex,
+      const target = cibleDefilement({
+        indexJour: dayIndex,
         minutes,
-        startHour,
-        dayWidth,
-        hourHeight,
-        dayCount: displayedDays.length,
-        totalHours,
-        viewport: frame,
+        heureDebut: startHour,
+        largeurJour,
+        hauteurHeure,
+        nombreJours: displayedDays.length,
+        heuresTotal: totalHours,
+        visible: frame,
       });
       scrollToPoint(target.x, target.y, animated);
     },
-    [frame, startHour, dayWidth, hourHeight, displayedDays.length, totalHours, scrollToPoint]
+    [frame, startHour, largeurJour, hauteurHeure, displayedDays.length, totalHours, scrollToPoint]
   );
 
   // The week opens on now (today, at this hour), once the frame is measured
@@ -498,7 +498,7 @@ export function WeeklyTimetableGrid({
   const zoomCentreRef = useRef<{ fx: number; fy: number } | null>(null);
   const applyZoom = useCallback(
     (next: number) => {
-      const level = clampZoom(next);
+      const level = bornerZoom(next);
       if (level === zoom || frame.width === 0) return;
       zoomCentreRef.current = {
         fx: (scrollX.value + frame.width / 2) / Math.max(1, daysWidth),
@@ -519,7 +519,7 @@ export function WeeklyTimetableGrid({
 
   // Two fingers: spread to zoom in, pinch to zoom out
   const pinchScale = useSharedValue(1);
-  const pinchEnded = useCallback((scale: number) => applyZoom(zoomAfterPinch(zoom, scale)), [applyZoom, zoom]);
+  const pinchEnded = useCallback((scale: number) => applyZoom(zoomApresPincement(zoom, scale)), [applyZoom, zoom]);
   const pinch = usePinchGesture({
     onUpdate: event => {
       'worklet';
@@ -535,18 +535,18 @@ export function WeeklyTimetableGrid({
   // The « Cette semaine » band: what is coming, a touch away
   const bandItems = useMemo(
     () =>
-      weekBandItems(
+      elementsBandeSemaine(
         blocks
           .filter(b => b.scheduleId === 'event' || b.scheduleId === 'reminder')
           .map(b => ({
             id: b.id,
             label: b.label,
-            dayIndex: displayedDays.findIndex(d => d.num === b.dayOfWeek),
-            minutes: timeToMinutes(b.startTime),
-            startTime: b.startTime,
-          }))
-          .filter(item => item.dayIndex >= 0),
-        { todayIndex: todayIndex >= 0 ? todayIndex : null, nowMinutes }
+                        indexJour: displayedDays.findIndex(d => d.num === b.dayOfWeek),
+                        minutes: timeToMinutes(b.startTime),
+                        startTime: b.startTime,
+                      }))
+                      .filter(item => item.indexJour >= 0),
+        { indexAujourdhui: todayIndex >= 0 ? todayIndex : null, minutesMaintenant: nowMinutes }
       ),
     // nowMinutes moves each minute; the band is made again with the blocks
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -583,22 +583,22 @@ export function WeeklyTimetableGrid({
         <TouchableOpacity
           style={styles.toolButton}
           onPress={() => applyZoom(zoom + 1)}
-          disabled={zoom === WEEK_ZOOM_LEVELS.length - 1}
+          disabled={zoom === NIVEAUX_ZOOM_SEMAINE.length - 1}
           hitSlop={6}
           accessibilityRole="button"
           accessibilityLabel={t('weekGrid.zoomIn')}
           testID="week-zoom-in"
         >
-          <Ionicons name="add" size={18} color={zoom === WEEK_ZOOM_LEVELS.length - 1 ? palette.texte.desactive : palette.texte.principal} />
+          <Ionicons name="add" size={18} color={zoom === NIVEAUX_ZOOM_SEMAINE.length - 1 ? palette.texte.desactive : palette.texte.principal} />
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.toolPill, zoom === FIT_WEEK_ZOOM && styles.toolPillActive]}
-          onPress={() => applyZoom(FIT_WEEK_ZOOM)}
+          style={[styles.toolPill, zoom === ZOOM_SEMAINE_ENTIERE && styles.toolPillActive]}
+          onPress={() => applyZoom(ZOOM_SEMAINE_ENTIERE)}
           accessibilityRole="button"
-          accessibilityState={{ selected: zoom === FIT_WEEK_ZOOM }}
+          accessibilityState={{ selected: zoom === ZOOM_SEMAINE_ENTIERE }}
           testID="week-fit"
         >
-          <Text style={[styles.toolPillText, zoom === FIT_WEEK_ZOOM && styles.toolPillTextActive]}>{t('weekGrid.fitWeek')}</Text>
+          <Text style={[styles.toolPillText, zoom === ZOOM_SEMAINE_ENTIERE && styles.toolPillTextActive]}>{t('weekGrid.fitWeek')}</Text>
         </TouchableOpacity>
         <View style={{ flex: 1 }} />
         {todayIndex >= 0 ? (
@@ -619,13 +619,13 @@ export function WeeklyTimetableGrid({
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.band} accessibilityLabel={t('weekGrid.thisWeek')}>
           {bandItems.map(item => {
             const color = (looks?.[item.id] ?? allurePlanning(palette, 'event')).couleur;
-            const day = displayedDays[item.dayIndex];
+            const day = displayedDays[item.indexJour];
             return (
               <TouchableOpacity
                 key={item.id}
                 style={styles.bandChip}
                 onPress={() => {
-                  goTo(item.dayIndex, item.minutes);
+                  goTo(item.indexJour, item.minutes);
                   setFlashId(item.id);
                 }}
                 accessibilityRole="button"
@@ -656,17 +656,17 @@ export function WeeklyTimetableGrid({
                 {displayedDays.map((d, index) => (
                   <TouchableOpacity
                     key={d.num}
-                    style={[styles.dayHeaderCell, { width: dayWidth }, d.isCurrentDay && styles.dayHeaderCellActive]}
+                    style={[styles.dayHeaderCell, { width: largeurJour }, d.isCurrentDay && styles.dayHeaderCellActive]}
                     // A day touched: it comes into view, zoomed in if the whole week was shown
                     onPress={() => {
-                      if (zoom === FIT_WEEK_ZOOM) applyZoom(DEFAULT_WEEK_ZOOM);
+                      if (zoom === ZOOM_SEMAINE_ENTIERE) applyZoom(ZOOM_SEMAINE_DEFAUT);
                       goTo(index, d.isCurrentDay ? nowMinutes : startHour * 60 + 60);
                     }}
                     accessibilityRole="button"
                     accessibilityLabel={d.full}
                   >
                     <Text style={[styles.dayHeaderName, d.isCurrentDay && { color: palette.principal.defaut, fontWeight: '800' }]} numberOfLines={1}>
-                      {dayWidth < 48 ? d.label.slice(0, 1) : d.label}
+                      {largeurJour < 48 ? d.label.slice(0, 1) : d.label}
                     </Text>
                     <Text style={[styles.dayHeaderDate, d.isCurrentDay && { color: palette.principal.defaut, fontWeight: '800' }]}>
                       {d.dateNum}
@@ -680,7 +680,7 @@ export function WeeklyTimetableGrid({
                   {displayedDays.map(d => {
                     const count = tasksCountByDay?.[d.num] ?? 0;
                     return (
-                      <View key={d.num} style={[styles.allDayCell, { width: dayWidth }]}>
+                      <View key={d.num} style={[styles.allDayCell, { width: largeurJour }]}>
                         {count > 0 ? (
                           <TouchableOpacity
                             style={styles.allDayTaskPill}
@@ -689,7 +689,7 @@ export function WeeklyTimetableGrid({
                             accessibilityLabel={t('weekGrid.tasksA11y', { count })}
                           >
                             <Text style={styles.allDayTaskPillText} numberOfLines={1}>
-                              {dayWidth < 64 ? String(count) : t(count > 1 ? 'weekGrid.taskMany' : 'weekGrid.taskOne', { count })}
+                              {largeurJour < 64 ? String(count) : t(count > 1 ? 'weekGrid.taskMany' : 'weekGrid.taskOne', { count })}
                             </Text>
                           </TouchableOpacity>
                         ) : null}
@@ -710,7 +710,7 @@ export function WeeklyTimetableGrid({
                 const hour = startHour + i;
                 const isHighlight = hour === 9 || hour === 14 || hour === 17;
                 return (
-                  <View key={hour} style={[styles.timeCell, { height: hourHeight }]}>
+                  <View key={hour} style={[styles.timeCell, { height: hauteurHeure }]}>
                     <Text style={[styles.timeLabel, isHighlight && { color: palette.principal.defaut, fontWeight: '700' }]}>
                       {String(hour).padStart(2, '0')}:00
                     </Text>
@@ -744,7 +744,7 @@ export function WeeklyTimetableGrid({
                     {/* The hour lines */}
                     <View style={StyleSheet.absoluteFill} pointerEvents="none">
                       {Array.from({ length: totalHours }, (_, i) => (
-                        <View key={i} style={[styles.hourHorizontalLine, { height: hourHeight }]} />
+                        <View key={i} style={[styles.hourHorizontalLine, { height: hauteurHeure }]} />
                       ))}
                     </View>
 
@@ -758,10 +758,10 @@ export function WeeklyTimetableGrid({
                         const foregroundBlocks = dayBlocks.filter(
                           b => b.scheduleId === 'event' || b.scheduleId === 'task' || b.scheduleId === 'reminder'
                         );
-                        const positionedForeground = layoutForegroundBlocks(foregroundBlocks, dayWidth, startHour, hourHeight);
+                        const positionedForeground = layoutForegroundBlocks(foregroundBlocks, largeurJour, startHour, hauteurHeure);
 
                         return (
-                          <View key={d.num} style={[styles.dayColumn, { width: dayWidth, height: gridHeight }]}>
+                          <View key={d.num} style={[styles.dayColumn, { width: largeurJour, height: gridHeight }]}>
                             {/* A touch on the column adds something */}
                             <TouchableOpacity
                               style={StyleSheet.absoluteFill}
@@ -775,8 +775,8 @@ export function WeeklyTimetableGrid({
                               const startMin = timeToMinutes(block.startTime);
                               const endMin = timeToMinutes(block.endTime);
                               const durationMin = Math.max(15, endMin - startMin);
-                              const topPx = ((startMin - startHour * 60) / 60) * hourHeight;
-                              const heightPx = (durationMin / 60) * hourHeight;
+                              const topPx = ((startMin - startHour * 60) / 60) * hauteurHeure;
+                              const heightPx = (durationMin / 60) * hauteurHeure;
                               const config = getBlockStyleConfig(block.type);
                               return (
                                 <TouchableOpacity
@@ -822,10 +822,10 @@ export function WeeklyTimetableGrid({
                                   ]}
                                   onPress={() => onSelectBlock ? onSelectBlock(block) : onAddBlock(d.num)}
                                   movable={!!onMoveBlock && (block.scheduleId === 'event' || isReminder)}
-                                  stepY={(hourHeight * step) / 60}
-                                  stepX={dayWidth}
+                                  stepY={(hauteurHeure * step) / 60}
+                                  stepX={largeurJour}
                                   onLift={lift}
-                                  onDrop={drop => onMoveBlock?.(block, minutesForOffset(drop.dy, hourHeight, step), columnsForOffset(drop.dx, dayWidth))}
+                                  onDrop={drop => onMoveBlock?.(block, minutesForOffset(drop.dy, hauteurHeure, step), columnsForOffset(drop.dx, largeurJour))}
                                   onMoveBy={(minutes, days) => onMoveBlock?.(block, Math.sign(minutes) * step, days)}
                                   accessibilityLabel={
                                     isReminder
@@ -850,7 +850,7 @@ export function WeeklyTimetableGrid({
                             {d.isCurrentDay && nowMinutes >= startHour * 60 && nowMinutes <= (startHour + totalHours) * 60 ? (
                               <View
                                 pointerEvents="none"
-                                style={[styles.nowLine, { top: ((nowMinutes - startHour * 60) / 60) * hourHeight, backgroundColor: palette.erreur.defaut }]}
+                                style={[styles.nowLine, { top: ((nowMinutes - startHour * 60) / 60) * hauteurHeure, backgroundColor: palette.erreur.defaut }]}
                               />
                             ) : null}
                           </View>

@@ -3,15 +3,15 @@
  * reminders and the items: it compares both sides and only touches what differs.
  */
 
-import { HABIT_IDENTIFIER_PREFIX, planHabitNotifications, type HabitToPlan } from '@/domain/rules/habit-notification-rules';
-import { levelOf, quietHoursOf } from '@/domain/rules/notification-level-rules';
+import { PREFIXE_ID_HABITUDE, prevoirNotifsHabitudes, type HabitudeAPrevoir } from '@/domain/rules/regles-notif-habitudes';
+import { niveauDe, heuresCalmesDe } from '@/domain/rules/regles-niveau-notif';
 import { HabitRepository } from '@/repositories/habit-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { NotificationService } from '@/services/notification-service';
 import { useEtatAppli } from '@/store/etat-appli';
 import { journal } from '@/utils/journal';
 import { deviceSoundFor, soundFor } from '@/domain/rules/sound-rules';
-import { alarmOf, splitAlarms } from '@/domain/rules/alarm-handover-rules';
+import { alarmeDe, separerAlarmes } from '@/domain/rules/regles-relais-alarme';
 import { handOverAlarms, nativeAlarmsOn, phoneSoundOf, syncPhoneChannels } from '@/services/alarm-bridge';
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -19,20 +19,20 @@ let queue: Promise<unknown> = Promise.resolve();
 async function sync(force: boolean): Promise<void> {
   try {
     const settings = await SettingsRepository.get();
-    const toPlan: HabitToPlan[] = [];
+    const toPlan: HabitudeAPrevoir[] = [];
     if (settings.notificationsEnabled) {
       for (const habit of await HabitRepository.findAllActive()) {
         if (!habit.reminderTime) continue;
         const completions = await HabitRepository.getCompletions(habit.id);
-        toPlan.push({ habit, completedDates: completions.map(completion => completion.completedDate) });
+        toPlan.push({ habitude: habit, datesFaites: completions.map(completion => completion.completedDate) });
       }
     }
-    const allPlanned = planHabitNotifications({
-      habits: toPlan,
-      now: new Date(),
+    const allPlanned = prevoirNotifsHabitudes({
+      habitudes: toPlan,
+      maintenant: new Date(),
       language: useEtatAppli.getState().langue,
-      quietHours: quietHoursOf(settings),
-      alertDefaults: settings.alertLevels,
+      heuresCalmes: heuresCalmesDe(settings),
+      niveauxParDefaut: settings.alertLevels,
     });
 
     // The sound of each notification, from its level and the settings (sheet 031)
@@ -48,15 +48,15 @@ async function sync(force: boolean): Promise<void> {
     syncPhoneChannels(settings.soundPrefs, language);
     const phoneOf = (level: (typeof allPlanned)[number]['level']) =>
       phoneSoundOf(level, deviceSoundFor({ level, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled }));
-    const split = splitAlarms(allPlanned, nativeAlarmsOn());
+    const split = separerAlarmes(allPlanned, nativeAlarmsOn());
     const handed = await handOverAlarms(
       'habit',
-      split.alarms.map(item => alarmOf(item, soundOf(item.level), `/habits/${item.habitId}`, language, 'habit', deviceUri, item.habitId))
+      split.alarmes.map(item => alarmeDe(item, soundOf(item.level), `/habits/${item.habitId}`, language, 'habit', deviceUri, item.habitId))
     );
     const planned = handed ? split.notifications : allPlanned;
 
     const held = (await NotificationService.getAllScheduled()).filter(request =>
-      request.identifier.startsWith(HABIT_IDENTIFIER_PREFIX)
+      request.identifier.startsWith(PREFIXE_ID_HABITUDE)
     );
     const plannedById = new Map(planned.map(item => [item.identifier, item]));
     const upToDate = new Set<string>();
@@ -67,7 +67,7 @@ async function sync(force: boolean): Promise<void> {
         item &&
         item.title === request.content.title &&
         item.body === request.content.body &&
-        levelOf(request.content.data?.level) === item.level &&
+        niveauDe(request.content.data?.level) === item.level &&
         // A sound changed in the settings moves it to the channel of its new sound (sheet 031)
         request.content.data?.sound === (phoneOf(item.level)?.key ?? soundOf(item.level))
       ) {

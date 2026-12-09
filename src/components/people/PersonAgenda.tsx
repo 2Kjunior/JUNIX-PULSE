@@ -12,12 +12,12 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
-import { PERSON_AGENDA_PREVIEW, PersonAgendaItem, PersonAgendaKind } from '@/domain/rules/person-link-rules';
+import { APERCU_AGENDA_PERSONNE, ElementAgendaPersonne, SorteAgendaPersonne } from '@/domain/rules/regles-lien-personne';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { MessageKey, useDateLocale, useT } from '@/i18n';
 
-const KIND_ICON: Record<PersonAgendaKind, 'notifications-outline' | 'checkbox-outline' | 'calendar-outline'> = {
+const KIND_ICON: Record<SorteAgendaPersonne, 'notifications-outline' | 'checkbox-outline' | 'calendar-outline'> = {
   reminder: 'notifications-outline',
   task: 'checkbox-outline',
   event: 'calendar-outline',
@@ -38,7 +38,7 @@ const SHORTCUTS: readonly { key: string; labelKey: MessageKey; icon: 'notificati
 interface PersonAgendaProps {
   personId: string;
   firstName: string;
-  items: readonly PersonAgendaItem[];
+  items: readonly ElementAgendaPersonne[];
   onFollowUp: () => void;
 }
 
@@ -48,12 +48,12 @@ export function PersonAgenda({ personId, firstName, items, onFollowUp }: PersonA
   const { theme } = useTheme();
   const styles = useStylesDuTheme(makePersonAgendaStyles);
   const [showAll, setShowAll] = useState(false);
-  const shown = showAll ? items : items.slice(0, PERSON_AGENDA_PREVIEW);
+  const shown = showAll ? items : items.slice(0, APERCU_AGENDA_PERSONNE);
 
-  const when = (item: PersonAgendaItem) => {
-    if (!item.at) return t('personAgenda.noDate');
-    const date = format(item.at, item.kind === 'task' ? 'EEE d MMM' : 'EEE d MMM · HH:mm', { locale: dateLocale });
-    return item.overdue ? t('personAgenda.overdue', { date }) : date;
+  const when = (item: ElementAgendaPersonne) => {
+    if (!item.instant) return t('personAgenda.noDate');
+    const date = format(item.instant, item.sorte === 'task' ? 'EEE d MMM' : 'EEE d MMM · HH:mm', { locale: dateLocale });
+    return item.enRetard ? t('personAgenda.overdue', { date }) : date;
   };
 
   return (
@@ -67,21 +67,21 @@ export function PersonAgenda({ personId, firstName, items, onFollowUp }: PersonA
       ) : (
         shown.map(item => (
           <GlowCard
-            key={`${item.kind}-${item.id}`}
-            tone={item.overdue ? 'attention' : 'neutral'}
+            key={`${item.sorte}-${item.id}`}
+            tone={item.enRetard ? 'attention' : 'neutral'}
             size="list"
-            onPress={() => router.push({ pathname: KIND_ROUTE[item.kind], params: { id: item.id } })}
+            onPress={() => router.push({ pathname: KIND_ROUTE[item.sorte], params: { id: item.id } })}
             accessibilityLabel={`${item.title}, ${when(item)}`}
           >
             <View style={styles.row}>
               <View style={styles.icon}>
-                <Ionicons name={KIND_ICON[item.kind]} size={18} color={theme.principal.defaut} />
+                <Ionicons name={KIND_ICON[item.sorte]} size={18} color={theme.principal.defaut} />
               </View>
               <View style={styles.rowText}>
                 <Text style={styles.itemTitle} numberOfLines={1}>
                   {item.title}
                 </Text>
-                <Text style={[styles.itemWhen, item.overdue && { color: theme.priorite.HIGH }]}>{when(item)}</Text>
+                <Text style={[styles.itemWhen, item.enRetard && { color: theme.priorite.HIGH }]}>{when(item)}</Text>
               </View>
               <Ionicons name="chevron-forward" size={16} color={theme.texte.desactive} />
             </View>
@@ -89,7 +89,7 @@ export function PersonAgenda({ personId, firstName, items, onFollowUp }: PersonA
         ))
       )}
 
-      {items.length > PERSON_AGENDA_PREVIEW && (
+      {items.length > APERCU_AGENDA_PERSONNE && (
         <TouchableOpacity
           style={styles.more}
           onPress={() => setShowAll(value => !value)}

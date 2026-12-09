@@ -15,14 +15,14 @@ import { Button } from '@/components/ui/Button';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Espacement, Typographie } from '@/constants/theme';
 import type { NiveauAlerte } from '@/domain/entities';
-import { ALERT_FAMILIES, type AlertDefaults, type AlertFamily } from '@/domain/rules/notification-level-rules';
+import { FAMILLES_ALERTE, type NiveauxParDefaut, type FamilleAlerte } from '@/domain/rules/regles-niveau-notif';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-const FAMILIES: Readonly<Record<AlertFamily, { labelKey: MessageKey; icon: IconName }>> = {
+const FAMILIES: Readonly<Record<FamilleAlerte, { labelKey: MessageKey; icon: IconName }>> = {
   reminder: { labelKey: 'alertDefaults.reminder', icon: 'notifications-outline' },
   deadline: { labelKey: 'alertDefaults.deadline', icon: 'flag-outline' },
   moment: { labelKey: 'alertDefaults.moment', icon: 'calendar-outline' },
@@ -39,17 +39,17 @@ export function AlertDefaultsSetting({
   value,
   onChange,
 }: {
-  value: AlertDefaults;
-  onChange: (family: AlertFamily, level: NiveauAlerte) => void;
+  value: NiveauxParDefaut;
+  onChange: (family: FamilleAlerte, level: NiveauAlerte) => void;
 }) {
   const t = useT();
   const { palette } = useTheme();
   const styles = useStylesDuTheme(makeStyles);
-  const [picking, setPicking] = useState<AlertFamily | null>(null);
+  const [picking, setPicking] = useState<FamilleAlerte | null>(null);
   const [ticked, setTicked] = useState<NiveauAlerte>('normal');
   const levelName = (level: NiveauAlerte) => t(`alertLevel.${level}`);
 
-  const open = (family: AlertFamily) => {
+  const open = (family: FamilleAlerte) => {
     setTicked(value[family]);
     setPicking(family);
   };
@@ -60,7 +60,7 @@ export function AlertDefaultsSetting({
 
   return (
     <View>
-      {ALERT_FAMILIES.map((family, index) => {
+      {FAMILLES_ALERTE.map((family, index) => {
         const alarm = value[family] === 'alarm';
         return (
           <TouchableOpacity

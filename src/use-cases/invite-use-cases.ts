@@ -7,7 +7,7 @@ import { format } from 'date-fns';
 
 import type { Personne } from '../domain/entities';
 import { receivedKind, senderAmong, type Invite, type InviteKind, type InviteStatus } from '../domain/rules/invite-rules';
-import { momentKindOf } from '../domain/rules/moment-kind-rules';
+import { sorteMomentDe } from '../domain/rules/regles-sortes-moments';
 import { EventRepository } from '../repositories/event-repository';
 import { InviteRepository } from '../repositories/invite-repository';
 import { PersonRepository } from '../repositories/person-repository';
@@ -98,7 +98,7 @@ export const InviteUseCases = {
         endAt: new Date(invite.end),
         timezone: settings.timezone,
         location: invite.place,
-        momentKind: momentKindOf(invite.momentKind),
+        momentKind: sorteMomentDe(invite.momentKind),
         personIds,
       });
       return `/events/${id}`;

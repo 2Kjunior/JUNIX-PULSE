@@ -5,7 +5,7 @@
 import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
 import { Personne, Interaction } from '../domain/entities';
-import { isPersonForgotten } from '../domain/rules/person-rules';
+import { personneOubliee } from '../domain/rules/regles-personnes';
 import {
   isValidTimezone,
   parseAvailability,
@@ -181,7 +181,7 @@ export const PersonRepository = {
     const all = await this.findAll();
     const now = new Date();
 
-    return all.filter(p => isPersonForgotten(p, now));
+    return all.filter(p => personneOubliee(p, now));
   },
 
   // ─── Interactions ───────────────────────────────────────────────────────────

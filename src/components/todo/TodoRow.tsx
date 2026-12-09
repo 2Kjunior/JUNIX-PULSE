@@ -18,7 +18,7 @@ import { useSwipeAccessibilityProps } from '@/components/ui/swipe-accessibility'
 import { couleurCarte } from '@/constants/familles';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { Etiquette } from '@/domain/entities';
-import type { TodoEntry } from '@/domain/rules/todo-list-rules';
+import type { EntreeAFaire } from '@/domain/rules/regles-a-faire';
 import { useTheme } from '@/hooks/use-theme';
 import { useDateLocale, useT } from '@/i18n';
 
@@ -29,7 +29,7 @@ export function TodoRow({
   onToggle,
   menuTour = false,
 }: {
-  entry: TodoEntry;
+  entry: EntreeAFaire;
   tags: readonly Etiquette[];
   onPress: () => void;
   onToggle: () => void;
@@ -44,12 +44,12 @@ export function TodoRow({
   // The actions of the swipe, also by a long press, "⋯" and the screen reader (sheet 024)
   const openMenu = useCardMenu(entry.title);
   const swipeAccessibility = useSwipeAccessibilityProps();
-  const rings = entry.kind === 'reminder';
+  const rings = entry.sorte === 'reminder';
   const durationLabel = useDurationLabel();
   // A reminder done cannot be reopened from here: its box is greyed
-  const canToggle = !(rings && entry.done);
+  const canToggle = !(rings && entry.fait);
 
-  const when = entry.when;
+  const when = entry.quand;
   const dayLabel = !when
     ? t('todoTab.noDate')
     : isToday(when)
@@ -79,15 +79,15 @@ export function TodoRow({
         borderWidth: 1,
         borderColor: palette.contour.variante,
         backgroundColor: palette.surface.conteneur,
-        opacity: entry.done ? 0.6 : 1,
+        opacity: entry.fait ? 0.6 : 1,
       }}
     >
       <TouchableOpacity
         onPress={onToggle}
         disabled={!canToggle}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: entry.done, disabled: !canToggle }}
-        accessibilityLabel={t(entry.done ? 'todoTab.reopenA11y' : 'todoTab.doneA11y', { title: entry.title })}
+        accessibilityState={{ checked: entry.fait, disabled: !canToggle }}
+        accessibilityLabel={t(entry.fait ? 'todoTab.reopenA11y' : 'todoTab.doneA11y', { title: entry.title })}
         testID={`todo-toggle-${entry.id}`}
         style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
       >
@@ -98,12 +98,12 @@ export function TodoRow({
             borderRadius: Rayon.sm,
             borderWidth: 2,
             borderColor: canToggle ? accent : palette.texte.desactive,
-            backgroundColor: entry.done ? accent : 'transparent',
+            backgroundColor: entry.fait ? accent : 'transparent',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          {entry.done ? <Ionicons name="checkmark" size={16} color={palette.mode === 'light' ? '#FFFFFF' : '#141317'} /> : null}
+          {entry.fait ? <Ionicons name="checkmark" size={16} color={palette.mode === 'light' ? '#FFFFFF' : '#141317'} /> : null}
         </View>
       </TouchableOpacity>
 
@@ -113,21 +113,21 @@ export function TodoRow({
           style={{
             ...Typographie.corpsGrand,
             color: palette.texte.principal,
-            textDecorationLine: entry.done ? 'line-through' : 'none',
+            textDecorationLine: entry.fait ? 'line-through' : 'none',
           }}
         >
           {entry.title}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           {/* An Alarm shows its alarm clock (sheet 031) */}
-          <Ionicons name={rings ? (entry.alarm ? 'alarm' : 'notifications') : 'calendar-outline'} size={13} color={rings ? accent : palette.texte.variante} />
+          <Ionicons name={rings ? (entry.alarme ? 'alarm' : 'notifications') : 'calendar-outline'} size={13} color={rings ? accent : palette.texte.variante} />
           <Text style={{ ...Typographie.etiquetteMoyenne, color: palette.texte.variante }} numberOfLines={1}>
             {whenLabel}
           </Text>
           {dot ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} /> : null}
           <TagSummary tags={tags} />
           {/* A task with a time to do it: Focus from the card, in sessions (sheet 033) */}
-          {!rings && !entry.done && entry.estimatedMinutes ? (
+          {!rings && !entry.fait && entry.estimatedMinutes ? (
             <TouchableOpacity
               onPress={() => openFocusForTask({ ...entry, title: entry.title })}
               hitSlop={8}

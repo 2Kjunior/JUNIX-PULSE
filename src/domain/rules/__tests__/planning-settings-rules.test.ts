@@ -1,4 +1,4 @@
-import { knownRelationKey } from '../person-rules';
+import { cleRelationConnue } from '../regles-personnes';
 import { monthGrid, movedStart, snapMinutes } from '../planning-move-rules';
 import { PREFS_PLANNING_DEFAUT, prefsPlanningDe, textePrefsPlanning, debutSemaineDe } from '../regles-reglages-planning';
 
@@ -34,17 +34,17 @@ describe('knownRelationKey (sheet 028)', () => {
   } as const;
 
   it('finds a known relation in any language and any writing', () => {
-    expect(knownRelationKey('Friend', labels)).toBe('rel.friend');
-    expect(knownRelationKey('ami', labels)).toBe('rel.friend');
-    expect(knownRelationKey('Amie', labels)).toBe('rel.friend');
-    expect(knownRelationKey('  FAMILLE ', labels)).toBe('rel.family');
-    expect(knownRelationKey('cliente', labels)).toBe('rel.client');
+    expect(cleRelationConnue('Friend', labels)).toBe('rel.friend');
+    expect(cleRelationConnue('ami', labels)).toBe('rel.friend');
+    expect(cleRelationConnue('Amie', labels)).toBe('rel.friend');
+    expect(cleRelationConnue('  FAMILLE ', labels)).toBe('rel.family');
+    expect(cleRelationConnue('cliente', labels)).toBe('rel.client');
   });
 
   it('leaves a free text as it is', () => {
-    expect(knownRelationKey('Maman', labels)).toBeNull();
-    expect(knownRelationKey('', labels)).toBeNull();
-    expect(knownRelationKey(undefined, labels)).toBeNull();
+    expect(cleRelationConnue('Maman', labels)).toBeNull();
+    expect(cleRelationConnue('', labels)).toBeNull();
+    expect(cleRelationConnue(undefined, labels)).toBeNull();
   });
 });
 

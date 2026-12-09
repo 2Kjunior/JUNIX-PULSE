@@ -15,7 +15,7 @@ import { NotificationService } from '../services/notification-service';
 import { getNextOccurrence, computeSnoozeUntil, computeSnoozeTomorrowSameTime, UNDO_DELETE_TIMEOUT_MS } from '../domain/rules/reminder-rules';
 import { NiveauAlerte, Rappel, RegleRecurrence } from '../domain/entities';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
-import { interactionTypeForAction } from '../domain/rules/person-link-rules';
+import { sorteInteractionPourAction } from '../domain/rules/regles-lien-personne';
 import { recordLinkedInteraction } from './person-use-cases';
 import type { IdCouleur } from '@/constants/themes-couleurs';
 
@@ -208,7 +208,7 @@ export async function completeReminder(reminder: Rappel): Promise<void> {
   void NotificationService.dismissForReminder(reminder.id);
 
   // Calling, writing to or meeting the people of the reminder is an exchange with each of them
-  const exchange = interactionTypeForAction(reminder.actionType);
+  const exchange = sorteInteractionPourAction(reminder.actionType);
   if (exchange) {
     for (const personId of await ReminderRepository.findPersonIds(reminder.id)) {
       await recordLinkedInteraction({ personId, type: exchange, reminderId: reminder.id });

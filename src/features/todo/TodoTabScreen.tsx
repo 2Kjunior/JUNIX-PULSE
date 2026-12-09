@@ -27,15 +27,15 @@ import { Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/them
 import type { Rappel, Etiquette, Tache } from '@/domain/entities';
 import { etiquettesDe } from '@/domain/rules/regles-etiquettes';
 import {
-  entryFromReminder,
-  entryFromTask,
-  filterFromParam,
-  todoCounts,
-  todoSections,
-  type TodoEntry,
-  type TodoFilter,
-  type TodoSectionId,
-} from '@/domain/rules/todo-list-rules';
+  entreeDeRappel,
+  entreeDeTache,
+  filtreDuParametre,
+  comptesAFaire,
+  sectionsAFaire,
+  type EntreeAFaire,
+  type FiltreAFaire,
+  type IdSectionAFaire,
+} from '@/domain/rules/regles-a-faire';
 import { useTheme } from '@/hooks/use-theme';
 import { type MessageKey, useT } from '@/i18n';
 import { ReminderRepository } from '@/repositories/reminder-repository';
@@ -45,7 +45,7 @@ import { useEtatAppli } from '@/store/etat-appli';
 import { completeReminder, deleteReminder, snoozeReminder } from '@/use-cases/reminder-use-cases';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
 
-const SECTION_LOOK: Readonly<Record<TodoSectionId, { icon: keyof typeof Ionicons.glyphMap; labelKey: MessageKey }>> = {
+const SECTION_LOOK: Readonly<Record<IdSectionAFaire, { icon: keyof typeof Ionicons.glyphMap; labelKey: MessageKey }>> = {
   overdue: { icon: 'alert-circle-outline', labelKey: 'todoTab.section.overdue' },
   today: { icon: 'today-outline', labelKey: 'todoTab.section.today' },
   tomorrow: { icon: 'arrow-forward-outline', labelKey: 'todoTab.section.tomorrow' },
@@ -67,7 +67,7 @@ export function TodoTabScreen() {
   const [state, setState] = useState<ScreenState>('loading');
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
-  const [filter, setFilter] = useState<TodoFilter>(() => filterFromParam(params.filter));
+  const [filter, setFilter] = useState<FiltreAFaire>(() => filtreDuParametre(params.filter));
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [tasks, setTasks] = useState<Tache[]>([]);
   const [reminders, setReminders] = useState<Rappel[]>([]);
@@ -77,7 +77,7 @@ export function TodoTabScreen() {
 
   // A link from the home screen asks for a filter ("Rappels" → With an alert)
   useEffect(() => {
-    if (params.filter) setFilter(filterFromParam(params.filter));
+    if (params.filter) setFilter(filtreDuParametre(params.filter));
   }, [params.filter]);
 
   const load = useCallback(async () => {
@@ -110,28 +110,28 @@ export function TodoTabScreen() {
     }, [load])
   );
 
-  const entries: TodoEntry[] = [
-    ...tasks.map(task => entryFromTask(task, taskTags[task.id] ?? [])),
-    ...reminders.map(reminder => entryFromReminder(reminder, reminderTags[reminder.id] ?? [])),
+  const entries: EntreeAFaire[] = [
+    ...tasks.map(task => entreeDeTache(task, taskTags[task.id] ?? [])),
+    ...reminders.map(reminder => entreeDeRappel(reminder, reminderTags[reminder.id] ?? [])),
   ];
-  const sections = todoSections(entries, filter, new Date(), tagFilter);
-  const counts = todoCounts(entries);
+  const sections = sectionsAFaire(entries, filter, new Date(), tagFilter);
+  const counts = comptesAFaire(entries);
   // The swipe tip (sheet 024): once, when two cards or more show; the first one opens by itself
-  const shownCount = sections.reduce((sum, section) => sum + section.entries.length, 0);
+  const shownCount = sections.reduce((sum, section) => sum + section.entrees.length, 0);
   const swipeTip = useGestureTip('swipe', shownCount);
-  const firstShown = sections[0]?.entries[0];
-  const firstKey = firstShown ? `${firstShown.kind}-${firstShown.id}` : null;
+  const firstShown = sections[0]?.entrees[0];
+  const firstKey = firstShown ? `${firstShown.sorte}-${firstShown.id}` : null;
 
-  const openEntry = (entry: TodoEntry) => router.push(entry.kind === 'task' ? `/tasks/${entry.id}` : `/reminders/${entry.id}`);
+  const openEntry = (entry: EntreeAFaire) => router.push(entry.sorte === 'task' ? `/tasks/${entry.id}` : `/reminders/${entry.id}`);
 
-  const toggle = async (entry: TodoEntry) => {
+  const toggle = async (entry: EntreeAFaire) => {
     try {
-      if (entry.kind === 'task') {
+      if (entry.sorte === 'task') {
         const status = await TaskUseCases.toggleComplete(entry.id);
         afficherBandeau(t(status === 'COMPLETED' ? 'tasks.completed' : 'tasks.reopened'));
       } else {
         const reminder = reminders.find(item => item.id === entry.id);
-        if (!reminder || entry.done) return;
+        if (!reminder || entry.fait) return;
         await completeReminder(reminder);
         afficherBandeau(t('reminders.completed'));
       }
@@ -141,14 +141,14 @@ export function TodoTabScreen() {
     void load();
   };
 
-  const remove = async (entry: TodoEntry) => {
+  const remove = async (entry: EntreeAFaire) => {
     try {
       const result =
-        entry.kind === 'task'
+        entry.sorte === 'task'
           ? await TaskUseCases.deleteTask(entry.id)
           : await deleteReminder(reminders.find(item => item.id === entry.id) as Rappel);
       void load();
-      afficherBandeau(t(entry.kind === 'task' ? 'tasks.deleted' : 'reminders.deleted'), {
+      afficherBandeau(t(entry.sorte === 'task' ? 'tasks.deleted' : 'reminders.deleted'), {
         libelleAction: t('common.undo30'),
         surAction: async () => {
           await result.undo();
@@ -161,7 +161,7 @@ export function TodoTabScreen() {
     }
   };
 
-  const later = async (entry: TodoEntry) => {
+  const later = async (entry: EntreeAFaire) => {
     const reminder = reminders.find(item => item.id === entry.id);
     if (!reminder) return;
     await snoozeReminder(reminder, { kind: 'custom', until: addHours(new Date(), 2) });
@@ -169,12 +169,12 @@ export function TodoTabScreen() {
     void load();
   };
 
-  const rightActionsOf = (entry: TodoEntry): SwipeAction[] => [
+  const rightActionsOf = (entry: EntreeAFaire): SwipeAction[] => [
     // A task not done: Focus, in its "⋯" and its swipe (sheet 033)
-    ...(entry.kind === 'task' && !entry.done
+    ...(entry.sorte === 'task' && !entry.fait
       ? [{ key: 'focus', icon: 'timer-outline' as const, label: t('todoTab.focus'), color: palette.principal.defaut, onPress: () => openFocusForTask(entry) }]
       : []),
-    ...(entry.kind === 'reminder' && !entry.done
+    ...(entry.sorte === 'reminder' && !entry.fait
       ? [{ key: 'later', icon: 'time-outline' as const, label: t('todoTab.later'), color: palette.tertiaire.defaut, onPress: () => void later(entry) }]
       : []),
     ...makeStandardRightActions({
@@ -216,7 +216,7 @@ export function TodoTabScreen() {
       </View>
 
       <TourTarget id="todoFilter">
-      <PillTopBar<TodoFilter>
+      <PillTopBar<FiltreAFaire>
         tabs={[
           { key: 'all', label: t('todoTab.all'), count: counts.all },
           // No icons here: on a phone, the words need the room (the bell is on the cards)
@@ -266,25 +266,25 @@ export function TodoTabScreen() {
                   color={section.id === 'overdue' ? palette.erreur.defaut : accent}
                 />
                 <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal }}>{t(SECTION_LOOK[section.id].labelKey)}</Text>
-                <Text style={{ ...Typographie.etiquetteMoyenne, color: palette.texte.variante }}>{section.entries.length}</Text>
+                <Text style={{ ...Typographie.etiquetteMoyenne, color: palette.texte.variante }}>{section.entrees.length}</Text>
               </View>
-              {section.entries.map(entry => tourTargetIf(`${entry.kind}-${entry.id}` === firstKey, 'todoCard', (
+              {section.entrees.map(entry => tourTargetIf(`${entry.sorte}-${entry.id}` === firstKey, 'todoCard', (
                 <SwipeableItem
-                  key={`${entry.kind}-${entry.id}`}
-                  peek={swipeTip.peeking && `${entry.kind}-${entry.id}` === firstKey}
+                  key={`${entry.sorte}-${entry.id}`}
+                  peek={swipeTip.peeking && `${entry.sorte}-${entry.id}` === firstKey}
                   rightActions={rightActionsOf(entry)}
                   leftActions={
-                    entry.done
+                    entry.fait
                       ? []
                       : [{ key: 'done', icon: 'checkmark', label: t('todoTab.done'), color: accent, onPress: () => void toggle(entry) }]
                   }
                 >
                   <TodoRow
                     entry={entry}
-                    tags={etiquettesDe(entry.tagIds, tags)}
+                    tags={etiquettesDe(entry.idsEtiquettes, tags)}
                     onPress={() => openEntry(entry)}
                     onToggle={() => void toggle(entry)}
-                    menuTour={`${entry.kind}-${entry.id}` === firstKey}
+                    menuTour={`${entry.sorte}-${entry.id}` === firstKey}
                   />
                 </SwipeableItem>
               )))}

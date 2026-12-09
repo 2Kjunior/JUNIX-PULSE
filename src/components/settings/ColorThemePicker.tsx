@@ -38,7 +38,7 @@ import {
 } from '@/constants/themes-couleurs';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
-import { quickThemes, type QuickTheme } from '@/domain/rules/color-picker-rules';
+import { themesRapides, type ThemeRapide } from '@/domain/rules/regles-choix-couleur';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
@@ -91,7 +91,7 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
   const [menuTheme, setMenuTheme] = useState<ThemePerso | null>(null);
   const colors = couleursDuChoix(choice);
   const tone = (id: IdCouleur) => pastillePour(id)[palette.mode];
-  const { shown, more } = quickThemes(choice, library);
+  const { montres, enPlus } = themesRapides(choice, library);
 
   const title: MessageKey =
     sheet === 'themes'
@@ -110,10 +110,10 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
     setSheet(next);
   };
 
-  const themeTile = (item: QuickTheme, compact: boolean) => {
-    const id = item.kind === 'junix' ? item.id : item.theme.id;
-    const trio: CouleursTheme = item.kind === 'junix' ? THEMES_COULEURS[item.id] : item.theme;
-    const label = item.kind === 'junix' ? t(THEMES_COULEURS[item.id].cleLibelle) : item.theme.name;
+  const themeTile = (item: ThemeRapide, compact: boolean) => {
+    const id = item.sorte === 'junix' ? item.id : item.theme.id;
+    const trio: CouleursTheme = item.sorte === 'junix' ? THEMES_COULEURS[item.id] : item.theme;
+    const label = item.sorte === 'junix' ? t(THEMES_COULEURS[item.id].cleLibelle) : item.theme.name;
     const selected = choice.theme === id;
     return (
       <TouchableOpacity
@@ -121,9 +121,9 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
         style={[styles.tile, compact ? styles.tileQuarter : styles.tileThird, selected && styles.tileActive]}
         onPress={() => {
           setMenuTheme(null);
-          onChange(item.kind === 'junix' ? { theme: item.id } : choixThemePerso(item.theme));
+          onChange(item.sorte === 'junix' ? { theme: item.id } : choixThemePerso(item.theme));
         }}
-        onLongPress={item.kind === 'mine' ? () => setMenuTheme(item.theme) : undefined}
+        onLongPress={item.sorte === 'mine' ? () => setMenuTheme(item.theme) : undefined}
         accessibilityRole="radio"
         accessibilityState={{ selected }}
         accessibilityLabel={label}
@@ -188,16 +188,16 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
     <View style={styles.root}>
       <Text style={styles.label}>{t('settingsScreen.theme')}</Text>
       <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={t('settingsScreen.theme')}>
-        {shown.map(item => themeTile(item, true))}
+        {montres.map(item => themeTile(item, true))}
         <TouchableOpacity
           style={[styles.tile, styles.tileQuarter, styles.tileMore]}
           onPress={() => open('themes')}
           accessibilityRole="button"
-          accessibilityLabel={t('settingsScreen.moreThemes', { count: shown.length + more })}
+          accessibilityLabel={t('settingsScreen.moreThemes', { count: montres.length + enPlus })}
           testID="color-theme-more"
         >
           <Ionicons name="add" size={20} color={palette.principal.defaut} />
-          <Text style={[styles.tileText, { color: palette.principal.defaut }]}>{`+${more}`}</Text>
+          <Text style={[styles.tileText, { color: palette.principal.defaut }]}>{`+${enPlus}`}</Text>
         </TouchableOpacity>
       </View>
 
@@ -236,11 +236,11 @@ export function ColorThemePicker({ choice, library, onChange, onLibraryChange }:
               </View>
             </View>
             <View style={styles.grid} accessibilityRole="radiogroup">
-              {IDS_THEMES.map(id => themeTile({ kind: 'junix', id }, false))}
+              {IDS_THEMES.map(id => themeTile({ sorte: 'junix', id }, false))}
             </View>
             <Text style={[styles.label, styles.labelApart]}>{t('settingsScreen.myThemes')}</Text>
             <View style={styles.grid} accessibilityRole="radiogroup">
-              {library.themes.map(theme => themeTile({ kind: 'mine', theme }, false))}
+              {library.themes.map(theme => themeTile({ sorte: 'mine', theme }, false))}
               <TouchableOpacity
                 style={[styles.tile, styles.tileThird, styles.tileMore]}
                 onPress={() => {

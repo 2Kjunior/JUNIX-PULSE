@@ -6,7 +6,7 @@ import { randomUUID } from 'expo-crypto';
 import { PersonRepository } from '../repositories/person-repository';
 import { Interaction, SorteInteraction, DisponibilitePersonne } from '../domain/entities';
 import { isValidAvailability, isValidTimezone } from '../domain/rules/person-availability-rules';
-import { isPersonForgotten } from '../domain/rules/person-rules';
+import { personneOubliee } from '../domain/rules/regles-personnes';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 
 export interface CreatePersonInput {
@@ -162,7 +162,7 @@ export const PersonUseCases = {
     let wasForgotten = false;
     try {
       const person = await PersonRepository.findById(input.personId);
-      wasForgotten = person ? isPersonForgotten(person) : false;
+      wasForgotten = person ? personneOubliee(person) : false;
     } catch {
       // Without it the reaction is simply the ordinary one
     }

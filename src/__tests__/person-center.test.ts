@@ -5,12 +5,12 @@
 
 import { parseQuickCapture } from '@/domain/rules/capture-rules';
 import {
-  followUpDate,
-  interactionTypeForAction,
-  meetingWindow,
-  MEETING_LOOKBACK_DAYS,
-  personAgenda,
-} from '@/domain/rules/person-link-rules';
+  dateRelance,
+  sorteInteractionPourAction,
+  fenetreRencontres,
+  RENCONTRE_RECUL_JOURS,
+  agendaPersonne,
+} from '@/domain/rules/regles-lien-personne';
 import { simplifierTexte, personnesDuChoix } from '@/domain/rules/regles-choix-personne';
 import { recordLinkedInteraction } from '@/use-cases/person-use-cases';
 import { completeReminder } from '@/use-cases/reminder-use-cases';
@@ -71,12 +71,12 @@ beforeEach(() => {
 
 describe('what counts as an exchange', () => {
   it('calling, writing, mailing or meeting does; anything else does not', () => {
-    expect(interactionTypeForAction('CALL')).toBe('CALL');
-    expect(interactionTypeForAction('MESSAGE')).toBe('SMS');
-    expect(interactionTypeForAction('EMAIL')).toBe('EMAIL');
-    expect(interactionTypeForAction('MEET')).toBe('IN_PERSON');
-    expect(interactionTypeForAction('TASK')).toBeNull();
-    expect(interactionTypeForAction('NONE')).toBeNull();
+    expect(sorteInteractionPourAction('CALL')).toBe('CALL');
+    expect(sorteInteractionPourAction('MESSAGE')).toBe('SMS');
+    expect(sorteInteractionPourAction('EMAIL')).toBe('EMAIL');
+    expect(sorteInteractionPourAction('MEET')).toBe('IN_PERSON');
+    expect(sorteInteractionPourAction('TASK')).toBeNull();
+    expect(sorteInteractionPourAction('NONE')).toBeNull();
   });
 
   it('a reminder done with a call counts once, a reminder without action does not', async () => {
@@ -113,9 +113,9 @@ describe('what counts as an exchange', () => {
 
   it('looks back two weeks for meetings', () => {
     const now = new Date(2026, 10, 20, 12);
-    const { from, to } = meetingWindow(now);
-    expect(to).toBe(now);
-    expect(Math.round((now.getTime() - from.getTime()) / 86_400_000)).toBe(MEETING_LOOKBACK_DAYS);
+    const { depuis, jusqua } = fenetreRencontres(now);
+    expect(jusqua).toBe(now);
+    expect(Math.round((now.getTime() - depuis.getTime()) / 86_400_000)).toBe(RENCONTRE_RECUL_JOURS);
   });
 });
 
@@ -123,7 +123,7 @@ describe('what is planned with a person', () => {
   const now = new Date(2026, 10, 6, 15, 0);
 
   it('lists what is left, late reminders first, tasks without a day last', () => {
-    const items = personAgenda(
+    const items = agendaPersonne(
       [
         { id: 'late', title: 'Rappeler Paul', scheduledAt: new Date(2026, 10, 6, 9).toISOString(), status: 'TRIGGERED' },
         { id: 'done', title: 'Fait', scheduledAt: new Date(2026, 10, 7, 9).toISOString(), status: 'COMPLETED' },
@@ -141,12 +141,12 @@ describe('what is planned with a person', () => {
       now
     );
     expect(items.map(item => item.id)).toEqual(['late', 'e1', 't2', 'soon', 't1']);
-    expect(items[0].overdue).toBe(true);
-    expect(items[4].at).toBeNull();
+    expect(items[0].enRetard).toBe(true);
+    expect(items[4].instant).toBeNull();
   });
 
   it('plans a follow-up at 10:00, the given number of days later', () => {
-    const at = followUpDate(3, now);
+    const at = dateRelance(3, now);
     expect([at.getDate(), at.getHours(), at.getMinutes()]).toEqual([9, 10, 0]);
   });
 });

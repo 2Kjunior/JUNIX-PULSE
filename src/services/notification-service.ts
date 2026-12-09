@@ -22,12 +22,12 @@ import {
 import { Platform } from "react-native";
 import { NOTIFICATION_CHANNEL_ID, NOTIFICATION_SOUND_WAV_FILENAME } from "@/services/sound/notification-sound-constants";
 import { SOUNDS, soundChannelId, soundChannels, type SoundChoice } from "@/domain/rules/sound-rules";
-import { HABIT_ACTION_DONE, HABIT_CATEGORY_ID } from "@/domain/rules/habit-notification-rules";
+import { ACTION_HABITUDE_FAITE, ID_CATEGORIE_HABITUDE } from "@/domain/rules/regles-notif-habitudes";
 import {
-  notificationChannelFor,
-  type NotificationChannelKind,
-  type NotificationLevel,
-} from "@/domain/rules/notification-level-rules";
+  canalNotifPour,
+  type SorteCanalNotif,
+  type NiveauNotif,
+} from "@/domain/rules/regles-niveau-notif";
 
 /**
  * The accent of a notification (its icon and title on Android) in the main colour of the theme
@@ -66,14 +66,14 @@ const NOTIFICATION_DISCREET_CHANNEL_ID = "junix-pulse-level-discreet-v1";
 const NOTIFICATION_ALARM_CHANNEL_ID = "junix-pulse-level-alarm-v1";
 
 /** The Android channel of a level, given whether the notifications have their sound. */
-export function channelIdFor(level: NotificationLevel, soundOn: boolean): string {
-  const channels: Record<NotificationChannelKind, string> = {
+export function channelIdFor(level: NiveauNotif, soundOn: boolean): string {
+  const channels: Record<SorteCanalNotif, string> = {
     discreet: NOTIFICATION_DISCREET_CHANNEL_ID,
     normal: NOTIFICATION_CHANNEL_ID,
     alarm: NOTIFICATION_ALARM_CHANNEL_ID,
     silent: NOTIFICATION_SILENT_CHANNEL_ID,
   };
-  return channels[notificationChannelFor(level, soundOn)];
+  return channels[canalNotifPour(level, soundOn)];
 }
 const DAILY_RECAP_KINDS: readonly SorteBilan[] = ["MORNING_SUMMARY", "EVENING_REVIEW"];
 
@@ -95,7 +95,7 @@ export interface ScheduleReminderParams {
   scheduledAt: Date;
   data?: Record<string, unknown>;
   /** How loud it rings (sheet 011); normal when not given. */
-  level?: NotificationLevel;
+  level?: NiveauNotif;
   /** The sound it rings with (sheet 031); without it, the sound of Junix of before. */
   sound?: SoundChoice;
   /** Haute: it insists, with a longer vibration (sheet 032). */
@@ -125,7 +125,7 @@ export interface ScheduleItemParams {
   title: string;
   body: string;
   scheduledAt: Date;
-  level: NotificationLevel;
+  level: NiveauNotif;
   soundOn: boolean;
   /** The sound it rings with (sheet 031). */
   sound?: SoundChoice;
@@ -141,7 +141,7 @@ export interface ScheduleHabitParams {
   title: string;
   body: string;
   scheduledAt: Date;
-  level: NotificationLevel;
+  level: NiveauNotif;
   soundOn: boolean;
   /** The sound it rings with (sheet 031). */
   sound?: SoundChoice;
@@ -155,7 +155,7 @@ function soundFileOf(sound: SoundChoice): string | false {
 }
 
 /** The channel of a task, a moment or a habit: the one of its sound, or of its level as before. */
-function itemChannelOf(params: { level: NotificationLevel; soundOn: boolean; sound?: SoundChoice; insists?: boolean; phone?: PhoneSound }): string {
+function itemChannelOf(params: { level: NiveauNotif; soundOn: boolean; sound?: SoundChoice; insists?: boolean; phone?: PhoneSound }): string {
   if (params.phone) return params.phone.channel;
   return params.sound ? soundChannelId(params.level, params.sound, params.insists) : channelIdFor(params.level, params.soundOn);
 }
@@ -303,9 +303,9 @@ export const NotificationService = {
           },
         ]);
         // A habit that rings (sheet 019): one button, "Fait", which ticks the habit of the day
-        await Notifications.setNotificationCategoryAsync(HABIT_CATEGORY_ID, [
+        await Notifications.setNotificationCategoryAsync(ID_CATEGORIE_HABITUDE, [
           {
-            identifier: HABIT_ACTION_DONE,
+            identifier: ACTION_HABITUDE_FAITE,
             buttonTitle: t('notifAction.habitDone'),
             options: { opensAppToForeground: opensApp },
           },
@@ -444,7 +444,7 @@ export const NotificationService = {
           sound: params.sound
             ? soundFileOf(params.sound)
             : params.soundOn && params.level !== "discreet" ? NOTIFICATION_SOUND_WAV_FILENAME : false,
-          categoryIdentifier: HABIT_CATEGORY_ID,
+          categoryIdentifier: ID_CATEGORIE_HABITUDE,
           priority:
             params.level === "discreet"
               ? Notifications.AndroidNotificationPriority.LOW

@@ -7,7 +7,7 @@
 import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
 import { NiveauAlerte, Rappel, ElementListeRappel, RegleRecurrence } from '../domain/entities';
-import { chosenLevelOf } from '../domain/rules/notification-level-rules';
+import { niveauChoisiDe } from '../domain/rules/regles-niveau-notif';
 import { couleurDeCarte, type IdCouleur } from '../constants/themes-couleurs';
 
 // ─── Types de paramètres ──────────────────────────────────────────────────────
@@ -71,7 +71,7 @@ function rowToReminder(row: Record<string, unknown>): Rappel {
     actionType: row.action_type as Rappel['actionType'],
     personId: (row.person_id as string | null) ?? undefined,
     requiresConfirmation: (row.requires_confirmation as number | null) === 1,
-    alertLevel: chosenLevelOf(row.alert_level) ?? undefined,
+    alertLevel: niveauChoisiDe(row.alert_level) ?? undefined,
     estimatedMinutes: (row.estimated_minutes as number | null) ?? undefined,
     color: couleurDeCarte(row.color),
     recurrenceRuleId: (row.recurrence_rule_id as string | null) ?? undefined,

@@ -15,7 +15,7 @@ import { reactionMessageId } from '@/domain/rules/mascot-companion-rules';
 import { deriveMascotMood, MascotMoodInput } from '@/domain/rules/mascot-mood-rules';
 import { MascotTimeTrigger } from '@/domain/rules/mascot-time-rules';
 import { triggerToMascotMessage } from '@/domain/rules/mascot-trigger-message-rules';
-import { buildReviewStats, reviewDays, reviewTone } from '@/domain/rules/review-rules';
+import { statsRevue, joursRevue, tonRevue } from '@/domain/rules/regles-revue';
 import { donneesWidget, humeurWidget, avancementWidget } from '@/domain/rules/regles-widget';
 import { widgetMascotSvg } from '@/widget/widget-mascot-svg';
 import * as appLock from '@/services/app-lock-service';
@@ -360,78 +360,78 @@ describe('review of the day and of the week', () => {
   const tuesday = new Date(2025, 5, 17, 15, 0);
 
   it('covers the day, or Monday to Sunday', () => {
-    expect(reviewDays('day', tuesday)).toHaveLength(1);
-    const week = reviewDays('week', tuesday);
+    expect(joursRevue('day', tuesday)).toHaveLength(1);
+    const week = joursRevue('week', tuesday);
     expect([week[0].getDay(), week[6].getDay(), week[0].getDate()]).toEqual([1, 0, 16]);
   });
 
   it('sums up the tasks, reminders and habits of the period', () => {
-    const days = reviewDays('week', tuesday);
-    const stats = buildReviewStats({
+    const days = joursRevue('week', tuesday);
+    const stats = statsRevue({
       days,
-      now: new Date(2025, 5, 19, 12, 0),
-      tasks: [
+      maintenant: new Date(2025, 5, 19, 12, 0),
+      taches: [
         { id: 't1', status: 'COMPLETED', scheduledDate: '2025-06-17', completedAt: '2025-06-17T10:00:00' },
         { id: 't2', status: 'COMPLETED', scheduledDate: '2025-06-17', completedAt: '2025-06-17T11:00:00' },
         { id: 't3', status: 'SCHEDULED', scheduledDate: '2025-06-17' },
         { id: 't4', status: 'COMPLETED', scheduledDate: '2025-06-19', completedAt: '2025-06-19T09:00:00' },
         { id: 'old', status: 'COMPLETED', scheduledDate: '2025-06-02', completedAt: '2025-06-02T09:00:00' },
       ],
-      reminders: [
+      rappels: [
         { status: 'COMPLETED', scheduledAt: '2025-06-17T09:00:00', completedAt: '2025-06-17T09:05:00' },
         { status: 'MISSED', scheduledAt: '2025-06-18T09:00:00' },
         { status: 'COMPLETED', scheduledAt: '2025-06-01T09:00:00', completedAt: '2025-06-01T09:00:00' },
         // Still to come this week: not slipped
         { status: 'UPCOMING', scheduledAt: '2025-06-21T09:00:00' },
       ],
-      habits: [
-        { id: 'h1', title: 'Lire', completedDates: ['2025-06-16', '2025-06-17', '2025-06-10'] },
-        { id: 'h2', title: 'Courir', completedDates: ['2025-06-18'] },
+      habitudes: [
+        { id: 'h1', title: 'Lire', datesFaites: ['2025-06-16', '2025-06-17', '2025-06-10'] },
+        { id: 'h2', title: 'Courir', datesFaites: ['2025-06-18'] },
       ],
     });
     expect(stats).toMatchObject({
-      tasksDone: 3,
-      tasksTotal: 4,
-      completionRate: 75,
-      remindersDone: 1,
-      remindersMissed: 1,
-      habitChecks: 3,
-      bestHabit: { title: 'Lire', count: 2 },
+      tachesFaites: 3,
+      tachesTotal: 4,
+      tauxReussite: 75,
+      rappelsFaits: 1,
+      rappelsManques: 1,
+      habitudesCochees: 3,
+      meilleureHabitude: { title: 'Lire', nombre: 2 },
     });
-    expect(stats.bestDay?.date.getDay()).toBe(2);
-    expect(reviewTone(stats)).toBe('good');
-    expect(reviewTone({ ...stats, completionRate: 90 })).toBe('great');
-    expect(reviewTone({ ...stats, tasksTotal: 0, remindersDone: 0, habitChecks: 0, completionRate: null })).toBe('empty');
+    expect(stats.meilleurJour?.date.getDay()).toBe(2);
+    expect(tonRevue(stats)).toBe('good');
+    expect(tonRevue({ ...stats, tauxReussite: 90 })).toBe('great');
+    expect(tonRevue({ ...stats, tachesTotal: 0, rappelsFaits: 0, habitudesCochees: 0, tauxReussite: null })).toBe('empty');
   });
 
   it('counts a task on the day it was done, from the Inbox or planned for another day', () => {
-    const stats = buildReviewStats({
-      days: reviewDays('day', tuesday),
-      now: tuesday,
-      tasks: [
+    const stats = statsRevue({
+      days: joursRevue('day', tuesday),
+      maintenant: tuesday,
+      taches: [
         { id: 'inbox', status: 'COMPLETED', completedAt: '2025-06-17T08:00:00' },
         { id: 'early', status: 'COMPLETED', scheduledDate: '2025-06-20', completedAt: '2025-06-17T09:00:00' },
         { id: 'today', status: 'SCHEDULED', scheduledDate: '2025-06-17' },
       ],
-      reminders: [],
-      habits: [],
+      rappels: [],
+      habitudes: [],
     });
-    expect([stats.tasksDone, stats.tasksTotal, stats.completionRate]).toEqual([2, 3, 67]);
+    expect([stats.tachesFaites, stats.tachesTotal, stats.tauxReussite]).toEqual([2, 3, 67]);
   });
 
   it('counts as slipped a reminder whose time passed and that is still not done, snoozed or waiting', () => {
-    const stats = buildReviewStats({
-      days: reviewDays('day', tuesday),
-      now: tuesday,
-      tasks: [],
-      reminders: [
+    const stats = statsRevue({
+      days: joursRevue('day', tuesday),
+      maintenant: tuesday,
+      taches: [],
+      rappels: [
         { status: 'UPCOMING', scheduledAt: '2025-06-17T09:00:00' },
         { status: 'SNOOZED', scheduledAt: '2025-06-17T11:00:00' },
         { status: 'UPCOMING', scheduledAt: '2025-06-17T18:00:00' },
         { status: 'DELETED', scheduledAt: '2025-06-17T08:00:00' },
       ],
-      habits: [],
+      habitudes: [],
     });
-    expect(stats.remindersMissed).toBe(2);
+    expect(stats.rappelsManques).toBe(2);
   });
 });

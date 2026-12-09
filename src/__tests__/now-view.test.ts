@@ -4,14 +4,14 @@
  */
 
 import {
-  isDayOverloaded,
-  NOW_LATER_MINUTES,
-  NOW_REMINDER_WINDOW_MINUTES,
-  nowQueue,
-  tasksToLighten,
-  type NowReminderInput,
-  type NowTaskInput,
-} from '@/domain/rules/now-rules';
+  journeeChargee,
+  MAINTENANT_PLUS_TARD_MINUTES,
+  MAINTENANT_FENETRE_RAPPELS_MINUTES,
+  fileMaintenant,
+  tachesAAlleger,
+  type RappelMaintenant,
+  type TacheMaintenant,
+} from '@/domain/rules/regles-maintenant';
 import { WORRIED_ITEM_THRESHOLD } from '@/domain/rules/mascot-mood-rules';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TaskRepository } from '@/repositories/task-repository';
@@ -29,14 +29,14 @@ jest.mock('@/use-cases/task-use-cases', () => ({ TaskUseCases: { toggleComplete:
 const now = new Date(2026, 10, 7, 10, 0);
 const at = (hours: number, minutes = 0, day = 7) => new Date(2026, 10, day, hours, minutes).toISOString();
 
-const reminder = (id: string, scheduledAt: string, status = 'UPCOMING'): NowReminderInput => ({
+const reminder = (id: string, scheduledAt: string, status = 'UPCOMING'): RappelMaintenant => ({
   id,
   title: id,
   scheduledAt,
   status,
   priority: 'NORMAL',
 });
-const task = (id: string, priority: NowTaskInput['priority'] = 'NORMAL', dueDate?: string, status = 'SCHEDULED') => ({
+const task = (id: string, priority: TacheMaintenant['priority'] = 'NORMAL', dueDate?: string, status = 'SCHEDULED') => ({
   id,
   title: id,
   priority,
@@ -49,7 +49,7 @@ beforeEach(() => jest.clearAllMocks());
 
 describe('the order of "Maintenant"', () => {
   it('puts the reminders due within half an hour first, then the tasks; later reminders stay in the feed', () => {
-    const queue = nowQueue(
+    const queue = fileMaintenant(
       [
         reminder('evening', at(18)),
         reminder('in-30-min', at(10, 30)),
@@ -62,12 +62,12 @@ describe('the order of "Maintenant"', () => {
       now
     );
     expect(queue.map(item => item.id)).toEqual(['late-yesterday', 'in-30-min', 'urgent', 'normal']);
-    expect(queue[0]).toEqual(expect.objectContaining({ kind: 'reminder', overdue: true }));
-    expect(queue[1]).toEqual(expect.objectContaining({ overdue: false }));
+    expect(queue[0]).toEqual(expect.objectContaining({ sorte: 'reminder', enRetard: true }));
+    expect(queue[1]).toEqual(expect.objectContaining({ enRetard: false }));
   });
 
   it('orders the tasks: deadline today or passed first, then priority, then the nearest deadline', () => {
-    const queue = nowQueue(
+    const queue = fileMaintenant(
       [],
       [
         task('low', 'LOW'),
@@ -82,26 +82,26 @@ describe('the order of "Maintenant"', () => {
   });
 
   it('never shows straight back a reminder put off with Plus tard', () => {
-    const putOff = new Date(now.getTime() + NOW_LATER_MINUTES * 60_000).toISOString();
-    expect(nowQueue([reminder('put-off', putOff, 'SNOOZED')], [], now)).toEqual([]);
-    expect(NOW_LATER_MINUTES).toBeGreaterThan(NOW_REMINDER_WINDOW_MINUTES);
+    const putOff = new Date(now.getTime() + MAINTENANT_PLUS_TARD_MINUTES * 60_000).toISOString();
+    expect(fileMaintenant([reminder('put-off', putOff, 'SNOOZED')], [], now)).toEqual([]);
+    expect(MAINTENANT_PLUS_TARD_MINUTES).toBeGreaterThan(MAINTENANT_FENETRE_RAPPELS_MINUTES);
   });
 
   it('is empty on a free day', () => {
-    expect(nowQueue([], [], now)).toEqual([]);
+    expect(fileMaintenant([], [], now)).toEqual([]);
   });
 });
 
 describe('a heavy day and "Alléger"', () => {
   it('is heavy from the same number of open things that worries Pulse', () => {
     const tasks = Array.from({ length: WORRIED_ITEM_THRESHOLD - 1 }, (_, index) => task(`t${index}`));
-    expect(isDayOverloaded([], tasks, now)).toBe(false);
-    expect(isDayOverloaded([reminder('r', at(15))], tasks, now)).toBe(true);
-    expect(isDayOverloaded([reminder('r', at(15, 0, 8))], tasks, now)).toBe(false);
+    expect(journeeChargee([], tasks, now)).toBe(false);
+    expect(journeeChargee([reminder('r', at(15))], tasks, now)).toBe(true);
+    expect(journeeChargee([reminder('r', at(15, 0, 8))], tasks, now)).toBe(false);
   });
 
   it('moves only the tasks that can wait', () => {
-    const lightened = tasksToLighten(
+    const lightened = tachesAAlleger(
       [
         task('normal'),
         task('low', 'LOW'),
@@ -122,27 +122,27 @@ describe('the gestures of "Maintenant"', () => {
   it('"Fait" completes a reminder, or ticks a task', async () => {
     const rem = { id: 'r1', status: 'TRIGGERED' };
     jest.mocked(ReminderRepository.findById).mockResolvedValue(rem as never);
-    await NowUseCases.done({ kind: 'reminder', id: 'r1', title: 'r1', at: now, overdue: true, priority: 'NORMAL' });
+    await NowUseCases.done({ sorte: 'reminder', id: 'r1', title: 'r1', instant: now, enRetard: true, priority: 'NORMAL' });
     expect(completeReminder).toHaveBeenCalledWith(rem);
 
     jest.mocked(TaskRepository.findById).mockResolvedValue({ id: 't1', status: 'SCHEDULED' } as never);
-    await NowUseCases.done({ kind: 'task', id: 't1', title: 't1', priority: 'NORMAL' });
+    await NowUseCases.done({ sorte: 'task', id: 't1', title: 't1', priority: 'NORMAL' });
     expect(TaskUseCases.toggleComplete).toHaveBeenCalledWith('t1');
   });
 
   it('"Fait" never reopens a task already done elsewhere', async () => {
     jest.mocked(TaskRepository.findById).mockResolvedValue({ id: 't1', status: 'COMPLETED' } as never);
-    await NowUseCases.done({ kind: 'task', id: 't1', title: 't1', priority: 'NORMAL' });
+    await NowUseCases.done({ sorte: 'task', id: 't1', title: 't1', priority: 'NORMAL' });
     expect(TaskUseCases.toggleComplete).not.toHaveBeenCalled();
   });
 
   it('"Plus tard" brings a reminder back in an hour and moves a task to tomorrow', async () => {
     const rem = { id: 'r1', status: 'TRIGGERED' };
     jest.mocked(ReminderRepository.findById).mockResolvedValue(rem as never);
-    await NowUseCases.later({ kind: 'reminder', id: 'r1', title: 'r1', at: now, overdue: true, priority: 'NORMAL' }, now);
-    expect(snoozeReminder).toHaveBeenCalledWith(rem, { kind: 'quick', minutes: NOW_LATER_MINUTES });
+    await NowUseCases.later({ sorte: 'reminder', id: 'r1', title: 'r1', instant: now, enRetard: true, priority: 'NORMAL' }, now);
+    expect(snoozeReminder).toHaveBeenCalledWith(rem, { kind: 'quick', minutes: MAINTENANT_PLUS_TARD_MINUTES });
 
-    await NowUseCases.later({ kind: 'task', id: 't1', title: 't1', priority: 'NORMAL' }, now);
+    await NowUseCases.later({ sorte: 'task', id: 't1', title: 't1', priority: 'NORMAL' }, now);
     expect(TaskUseCases.rescheduleTasks).toHaveBeenCalledWith(['t1'], '2026-11-08');
   });
 

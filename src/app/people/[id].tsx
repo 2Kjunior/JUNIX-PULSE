@@ -23,7 +23,7 @@ import { EventRepository } from '@/repositories/event-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TaskRepository } from '@/repositories/task-repository';
 import { createReminder } from '@/use-cases/reminder-use-cases';
-import { followUpDate, FOLLOW_UP_DAYS, personAgenda, PersonAgendaItem } from '@/domain/rules/person-link-rules';
+import { dateRelance, JOURS_RELANCE, agendaPersonne, ElementAgendaPersonne } from '@/domain/rules/regles-lien-personne';
 import { PersonAgenda } from '@/components/people/PersonAgenda';
 import { INTERACTION_TYPES, LogInteractionSheet } from '@/components/people/LogInteractionSheet';
 import { GlassAlert } from '@/components/feedback/GlassAlert';
@@ -67,7 +67,7 @@ export default function PersonDetailScreen() {
   const [screenState, setScreenState] = useState<ScreenState>('loading');
   const [person, setPerson] = useState<Personne | null>(null);
   const [interactions, setInteractions] = useState<Interaction[]>([]);
-  const [agenda, setAgenda] = useState<PersonAgendaItem[]>([]);
+  const [agenda, setAgenda] = useState<ElementAgendaPersonne[]>([]);
   const [error, setError] = useState('');
   const [logOpen, setLogOpen] = useState(false);
 
@@ -92,7 +92,7 @@ export default function PersonDetailScreen() {
       }
       setPerson(p);
       setInteractions(inters);
-      setAgenda(personAgenda(reminders, tasks, events, new Date()));
+      setAgenda(agendaPersonne(reminders, tasks, events, new Date()));
       setScreenState('content');
     } catch (e) {
       setError(e instanceof Error ? e.message : t('common.loadError'));
@@ -131,7 +131,7 @@ export default function PersonDetailScreen() {
       try {
         await createReminder({
           title: t('personAgenda.followUpTitle', { name: person.displayName }),
-          scheduledAt: followUpDate(days, new Date()),
+          scheduledAt: dateRelance(days, new Date()),
           timezone: fuseauHoraire,
           actionType: 'CALL',
           personId: person.id,
@@ -144,7 +144,7 @@ export default function PersonDetailScreen() {
     };
     GlassAlert.alert(t('personAgenda.followUpAsk', { name: firstName }), undefined, [
       { text: t('common.cancel'), style: 'cancel' },
-      ...FOLLOW_UP_DAYS.map(days => ({ text: t(`personAgenda.in${days}` as 'personAgenda.in1'), onPress: plan(days) })),
+      ...JOURS_RELANCE.map(days => ({ text: t(`personAgenda.in${days}` as 'personAgenda.in1'), onPress: plan(days) })),
     ]);
   }
 

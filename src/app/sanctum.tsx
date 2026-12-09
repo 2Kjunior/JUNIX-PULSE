@@ -39,15 +39,15 @@ import { useEtatAppli } from '@/store/etat-appli';
 import { useLanguage, useT, type TFunction } from '@/i18n';
 import { sanctumFolderLabel, translateSanctumError } from '@/i18n/sanctum-text';
 import {
-  filterSanctumNotes,
-  extractUniqueFolders,
-  formatSanctumSnippet,
-  validateSanctumPin,
-  validateNewSanctumPin,
-  validateSanctumNoteInput,
-  DEFAULT_SANCTUM_FOLDERS,
-  type SanctumNoteItem,
-} from '@/domain/rules/sanctum-rules';
+  filtrerNotesSanctuaire,
+  dossiersUniques,
+  extraitNoteSanctuaire,
+  validerPinSanctuaire,
+  validerNouveauPinSanctuaire,
+  validerNoteSanctuaire,
+  DOSSIERS_SANCTUAIRE_DEFAUT,
+  type NoteSanctuaire,
+} from '@/domain/rules/regles-sanctuaire';
 import { Espacement } from '@/constants/theme';
 import { Button } from '@/components/ui/Button';
 import { PulseLogo } from '@/components/ui/PulseLogo';
@@ -260,7 +260,7 @@ export default function SanctumScreen() {
   // ─── Gestion PIN : configuration scrypt + SecureStore ─────────────────
   const handlePinSetup = async () => {
     if (pinStep === 'enter') {
-      const validation = validateNewSanctumPin(pinInput);
+      const validation = validerNouveauPinSanctuaire(pinInput);
       if (!validation.valid) {
         setPinError(translateSanctumError(validation.error ?? '', t));
         return;
@@ -300,7 +300,7 @@ export default function SanctumScreen() {
       setPinChangeError(t('sanctum.enterCurrent'));
       return;
     }
-    const validation = validateNewSanctumPin(newPinInput);
+    const validation = validerNouveauPinSanctuaire(newPinInput);
     if (!validation.valid) {
       setPinChangeError(validation.error ? translateSanctumError(validation.error, t) : t('sanctum.newPinInvalid'));
       return;
@@ -347,7 +347,7 @@ export default function SanctumScreen() {
       return;
     }
 
-    const validation = validateSanctumPin(pinInput);
+    const validation = validerPinSanctuaire(pinInput);
     if (!validation.valid) {
       setPinError(translateSanctumError(validation.error ?? '', t));
       return;
@@ -386,7 +386,7 @@ export default function SanctumScreen() {
     setEditingNote(null);
     setEditorTitle('');
     setEditorContent('');
-    setEditorFolder(DEFAULT_SANCTUM_FOLDERS[0]);
+    setEditorFolder(DOSSIERS_SANCTUAIRE_DEFAUT[0]);
     setCurrentView('editor');
   };
 
@@ -404,7 +404,7 @@ export default function SanctumScreen() {
   };
 
   const handleSaveNote = async () => {
-    const validation = validateSanctumNoteInput(editorTitle, editorContent);
+    const validation = validerNoteSanctuaire(editorTitle, editorContent);
     if (!validation.valid) {
       afficherBandeau(validation.error ? translateSanctumError(validation.error, t) : t('sanctum.validationError'));
       return;
@@ -471,8 +471,8 @@ export default function SanctumScreen() {
   };
 
   // ─── Dérivations ──────────────────────────────────────────────────────
-  const filteredNotes = filterSanctumNotes(notes as SanctumNoteItem[], searchQuery, activeFolder);
-  const folders = extractUniqueFolders(notes as SanctumNoteItem[]);
+  const filteredNotes = filtrerNotesSanctuaire(notes as NoteSanctuaire[], searchQuery, activeFolder);
+  const folders = dossiersUniques(notes as NoteSanctuaire[]);
 
   // ═══════════════════════════════════════════════════════════════════════
   // VUE 1 : VERROUILLÉ
@@ -962,7 +962,7 @@ export default function SanctumScreen() {
               </View>
               {!!item.content && (
                 <Text style={styles.noteCardSnippet} numberOfLines={2}>
-                  {formatSanctumSnippet(item.content, 120)}
+                  {extraitNoteSanctuaire(item.content, 120)}
                 </Text>
               )}
               <Text style={styles.noteCardDate}>
@@ -1073,7 +1073,7 @@ export default function SanctumScreen() {
 
           {showFolderPicker && (
             <View style={styles.folderPickerList}>
-              {DEFAULT_SANCTUM_FOLDERS.map((folder) => (
+              {DOSSIERS_SANCTUAIRE_DEFAUT.map((folder) => (
                 <TouchableOpacity
                   key={sanctumFolderLabel(folder, t)}
                   style={[

@@ -42,7 +42,7 @@ import { ALLURES_MOMENTS } from '@/constants/sortes-moments';
 import { Espacement } from '@/constants/theme';
 import type { SorteEvenement, SorteMoment, Personne, PrioriteRappel } from '@/domain/entities';
 import { momentFromSentence } from '@/domain/rules/form-dictation-rules';
-import { guessMomentKind, MOMENT_KINDS } from '@/domain/rules/moment-kind-rules';
+import { devinerSorteMoment, SORTES_MOMENTS } from '@/domain/rules/regles-sortes-moments';
 import { loadMomentForEdit } from '@/features/create/edit-loaders';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -151,7 +151,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
   const [understood, setUnderstood] = useState<string[]>([]);
   const applySentence = (sentence: string) => {
     const fill = momentFromSentence(sentence, persons, new Date(), language);
-    const kind = guessMomentKind(sentence, language);
+    const kind = devinerSorteMoment(sentence, language);
     if (kind) {
       setMomentKind(kind);
       setKindPicked(true);
@@ -299,7 +299,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
                 setTitle(text);
                 if (titleError) setTitleError('');
                 // "Dentiste", "Anniversaire de Léa": the type follows the title until one is picked
-                if (!kindPicked) setMomentKind(guessMomentKind(text, language) ?? 'other');
+                if (!kindPicked) setMomentKind(devinerSorteMoment(text, language) ?? 'other');
               }}
               accent={accent}
               placeholder={t('itemForm.momentPlaceholder')}
@@ -327,7 +327,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
         return (
           <FormSection icon="pricetag-outline" title={t('itemForm.kind')} accent={accent}>
             <ChoiceChips
-              options={MOMENT_KINDS.map(kind => ({
+              options={SORTES_MOMENTS.map(kind => ({
                 value: kind,
                 label: t(ALLURES_MOMENTS[kind].cleLibelle),
                 icon: ALLURES_MOMENTS[kind].icone,

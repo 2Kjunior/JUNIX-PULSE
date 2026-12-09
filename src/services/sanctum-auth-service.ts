@@ -24,11 +24,11 @@ import {
   SANCTUM_CRYPTO_CONSTANTS,
 } from './sanctum-crypto';
 import {
-  SanctumLockoutState,
-  INITIAL_SANCTUM_LOCKOUT,
-  registerSanctumFailedAttempt,
-  getSanctumLockoutStatus,
-} from '../domain/rules/sanctum-rules';
+  EtatBlocageSanctuaire,
+  BLOCAGE_SANCTUAIRE_INITIAL,
+  noterEchecSanctuaire,
+  statutBlocageSanctuaire,
+} from '../domain/rules/regles-sanctuaire';
 
 const SECURE_STORE_KEYS = {
   SALT: 'jp_sanctum_salt_v1',
@@ -157,17 +157,17 @@ export const SanctumAuthService = {
   /**
    * Récupère l'état de verrouillage persistant (nombre d'échecs, timestamp de lockout).
    */
-  async getLockoutState(): Promise<SanctumLockoutState> {
+  async getLockoutState(): Promise<EtatBlocageSanctuaire> {
     try {
       const raw = await SecureStore.getItemAsync(SECURE_STORE_KEYS.LOCKOUT);
-      if (!raw) return INITIAL_SANCTUM_LOCKOUT;
+      if (!raw) return BLOCAGE_SANCTUAIRE_INITIAL;
       const parsed = JSON.parse(raw);
       return {
         failedAttempts: typeof parsed.failedAttempts === 'number' ? parsed.failedAttempts : 0,
         lockedUntil: typeof parsed.lockedUntil === 'number' ? parsed.lockedUntil : null,
       };
     } catch {
-      return INITIAL_SANCTUM_LOCKOUT;
+      return BLOCAGE_SANCTUAIRE_INITIAL;
     }
   },
 
@@ -178,7 +178,7 @@ export const SanctumAuthService = {
     nowMs: number = Date.now()
   ): Promise<{ isLocked: boolean; remainingSeconds: number }> {
     const state = await this.getLockoutState();
-    return getSanctumLockoutStatus(state, nowMs);
+    return statutBlocageSanctuaire(state, nowMs);
   },
 
   /**
@@ -188,9 +188,9 @@ export const SanctumAuthService = {
     nowMs: number = Date.now()
   ): Promise<{ isLocked: boolean; remainingSeconds: number }> {
     const state = await this.getLockoutState();
-    const nextState = registerSanctumFailedAttempt(state, nowMs);
+    const nextState = noterEchecSanctuaire(state, nowMs);
     await SecureStore.setItemAsync(SECURE_STORE_KEYS.LOCKOUT, JSON.stringify(nextState));
-    return getSanctumLockoutStatus(nextState, nowMs);
+    return statutBlocageSanctuaire(nextState, nowMs);
   },
 
   /**

@@ -54,12 +54,12 @@ export default function NowScreen() {
   const actions = useNowActions(load);
 
   const queue = useMemo(() => state?.queue ?? [], [state]);
-  const current = useMemo(() => queue.find(item => !skipped.includes(`${item.kind}-${item.id}`)) ?? queue[0] ?? null, [queue, skipped]);
+  const current = useMemo(() => queue.find(item => !skipped.includes(`${item.sorte}-${item.id}`)) ?? queue[0] ?? null, [queue, skipped]);
   const position = current ? queue.indexOf(current) + 1 : 0;
 
   const skip = () => {
     if (!current) return;
-    const key = `${current.kind}-${current.id}`;
+    const key = `${current.sorte}-${current.id}`;
     // Everything skipped once: the round starts again from the first one
     setSkipped(previous => (previous.length + 1 >= queue.length ? [] : [...previous, key]));
   };
@@ -67,7 +67,7 @@ export default function NowScreen() {
   if (failed) return <ErrorState message={t('now.error')} onRetry={load} />;
   if (!state) return <LoadingState />;
 
-  const late = current?.kind === 'reminder' && current.overdue;
+  const late = current?.sorte === 'reminder' && current.enRetard;
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + Espacement.md, paddingBottom: insets.bottom + Espacement.lg }]}>
@@ -103,7 +103,7 @@ export default function NowScreen() {
               <View style={styles.cardInner}>
                 <View style={styles.kindRow}>
                   <Ionicons
-                    name={current.kind === 'reminder' ? 'notifications-outline' : 'checkbox-outline'}
+                    name={current.sorte === 'reminder' ? 'notifications-outline' : 'checkbox-outline'}
                     size={16}
                     color={late ? palette.priorite.HIGH : palette.principal.defaut}
                   />
@@ -112,11 +112,11 @@ export default function NowScreen() {
                 <Text style={styles.title} accessibilityRole="header">
                   {current.title}
                 </Text>
-                {current.kind === 'task' && <DeadlineBadge dueDate={current.dueDate} />}
+                {current.sorte === 'task' && <DeadlineBadge dueDate={current.dueDate} />}
                 <TouchableOpacity
                   style={styles.openLink}
                   onPress={() =>
-                    current.kind === 'reminder'
+                    current.sorte === 'reminder'
                       ? router.push({ pathname: '/reminders/[id]', params: { id: current.id } })
                       : router.push(`/tasks/${current.id}`)
                   }
@@ -144,7 +144,7 @@ export default function NowScreen() {
               style={styles.bigBtn}
               onPress={() => actions.later(current)}
               accessibilityRole="button"
-              accessibilityLabel={t(current.kind === 'reminder' ? 'now.laterReminderA11y' : 'now.laterTaskA11y')}
+              accessibilityLabel={t(current.sorte === 'reminder' ? 'now.laterReminderA11y' : 'now.laterTaskA11y')}
               testID="now-full-later"
             >
               <Ionicons name="time-outline" size={22} color={palette.texte.principal} />

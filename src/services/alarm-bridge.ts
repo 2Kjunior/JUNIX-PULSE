@@ -6,9 +6,9 @@
 import { Platform } from 'react-native';
 
 import { JunixAlarm } from '../../modules/junix-alarm';
-import type { AlarmHandover } from '../domain/rules/alarm-handover-rules';
+import type { RelaisAlarme } from '../domain/rules/regles-relais-alarme';
 import { phoneChannelId, phoneSoundKey, type DeviceSound, type SoundPrefs } from '../domain/rules/sound-rules';
-import type { NotificationLevel } from '../domain/rules/notification-level-rules';
+import type { NiveauNotif } from '../domain/rules/regles-niveau-notif';
 import type { LangueAppli } from '../domain/rules/regles-langue';
 import { translate } from '../i18n/translate';
 import type { PhoneChannel } from '../../modules/junix-alarm';
@@ -105,7 +105,7 @@ export function syncPhoneChannels(prefs: SoundPrefs | undefined, language: Langu
  * web or without the module: the sound of Junix rings.
  */
 export function phoneSoundOf(
-  level: NotificationLevel,
+  level: NiveauNotif,
   device: DeviceSound | undefined,
   insists = false
 ): { channel: string; key: string; uri: string } | undefined {
@@ -119,7 +119,7 @@ export function previewPhoneSound(uri: string): void {
 }
 
 /** The alarms of one group become exactly these; true when Android took them. */
-export async function handOverAlarms(group: 'reminder' | 'item' | 'habit', alarms: AlarmHandover[]): Promise<boolean> {
+export async function handOverAlarms(group: 'reminder' | 'item' | 'habit', alarms: RelaisAlarme[]): Promise<boolean> {
   if (!nativeAlarmsOn()) return false;
   try {
     await JunixAlarm.replaceGroup(group, alarms);
