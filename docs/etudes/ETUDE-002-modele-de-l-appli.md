@@ -1,6 +1,6 @@
 # ÉTUDE 002 — Le modèle de l'appli : relier, faire évoluer, un seul formulaire ?
 
-Date : 9 décembre 2026 · Statut : **3-C retenu le 9 décembre ; partie 2 approuvée le 9 décembre ; les questions sont pesées en partie 3, à trancher en section 20** · Suite de : [ÉTUDE 001](ETUDE-001-clarifier-et-faire-evoluer.md), sections 1, 12.1, 12.2 et 15
+Date : 9 décembre 2026 · Statut : **3-C retenu le 9 décembre ; toutes les questions tranchées le 10 décembre (section 21) ; feuille de route validée le 10 décembre (section 27)** · Suite de : [ÉTUDE 001](ETUDE-001-clarifier-et-faire-evoluer.md), sections 1, 12.1, 12.2 et 15
 
 Maquettes : [maquettes/etude-002-modele.html](maquettes/etude-002-modele.html) (à ouvrir dans un navigateur).
 
@@ -555,3 +555,89 @@ Ce qui attend : le commit de la fiche 058, la bande « Cette semaine » (validé
 Un élément seul reste le cas normal (16), et les couleurs restent modifiables (17). On testera l'ensemble à la fin pour chercher les contradictions.
 
 **Prochaine étape de l'étude** : la feuille de route 3-C, en petites fiches, à valider avant de coder.
+
+---
+
+# Partie 4 — La feuille de route 3-C (10 décembre 2026, à valider)
+
+## 22. Les principes du découpage
+
+- **Une fiche = une chose visible** (ou une fondation testée), qui se termine par : tests, vérification sur le web, commit sur ton accord.
+- **Tes données restent intactes** : migrations **en ajout seulement**. Aucune colonne ni table n'est supprimée tant que tout n'est pas vérifié. Une ancienne sauvegarde se relit toujours.
+- **L'appli marche à la fin de chaque fiche.** On peut s'arrêter entre deux fiches sans rien laisser à moitié.
+- **Maquette d'abord** pour toute fiche qui change un écran : tu valides la maquette, puis je code.
+- Les numéros sont **provisoires** : la traduction du code (règles de la mascotte, écrans…) reprend après 3-C (décision 19.10) et prendra les numéros suivants.
+
+## 23. Ce que j'ai relevé dans le code
+
+| Zone | Aujourd'hui | Ce que 3-C demande |
+|---|---|---|
+| Base | 46 migrations ; tables `reminders`, `tasks`, `events` ; `subtasks` liée aux tâches seulement (`task_id` obligatoire) ; `reminder_checklist_items` existe, son code aussi, mais rien ne l'affiche | colonnes communes (section 8) ; des étapes pour **les trois** sortes, sur plusieurs niveaux |
+| Formulaires | `TodoForm` (620 lignes), `MomentForm` (435), le registre `formulaires.ts` | un seul formulaire fait de leurs briques |
+| Écrans de détail | `tasks/[id]` (333), `reminders/[id]` (421), `events/[id]` (383) | un seul écran de détail |
+| Sauvegarde | format `version: 1` | les nouveaux champs ; l'ancien format se relit |
+| Invitations | `item_invites`, lecture stricte (fiche 025) | les étapes sur un niveau |
+| Couleurs | `allure-planning.ts` en dur | le thème |
+
+**Le choix technique le plus important** (à trancher dans la fiche 060, avec toi) : où ranger les étapes.
+
+| | **A. Une nouvelle table `etapes`** | B. Agrandir `subtasks` |
+|---|---|---|
+| Comment | `etapes` (id, sorte du propriétaire, id du propriétaire, étape parente, titre, case, position…) ; les `subtasks` et `reminder_checklist_items` y sont **recopiées** ; les anciennes tables restent, en lecture, jusqu'à la fin de 3-C | ajouter `owner_kind`, `owner_id`, `parent_id` à `subtasks` |
+| Pour | propre, une seule façon de faire pour les trois sortes ; les anciennes tables servent de filet | moins de code au début |
+| Contre | une recopie à tester avec soin | `task_id` est **obligatoire** et lié aux tâches : SQLite ne sait pas l'assouplir sans recréer la table, ce qui n'est plus « en ajout » |
+
+**Recommandation : A.**
+
+## 24. Les fiches, dans l'ordre
+
+| # | Fiche | Ce que tu vois à la fin | Maquette | Taille | Risque |
+|---|---|---|---|---|---|
+| **060** | **Les fondations** : colonnes communes (parent, position, échéance, objectif, lieu, minutes de Focus) ; la table `etapes` et la recopie ; entités, dépôts ; la sauvegarde les emporte | rien ne change à l'écran : c'est voulu. Les tests prouvent que tes données sont recopiées à l'identique, et qu'une ancienne sauvegarde se relit | non | moyenne | **le plus haut** : c'est la base. Testée sur une copie de base pleine |
+| **061** | **Les couleurs du thème partout** : le Planning, sa légende, le widget suivent ton thème ; la couleur facultative « ce qui sonne » | changer la couleur d'À faire dans un thème change aussi le Planning | oui | petite | faible |
+| **062** | **Les mots** (19.1 C) : la famille « À faire », la pastille et le filtre « Rappel 🔔 » | les textes FR et EN | oui | petite | faible |
+| **063** | **Le formulaire unique, partie 1 — créer** : « Quand ? » (4 réponses) et « Me prévenir », les briques des deux formulaires ; le « + » ouvre directement le formulaire | créer une tâche, un rappel ou un moment depuis le même écran | **oui** | **grande** | moyen |
+| **064** | **Le formulaire unique, partie 2 — modifier** : les routes `new` et `edit` des trois sortes ouvrent ce formulaire ; les liens des notifications, du widget, de la capture et des invitations aussi ; les deux anciens formulaires sont retirés | tout s'ouvre dans le même formulaire | non (même écran) | moyenne | moyen : beaucoup d'entrées à vérifier |
+| **065** | **Les étapes sans limite** : sur les trois sortes ; 2 niveaux visibles, « 3 étapes › », le fil d'Ariane ; « remonter » proposé au 5ᵉ niveau | les étapes de VS Code, à plusieurs niveaux | oui (déjà en partie : parcours P3) | moyenne | faible |
+| **066** | **Une étape qui reçoit un « Quand ? »** devient un vrai élément enfant ; la section « À préparer » d'un moment, avec la pastille « Quand ? » par ligne (parcours P1) | créer l'anniversaire de Zoé et ses trois choses en une fois | oui (P1 fait) | grande | moyen |
+| **067** | **Un seul écran de détail** pour les trois sortes, avec les enfants, « Prêt ✓ », « Fait partie de » | ouvrir n'importe quelle carte donne le même écran | **oui** | grande | moyen |
+| **068** | **Les enfants partout** : À faire rangé sous les parents (groupes repliables), le compteur sur les cartes du Planning et de l'Accueil, la recherche | l'onglet À faire de la maquette | oui (fait) | moyenne | faible |
+| **069** | **« Changer en… »** : depuis l'écran de détail et l'appui long / « ⋯ » sur toute carte ; l'encadré « ce qui se garde » ; l'élément change de table **en gardant ses liens** (personnes, étiquettes, enfants, invitations, notifications reprogrammées) | changer « Chanter à l'église » de rappel en moment | oui (P4 fait) | grande | **haut** : rien ne doit se perdre au changement de table |
+| **070** | **Tirer le bas d'une carte** dans le Planning pour lui donner une fin, « En faire un moment ? » | la maquette P4, à droite | oui (fait) | moyenne | moyen (les gestes) |
+| **071** | **Les règles des parents** (section 14, décision 19.7) : cocher, supprimer, déplacer avec ses enfants (« Ne plus demander »), l'enfant après la fin de son moment | déplacer l'anniversaire propose d'emporter ses enfants | oui (fait) | moyenne | moyen |
+| **072** | **Les notifications des enfants** : le nom du parent, « 2 choses à préparer restent » ; sons et alarmes inchangés | la notification de la maquette | non | petite | faible |
+| **073** | **Le Focus sur tout ce qui se coche** (19.5) : rappels et étapes ; les minutes suivent l'élément | « Focus · 45 min » sur un rappel ou une étape | non | petite | faible |
+| **074** | **La voix** (section 18) : une seule analyse qui choisit « Quand ? » ; les mots repères pour les étapes ; « Ajouter une fin ? » ; la capture rapide peut créer un moment | dicter l'anniversaire et ses étapes d'une seule phrase | oui | grande | moyen (les phrases ambiguës) |
+| **075** | **Les invitations emportent les étapes** (19.8) : un niveau, 10 au plus, lecture stricte | inviter Léa à l'anniversaire avec la liste | non | moyenne | moyen (sécurité du lien) |
+| **076** | **La répétition des moments** (19.6) : « tous les mercredis » ; un rappel répété qui devient un moment garde sa répétition | « Cours de chant » chaque mercredi | oui | grande | moyen |
+| **077** | **L'essai complet** : tous les parcours de l'étude rejoués, la chasse aux contradictions, le nettoyage (anciennes tables laissées en lecture seule, documentées) ; puis la mise à jour du tutoriel et un APK | l'APK 3-C sur ton téléphone | non | moyenne | — |
+
+**Plus tard, s'il est demandé** : un moment dans un moment (19.3).
+
+## 25. Ce qui dépend de quoi
+
+- **060 d'abord** : tout le reste s'appuie sur ses colonnes et sa table.
+- **061 et 062** ne dépendent de rien d'autre : elles peuvent passer tout de suite après 060 (ou même avant), et donnent vite quelque chose de visible.
+- **063 → 064** : le formulaire avant de le brancher partout.
+- **065 → 066 → 067 → 068** : les étapes, puis les enfants, puis leur affichage.
+- **069 et 070** après 067 (l'écran de détail porte « Changer en… »).
+- **071, 072, 073** après 066 (il faut des enfants).
+- **074** après 066 (la voix crée des étapes et des enfants).
+- **075** après 065 ; **076** après 069.
+- **077** en dernier.
+
+**Où l'on peut faire une pause propre** : après 062 (couleurs et mots), après 064 (le formulaire unique, sans liens), après 068 (les liens complets), après 073.
+
+## 26. À valider
+
+1. L'ordre et le découpage de la section 24.
+2. Le rangement des étapes : **une nouvelle table `etapes`** (recommandé) ou agrandir `subtasks` (section 23).
+3. Faut-il un **APK intermédiaire** à une pause (par exemple après 064), pour essayer sur ton téléphone avant la suite ?
+
+## 27. Validation du 10 décembre 2026
+
+- **La feuille de route de la section 24 est validée**, dans cet ordre.
+- **Les étapes vont dans une nouvelle table `etapes`** (choix A de la section 23). Les `subtasks` et `reminder_checklist_items` y sont recopiées, et les anciennes tables restent jusqu'à la fiche 077.
+- **L'APK intermédiaire** (question 3 de la section 26) : pas encore répondu. On le redemandera à la pause d'après 064.
+
+**Prochaine fiche : 060, les fondations.**
