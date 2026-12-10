@@ -82,6 +82,8 @@ export const PlanningCard = memo(function PlanningCard({
   return (
     <GlowCard
       tone={look.ton}
+      // The glow takes the colour of the card, so the theme (sheet 061); red and no glow stay as they are
+      accentColor={look.ton === 'neutral' || look.ton === 'urgent' ? undefined : look.couleur}
       intensity={done ? 'soft' : 'default'}
       index={index}
       fill={sized}

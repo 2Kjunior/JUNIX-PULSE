@@ -42,7 +42,7 @@ import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Espacement, Rayon } from '@/constants/theme';
 import { DraggableBlock } from '@/components/planning/DraggableBlock';
 import { PlanningCard } from '@/components/planning/PlanningCard';
-import { accentMoment, allurePlanning, accentTache, type AllurePlanning } from '@/constants/allure-planning';
+import { allurePlanning, legendePlanning, type AllurePlanning } from '@/constants/allure-planning';
 import { colonnesPourDecalage, HAUTEUR_CARTE_MIN, minutesPourDecalage, PAS_MINUTES } from '@/domain/rules/regles-deplacement-planning';
 import { avecOpacite } from '@/utils/couleur';
 import {
@@ -876,18 +876,13 @@ export function WeeklyTimetableGrid({
 
       {/* ─── Synthèse hebdomadaire compacte & sobre ─────────────────────────── */}
       <View style={styles.summaryBar}>
-        <View style={styles.summaryItem}>
-          <View style={[styles.summaryDot, { backgroundColor: accentMoment(palette) }]} />
-          <Text style={[styles.summaryText, { color: palette.texte.variante }]}>{t('search.filter.events')}</Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <View style={[styles.summaryDot, { backgroundColor: palette.principal.defaut }]} />
-          <Text style={[styles.summaryText, { color: palette.texte.variante }]}>{t('tab.reminders')}</Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <View style={[styles.summaryDot, { backgroundColor: accentTache(palette) }]} />
-          <Text style={[styles.summaryText, { color: palette.texte.variante }]}>{t('tab.tasks')}</Text>
-        </View>
+        {/* The colours of the theme (sheet 061) */}
+        {legendePlanning(palette).map(ligne => (
+          <View key={ligne.cleLibelle} style={styles.summaryItem}>
+            <View style={[styles.summaryDot, { backgroundColor: ligne.couleur }]} />
+            <Text style={[styles.summaryText, { color: palette.texte.variante }]}>{t(ligne.cleLibelle)}</Text>
+          </View>
+        ))}
         <Text style={[styles.summaryTotalText, { color: palette.principal.defaut }]}>
           {stats.totalHours > 0 ? t('weekGrid.busyHours', { hours: stats.totalHours }) : t('weekGrid.freeWeek')}
         </Text>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche 061 — les couleurs du thème partout</title>
+<style>
+  :root { --fond:#f6f3ee; --bord:#e6e0d6; --texte:#1f1b2e; --doux:#6b6478; --violet:#6d4fd8; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px; background:#ebe7e0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texte); }
+  h1 { font-size:24px; font-weight:600; margin:0 0 4px; }
+  h2 { font-size:19px; font-weight:600; margin:40px 0 4px; }
+  p.sous { color:var(--doux); margin:0 0 16px; font-size:14px; max-width:920px; line-height:1.5; }
+  .rang { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .leg { font-size:13px; font-weight:600; margin:0 0 8px; color:var(--doux); }
+  .tel { width:300px; background:var(--fond); border-radius:28px; border:1px solid var(--bord); padding:16px 14px 18px; }
+  .titre { font-weight:700; font-size:17px; margin:0 0 2px; }
+  .gris { color:var(--doux); font-size:12px; }
+  .legende { display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:var(--doux); margin:10px 2px 12px; }
+  .pt { display:inline-block; width:9px; height:9px; border-radius:5px; margin-right:4px; vertical-align:0; }
+  .heure { display:flex; gap:8px; align-items:flex-start; margin-bottom:8px; }
+  .h { width:38px; font-size:11px; color:var(--doux); padding-top:8px; flex:none; }
+  .carte { flex:1; border-radius:14px; padding:8px 10px; font-size:13px; border:1px solid; }
+  .badge { font-size:9.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; display:flex; gap:5px; align-items:center; margin-bottom:2px; }
+  .nom { font-weight:600; }
+  .bouton { background:var(--violet); color:#fff; text-align:center; border-radius:14px; padding:10px; font-weight:600; font-size:13px; margin-top:10px; }
+  .champ { background:#fff; border:1px solid var(--bord); border-radius:12px; padding:10px 12px; font-size:13.5px; margin-bottom:8px; display:flex; align-items:center; gap:10px; }
+  .rond { width:22px; height:22px; border-radius:11px; flex:none; border:1px solid rgba(0,0,0,.08); }
+  .droite { margin-left:auto; color:var(--doux); font-size:12px; }
+  .etiq { font-size:11px; color:var(--doux); text-transform:uppercase; letter-spacing:.04em; margin:12px 2px 6px; }
+  .note { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.5; max-width:920px; }
+  .note b { font-weight:600; }
+  .pastilles { display:flex; gap:6px; flex-wrap:wrap; }
+  .pas { border-radius:12px; padding:5px 8px; font-size:11px; border:1px solid; max-width:120px; }
+  .mois { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; font-size:11px; text-align:center; }
+  .mois div { background:#fff; border:1px solid var(--bord); border-radius:8px; padding:5px 0 6px; }
+  .points { display:flex; justify-content:center; gap:2px; margin-top:3px; height:6px; }
+  .points i { width:5px; height:5px; border-radius:3px; display:block; }
+</style>
+</head>
+<body>
+
+<h1>Fiche 061 — les couleurs du thème partout</h1>
+<p class="sous">Maquette (10 décembre 2026). Décision 19.4 de l'étude 002 : les couleurs de ton thème s'appliquent partout, y compris au Planning. On peut ajouter, si on veut, une couleur pour « ce qui sonne ». La couleur choisie pour une carte l'emporte toujours. Ici, le thème Junix en clair.</p>
+
+<h2>1 · Le Planning, vue Jour</h2>
+<p class="sous">Aujourd'hui, le Planning a son propre code (bleu, violet, vert). Il est écrit dans le code et ne suit pas ton thème. Après, il prend les deux couleurs de ton thème, comme les formulaires et l'onglet À faire. Un rappel garde sa cloche et sa pastille « Rappel » (décision 19.1). Une sorte de moment garde sa couleur (ici l'anniversaire), et l'urgent reste rouge.</p>
+<div class="rang">
+  <div><p class="leg">Avant</p><div class="tel">
+    <p class="titre">Planning</p><p class="gris">Jeudi 10 décembre</p>
+    <div class="legende"><span><i class="pt" style="background:#0284C7"></i>Événements</span><span><i class="pt" style="background:#6d4fd8"></i>Rappels</span><span><i class="pt" style="background:#059669"></i>Tâches</span></div>
+    <div class="heure"><span class="h">09:00</span><div class="carte" style="background:#e6f3fb;border-color:#b9def3;color:#075985"><div class="badge">📅 Moment</div><span class="nom">Réunion d'équipe</span></div></div>
+    <div class="heure"><span class="h">12:00</span><div class="carte" style="background:#efeafd;border-color:#d8cdf8;color:#4c2fb0"><div class="badge">🔔 Rappel</div><span class="nom">Appeler maman</span></div></div>
+    <div class="heure"><span class="h">14:00</span><div class="carte" style="background:#fdecef;border-color:#f6c9d2;color:#9d1c3b"><div class="badge">🎂 Anniversaire</div><span class="nom">Zoé</span></div></div>
+    <div class="heure"><span class="h">17:00</span><div class="carte" style="background:#fdeceb;border-color:#f3c3c0;color:#a52a24"><div class="badge">🔔 Urgent</div><span class="nom">Payer le loyer</span></div></div>
+    <div class="heure"><span class="h">—</span><div class="carte" style="background:#e7f6f0;border-color:#b9e4d3;color:#065f46"><div class="badge">☑ Tâche</div><span class="nom">Coder l'appli</span></div></div>
+  </div></div>
+  <div><p class="leg">Après</p><div class="tel">
+    <p class="titre">Planning</p><p class="gris">Jeudi 10 décembre</p>
+    <div class="legende"><span><i class="pt" style="background:#A8500A"></i>Moments</span><span><i class="pt" style="background:#0E7490"></i>À faire · 🔔 Rappels</span><span><i class="pt" style="background:#c8433d"></i>Urgent</span></div>
+    <div class="heure"><span class="h">09:00</span><div class="carte" style="background:#fbefe2;border-color:#efd2b1;color:#7a3a06"><div class="badge">📅 Moment</div><span class="nom">Réunion d'équipe</span></div></div>
+    <div class="heure"><span class="h">12:00</span><div class="carte" style="background:#e3f2f5;border-color:#b8dde5;color:#0a5566"><div class="badge">🔔 Rappel</div><span class="nom">Appeler maman</span></div></div>
+    <div class="heure"><span class="h">14:00</span><div class="carte" style="background:#fdecef;border-color:#f6c9d2;color:#9d1c3b"><div class="badge">🎂 Anniversaire</div><span class="nom">Zoé</span></div></div>
+    <div class="heure"><span class="h">17:00</span><div class="carte" style="background:#fdeceb;border-color:#f3c3c0;color:#a52a24"><div class="badge">🔔 Urgent</div><span class="nom">Payer le loyer</span></div></div>
+    <div class="heure"><span class="h">—</span><div class="carte" style="background:#e3f2f5;border-color:#b8dde5;color:#0a5566"><div class="badge">☑ À faire</div><span class="nom">Coder l'appli</span></div></div>
+  </div></div>
+</div>
+
+<h2>2 · Avec un thème à toi</h2>
+<p class="sous">Exemple : un thème où À faire est rose et Moment est vert. Aujourd'hui, le Planning ne change pas. Après, il suit ton thème, comme le reste de l'appli.</p>
+<div class="rang">
+  <div><p class="leg">Avant : le Planning ignore ton thème</p><div class="tel">
+    <div class="legende"><span><i class="pt" style="background:#0284C7"></i>Événements</span><span><i class="pt" style="background:#6d4fd8"></i>Rappels</span><span><i class="pt" style="background:#059669"></i>Tâches</span></div>
+    <div class="heure"><span class="h">09:00</span><div class="carte" style="background:#e6f3fb;border-color:#b9def3;color:#075985"><div class="badge">📅 Moment</div><span class="nom">Réunion d'équipe</span></div></div>
+    <div class="heure"><span class="h">12:00</span><div class="carte" style="background:#efeafd;border-color:#d8cdf8;color:#4c2fb0"><div class="badge">🔔 Rappel</div><span class="nom">Appeler maman</span></div></div>
+    <div class="heure"><span class="h">—</span><div class="carte" style="background:#e7f6f0;border-color:#b9e4d3;color:#065f46"><div class="badge">☑ Tâche</div><span class="nom">Coder l'appli</span></div></div>
+  </div></div>
+  <div><p class="leg">Après : il le suit</p><div class="tel">
+    <div class="legende"><span><i class="pt" style="background:#2f8a4e"></i>Moments</span><span><i class="pt" style="background:#c2417a"></i>À faire · 🔔 Rappels</span><span><i class="pt" style="background:#c8433d"></i>Urgent</span></div>
+    <div class="heure"><span class="h">09:00</span><div class="carte" style="background:#e5f4ea;border-color:#bfe2ca;color:#1d5c33"><div class="badge">📅 Moment</div><span class="nom">Réunion d'équipe</span></div></div>
+    <div class="heure"><span class="h">12:00</span><div class="carte" style="background:#fbe8f0;border-color:#f1c4d7;color:#8e2457"><div class="badge">🔔 Rappel</div><span class="nom">Appeler maman</span></div></div>
+    <div class="heure"><span class="h">—</span><div class="carte" style="background:#fbe8f0;border-color:#f1c4d7;color:#8e2457"><div class="badge">☑ À faire</div><span class="nom">Coder l'appli</span></div></div>
+  </div></div>
+</div>
+
+<h2>3 · La couleur facultative « Ce qui sonne »</h2>
+<p class="sous">Dans l'éditeur de thème, une ligne de plus. Par défaut, elle dit « Comme À faire » : rien ne change. Si tu choisis une couleur, les rappels la prennent partout (Planning, légende, bande de la Semaine, points du Mois). Les tâches gardent la couleur d'À faire.</p>
+<div class="rang">
+  <div><p class="leg">L'éditeur de thème</p><div class="tel">
+    <p class="titre">Mon thème</p>
+    <div class="etiq">Couleurs</div>
+    <div class="champ"><span class="rond" style="background:#6d4fd8"></span>Principale<span class="droite">Violet ›</span></div>
+    <div class="champ"><span class="rond" style="background:#0E7490"></span>À faire<span class="droite">Cyan ›</span></div>
+    <div class="champ"><span class="rond" style="background:#A8500A"></span>Moment<span class="droite">Ambre ›</span></div>
+    <div class="champ"><span class="rond" style="background:#fff;border:1.5px dashed #b9b2a6"></span>Ce qui sonne 🔔<span class="droite">Comme À faire ›</span></div>
+    <div class="gris" style="margin:2px 4px 0">Facultatif : pour distinguer les rappels des autres choses à faire.</div>
+    <div class="bouton">Enregistrer</div>
+  </div></div>
+  <div><p class="leg">Avec « Ce qui sonne » en violet</p><div class="tel">
+    <div class="legende"><span><i class="pt" style="background:#A8500A"></i>Moments</span><span><i class="pt" style="background:#0E7490"></i>À faire</span><span><i class="pt" style="background:#6d4fd8"></i>🔔 Rappels</span><span><i class="pt" style="background:#c8433d"></i>Urgent</span></div>
+    <div class="heure"><span class="h">12:00</span><div class="carte" style="background:#efeafd;border-color:#d8cdf8;color:#4c2fb0"><div class="badge">🔔 Rappel</div><span class="nom">Appeler maman</span></div></div>
+    <div class="heure"><span class="h">—</span><div class="carte" style="background:#e3f2f5;border-color:#b8dde5;color:#0a5566"><div class="badge">☑ À faire</div><span class="nom">Coder l'appli</span></div></div>
+    <div class="etiq">Cette semaine</div>
+    <div class="pastilles">
+      <div class="pas" style="background:#fff;border-color:var(--bord)"><span style="color:#A8500A">📅</span> <span class="gris">VEN 09:00</span><br><b>Réunion</b></div>
+      <div class="pas" style="background:#fff;border-color:var(--bord)"><span style="color:#6d4fd8">🔔</span> <span class="gris">SAM 12:00</span><br><b>Appeler maman</b></div>
+    </div>
+  </div></div>
+</div>
+
+<h2>4 · Partout ailleurs</h2>
+<p class="sous">La même règle s'applique à la vue Semaine (cartes, bande « Cette semaine », légende), aux points de la vue Mois et à l'Agenda. Le mode sombre prend les teintes sombres de ton thème.</p>
+<div class="rang">
+  <div><p class="leg">Vue Mois, après</p><div class="tel">
+    <div class="mois">
+      <div>7<div class="points"></div></div><div>8<div class="points"><i style="background:#0E7490"></i></div></div><div>9<div class="points"><i style="background:#A8500A"></i><i style="background:#0E7490"></i></div></div><div style="border-color:#6d4fd8">10<div class="points"><i style="background:#A8500A"></i><i style="background:#0E7490"></i><i style="background:#c8433d"></i></div></div><div>11<div class="points"><i style="background:#A8500A"></i></div></div><div>12<div class="points"><i style="background:#0E7490"></i></div></div><div>13<div class="points"></div></div>
+    </div>
+  </div></div>
+</div>
+
+<h2>Ce qui ne change pas</h2>
+<div class="note">
+  · <b>La couleur choisie pour une carte</b> (fiche 043) l'emporte toujours sur celle de sa famille.<br>
+  · <b>Les sortes de moment</b> (anniversaire, deuil…) gardent leurs couleurs propres.<br>
+  · <b>L'urgent reste rouge</b>, et l'agenda du téléphone garde son vert.<br>
+  · <b>La couleur principale</b> (les boutons, l'onglet choisi) ne bouge pas.<br>
+  · Tes thèmes déjà enregistrés se relisent tels quels : « Ce qui sonne » vaut « Comme À faire » tant que tu n'y touches pas.
+</div>
+
+</body>
+</html>

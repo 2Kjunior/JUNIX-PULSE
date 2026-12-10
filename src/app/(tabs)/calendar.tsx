@@ -59,7 +59,8 @@ import { WeeklyTimetableGrid } from '@/components/schedule/WeeklyTimetableGrid';
 import { makeCalendarStyles } from '@/styles/tabs/calendar-styles';
 import { couleurMoment } from '@/constants/sortes-moments';
 import { couleurCarte } from '@/constants/familles';
-import { allurePlanning } from '@/constants/allure-planning';
+import { allurePlanning, couleursPlanning } from '@/constants/allure-planning';
+import { avecOpacite } from '@/utils/couleur';
 import { useDateLocale, useT } from '@/i18n';
 
 type ScreenState = 'loading' | 'content' | 'error';
@@ -176,7 +177,8 @@ export default function CalendarScreen() {
             startTime: format(s, 'HH:mm'),
             endTime: format(end, 'HH:mm'),
             fillsTime: Boolean(r.estimatedMinutes),
-            color: r.priority === 'URGENT' ? theme.priorite.HIGH : r.color ? couleurCarte(theme, r.color, 'todo') : r.priority === 'HIGH' ? theme.priorite.HIGH : theme.tertiaire.defaut,
+            // The colour of the theme for what rings (sheet 061), or the one chosen for its card
+            color: r.priority === 'URGENT' ? theme.priorite.HIGH : r.color ? couleurCarte(theme, r.color, 'todo') : r.priority === 'HIGH' ? theme.priorite.HIGH : couleursPlanning(theme).sonne,
             createdAt: r.createdAt,
             updatedAt: r.updatedAt,
           });
@@ -233,7 +235,7 @@ export default function CalendarScreen() {
             kind: 'event',
             title: e.title,
             time: `${format(at, 'HH:mm')} – ${format(new Date(e.endAt), 'HH:mm')}`,
-            look: allurePlanning(theme, 'event', { sorteMoment: e.momentKind }),
+            look: allurePlanning(theme, 'event', { sorteMoment: e.momentKind, couleurChoisie: e.color }),
             place: e.location,
             day: cleJour(at),
             event: e,
@@ -247,14 +249,14 @@ export default function CalendarScreen() {
             kind: 'reminder',
             title: r.title,
             time: format(at, 'HH:mm'),
-            look: allurePlanning(theme, 'reminder', { priorite: r.priority }),
+            look: allurePlanning(theme, 'reminder', { priorite: r.priority, couleurChoisie: r.color }),
             day: cleJour(at),
             reminder: r,
           });
         }
         for (const task of activeTasks) {
           if (!task.scheduledDate || task.status === 'COMPLETED' || task.scheduledDate < range.depuis || task.scheduledDate > range.jusqua) continue;
-          items.push({ key: `t-${task.id}`, kind: 'task', title: task.title, time: null, look: allurePlanning(theme, 'task'), day: task.scheduledDate, task });
+          items.push({ key: `t-${task.id}`, kind: 'task', title: task.title, time: null, look: allurePlanning(theme, 'task', { couleurChoisie: task.color }), day: task.scheduledDate, task });
         }
         for (const d of monthDevice) {
           items.push({
@@ -334,8 +336,8 @@ export default function CalendarScreen() {
   // The Week view draws its moments and reminders as the Day view does (sheet 028)
   const weekLooks = useMemo(() => {
     const looks: Record<string, ReturnType<typeof allurePlanning>> = {};
-    weekEventsById.forEach((e, id) => (looks[id] = allurePlanning(theme, 'event', { sorteMoment: e.momentKind })));
-    weekRemindersById.forEach((r, id) => (looks[id] = allurePlanning(theme, 'reminder', { priorite: r.priority })));
+    weekEventsById.forEach((e, id) => (looks[id] = allurePlanning(theme, 'event', { sorteMoment: e.momentKind, couleurChoisie: e.color })));
+    weekRemindersById.forEach((r, id) => (looks[id] = allurePlanning(theme, 'reminder', { priorite: r.priority, couleurChoisie: r.color })));
     return looks;
   }, [weekEventsById, weekRemindersById, theme]);
   // The Month view has its own tip, the first time it shows something to move (sheet 028)
@@ -630,7 +632,7 @@ export default function CalendarScreen() {
             {events.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Ionicons name="calendar-outline" size={16} color={theme.principal.defaut} />
+                  <Ionicons name="calendar-outline" size={16} color={couleursPlanning(theme).moment} />
                   <Text style={styles.sectionTitle}>{t('calendar.events', { count: events.length })}</Text>
                 </View>
                 {events.map((e, idx) => tourTargetIf(idx === 0, 'planList', (
@@ -638,6 +640,8 @@ export default function CalendarScreen() {
                     key={`agenda-event-${e.id}-${idx}`}
                     index={idx}
                     tone="primary"
+                    // The colour of the moment, as in the other views (sheet 061)
+                    accentColor={allurePlanning(theme, 'event', { sorteMoment: e.momentKind, couleurChoisie: e.color }).couleur}
                     intensity="soft"
                     onPress={() => router.push({ pathname: '/events/[id]', params: { id: e.id } })}
                     accessibilityLabel={e.title}
@@ -700,6 +704,8 @@ export default function CalendarScreen() {
                     key={`agenda-device-${e.id}`}
                     index={idx}
                     tone="info"
+                    // The phone calendar keeps its green, as in the other views
+                    accentColor={theme.succes.defaut}
                     intensity="soft"
                     accessibilityLabel={`${e.title}, ${t('deviceCalendar.readOnly')}`}
                   >
@@ -731,21 +737,28 @@ export default function CalendarScreen() {
             {reminders.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Ionicons name="notifications-outline" size={16} color={theme.priorite.HIGH} />
+                  <Ionicons name="notifications-outline" size={16} color={couleursPlanning(theme).sonne} />
                   <Text style={styles.sectionTitle}>{t('calendar.reminders', { count: reminders.length })}</Text>
                 </View>
                 {reminders.map((r, idx) => tourTargetIf(idx === 0 && events.length === 0, 'planList', (
                   <GlowCard
                     key={`agenda-reminder-${r.id}-${idx}`}
                     index={idx}
-                    tone="attention"
+                    // The colour of what rings, red when urgent (sheet 061)
+                    tone={r.priority === 'URGENT' ? 'urgent' : 'attention'}
+                    accentColor={r.priority === 'URGENT' ? undefined : allurePlanning(theme, 'reminder', { priorite: r.priority, couleurChoisie: r.color }).couleur}
                     intensity="soft"
                     onPress={() => router.push({ pathname: '/reminders/[id]', params: { id: r.id } })}
                     accessibilityLabel={r.title}
                   >
                   <View style={styles.itemRow}>
-                    <View style={styles.reminderIconCircle}>
-                      <Ionicons name="notifications" size={16} color={theme.priorite.HIGH} />
+                    <View
+                      style={[
+                        styles.reminderIconCircle,
+                        { backgroundColor: avecOpacite(allurePlanning(theme, 'reminder', { priorite: r.priority, couleurChoisie: r.color }).couleur, theme.mode === 'light' ? 0.12 : 0.15) },
+                      ]}
+                    >
+                      <Ionicons name="notifications" size={16} color={allurePlanning(theme, 'reminder', { priorite: r.priority, couleurChoisie: r.color }).couleur} />
                     </View>
                     <View style={styles.itemBody}>
                       <Text style={styles.itemTitle}>{r.title}</Text>

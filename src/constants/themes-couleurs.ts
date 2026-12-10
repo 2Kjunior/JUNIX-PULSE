@@ -279,6 +279,11 @@ export interface CouleursTheme {
   readonly primary: IdCouleur;
   readonly todo: IdCouleur;
   readonly moment: IdCouleur;
+  /**
+   * « Ce qui sonne » (fiche 061, étude 002 décision 19.4) : facultative. Absente, les rappels
+   * prennent la couleur d'« À faire ». Nom rangé tel quel dans les réglages (il reste).
+   */
+  readonly ringing?: IdCouleur;
 }
 
 export interface ThemeCouleurs extends CouleursTheme {
@@ -346,10 +351,11 @@ export function lireBibliotheque(brut: string | null | undefined): BibliothequeC
       const principale = idCouleurDe(entree?.primary);
       const aFaire = idCouleurDe(entree?.todo);
       const moment = idCouleurDe(entree?.moment);
+      const sonne = idCouleurDe(entree?.ringing);
       const nom = typeof entree?.name === 'string' ? entree.name.trim().slice(0, MAX_NOM_THEME) : '';
       if (!estIdThemePerso(entree?.id) || !principale || !aFaire || !moment || !nom) continue;
       if (listeThemes.some(theme => theme.id === entree.id)) continue;
-      listeThemes.push({ id: entree.id, name: nom, primary: principale, todo: aFaire, moment });
+      listeThemes.push({ id: entree.id, name: nom, primary: principale, todo: aFaire, moment, ...(sonne ? { ringing: sonne } : {}) });
     }
     return { colors: couleurs, themes: listeThemes.slice(0, MAX_THEMES_PERSO) };
   } catch {
@@ -398,6 +404,8 @@ export interface ChoixCouleurs {
   readonly primary?: IdCouleur;
   readonly todo?: IdCouleur;
   readonly moment?: IdCouleur;
+  /** « Ce qui sonne » (fiche 061) ; absente, comme « À faire ». */
+  readonly ringing?: IdCouleur;
 }
 
 /** Les couleurs de Junix, par défaut. */
@@ -405,7 +413,7 @@ export const CHOIX_COULEURS_DEFAUT: ChoixCouleurs = { theme: 'junix' };
 
 /** Le choix qui applique un thème de l'utilisateur. */
 export function choixThemePerso(theme: ThemePerso): ChoixCouleurs {
-  return { theme: theme.id, primary: theme.primary, todo: theme.todo, moment: theme.moment };
+  return { theme: theme.id, primary: theme.primary, todo: theme.todo, moment: theme.moment, ...(theme.ringing ? { ringing: theme.ringing } : {}) };
 }
 
 /** La base d'un choix : son thème de Junix, ou Junix sous un thème de l'utilisateur. */
@@ -413,13 +421,15 @@ function themeDeBase(choix: ChoixCouleurs): ThemeCouleurs {
   return THEMES_COULEURS[estTheme(choix.theme) ? choix.theme : 'junix'];
 }
 
-/** Les trois couleurs utilisées : celles du thème, sauf celle changée à la main. */
+/** Les couleurs utilisées : celles du thème, sauf celle changée à la main ; « Ce qui sonne » seulement si choisie. */
 export function couleursDuChoix(choix: ChoixCouleurs): CouleursTheme {
   const theme = themeDeBase(choix);
+  const sonne = idCouleurDe(choix.ringing);
   return {
     primary: idCouleurDe(choix.primary) ?? theme.primary,
     todo: idCouleurDe(choix.todo) ?? theme.todo,
     moment: idCouleurDe(choix.moment) ?? theme.moment,
+    ...(sonne ? { ringing: sonne } : {}),
   };
 }
 
@@ -427,7 +437,7 @@ export function couleursDuChoix(choix: ChoixCouleurs): CouleursTheme {
 export function estChoixParDefaut(choix: ChoixCouleurs): boolean {
   const couleurs = couleursDuChoix(choix);
   const junix = THEMES_COULEURS.junix;
-  return couleurs.primary === junix.primary && couleurs.todo === junix.todo && couleurs.moment === junix.moment;
+  return couleurs.primary === junix.primary && couleurs.todo === junix.todo && couleurs.moment === junix.moment && !couleurs.ringing;
 }
 
 /** La couleur rangée d'une carte (fiche 043) : une des 14 ou un code (fiche 051), ou undefined (la couleur de sa famille). */
@@ -444,11 +454,13 @@ export function lireChoixCouleurs(brut: string | null | undefined): ChoixCouleur
     const principale = idCouleurDe(valeur.primary);
     const aFaire = idCouleurDe(valeur.todo);
     const moment = idCouleurDe(valeur.moment);
+    const sonne = idCouleurDe(valeur.ringing);
     return {
       theme: valeur.theme,
       ...(principale ? { primary: principale } : {}),
       ...(aFaire ? { todo: aFaire } : {}),
       ...(moment ? { moment } : {}),
+      ...(sonne ? { ringing: sonne } : {}),
     };
   } catch {
     return CHOIX_COULEURS_DEFAUT;

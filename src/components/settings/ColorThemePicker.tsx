@@ -46,7 +46,8 @@ import { BottomSheet } from './BottomSheet';
 import { ColorPickerPanel, colorPickerTitleKey } from './ColorPickerPanel';
 import { ThemeEditorPanel } from './ThemeEditorPanel';
 
-type Slot = keyof CouleursTheme;
+/** The three colours every theme has; « Ce qui sonne » is apart, as it may be empty (sheet 061). */
+type Slot = 'primary' | 'todo' | 'moment';
 
 const SLOTS: readonly { slot: Slot; labelKey: MessageKey }[] = [
   { slot: 'primary', labelKey: 'settingsScreen.mainColor' },
@@ -75,6 +76,7 @@ export function withSlot(choice: ChoixCouleurs, slot: Slot, color: IdCouleur): C
 function replaceColor(choice: ChoixCouleurs, from: CouleurHex, to: CouleurHex): ChoixCouleurs {
   const next: { -readonly [K in keyof ChoixCouleurs]: ChoixCouleurs[K] } = { ...choice };
   for (const { slot } of SLOTS) if (next[slot] === from) next[slot] = to;
+  if (next.ringing === from) next.ringing = to;
   return next;
 }
 

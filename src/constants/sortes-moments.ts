@@ -36,7 +36,9 @@ export function allureMoment(sorte: unknown): AllureMoment {
   return ALLURES_MOMENTS[sorteMomentDe(sorte)];
 }
 
-export function couleurMoment(palette: Pick<PaletteTheme, 'mode'>, sorte: unknown): string {
+export function couleurMoment(palette: Pick<PaletteTheme, 'mode'> & { famille?: PaletteTheme['famille'] }, sorte: unknown): string {
+  // « Autre » (ou sans sorte) prend la couleur Moment du thème, quand on la connaît (fiche 061)
+  if (palette.famille && sorteMomentDe(sorte) === 'other') return palette.famille.moment;
   const allure = allureMoment(sorte);
   return palette.mode === 'light' ? allure.couleur.light : allure.couleur.dark;
 }

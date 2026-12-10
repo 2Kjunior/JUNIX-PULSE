@@ -14,7 +14,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import { GlowCard } from '@/components/ui/GlowCard';
-import { allurePlanning, accentTache, accentMoment } from '@/constants/allure-planning';
+import { allurePlanning, couleursPlanning, legendePlanning } from '@/constants/allure-planning';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Rayon, Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
 import type { Evenement, Rappel, Tache } from '@/domain/entities';
@@ -138,7 +138,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
   const now = new Date();
   const nowTop = isToday(date) ? ((minutesDuJour(now) - premier * 60) / 60) * HAUTEUR_HEURE_JOUR : null;
   const quarter = (HAUTEUR_HEURE_JOUR * step) / 60;
-  const taskColor = accentTache(theme);
+  const taskColor = couleursPlanning(theme).aFaire;
 
   return (
     <ScrollView
@@ -156,19 +156,14 @@ export const DayTimeGrid = memo(function DayTimeGrid({
             {t('timetable.counts', { events: events.length, reminders: reminders.length, tasks: tasks.length })}
           </Text>
         </View>
+        {/* The colours of the theme (sheet 061) */}
         <View style={styles.legendRow}>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: accentMoment(theme) }]} />
-            <Text style={styles.legendText}>{t('search.type.event')}</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: theme.principal.defaut }]} />
-            <Text style={styles.legendText}>{t('search.type.reminder')}</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: taskColor }]} />
-            <Text style={styles.legendText}>{t('search.type.task')}</Text>
-          </View>
+          {legendePlanning(theme).map(ligne => (
+            <View key={ligne.cleLibelle} style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: ligne.couleur }]} />
+              <Text style={styles.legendText}>{t(ligne.cleLibelle)}</Text>
+            </View>
+          ))}
         </View>
       </View>
 
@@ -186,7 +181,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
                 index={index}
                 tone="success"
                 intensity="soft"
-                accentColor={task.color ? couleurCarte(theme, task.color, 'todo') : undefined}
+                accentColor={task.color ? couleurCarte(theme, task.color, 'todo') : taskColor}
                 style={styles.taskMiniCard}
                 contentStyle={styles.taskMiniInner}
                 onPress={() => onOpenTask(task)}
@@ -259,9 +254,9 @@ export const DayTimeGrid = memo(function DayTimeGrid({
               const columnWidth = (width - 2) / box.colonnes;
               const look =
                 card.kind === 'event'
-                  ? allurePlanning(theme, 'event', { sorteMoment: card.event.momentKind })
+                  ? allurePlanning(theme, 'event', { sorteMoment: card.event.momentKind, couleurChoisie: card.event.color })
                   : card.kind === 'reminder'
-                    ? allurePlanning(theme, 'reminder', { priorite: card.reminder.priority })
+                    ? allurePlanning(theme, 'reminder', { priorite: card.reminder.priority, couleurChoisie: card.reminder.color })
                     : allurePlanning(theme, 'device');
               const title = card.kind === 'event' ? card.event.title : card.kind === 'reminder' ? card.reminder.title : card.device.title;
               const time =

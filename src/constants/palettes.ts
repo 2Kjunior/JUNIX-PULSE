@@ -65,6 +65,8 @@ export interface PaletteTheme {
   readonly famille: {
     readonly todo: string;
     readonly moment: string;
+    /** « Ce qui sonne » (fiche 061) : facultative ; absente, les rappels prennent `todo`. */
+    readonly sonne?: string;
   };
 
   // ── Erreur ──────────────────────────────────────────────────────────────
@@ -261,7 +263,11 @@ export function colorer(palette: PaletteTheme, couleurs: CouleursTheme): Palette
     ...palette,
     principal: { defaut: principal.defaut, conteneur: principal.conteneur, texteSur: principal.texteSur, texteSurConteneur: principal.texteSurConteneur },
     tertiaire: { defaut: todo.defaut, conteneur: todo.conteneur, texteSur: todo.texteSur, texteSurConteneur: todo.texteSurConteneur },
-    famille: { todo: todo.defaut, moment: moment.defaut },
+    famille: {
+      todo: todo.defaut,
+      moment: moment.defaut,
+      ...(couleurs.ringing ? { sonne: pastillePour(couleurs.ringing)[mode].defaut } : {}),
+    },
     degrade: { principal: principal.degrade, verrePrincipal },
     verre: {
       ...palette.verre,
