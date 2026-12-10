@@ -165,10 +165,10 @@ describe('English catalogue', () => {
   it('picks the plural form of a count', () => {
     const english = prefs({ language: 'en', tone: 'sober' });
     expect(resolveMascotMessage('TASKS_TO_POSTPONE', { count: 1 }, english, null)).toBe(
-      '1 task from today remains to do. Move to tomorrow?'
+      '1 thing from today remains to do. Move to tomorrow?'
     );
     expect(resolveMascotMessage('TASKS_TO_POSTPONE', { count: 3 }, english, null)).toBe(
-      '3 tasks from today remain to do. Move to tomorrow?'
+      '3 things from today remain to do. Move to tomorrow?'
     );
   });
 });

@@ -38,8 +38,8 @@ describe('suggestionTexts', () => {
   });
 
   it('picks the singular for one task', () => {
-    expect(suggestionTexts(make('POSTPONE_TASK', { count: 1 }), 'en', english).title).toBe('Move 1 task to tomorrow');
-    expect(suggestionTexts(make('POSTPONE_TASK', { count: 4 }), 'en', english).title).toBe('Move 4 tasks to tomorrow');
+    expect(suggestionTexts(make('POSTPONE_TASK', { count: 1 }), 'en', english).title).toBe('Move 1 to-do to tomorrow');
+    expect(suggestionTexts(make('POSTPONE_TASK', { count: 4 }), 'en', english).title).toBe('Move 4 to-dos to tomorrow');
   });
 
   it('keeps the stored texts when the parameters are missing', () => {

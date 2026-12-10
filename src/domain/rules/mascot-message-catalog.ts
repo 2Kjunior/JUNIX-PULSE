@@ -73,10 +73,10 @@ export const MASCOT_MESSAGES = {
     ["Je signale les proches à qui donner des nouvelles.", "{name}, je signale les proches à qui donner des nouvelles."],
   ),
   DISCOVER_TASK: entry(
-    ["Une tâche se coche quand c'est fait.", "{name}, une tâche se coche quand c'est fait."],
-    ["Une tâche se coche une fois faite.", "{name}, une tâche se coche une fois faite."],
-    ["Une tâche se coche quand c'est fait.", "{name}, une tâche se coche quand c'est fait."],
-    ["Une tâche se coche une fois faite.", "{name}, une tâche se coche une fois faite."],
+    ["Une chose à faire se coche quand c'est fait.", "{name}, une chose à faire se coche quand c'est fait."],
+    ["Une chose à faire se coche une fois faite.", "{name}, une chose à faire se coche une fois faite."],
+    ["Une chose à faire se coche quand c'est fait.", "{name}, une chose à faire se coche quand c'est fait."],
+    ["Une chose à faire se coche une fois faite.", "{name}, une chose à faire se coche une fois faite."],
   ),
   DISCOVER_REMINDER: entry(
     ["Un rappel sonne à l'heure que tu choisis.", "{name}, un rappel sonne à l'heure que tu choisis."],
@@ -98,10 +98,10 @@ export const MASCOT_MESSAGES = {
     ["Une habitude se coche à chaque fois.", "{name}, une habitude se coche à chaque fois."],
   ),
   DISCOVER_GOAL: entry(
-    ["Un objectif avance avec tes tâches et tes habitudes.", "{name}, un objectif avance avec tes tâches et tes habitudes."],
-    ["Un objectif avance avec ses tâches et habitudes.", "{name}, un objectif avance avec ses tâches et habitudes."],
-    ["Un objectif avance avec vos tâches et vos habitudes.", "{name}, un objectif avance avec vos tâches et vos habitudes."],
-    ["Un objectif avance avec ses tâches et habitudes.", "{name}, un objectif avance avec ses tâches et habitudes."],
+    ["Un objectif avance avec tes choses à faire et tes habitudes.", "{name}, un objectif avance avec tes choses à faire et tes habitudes."],
+    ["Un objectif avance avec ses choses à faire et habitudes.", "{name}, un objectif avance avec ses choses à faire et habitudes."],
+    ["Un objectif avance avec vos choses à faire et vos habitudes.", "{name}, un objectif avance avec vos choses à faire et vos habitudes."],
+    ["Un objectif avance avec ses choses à faire et habitudes.", "{name}, un objectif avance avec ses choses à faire et habitudes."],
   ),
   PERSONALIZE_NAME: entry(
     ["Comment dois-je t'appeler ?", "{name}, c'est bien ton prénom ?"],
@@ -149,10 +149,10 @@ export const MASCOT_MESSAGES = {
     ["Astuce : dans un formulaire, une phrase dictée remplit tous les champs.", "{name}, astuce : dans un formulaire, une phrase dictée remplit tous les champs."],
   ),
   SECRET_FOCUS: entry(
-    ["Tu savais ? Glisse une tâche vers la gauche, puis Focus : je chronomètre et je te dis quand faire une pause.", "{name}, tu savais ? Glisse une tâche vers la gauche, puis Focus : je chronomètre et je te dis quand faire une pause."],
-    ["Astuce : Focus, dans le glissement d'une tâche, chronomètre et propose des pauses.", "{name}, astuce : Focus, dans le glissement d'une tâche, chronomètre et propose des pauses."],
-    ["Vous saviez ? Glissez une tâche vers la gauche, puis Focus : je chronomètre et je vous dis quand faire une pause.", "{name}, vous saviez ? Glissez une tâche vers la gauche, puis Focus : je chronomètre et je vous dis quand faire une pause."],
-    ["Astuce : Focus, dans le glissement d'une tâche, chronomètre et propose des pauses.", "{name}, astuce : Focus, dans le glissement d'une tâche, chronomètre et propose des pauses."],
+    ["Tu savais ? Glisse une chose à faire vers la gauche, puis Focus : je chronomètre et je te dis quand faire une pause.", "{name}, tu savais ? Glisse une chose à faire vers la gauche, puis Focus : je chronomètre et je te dis quand faire une pause."],
+    ["Astuce : Focus, dans le glissement d'une chose à faire, chronomètre et propose des pauses.", "{name}, astuce : Focus, dans le glissement d'une chose à faire, chronomètre et propose des pauses."],
+    ["Vous saviez ? Glissez une chose à faire vers la gauche, puis Focus : je chronomètre et je vous dis quand faire une pause.", "{name}, vous saviez ? Glissez une chose à faire vers la gauche, puis Focus : je chronomètre et je vous dis quand faire une pause."],
+    ["Astuce : Focus, dans le glissement d'une chose à faire, chronomètre et propose des pauses.", "{name}, astuce : Focus, dans le glissement d'une chose à faire, chronomètre et propose des pauses."],
   ),
   SECRET_THEMES: entry(
     ["Tu savais ? Dans Paramètres, Thème, je change de couleurs : essaie Forêt ou Océan.", "{name}, tu savais ? Dans Paramètres, Thème, je change de couleurs : essaie Forêt ou Océan."],
@@ -224,15 +224,15 @@ export const MASCOT_MESSAGES = {
   // ─── Home tour (four stops) and first visit tips ───────────────────────────
   TOUR_PILLARS: entry(
     ["Voici ton accueil : ce qui reste à faire, ton planning et tes proches d'un coup d'œil.", "{name}, voici ton accueil : ce qui reste à faire, ton planning et tes proches d'un coup d'œil."],
-    ["Ton accueil réunit tes tâches, ton planning et tes proches.", "{name}, ton accueil réunit tes tâches, ton planning et tes proches."],
+    ["Ton accueil réunit ce que tu as à faire, ton planning et tes proches.", "{name}, ton accueil réunit ce que tu as à faire, ton planning et tes proches."],
     ["Voici votre accueil : ce qui reste à faire, votre planning et vos proches d'un coup d'œil.", "{name}, voici votre accueil : ce qui reste à faire, votre planning et vos proches d'un coup d'œil."],
-    ["Votre accueil réunit vos tâches, votre planning et vos proches.", "{name}, votre accueil réunit vos tâches, votre planning et vos proches."],
+    ["Votre accueil réunit ce que vous avez à faire, votre planning et vos proches.", "{name}, votre accueil réunit ce que vous avez à faire, votre planning et vos proches."],
   ),
   TOUR_QUICK_ADD: entry(
-    ["Ici, tu ajoutes une tâche, un rappel ou un moment. Une phrase dictée suffit.", "{name}, ici, tu ajoutes une tâche, un rappel ou un moment. Une phrase dictée suffit."],
-    ["Ajoute ici une tâche, un rappel ou un moment, au clavier ou à la voix.", "{name}, ajoute ici une tâche, un rappel ou un moment, au clavier ou à la voix."],
-    ["Ici, vous ajoutez une tâche, un rappel ou un moment. Une phrase dictée suffit.", "{name}, ici, vous ajoutez une tâche, un rappel ou un moment. Une phrase dictée suffit."],
-    ["Ajoutez ici une tâche, un rappel ou un moment, au clavier ou à la voix.", "{name}, ajoutez ici une tâche, un rappel ou un moment, au clavier ou à la voix."],
+    ["Ici, tu ajoutes une chose à faire, un rappel ou un moment. Une phrase dictée suffit.", "{name}, ici, tu ajoutes une chose à faire, un rappel ou un moment. Une phrase dictée suffit."],
+    ["Ajoute ici une chose à faire, un rappel ou un moment, au clavier ou à la voix.", "{name}, ajoute ici une chose à faire, un rappel ou un moment, au clavier ou à la voix."],
+    ["Ici, vous ajoutez une chose à faire, un rappel ou un moment. Une phrase dictée suffit.", "{name}, ici, vous ajoutez une chose à faire, un rappel ou un moment. Une phrase dictée suffit."],
+    ["Ajoutez ici une chose à faire, un rappel ou un moment, au clavier ou à la voix.", "{name}, ajoutez ici une chose à faire, un rappel ou un moment, au clavier ou à la voix."],
   ),
   TOUR_TIMELINE: entry(
     ["Ton fil du jour met tout ce qui compte aujourd'hui dans l'ordre.", "{name}, ton fil du jour met tout ce qui compte aujourd'hui dans l'ordre."],
@@ -253,9 +253,9 @@ export const MASCOT_MESSAGES = {
     ["Faites glisser un rappel pour le terminer ou le reporter.", "{name}, faites glisser un rappel pour le terminer ou le reporter."],
   ),
   TIP_TASKS: entry(
-    ["Ici, tes tâches et tes rappels. Le filtre en haut les sépare ; glisse une carte pour plus d'actions.", "{name}, ici, tes tâches et tes rappels. Le filtre en haut les sépare ; glisse une carte pour plus d'actions."],
+    ["Ici, ce que tu as à faire, avec ou sans heure. Le filtre en haut les sépare ; glisse une carte pour plus d'actions.", "{name}, ici, ce que tu as à faire, avec ou sans heure. Le filtre en haut les sépare ; glisse une carte pour plus d'actions."],
     ["Filtre en haut, et glisse une carte pour plus d'actions.", "{name}, filtre en haut, et glisse une carte pour plus d'actions."],
-    ["Ici, vos tâches et vos rappels. Le filtre en haut les sépare ; faites glisser une carte pour plus d'actions.", "{name}, ici, vos tâches et vos rappels. Le filtre en haut les sépare ; faites glisser une carte pour plus d'actions."],
+    ["Ici, ce que vous avez à faire, avec ou sans heure. Le filtre en haut les sépare ; faites glisser une carte pour plus d'actions.", "{name}, ici, ce que vous avez à faire, avec ou sans heure. Le filtre en haut les sépare ; faites glisser une carte pour plus d'actions."],
     ["Filtrez en haut, et faites glisser une carte pour plus d'actions.", "{name}, filtrez en haut, et faites glisser une carte pour plus d'actions."],
   ),
   TIP_CALENDAR: entry(
@@ -336,10 +336,10 @@ export const MASCOT_MESSAGES = {
     ["Aujourd'hui, c'est l'anniversaire {de:person}. Lui écrire ?", "{name}, aujourd'hui, c'est l'anniversaire {de:person}. Lui écrire ?"],
   ),
   TASKS_TO_POSTPONE: entry(
-    ["Il reste {count} {count|tâche|tâches} d'aujourd'hui. On {count|la|les} décale à demain ?", "{name}, il reste {count} {count|tâche|tâches} d'aujourd'hui. On {count|la|les} décale à demain ?"],
-    ["{count} {count|tâche|tâches} d'aujourd'hui {count|reste|restent} à faire. Décaler à demain ?", "{name}, {count} {count|tâche|tâches} d'aujourd'hui {count|reste|restent} à faire. Décaler à demain ?"],
-    ["Il reste {count} {count|tâche|tâches} d'aujourd'hui. On {count|la|les} décale à demain ?", "{name}, il reste {count} {count|tâche|tâches} d'aujourd'hui. On {count|la|les} décale à demain ?"],
-    ["{count} {count|tâche|tâches} d'aujourd'hui {count|reste|restent} à faire. Décaler à demain ?", "{name}, {count} {count|tâche|tâches} d'aujourd'hui {count|reste|restent} à faire. Décaler à demain ?"],
+    ["Il reste {count} {count|chose|choses} à faire aujourd'hui. On {count|la|les} décale à demain ?", "{name}, il reste {count} {count|chose|choses} à faire aujourd'hui. On {count|la|les} décale à demain ?"],
+    ["{count} {count|chose|choses} d'aujourd'hui {count|reste|restent} à faire. Décaler à demain ?", "{name}, {count} {count|chose|choses} d'aujourd'hui {count|reste|restent} à faire. Décaler à demain ?"],
+    ["Il reste {count} {count|chose|choses} à faire aujourd'hui. On {count|la|les} décale à demain ?", "{name}, il reste {count} {count|chose|choses} à faire aujourd'hui. On {count|la|les} décale à demain ?"],
+    ["{count} {count|chose|choses} d'aujourd'hui {count|reste|restent} à faire. Décaler à demain ?", "{name}, {count} {count|chose|choses} d'aujourd'hui {count|reste|restent} à faire. Décaler à demain ?"],
   ),
   OVERLOADED_DAY: entry(
     ["Demain est très chargé : {count} choses prévues. On en décale une ?", "{name}, demain est très chargé : {count} choses prévues. On en décale une ?"],
@@ -354,16 +354,16 @@ export const MASCOT_MESSAGES = {
     ["Deux événements se chevauchent demain à {time}.", "{name}, deux événements se chevauchent demain à {time}."],
   ),
   MORNING_BRIEFING: entry(
-    ["Bonjour ! Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|tâche|tâches}.", "Bonjour {name} ! Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|tâche|tâches}."],
-    ["Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|tâche|tâches}.", "{name}, aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|tâche|tâches}."],
-    ["Bonjour ! Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|tâche|tâches}.", "Bonjour {name} ! Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|tâche|tâches}."],
-    ["Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|tâche|tâches}.", "{name}, aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|tâche|tâches}."],
+    ["Bonjour ! Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|chose|choses} à faire.", "Bonjour {name} ! Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|chose|choses} à faire."],
+    ["Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|chose|choses} à faire.", "{name}, aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|chose|choses} à faire."],
+    ["Bonjour ! Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|chose|choses} à faire.", "Bonjour {name} ! Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|chose|choses} à faire."],
+    ["Aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|chose|choses} à faire.", "{name}, aujourd'hui : {reminders} {reminders|rappel|rappels} et {count} {count|chose|choses} à faire."],
   ),
   EVENING_REVIEW: entry(
-    ["Bilan du jour : {done} sur {total} {total|tâche terminée|tâches terminées}. Bonne soirée !", "{name}, bilan du jour : {done} sur {total} {total|tâche terminée|tâches terminées}. Bonne soirée !"],
-    ["Bilan du jour : {done} sur {total} {total|tâche terminée|tâches terminées}.", "{name}, bilan du jour : {done} sur {total} {total|tâche terminée|tâches terminées}."],
-    ["Bilan du jour : {done} sur {total} {total|tâche terminée|tâches terminées}. Bonne soirée !", "{name}, bilan du jour : {done} sur {total} {total|tâche terminée|tâches terminées}. Bonne soirée !"],
-    ["Bilan du jour : {done} sur {total} {total|tâche terminée|tâches terminées}.", "{name}, bilan du jour : {done} sur {total} {total|tâche terminée|tâches terminées}."],
+    ["Bilan du jour : {done} sur {total} {total|chose faite|choses faites}. Bonne soirée !", "{name}, bilan du jour : {done} sur {total} {total|chose faite|choses faites}. Bonne soirée !"],
+    ["Bilan du jour : {done} sur {total} {total|chose faite|choses faites}.", "{name}, bilan du jour : {done} sur {total} {total|chose faite|choses faites}."],
+    ["Bilan du jour : {done} sur {total} {total|chose faite|choses faites}. Bonne soirée !", "{name}, bilan du jour : {done} sur {total} {total|chose faite|choses faites}. Bonne soirée !"],
+    ["Bilan du jour : {done} sur {total} {total|chose faite|choses faites}.", "{name}, bilan du jour : {done} sur {total} {total|chose faite|choses faites}."],
   ),
   GOAL_APPROACHING: entry(
     ["Ton objectif « {goal} » est dans {days} {days|jour|jours} : {percent} % fait.", "{name}, ton objectif « {goal} » est dans {days} {days|jour|jours} : {percent} % fait."],

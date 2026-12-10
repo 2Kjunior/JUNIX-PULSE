@@ -90,7 +90,7 @@ export function propositionsHabitude({
       targetId: `task:${simplifierTitre(derniere.title)}`,
       targetType: 'task',
       title: `Faire de "${derniere.title}" une habitude`,
-      explanation: `Cette tâche a été faite ${souvent.length} fois en ${HABITUDE_FENETRE_JOURS} jours. En faire une habitude ?`,
+      explanation: `Cette chose à faire a été faite ${souvent.length} fois en ${HABITUDE_FENETRE_JOURS} jours. En faire une habitude ?`,
       proposedData: JSON.stringify({
         title: derniere.title,
         source: 'task',

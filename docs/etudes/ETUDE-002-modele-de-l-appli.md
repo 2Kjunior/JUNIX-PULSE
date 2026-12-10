@@ -642,4 +642,4 @@ Un élément seul reste le cas normal (16), et les couleurs restent modifiables 
 
 **Prochaine fiche : 060, les fondations.**
 
-**Suivi** : fiche 060 faite le 10 décembre ([FICHE 060](../fiches/FICHE-060-fondations-3c.md)) ; les étapes vivent dans `etapes`. Fiche 061 faite le 10 décembre ([FICHE 061](../fiches/FICHE-061-couleurs-du-theme-partout.md)) : le Planning suit le thème, « Ce qui sonne » existe. Prochaine : 062.
+**Suivi** : fiche 060 faite le 10 décembre ([FICHE 060](../fiches/FICHE-060-fondations-3c.md)) ; les étapes vivent dans `etapes`. Fiche 061 faite le 10 décembre ([FICHE 061](../fiches/FICHE-061-couleurs-du-theme-partout.md)) : le Planning suit le thème, « Ce qui sonne » existe. Fiche 062 faite le 10 décembre ([FICHE 062](../fiches/FICHE-062-les-mots.md)) : « À faire », « Rappel », « Sans heure ». Prochaine : 063.

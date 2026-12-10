@@ -56,8 +56,8 @@ describe('interpolate', () => {
 
 describe('translate', () => {
   it('gives the text of the language asked', () => {
-    expect(translate('fr', 'tab.tasks')).toBe('Tâches');
-    expect(translate('en', 'tab.tasks')).toBe('Tasks');
+    expect(translate('fr', 'tab.tasks')).toBe('À faire');
+    expect(translate('en', 'tab.tasks')).toBe('To do');
   });
 
   it('fills the values', () => {

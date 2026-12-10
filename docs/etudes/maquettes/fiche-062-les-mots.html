@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche 062 — les mots</title>
+<style>
+  :root { --fond:#f6f3ee; --bord:#e6e0d6; --texte:#1f1b2e; --doux:#6b6478; --violet:#6d4fd8; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px; background:#ebe7e0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texte); }
+  h1 { font-size:24px; font-weight:600; margin:0 0 4px; }
+  h2 { font-size:19px; font-weight:600; margin:40px 0 4px; }
+  p.sous { color:var(--doux); margin:0 0 16px; font-size:14px; max-width:920px; line-height:1.5; }
+  .rang { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .leg { font-size:13px; font-weight:600; margin:0 0 8px; color:var(--doux); }
+  .tel { width:300px; background:var(--fond); border-radius:28px; border:1px solid var(--bord); padding:16px 14px 18px; }
+  .titre { font-weight:700; font-size:17px; margin:0 0 2px; }
+  .gris { color:var(--doux); font-size:12px; }
+  .legende { display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:var(--doux); margin:10px 2px 12px; }
+  .pt { display:inline-block; width:9px; height:9px; border-radius:5px; margin-right:4px; vertical-align:0; }
+  .heure { display:flex; gap:8px; align-items:flex-start; margin-bottom:8px; }
+  .h { width:38px; font-size:11px; color:var(--doux); padding-top:8px; flex:none; }
+  .carte { flex:1; border-radius:14px; padding:8px 10px; font-size:13px; border:1px solid; }
+  .badge { font-size:9.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; display:flex; gap:5px; align-items:center; margin-bottom:2px; }
+  .nom { font-weight:600; }
+  .bouton { background:var(--violet); color:#fff; text-align:center; border-radius:14px; padding:10px; font-weight:600; font-size:13px; margin-top:10px; }
+  .champ { background:#fff; border:1px solid var(--bord); border-radius:12px; padding:10px 12px; font-size:13.5px; margin-bottom:8px; display:flex; align-items:center; gap:10px; }
+  .rond { width:22px; height:22px; border-radius:11px; flex:none; border:1px solid rgba(0,0,0,.08); }
+  .droite { margin-left:auto; color:var(--doux); font-size:12px; }
+  .etiq { font-size:11px; color:var(--doux); text-transform:uppercase; letter-spacing:.04em; margin:12px 2px 6px; }
+  .note { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.5; max-width:920px; }
+  .note b { font-weight:600; }
+  .pastilles { display:flex; gap:6px; flex-wrap:wrap; }
+  .pas { border-radius:12px; padding:5px 8px; font-size:11px; border:1px solid; max-width:120px; }
+  .mois { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; font-size:11px; text-align:center; }
+  .mois div { background:#fff; border:1px solid var(--bord); border-radius:8px; padding:5px 0 6px; }
+  .points { display:flex; justify-content:center; gap:2px; margin-top:3px; height:6px; }
+  .points i { width:5px; height:5px; border-radius:3px; display:block; }
+</style>
+<style>
+  .filtre { display:flex; gap:6px; margin:10px 0 12px; }
+  .chip { border:1px solid var(--bord); background:#fff; border-radius:16px; padding:5px 11px; font-size:12px; }
+  .chip.on { background:#efeafd; border-color:#d8cdf8; color:#4c2fb0; font-weight:600; }
+  .ligne { background:#fff; border:1px solid var(--bord); border-radius:14px; padding:9px 11px; display:flex; gap:10px; align-items:center; margin-bottom:6px; font-size:13px; }
+  .case { width:18px; height:18px; border-radius:5px; border:1.5px solid #b9b2c4; flex:none; }
+  .quand { font-size:11.5px; color:var(--doux); }
+  .quand.sonne { color:#0E7490; font-weight:600; }
+  .mini { font-size:10px; font-weight:700; border-radius:8px; padding:2px 6px; background:#e3f2f5; color:#0a5566; }
+  .tuiles { display:flex; gap:8px; }
+  .tuile { flex:1; background:#fff; border:1px solid var(--bord); border-radius:16px; padding:10px; }
+  .tuile b { font-size:22px; display:block; }
+  .inter { display:flex; align-items:center; gap:8px; font-size:13px; }
+  .bascule { width:34px; height:20px; border-radius:10px; background:#cfc9d8; position:relative; flex:none; }
+  .bascule::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:8px; background:#fff; }
+  .bascule.on { background:var(--violet); }
+  .bascule.on::after { left:16px; }
+  table { border-collapse:collapse; font-size:13px; background:#fff; border:1px solid var(--bord); border-radius:12px; overflow:hidden; max-width:920px; width:100%; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--bord); vertical-align:top; }
+  th { background:#f3efe8; font-weight:600; }
+  td.av { color:var(--doux); text-decoration:line-through; }
+  td.ap { font-weight:600; }
+</style>
+</head>
+<body>
+
+<h1>Fiche 062 — les mots</h1>
+<p class="sous">Maquette du 10 décembre 2026. Elle applique la décision 19.1 C de l'étude 002 : la famille s'appelle <b>À faire</b>, et une chose qui sonne garde son mot <b>Rappel 🔔</b>. Le mot « Tâche » disparaît des écrans. Ce qui ne sonne pas devient simplement <b>« À faire »</b>, et <b>« Sans heure »</b> dans les filtres. Seuls les textes changent (FR et EN) : aucun écran ne change de forme, et tes données ne bougent pas.</p>
+
+<h2>1 · L'onglet À faire</h2>
+<p class="sous">Le filtre « Tout · Rappels · Tâches » devient <b>« Tout · Rappels · Sans heure »</b>. Les lignes ne changent pas : la cloche et l'heure disent déjà ce qui sonne, et on garde la place pour le titre.</p>
+<div class="rang">
+  <div><p class="leg">Avant</p><div class="tel">
+    <p class="titre">À faire</p><p class="gris">3 en cours</p>
+    <div class="filtre"><span class="chip on">Tout 3</span><span class="chip">Rappels 1</span><span class="chip">Tâches 2</span></div>
+    <div class="ligne"><span class="case"></span><div><div class="nom">Appeler maman</div><div class="quand sonne">🔔 18:00</div></div></div>
+    <div class="ligne"><span class="case"></span><div><div class="nom">Coder l'appli</div><div class="quand">📅 Aujourd'hui</div></div></div>
+    <div class="ligne"><span class="case"></span><div><div class="nom">Acheter du pain</div><div class="quand">Sans date</div></div></div>
+  </div></div>
+  <div><p class="leg">Après</p><div class="tel">
+    <p class="titre">À faire</p><p class="gris">3 en cours</p>
+    <div class="filtre"><span class="chip on">Tout 3</span><span class="chip">Rappels 1</span><span class="chip">Sans heure 2</span></div>
+    <div class="ligne"><span class="case"></span><div><div class="nom">Appeler maman</div><div class="quand sonne">🔔 18:00</div></div></div>
+    <div class="ligne"><span class="case"></span><div><div class="nom">Coder l'appli</div><div class="quand">📅 Aujourd'hui</div></div></div>
+    <div class="ligne"><span class="case"></span><div><div class="nom">Acheter du pain</div><div class="quand">Sans date</div></div></div>
+  </div></div>
+</div>
+
+<h2>2 · Le formulaire</h2>
+<p class="sous">Le titre reste <b>« À faire »</b>, que « M'alerter à une heure » soit allumé ou non. Allumer l'alerte ne change plus le nom de la chose : seule la petite ligne sous le titre passe à « 🔔 Rappel : ton téléphone te préviendra ». Le bouton dit <b>« Ajouter »</b>, ou <b>« Ajouter le rappel »</b> quand ça sonne.</p>
+<div class="rang">
+  <div><p class="leg">Avant, sans alerte / avec alerte</p><div class="tel">
+    <p class="titre">Tâche</p><p class="gris">Sans heure, à cocher</p>
+    <div class="champ">Coder l'appli</div>
+    <div class="inter"><span class="bascule"></span>M'alerter à une heure</div>
+    <p class="gris" style="margin-top:6px">Sans heure, c'est une tâche. Avec une heure, c'est un rappel : ton téléphone sonne.</p>
+    <div class="bouton">Ajouter la tâche</div>
+    <hr style="border:none;border-top:1px dashed var(--bord);margin:16px 0">
+    <p class="titre">Rappel</p><p class="gris">Ton téléphone te préviendra</p>
+    <div class="champ">Appeler maman</div>
+    <div class="inter"><span class="bascule on"></span>M'alerter à une heure</div>
+    <div class="bouton">Ajouter le rappel</div>
+  </div></div>
+  <div><p class="leg">Après, sans alerte / avec alerte</p><div class="tel">
+    <p class="titre">À faire</p><p class="gris">Sans heure, à cocher</p>
+    <div class="champ">Coder l'appli</div>
+    <div class="inter"><span class="bascule"></span>M'alerter à une heure</div>
+    <p class="gris" style="margin-top:6px">Sans heure, ça se coche quand c'est fait. Avec une heure, ton téléphone sonne : c'est un rappel 🔔.</p>
+    <div class="bouton">Ajouter</div>
+    <hr style="border:none;border-top:1px dashed var(--bord);margin:16px 0">
+    <p class="titre">À faire</p><p class="gris">🔔 Rappel : ton téléphone te préviendra</p>
+    <div class="champ">Appeler maman</div>
+    <div class="inter"><span class="bascule on"></span>M'alerter à une heure</div>
+    <div class="bouton">Ajouter le rappel</div>
+  </div></div>
+</div>
+
+<h2>3 · L'Accueil, le Planning et la capture</h2>
+<p class="sous">Partout où l'on lisait « Tâche », on lit maintenant « À faire » ou « Sans heure ». « Rappel » reste tel quel.</p>
+<div class="rang">
+  <div><p class="leg">Accueil : les deux tuiles</p><div class="tel">
+    <div class="tuiles">
+      <div class="tuile"><span class="gris">🔔</span><b>1</b><span class="nom">Rappels</span><div class="gris">1 au total</div></div>
+      <div class="tuile"><span class="gris">☑</span><b>2</b><span class="nom">Sans heure</span><div class="gris">0/2 faites</div></div>
+    </div>
+    <p class="gris" style="margin-top:8px">Avant : « Tâches ». La tuile ouvre le filtre « Sans heure » de l'onglet À faire, donc elle porte le même mot.</p>
+    <p class="etiq">Mon fil d'aujourd'hui</p>
+    <div class="ligne"><span class="mini">À FAIRE</span><span>Coder l'appli</span></div>
+    <div class="ligne"><span class="mini">🔔 RAPPEL</span><span>Appeler maman · 18:00</span></div>
+  </div></div>
+  <div><p class="leg">Planning : pastille et Agenda</p><div class="tel">
+    <div class="heure"><span class="h">—</span><div class="carte" style="background:#e3f2f5;border-color:#b8dde5;color:#0a5566"><div class="badge">☑ À faire</div><span class="nom">Coder l'appli</span></div></div>
+    <div class="heure"><span class="h">18:00</span><div class="carte" style="background:#e3f2f5;border-color:#b8dde5;color:#0a5566"><div class="badge">🔔 Rappel</div><span class="nom">Appeler maman</span></div></div>
+    <p class="etiq">Agenda</p>
+    <p class="gris">« Tâches planifiées (2) » → <b>« À faire ce jour (2) »</b><br>« Objectifs &amp; Tâches du jour » → <b>« Objectifs &amp; À faire du jour »</b></p>
+  </div></div>
+  <div><p class="leg">Capture rapide</p><div class="tel">
+    <div class="champ">appeler maman vendredi à 18 h</div>
+    <div class="filtre"><span class="chip">☑ À faire</span><span class="chip on">🔔 Rappel</span></div>
+    <p class="gris">Avant : « Tâche / Rappel ». Le bouton « Confirmer et créer la tâche » devient <b>« Confirmer et ajouter »</b>.</p>
+  </div></div>
+</div>
+
+<h2>4 · Tous les textes qui changent</h2>
+<p class="sous">Les textes courts qu'on voit à l'écran. L'anglais suit la même règle (Task → <b>To do</b>, filtre <b>No time</b>, Reminder reste).</p>
+<table>
+<tr><th>Où</th><th>Avant</th><th>Après</th></tr>
+<tr><td>Onglet À faire, filtre</td><td class="av">Tâches</td><td class="ap">Sans heure</td></tr>
+<tr><td>Onglet À faire, vide</td><td class="av">Aucune tâche</td><td class="ap">Rien sans heure</td></tr>
+<tr><td>Formulaire, titre</td><td class="av">Tâche / Rappel</td><td class="ap">À faire (les deux)</td></tr>
+<tr><td>Formulaire, sous-titre avec alerte</td><td class="av">Ton téléphone te préviendra</td><td class="ap">🔔 Rappel : ton téléphone te préviendra</td></tr>
+<tr><td>Formulaire, bouton</td><td class="av">Ajouter la tâche</td><td class="ap">Ajouter</td></tr>
+<tr><td>Formulaire, aide de l'alerte</td><td class="av">Sans heure, c'est une tâche…</td><td class="ap">Sans heure, ça se coche quand c'est fait…</td></tr>
+<tr><td>Accueil, tuile</td><td class="av">Tâches</td><td class="ap">Sans heure</td></tr>
+<tr><td>Accueil, fil du jour</td><td class="av">Tâche</td><td class="ap">À faire</td></tr>
+<tr><td>Planning, pastille</td><td class="av">Tâche</td><td class="ap">À faire</td></tr>
+<tr><td>Planning, Agenda</td><td class="av">Tâches planifiées (n)</td><td class="ap">À faire ce jour (n)</td></tr>
+<tr><td>Planning, vue Jour</td><td class="av">Objectifs &amp; Tâches du jour</td><td class="ap">Objectifs &amp; À faire du jour</td></tr>
+<tr><td>Recherche, filtre et type</td><td class="av">Tâches / Tâche</td><td class="ap">À faire</td></tr>
+<tr><td>Recherche, champ</td><td class="av">Rechercher rappels, tâches, contacts…</td><td class="ap">Rechercher à faire, rappels, contacts…</td></tr>
+<tr><td>Capture rapide</td><td class="av">Tâche · Confirmer et créer la tâche</td><td class="ap">À faire · Confirmer et ajouter</td></tr>
+<tr><td>Découverte (premier lancement)</td><td class="av">Tâche</td><td class="ap">À faire</td></tr>
+<tr><td>Petits messages</td><td class="av">Tâche terminée. · Tâche supprimée. · Tâche créée avec succès</td><td class="ap">Fait ✓ · Supprimé. · Ajouté ✓</td></tr>
+<tr><td>Objectifs</td><td class="av">Lier une tâche · 2 / 5 tâches terminées</td><td class="ap">Lier une chose à faire · 2 / 5 faites</td></tr>
+</table>
+
+<h2>5 · Ce qui ne change pas</h2>
+<div class="note">
+<b>« Rappel »</b> reste partout où quelque chose sonne : la pastille 🔔, le filtre, la tuile de l'Accueil, « Rappel à confirmer », les notifications.<br>
+<b>« Sous-tâches »</b> attend la fiche 065, où elles deviennent des <b>« Étapes »</b>. On ne change pas ce mot deux fois.<br>
+<b>Les lignes de l'onglet À faire</b> n'ont pas de pastille en plus : la cloche et l'heure suffisent, et le titre garde la place.<br>
+<b>Les noms dans la base</b> (<code>tasks</code>, <code>reminders</code>) et les clés de traduction ne bougent pas : seuls les mots affichés changent.<br>
+<b>Le tutoriel</b> sera mis à jour avant le prochain APK, comme d'habitude.
+</div>
+
+</body>
+</html>

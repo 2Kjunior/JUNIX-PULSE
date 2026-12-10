@@ -21,8 +21,8 @@ describe('the five things of Junix Pulse (study 001, 15.1; sheet 021)', () => {
 
   it('names them with the words used everywhere else, in both languages', () => {
     const titles = (lang: 'fr' | 'en') => NOTIONS_PULSE.map(c => translate(lang, DEFINITIONS_NOTIONS[c].cleTitre));
-    expect(titles('fr')).toEqual(['Tâche', 'Rappel', 'Moment', 'Habitude', 'Objectif']);
-    expect(titles('en')).toEqual(['Task', 'Reminder', 'Moment', 'Habit', 'Goal']);
+    expect(titles('fr')).toEqual(['À faire', 'Rappel', 'Moment', 'Habitude', 'Objectif']);
+    expect(titles('en')).toEqual(['To do', 'Reminder', 'Moment', 'Habit', 'Goal']);
     for (const c of NOTIONS_PULSE) {
       for (const lang of ['fr', 'en'] as const) {
         expect(translate(lang, DEFINITIONS_NOTIONS[c].cleDescription).length).toBeGreaterThan(0);

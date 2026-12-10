@@ -45,6 +45,6 @@ describe('widget and app lock', () => {
     expect(texts.nextTitle).toBe('Détails masqués : Junix est verrouillé');
     expect(texts.nextTime).toBe('');
     expect(JSON.stringify(texts)).not.toContain('Martin');
-    expect(texts.progress).toBe('0/1 tâches faites');
+    expect(texts.progress).toBe('0/1 faites');
   });
 });

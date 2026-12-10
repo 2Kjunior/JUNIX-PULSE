@@ -6,15 +6,20 @@ describe('one vocabulary everywhere (study 001, 15.1)', () => {
     expect([translate('fr', 'todoTab.all'), translate('fr', 'todoTab.alert'), translate('fr', 'todoTab.noAlert')]).toEqual([
       'Tout',
       'Rappels',
-      'Tâches',
+      // Sheet 062 (study 002, 19.1 C): what does not ring is "Sans heure"
+      'Sans heure',
     ]);
+    expect(translate('fr', 'home.tasks')).toBe('Sans heure');
     expect(translate('fr', 'home.reminders')).toBe('Rappels');
   });
 
-  it('calls the form a task without a time and a reminder with one', () => {
-    expect(translate('fr', 'itemForm.todo.title')).toBe('Tâche');
-    expect(translate('fr', 'itemForm.todo.titleAlert')).toBe('Rappel');
-    expect(translate('en', 'itemForm.todo.titleAlert')).toBe('Reminder');
+  it('calls the form "À faire", with or without an alert (sheet 062)', () => {
+    expect(translate('fr', 'itemForm.todo.title')).toBe('À faire');
+    expect(translate('fr', 'itemForm.todo.titleAlert')).toBe('À faire');
+    expect(translate('en', 'itemForm.todo.titleAlert')).toBe('To do');
+    // Only the line under the title says it rings
+    expect(translate('fr', 'itemForm.todo.subtitleAlert')).toMatch(/^Rappel/);
+    expect(translate('en', 'itemForm.todo.subtitleAlert')).toMatch(/^Reminder/);
   });
 
   it('keeps the subtasks for the tasks only', () => {

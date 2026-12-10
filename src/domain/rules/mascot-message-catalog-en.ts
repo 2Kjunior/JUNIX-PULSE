@@ -6,7 +6,7 @@
  *
  * Template syntax (rendered in mascot-message-rules):
  *   {name} {title} ...        plain parameter
- *   {count|task|tasks}        singular below 2, plural otherwise
+ *   {count|to-do|to-dos}        singular below 2, plural otherwise
  */
 
 import type { MascotMessageId, MessageVariants } from './mascot-message-catalog';
@@ -47,8 +47,8 @@ export const MASCOT_MESSAGES_EN: Record<MascotMessageId, MessageVariants> = {
     ["I point out the people to check in on.", "{name}, I point out the people to check in on."],
   ),
   DISCOVER_TASK: entry(
-    ["A task is ticked once it's done.", "{name}, a task is ticked once it's done."],
-    ["A task is ticked when done.", "{name}, a task is ticked when done."],
+    ["A to-do is ticked once it's done.", "{name}, a to-do is ticked once it's done."],
+    ["A to-do is ticked when done.", "{name}, a to-do is ticked when done."],
   ),
   DISCOVER_REMINDER: entry(
     ["A reminder rings at the time you choose.", "{name}, a reminder rings at the time you choose."],
@@ -64,8 +64,8 @@ export const MASCOT_MESSAGES_EN: Record<MascotMessageId, MessageVariants> = {
     ["A habit is ticked each time.", "{name}, a habit is ticked each time."],
   ),
   DISCOVER_GOAL: entry(
-    ["A goal moves forward with your tasks and habits.", "{name}, a goal moves forward with your tasks and habits."],
-    ["A goal moves with its tasks and habits.", "{name}, a goal moves with its tasks and habits."],
+    ["A goal moves forward with your to-dos and habits.", "{name}, a goal moves forward with your to-dos and habits."],
+    ["A goal moves with its to-dos and habits.", "{name}, a goal moves with its to-dos and habits."],
   ),
   PERSONALIZE_NAME: entry(
     ["What should I call you?", "{name}, is that your first name?"],
@@ -99,8 +99,8 @@ export const MASCOT_MESSAGES_EN: Record<MascotMessageId, MessageVariants> = {
     ["Tip: in a form, one dictated sentence fills every field.", "{name}, tip: in a form, one dictated sentence fills every field."],
   ),
   SECRET_FOCUS: entry(
-    ["Did you know? Swipe a task left, then Focus: I time it and tell you when to take a break.", "{name}, did you know? Swipe a task left, then Focus: I time it and tell you when to take a break."],
-    ["Tip: Focus, in a task's swipe, times it and suggests breaks.", "{name}, tip: Focus, in a task's swipe, times it and suggests breaks."],
+    ["Did you know? Swipe a to-do left, then Focus: I time it and tell you when to take a break.", "{name}, did you know? Swipe a to-do left, then Focus: I time it and tell you when to take a break."],
+    ["Tip: Focus, in a to-do's swipe, times it and suggests breaks.", "{name}, tip: Focus, in a to-do's swipe, times it and suggests breaks."],
   ),
   SECRET_THEMES: entry(
     ["Did you know? In Settings, Theme, I change colours: try Forest or Ocean.", "{name}, did you know? In Settings, Theme, I change colours: try Forest or Ocean."],
@@ -149,11 +149,11 @@ export const MASCOT_MESSAGES_EN: Record<MascotMessageId, MessageVariants> = {
   ),
   TOUR_PILLARS: entry(
     ["This is your home: what's left to do, your schedule and loved ones at a glance.", "{name}, this is your home: what's left to do, your schedule and loved ones at a glance."],
-    ["Your home brings together your tasks, schedule and loved ones.", "{name}, your home brings together your tasks, schedule and loved ones."],
+    ["Your home brings together your to-dos, schedule and loved ones.", "{name}, your home brings together your to-dos, schedule and loved ones."],
   ),
   TOUR_QUICK_ADD: entry(
-    ["Here you add a task, a reminder or a moment. One spoken sentence is enough.", "{name}, here you add a task, a reminder or a moment. One spoken sentence is enough."],
-    ["Add a task, a reminder or a moment here, by typing or by voice.", "{name}, add a task, a reminder or a moment here, by typing or by voice."],
+    ["Here you add a to-do, a reminder or a moment. One spoken sentence is enough.", "{name}, here you add a to-do, a reminder or a moment. One spoken sentence is enough."],
+    ["Add a to-do, a reminder or a moment here, by typing or by voice.", "{name}, add a to-do, a reminder or a moment here, by typing or by voice."],
   ),
   TOUR_TIMELINE: entry(
     ["Your daily timeline puts everything that matters today in order.", "{name}, your daily timeline puts everything that matters today in order."],
@@ -168,7 +168,7 @@ export const MASCOT_MESSAGES_EN: Record<MascotMessageId, MessageVariants> = {
     ["Swipe a reminder to complete or postpone it.", "{name}, swipe a reminder to complete or postpone it."],
   ),
   TIP_TASKS: entry(
-    ["Here are your tasks and reminders. The filter on top splits them; swipe a card for more actions.", "{name}, here are your tasks and reminders. The filter on top splits them; swipe a card for more actions."],
+    ["Here is what you have to do, with or without a time. The filter on top splits them; swipe a card for more actions.", "{name}, here is what you have to do, with or without a time. The filter on top splits them; swipe a card for more actions."],
     ["Filter on top, and swipe a card for more actions.", "{name}, filter on top, and swipe a card for more actions."],
   ),
   TIP_CALENDAR: entry(
@@ -222,8 +222,8 @@ export const MASCOT_MESSAGES_EN: Record<MascotMessageId, MessageVariants> = {
     ["Today is {person}'s birthday. Write to them?", "{name}, today is {person}'s birthday. Write to them?"],
   ),
   TASKS_TO_POSTPONE: entry(
-    ["{count} {count|task|tasks} from today {count|is|are} left. Shall we move {count|it|them} to tomorrow?", "{name}, {count} {count|task|tasks} from today {count|is|are} left. Shall we move {count|it|them} to tomorrow?"],
-    ["{count} {count|task|tasks} from today {count|remains|remain} to do. Move to tomorrow?", "{name}, {count} {count|task|tasks} from today {count|remains|remain} to do. Move to tomorrow?"],
+    ["{count} {count|to-do|to-dos} from today {count|is|are} left. Shall we move {count|it|them} to tomorrow?", "{name}, {count} {count|to-do|to-dos} from today {count|is|are} left. Shall we move {count|it|them} to tomorrow?"],
+    ["{count} {count|thing|things} from today {count|remains|remain} to do. Move to tomorrow?", "{name}, {count} {count|thing|things} from today {count|remains|remain} to do. Move to tomorrow?"],
   ),
   OVERLOADED_DAY: entry(
     ["Tomorrow is very busy: {count} things planned. Shall we move one?", "{name}, tomorrow is very busy: {count} things planned. Shall we move one?"],
@@ -234,12 +234,12 @@ export const MASCOT_MESSAGES_EN: Record<MascotMessageId, MessageVariants> = {
     ["Two events overlap tomorrow at {time}.", "{name}, two events overlap tomorrow at {time}."],
   ),
   MORNING_BRIEFING: entry(
-    ["Good morning! Today: {reminders} {reminders|reminder|reminders} and {count} {count|task|tasks}.", "Good morning {name}! Today: {reminders} {reminders|reminder|reminders} and {count} {count|task|tasks}."],
-    ["Today: {reminders} {reminders|reminder|reminders} and {count} {count|task|tasks}.", "{name}, today: {reminders} {reminders|reminder|reminders} and {count} {count|task|tasks}."],
+    ["Good morning! Today: {reminders} {reminders|reminder|reminders} and {count} {count|to-do|to-dos}.", "Good morning {name}! Today: {reminders} {reminders|reminder|reminders} and {count} {count|to-do|to-dos}."],
+    ["Today: {reminders} {reminders|reminder|reminders} and {count} {count|to-do|to-dos}.", "{name}, today: {reminders} {reminders|reminder|reminders} and {count} {count|to-do|to-dos}."],
   ),
   EVENING_REVIEW: entry(
-    ["Review of the day: {done} of {total} {total|task|tasks} completed. Have a good evening!", "{name}, review of the day: {done} of {total} {total|task|tasks} completed. Have a good evening!"],
-    ["Review of the day: {done} of {total} {total|task|tasks} completed.", "{name}, review of the day: {done} of {total} {total|task|tasks} completed."],
+    ["Review of the day: {done} of {total} {total|to-do|to-dos} completed. Have a good evening!", "{name}, review of the day: {done} of {total} {total|to-do|to-dos} completed. Have a good evening!"],
+    ["Review of the day: {done} of {total} {total|to-do|to-dos} completed.", "{name}, review of the day: {done} of {total} {total|to-do|to-dos} completed."],
   ),
   GOAL_APPROACHING: entry(
     ["Your goal “{goal}” is due in {days} {days|day|days}: {percent}% done.", "{name}, your goal “{goal}” is due in {days} {days|day|days}: {percent}% done."],

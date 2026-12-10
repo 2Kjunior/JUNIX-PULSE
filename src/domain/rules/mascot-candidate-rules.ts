@@ -272,8 +272,8 @@ export function buildSuggestionCandidates(facts: CandidateFacts): SuggestionCand
       type: 'POSTPONE_TASK',
       targetId: `tasks:${today}`,
       targetType: 'task',
-      title: `Décaler ${unfinished.length} tâche(s) à demain`,
-      explanation: "Ces tâches d'aujourd'hui ne sont pas terminées. Voulez-vous les décaler à demain ?",
+      title: `Décaler ${unfinished.length} chose(s) à faire à demain`,
+      explanation: "Ces choses à faire d'aujourd'hui ne sont pas terminées. Voulez-vous les décaler à demain ?",
       proposedData: JSON.stringify({ count: unfinished.length, taskIds: unfinished.map(task => task.id) }),
       expiresAt: endOfToday(now),
     });
@@ -303,7 +303,7 @@ export function buildSuggestionCandidates(facts: CandidateFacts): SuggestionCand
       targetId: lingering.task.id,
       targetType: 'task',
       title: `"${lingering.task.title}" traîne depuis ${lingering.days} jours`,
-      explanation: 'Cette tâche attend dans votre Inbox sans date. Voulez-vous la planifier ?',
+      explanation: 'Cette chose à faire attend dans votre Inbox sans date. Voulez-vous la planifier ?',
       proposedData: JSON.stringify({ title: lingering.task.title, days: lingering.days }),
     });
   }

@@ -24,8 +24,9 @@ import { useEtatAppli } from '@/store/etat-appli';
 import { InviteUseCases } from '@/use-cases/invite-use-cases';
 
 const KIND_NAMES: Readonly<Record<Invitation['sorte'], MessageKey>> = {
-  task: 'itemForm.todo.title',
-  reminder: 'itemForm.todo.titleAlert',
+  // The words of sheet 062: "À faire", and "Rappel" for what rings
+  task: 'itemKind.task',
+  reminder: 'itemKind.reminder',
   event: 'itemForm.moment.title',
 };
 
