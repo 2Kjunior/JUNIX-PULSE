@@ -1,5 +1,5 @@
 import { PASTILLES, couleurDeCarte } from '../constants/themes-couleurs';
-import { champsPlusVisibles } from '../constants/formulaires';
+import { champsPlusUnique } from '../domain/rules/regles-formulaire-unique';
 import { couleurCarte, couleurFamille } from '../constants/familles';
 import { paletteSombre, paletteClaire } from '../constants/palettes';
 import { MIGRATIONS } from '../database/migrations';
@@ -50,10 +50,10 @@ describe('the colour of a card (sheet 043)', () => {
     expect(couleurDeCarte(null)).toBeUndefined();
   });
 
-  it('is offered in « Plus d’options » of both forms', () => {
-    expect(champsPlusVisibles('todo')).toContain('color');
-    expect(champsPlusVisibles('todo', { alerte: true })).toContain('color');
-    expect(champsPlusVisibles('moment')).toContain('color');
+  it('is offered in « Plus d’options » of the single form, whatever the answer', () => {
+    expect(champsPlusUnique('none', false)).toContain('color');
+    expect(champsPlusUnique('day', true)).toContain('color');
+    expect(champsPlusUnique('range', true)).toContain('color');
   });
 
   it('is added to the three tables without touching anything else (migration 45)', () => {

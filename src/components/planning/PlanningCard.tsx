@@ -46,6 +46,8 @@ export interface PlanningCardProps {
   tiny?: boolean;
   /** It rings as an Alarm (sheet 031): a small alarm clock next to its time. */
   alarm?: boolean;
+  /** « Sans sonnerie » (sheet 064): a crossed-out bell next to its time. */
+  silent?: boolean;
 }
 
 export const PlanningCard = memo(function PlanningCard({
@@ -61,6 +63,7 @@ export const PlanningCard = memo(function PlanningCard({
   narrow = false,
   tiny = false,
   alarm = false,
+  silent = false,
 }: PlanningCardProps) {
   const t = useT();
   const { theme } = useTheme();
@@ -102,6 +105,7 @@ export const PlanningCard = memo(function PlanningCard({
           <Ionicons name={done ? 'checkmark-circle' : look.icone} size={13} color={look.couleur} />
           {!narrow && <Text style={[styles.time, { color: look.couleur }]}>{time}</Text>}
           {alarm && <Ionicons name="alarm" size={12} color={look.couleur} accessibilityLabel={t('alertLevel.alarm')} />}
+          {silent && <Ionicons name="notifications-off-outline" size={12} color={look.couleur} accessibilityLabel={t('alertLevel.silent')} />}
           <Text style={[styles.title, done && styles.done]} numberOfLines={1}>{title}</Text>
         </View>
       ) : (
@@ -110,6 +114,7 @@ export const PlanningCard = memo(function PlanningCard({
             {badge}
             {!narrow && <Text style={styles.headTime} numberOfLines={1}>{time}</Text>}
             {alarm && <Ionicons name="alarm" size={12} color={look.couleur} accessibilityLabel={t('alertLevel.alarm')} />}
+            {silent && <Ionicons name="notifications-off-outline" size={12} color={look.couleur} accessibilityLabel={t('alertLevel.silent')} />}
           </View>
           <Text style={[styles.title, done && styles.done]} numberOfLines={narrow || !sized || height >= DETAILS_HEIGHT ? 2 : 1}>
             {title}

@@ -43,6 +43,7 @@ import { ReminderBottomBar } from '@/components/reminders/ReminderBottomBar';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { ReminderSnoozeSheet } from '@/components/reminders/ReminderSnoozeSheet';
 import { makeReminderDetailStyles } from '@/styles/reminders/reminder-detail-styles';
+import { sansSonnerie } from '@/domain/rules/regles-niveau-notif';
 import { MessageKey, TFunction, useDateLocale, useT } from '@/i18n';
 
 type ScreenState = 'loading' | 'content' | 'error';
@@ -239,6 +240,14 @@ export default function ReminderDetailScreen() {
                 {t(PRIORITY_LABELS[reminder.priority])}
               </Text>
             </View>
+
+            {/* « Sans sonnerie » (fiche 064) : il garde son heure, sans sonner */}
+            {sansSonnerie(reminder) && (
+              <View style={styles.metaPill} testID="reminder-silent">
+                <Ionicons name="notifications-off-outline" size={13} color={theme.tertiaire.defaut} />
+                <Text style={styles.metaPillText}>{t('alertLevel.silent')}</Text>
+              </View>
+            )}
 
             {/* Badge récurrence */}
             {reminder.recurrenceRuleId && (

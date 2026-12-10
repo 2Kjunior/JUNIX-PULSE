@@ -5,7 +5,7 @@
  */
 
 import type { Rappel, PrioriteRappel, Tache } from '../entities';
-import { sonneCommeAlarme } from './regles-niveau-notif';
+import { sansSonnerie, sonneCommeAlarme } from './regles-niveau-notif';
 import type { IdCouleur } from '../../constants/themes-couleurs';
 
 export type FiltreAFaire = 'all' | 'alert' | 'noAlert';
@@ -33,6 +33,8 @@ export interface EntreeAFaire {
   idsEtiquettes: readonly string[];
   /** Un rappel réglé pour sonner en Alarme (fiche 031) : sa carte montre le réveil. */
   alarme?: boolean;
+  /** Un rappel « Sans sonnerie » (fiche 064) : sa carte montre la cloche barrée. */
+  sansSonnerie?: boolean;
   /** Une tâche : le temps prévu pour la faire et son temps de Focus jusqu'ici (fiche 033). */
   estimatedMinutes?: number;
   focusMinutes?: number;
@@ -86,6 +88,7 @@ export function entreeDeRappel(rappel: Rappel, idsEtiquettes: readonly string[] 
     faitLe: rappel.completedAt,
     priority: rappel.priority,
     alarme: sonneCommeAlarme(rappel),
+    sansSonnerie: sansSonnerie(rappel),
     color: rappel.color,
     idsEtiquettes,
   };

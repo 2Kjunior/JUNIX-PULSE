@@ -1,10 +1,10 @@
-/** Change a moment (sheet 022): the "Moment" form that created it, filled in. Route /events/edit/[id]. */
+/** Modifier (fiche 064) : le formulaire unique, rempli. Route /events/edit/[id]. */
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
 
-import { MomentForm } from '@/features/create/MomentForm';
+import { FormulaireUnique } from '@/features/create/FormulaireUnique';
 
-export default function EditEventScreen() {
+export default function EditScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <MomentForm editingId={id} />;
+  return <FormulaireUnique modification={{ sorte: 'event', id }} />;
 }

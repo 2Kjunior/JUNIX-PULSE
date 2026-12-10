@@ -119,8 +119,13 @@ export function TodoRow({
           {entry.title}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          {/* An Alarm shows its alarm clock (sheet 031) */}
-          <Ionicons name={rings ? (entry.alarme ? 'alarm' : 'notifications') : 'calendar-outline'} size={13} color={rings ? accent : palette.texte.variante} />
+          {/* An Alarm shows its alarm clock (sheet 031), « Sans sonnerie » a crossed-out bell (sheet 064) */}
+          <Ionicons
+            name={rings ? (entry.sansSonnerie ? 'notifications-off-outline' : entry.alarme ? 'alarm' : 'notifications') : 'calendar-outline'}
+            size={13}
+            color={rings ? accent : palette.texte.variante}
+            accessibilityLabel={entry.sansSonnerie ? t('alertLevel.silent') : undefined}
+          />
           <Text style={{ ...Typographie.etiquetteMoyenne, color: palette.texte.variante }} numberOfLines={1}>
             {whenLabel}
           </Text>

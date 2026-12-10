@@ -302,12 +302,17 @@ export function ChoiceChips<T>({
   onChange,
   accent,
   testIDPrefix,
+  inactives = [],
+  onInactive,
 }: {
   options: readonly Choice<T>[];
   value: T;
   onChange: (value: T) => void;
   accent: string;
   testIDPrefix?: string;
+  /** Shown but not chosen (sheet 064): dashed and faded; touching one calls onInactive. */
+  inactives?: readonly T[];
+  onInactive?: (value: T) => void;
 }) {
   const { palette } = useTheme();
   const formStyles = useStylesDuTheme(makeFormStyles);
@@ -315,13 +320,19 @@ export function ChoiceChips<T>({
     <View style={formStyles.chipsRow} accessibilityRole="radiogroup">
       {options.map((option, index) => {
         const selected = option.value === value;
+        const inactive = inactives.includes(option.value);
         return (
           <TouchableOpacity
             key={index}
-            style={[formStyles.chip, { minHeight: 44 }, selected && { backgroundColor: `${accent}22`, borderColor: accent }]}
-            onPress={() => onChange(option.value)}
+            style={[
+              formStyles.chip,
+              { minHeight: 44 },
+              selected && { backgroundColor: `${accent}22`, borderColor: accent },
+              inactive && { opacity: 0.4, borderStyle: 'dashed' },
+            ]}
+            onPress={() => (inactive ? onInactive?.(option.value) : onChange(option.value))}
             accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            accessibilityState={{ selected, disabled: inactive }}
             testID={testIDPrefix ? `${testIDPrefix}-${String(option.value ?? 'none')}` : undefined}
           >
             {option.icon ? (

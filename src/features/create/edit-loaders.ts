@@ -42,6 +42,8 @@ export interface TodoEditValues {
   scheduledAt: Date | null;
   /** The saved status of a task, from which the new one follows. */
   status: StatutTache | null;
+  /** Où ça se fait (fiche 064). */
+  location: string;
 }
 
 export async function loadTodoForEdit(target: TodoEditTarget): Promise<TodoEditValues | null> {
@@ -73,6 +75,7 @@ export async function loadTodoForEdit(target: TodoEditTarget): Promise<TodoEditV
       tagIds,
       scheduledAt,
       status: null,
+      location: reminder.location ?? '',
     };
   }
 
@@ -100,6 +103,7 @@ export async function loadTodoForEdit(target: TodoEditTarget): Promise<TodoEditV
     tagIds,
     scheduledAt: null,
     status: task.status,
+    location: task.location ?? '',
   };
 }
 

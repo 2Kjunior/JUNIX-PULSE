@@ -1,12 +1,17 @@
-/** New reminder (sheet 012): the "To do" form with its alert on. The route stays for every link to it. */
+/** Nouveau rappel (fiche 064) : le formulaire unique sur « À une heure ». La route reste pour chaque lien qui y mène. */
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
 
-import { TodoForm } from '@/features/create/TodoForm';
+import { FormulaireUnique } from '@/features/create/FormulaireUnique';
 
 export default function NewReminderScreen() {
   const params = useLocalSearchParams<{ defaultDate?: string; defaultHour?: string; personId?: string }>();
   return (
-    <TodoForm initialAlert defaultDate={params.defaultDate} defaultHour={params.defaultHour} personId={params.personId} />
+    <FormulaireUnique
+      quandInitial="time"
+      jourParDefaut={params.defaultDate}
+      heureParDefautParam={params.defaultHour}
+      personId={params.personId}
+    />
   );
 }

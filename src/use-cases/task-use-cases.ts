@@ -61,6 +61,8 @@ export interface UpdateTaskInput {
   /** Its coloured tags: replaces the ones it had. */
   tagIds?: string[];
   tags?: string[];
+  /** Où ça se fait (fiche 064) : null l'enlève, undefined le garde. */
+  location?: string | null;
 }
 
 /**

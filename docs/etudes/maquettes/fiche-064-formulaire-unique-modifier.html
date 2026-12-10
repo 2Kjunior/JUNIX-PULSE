@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche 064 — le formulaire unique (modifier)</title>
+<style>
+  .choix4 span.off { opacity:.38; border-style:dashed; }
+  .bulle { background:#1f1b2e; color:#fff; border-radius:10px; padding:7px 10px; font-size:11.5px; margin-top:8px; line-height:1.4; }
+  .carte { background:#fff; border:1px solid var(--bord); border-radius:12px; padding:9px 11px; font-size:13px; display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .carte .h { margin-left:auto; color:var(--doux); font-size:12px; }
+  .bouton.m { background:var(--ambre); }
+
+  :root { --fond:#f6f3ee; --carte:#fff; --bord:#e6e0d6; --texte:#1f1b2e; --doux:#6b6478; --violet:#6d4fd8; --violet-clair:#efeafd; --cyan:#0f8fa8; --cyan-clair:#e3f5f8; --ambre:#c27a12; --ambre-clair:#fbf0dc; --vert:#1d9e75; --rouge:#c8433d; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px; background:#ebe7e0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texte); }
+  h1 { font-size:24px; font-weight:600; margin:0 0 4px; }
+  h2 { font-size:19px; font-weight:600; margin:40px 0 4px; }
+  p.sous { color:var(--doux); margin:0 0 16px; font-size:14px; max-width:900px; line-height:1.5; }
+  .rang { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .tel { width:300px; background:var(--fond); border-radius:28px; border:1px solid var(--bord); padding:16px 14px 18px; }
+  .leg { font-size:13px; font-weight:600; margin:0 0 8px; color:var(--doux); }
+  .entete { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; font-weight:600; font-size:14px; margin-bottom:12px; border:1px solid; }
+  .e-tache { background:var(--cyan-clair); color:#0a5d6e; border-color:#bfe5ec; }
+  .e-rappel { background:var(--violet-clair); color:#4a32a6; border-color:#d9cff8; }
+  .e-moment { background:var(--ambre-clair); color:#7a4b06; border-color:#f0dcb4; }
+  .champ { background:var(--carte); border:1px solid var(--bord); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:10px; }
+  .etiq { font-size:11px; color:var(--doux); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+  .choix { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .choix span { border:1px solid var(--bord); border-radius:10px; padding:7px 6px; text-align:center; font-size:12.5px; background:#fff; }
+  .choix span.on { background:var(--texte); color:#fff; border-color:var(--texte); }
+  .inter { display:flex; justify-content:space-between; align-items:center; }
+  .bascule { width:36px; height:20px; border-radius:10px; background:#d5d0c8; position:relative; }
+  .bascule::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:8px; background:#fff; }
+  .bascule.on { background:var(--violet); } .bascule.on::after { left:18px; }
+  .gris { color:var(--doux); font-size:12.5px; }
+  .e-tache .cl, .e-moment .cl { margin-left:auto; font-weight:500; font-size:12px; }
+  .choix4 { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .choix4 span { border:1px solid var(--bord); border-radius:10px; padding:7px 6px; text-align:center; font-size:12.5px; background:#fff; }
+  .choix4 span.on { background:var(--cyan-clair); color:#0a5d6e; border-color:#9fd6e1; font-weight:600; }
+  .m .choix4 span.on { background:var(--ambre-clair); color:#7a4b06; border-color:#e8c88c; }
+  .puces { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .puces span { border:1px solid var(--bord); border-radius:14px; padding:4px 9px; font-size:11.5px; background:#fff; }
+  .puces span.on { background:var(--cyan-clair); border-color:#9fd6e1; color:#0a5d6e; font-weight:600; }
+  .m .puces span.on { background:var(--ambre-clair); border-color:#e8c88c; color:#7a4b06; }
+  .bascule.on { background:var(--cyan); } .m .bascule.on { background:var(--ambre); }
+  .sous-champ { border-top:1px dashed var(--bord); margin-top:9px; padding-top:9px; font-size:12.5px; display:grid; gap:6px; }
+  .liens { display:flex; gap:6px; margin-bottom:10px; }
+  .liens span { flex:1; background:#fff; border:1px solid var(--bord); border-radius:12px; padding:7px 8px; font-size:11.5px; text-align:center; color:var(--doux); }
+  .liens span.dicte { color:var(--violet); border-color:#d9cff8; font-weight:600; }
+  .plus { background:#fff; border:1px dashed #cfc7ba; border-radius:12px; padding:9px 12px; font-size:12.5px; color:var(--doux); margin-bottom:10px; }
+  .feuille { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:10px; display:grid; gap:7px; font-size:13px; }
+  .feuille div { border:1px solid var(--bord); border-radius:12px; padding:9px 10px; }
+  .feuille b { display:block; font-size:13px; }
+  .bouton { background:var(--cyan); color:#fff; text-align:center; border-radius:14px; padding:11px; font-weight:600; font-size:14px; margin-top:6px; }
+  .question { background:#fff; border:2px solid var(--violet); border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.5; max-width:920px; margin-bottom:14px; }
+  .question h3 { margin:0 0 6px; font-size:15px; }
+  .note { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.55; max-width:920px; }
+  table { border-collapse:collapse; font-size:13px; background:#fff; border:1px solid var(--bord); max-width:920px; width:100%; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--bord); vertical-align:top; }
+  th { background:#f3efe8; font-weight:600; }
+</style>
+</head>
+<body>
+
+<h1>Fiche 064 — le formulaire unique (modifier, toutes les routes)</h1>
+<p class="sous">Maquette du 10 décembre 2026, suite de la fiche 063 (étude 002, section 9). Après cette fiche, <b>tout s'ouvre dans le même formulaire</b> : créer depuis n'importe où, et modifier une chose déjà enregistrée. Les deux anciens formulaires (« À faire » et « Moment ») sont retirés. Tes données ne changent pas.</p>
+
+<h2>1 · Toutes les entrées ouvrent le même formulaire</h2>
+<p class="sous">Il reste six routes qui ouvrent encore les anciens formulaires. Elles restent (des liens y mènent), mais ouvrent le formulaire unique, avec « Quand ? » déjà choisi.</p>
+<table>
+<tr><th>D'où</th><th>Route</th><th>Avant</th><th>Après : le formulaire unique sur…</th></tr>
+<tr><td>Onglet « À faire », bouton Ajouter</td><td><code>/tasks/new</code></td><td>« À faire », sans date</td><td><b>Un jour</b>, aujourd'hui (comme le « + »)</td></tr>
+<tr><td>Onglet « À faire », filtre Rappels, bouton Ajouter</td><td><code>/tasks/new?alert=1</code></td><td>« À faire », alerte allumée</td><td><b>Un jour</b>, aujourd'hui, Me prévenir allumé</td></tr>
+<tr><td>Liste des rappels, bouton +</td><td><code>/reminders/new</code></td><td>« À faire », alerte allumée</td><td><b>À une heure</b></td></tr>
+<tr><td>Page d'une personne : Rappel · À faire · Moment</td><td><code>/reminders/new</code>, <code>/tasks/new</code>, <code>/events/new</code></td><td>un des deux formulaires, la personne déjà choisie</td><td><b>À une heure</b> · <b>Un jour</b> · <b>De … à …</b>, la personne déjà choisie</td></tr>
+<tr><td>Écran de détail, bouton Modifier</td><td><code>/tasks/edit/…</code>, <code>/reminders/edit/…</code>, <code>/events/edit/…</code></td><td>l'ancien formulaire, rempli</td><td>le formulaire unique, <b>rempli</b> (section 2)</td></tr>
+</table>
+<p class="sous" style="margin-top:10px">Les <b>notifications</b>, le <b>widget</b>, la <b>capture rapide</b> et les <b>invitations</b> n'ouvrent aucun formulaire : elles mènent à l'écran de détail, ou enregistrent directement. Rien à changer, seulement à revérifier.</p>
+
+<h2>2 · Modifier : le formulaire, déjà rempli</h2>
+<p class="sous">Le bouton Modifier ouvre le même formulaire, rempli. L'en-tête dit « Modification », le bouton « Enregistrer les changements ». Les liens « Une phrase » et « Invitation » n'y sont pas (ils servent à créer).</p>
+<div class="rang">
+  <div><p class="leg">Une tâche</p><div class="tel">
+    <div class="entete e-tache">☑ À faire<span class="cl">Modification</span></div>
+    <div class="champ"><div class="etiq">Quoi</div><b>Coder l'appli</b></div>
+    <div class="champ"><div class="etiq">Quand ?</div>
+      <div class="choix4"><span class="on">Pas de date</span><span>Un jour</span><span class="off">À une heure</span><span class="off">De … à …</span></div>
+      <div class="bulle">Pour lui donner une heure ou une fin : « Changer en… », bientôt (fiche 069).</div>
+    </div>
+    <div class="plus">Plus d'options ▾ (les sous-tâches se cochent sur sa page)</div>
+    <div class="bouton">Enregistrer les changements</div>
+  </div></div>
+
+  <div><p class="leg">Un rappel</p><div class="tel">
+    <div class="entete e-tache">🔔 À faire<span class="cl">Modification</span></div>
+    <div class="champ"><div class="etiq">Quoi</div><b>Appeler maman</b></div>
+    <div class="champ"><div class="etiq">Quand ?</div>
+      <div class="choix4"><span class="off">Pas de date</span><span class="off">Un jour</span><span class="on">À une heure</span><span class="off">De … à …</span></div>
+      <div class="puces"><span class="on">Aujourd'hui</span><span>Demain</span><span>Lundi prochain</span><span>Autre date…</span></div>
+      <div class="champ" style="margin:8px 0 0">🕕 À 18:00 ›</div>
+    </div>
+    <div class="champ"><div class="inter"><b>Me prévenir</b><span class="bascule on"></span></div>
+      <div class="sous-champ"><span>Priorité · Ce que tu feras · Répéter · À confirmer</span></div></div>
+    <div class="bouton">Enregistrer les changements</div>
+  </div></div>
+
+  <div class="m"><p class="leg">Un moment</p><div class="tel">
+    <div class="entete e-moment">📅 Moment<span class="cl">Modification</span></div>
+    <div class="champ"><div class="etiq">Quoi</div><b>Dîner chez Léa</b></div>
+    <div class="champ"><div class="etiq">Quand ?</div>
+      <div class="choix4"><span class="off">Pas de date</span><span class="off">Un jour</span><span class="off">À une heure</span><span class="on">De … à …</span></div>
+      <div class="champ" style="margin:8px 0 0">Sam. 13 déc. · 19:00 → 23:00 ›</div>
+    </div>
+    <div class="champ"><div class="etiq">Où</div>Chez Léa · Partir 30 min avant</div>
+    <div class="champ"><div class="inter"><b>Me prévenir</b><span class="bascule"></span></div>
+      <div class="gris" style="margin-top:6px">Sans sonnerie : ça garde son heure dans le Planning, sans sonner.</div></div>
+    <div class="bouton m">Enregistrer les changements</div>
+  </div></div>
+</div>
+
+<h2>3 · Ce que la modification garde, comme aujourd'hui</h2>
+<table>
+<tr><th>Règle</th><th>Comment</th></tr>
+<tr><td>Les sous-tâches d'une tâche</td><td>Elles se cochent et se changent sur sa page, pas dans le formulaire (en attendant les étapes, fiche 065).</td></tr>
+<tr><td>Une répétition que le formulaire ne sait pas montrer (« tous les 3 jours »)</td><td>Gardée telle quelle si tu n'en choisis pas une autre.</td></tr>
+<tr><td>Une heure passée</td><td>Refusée seulement si elle sonne <b>et</b> si tu l'as changée : un rappel en retard se modifie sans le déplacer.</td></tr>
+<tr><td>Le jour d'une tâche</td><td>Son état suit (« à faire ce jour » ou « sans date »), comme aujourd'hui.</td></tr>
+<tr><td>« Sans sonnerie »</td><td>Me prévenir éteint le garde ; allumé, la chose sonne de nouveau.</td></tr>
+<tr><td>Un niveau choisi avant la fiche 032 (Discrète, Alarme…)</td><td>Oublié en enregistrant, comme aujourd'hui : la priorité décide de nouveau.</td></tr>
+<tr><td>Dicter tout</td><td>Remplit les champs, mais <b>ne change pas la sorte</b> : un moment reste un moment.</td></tr>
+</table>
+
+<h2>4 · Deux points à trancher</h2>
+<div class="question"><h3>A. Changer la réponse à « Quand ? » en modifiant</h3>
+Passer d'un rappel à un moment, ou d'une tâche à un rappel, c'est <b>changer de table</b>. L'étude réserve ce changement à la fiche 069 (« Changer en… »), avec l'encadré « ce qui se garde » et toutes les reprises (personnes, étiquettes, invitations, notifications). C'est le changement le plus risqué de la feuille de route.<br><br>
+<b>Ma recommandation</b> : dans cette fiche, seules les réponses qui gardent la même sorte sont actives. Une tâche passe de « Pas de date » à « Un jour » et retour. Un rappel garde « À une heure » (on change son jour, son heure, sa sonnerie). Un moment garde « De … à … ». Les autres puces restent visibles, en pointillés ; les toucher dit « Changer en…, bientôt (fiche 069) ». Pour une tâche, « Me prévenir » n'est pas proposé.<br><br>
+<b>L'autre choix</b> : tout permettre dès maintenant, et avancer une partie de la fiche 069 ici. Plus tôt utile, mais la fiche 064 devient grande et risquée.</div>
+
+<div class="question"><h3>B. Voir qu'une chose ne sonnera pas</h3>
+Depuis la fiche 063, un rappel ou un moment peut être « Sans sonnerie ». Pour l'instant, rien sur sa carte ne le dit : on ne le voit qu'en ouvrant le formulaire.<br><br>
+<div class="carte">📅 Dîner chez Léa <span class="h">🔕 19:00</span></div>
+<b>Ma recommandation</b> : une petite cloche barrée à côté de l'heure, sur les cartes du Planning, de l'onglet « À faire » et de l'écran de détail (avec « Sans sonnerie » pour le lecteur d'écran). La même place que le réveil des alarmes.<br><br>
+<b>L'autre choix</b> : rien sur les cartes pour l'instant ; on y revient avec l'écran de détail unique (fiche 067).</div>
+
+<h2>5 · Ce que cette fiche ne fait pas encore</h2>
+<div class="note">
+<ul style="margin:0;padding-left:18px">
+<li><b>Changer de sorte</b> (tâche ↔ rappel ↔ moment) : fiche 069, si tu choisis la recommandation A.</li>
+<li><b>Les trois écrans de détail</b> restent ; un seul écran vient avec la fiche 067.</li>
+<li><b>La capture rapide</b> ne crée toujours pas de moment : fiche 074.</li>
+<li><b>Les étapes</b> : fiches 065 et 066.</li>
+</ul>
+Après cette fiche, c'est une <b>pause propre</b> de la feuille de route : je te reposerai la question d'un APK pour essayer sur ton téléphone.
+</div>
+</body>
+</html>

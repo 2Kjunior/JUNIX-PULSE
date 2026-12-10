@@ -1,33 +1,9 @@
-import {
-  momentAlerte,
-  paramJour,
-  paramHeure,
-  FORMULAIRES,
-  champsPlusVisibles,
-  sectionsVisibles,
-} from '../constants/formulaires';
-import { FAMILLES } from '../constants/familles';
+import { momentAlerte, paramJour, paramHeure, OPTIONS_DEPART } from '../constants/formulaires';
 import { minutesFocusPourTache } from '../domain/rules/regles-focus';
 
 describe('the forms registry', () => {
-  it('gives each family its own form, in the order of the study', () => {
-    expect(Object.keys(FORMULAIRES).sort()).toEqual([...FAMILLES].sort());
-    expect(sectionsVisibles('todo')).toEqual(['what', 'when', 'alert', 'who', 'more']);
-    expect(FORMULAIRES.moment.sections).toEqual(['what', 'kind', 'slot', 'where', 'leave', 'who', 'more']);
-  });
-
-  it('offers "Leave … min before" only once a place is written', () => {
-    expect(sectionsVisibles('moment', { lieu: '' })).not.toContain('leave');
-    expect(sectionsVisibles('moment', { lieu: '   ' })).not.toContain('leave');
-    expect(sectionsVisibles('moment', { lieu: 'Chez Léa' })).toContain('leave');
-  });
-
-  it('hides what a reminder does not have once the alert is on', () => {
-    expect(champsPlusVisibles('todo')).toEqual(['priority', 'deadline', 'duration', 'subtasks', 'tags', 'color']);
-    // With an alert, the time to do it stays: it fills that time in the Planning (sheet 033)
-    expect(champsPlusVisibles('todo', { alerte: true })).toEqual(['duration', 'tags', 'color']);
-    // The colour of the card stays in both cases (sheet 043)
-    expect(champsPlusVisibles('moment', { alerte: true })).toEqual(['priority', 'availability', 'tags', 'color']);
+  it('offers "Leave … min before" from none to one hour', () => {
+    expect(OPTIONS_DEPART).toEqual([0, 15, 30, 45, 60]);
   });
 
   it('reads the day and the hour handed by the Planning', () => {

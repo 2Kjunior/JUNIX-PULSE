@@ -1,10 +1,17 @@
-/** New moment (sheet 012): the "Moment" form. */
+/** Nouveau moment (fiche 064) : le formulaire unique sur « De … à … ». */
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
 
-import { MomentForm } from '@/features/create/MomentForm';
+import { FormulaireUnique } from '@/features/create/FormulaireUnique';
 
 export default function NewEventScreen() {
   const params = useLocalSearchParams<{ defaultDate?: string; defaultHour?: string; personId?: string }>();
-  return <MomentForm defaultDate={params.defaultDate} defaultHour={params.defaultHour} personId={params.personId} />;
+  return (
+    <FormulaireUnique
+      quandInitial="range"
+      jourParDefaut={params.defaultDate}
+      heureParDefautParam={params.defaultHour}
+      personId={params.personId}
+    />
+  );
 }

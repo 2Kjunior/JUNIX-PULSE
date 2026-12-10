@@ -31,6 +31,7 @@ import { TagField } from '@/components/tags/TagField';
 import { TagRepository } from '@/repositories/tag-repository';
 import { PersonRepository } from '@/repositories/person-repository';
 import { makeEventDetailStyles } from '@/styles/events/event-detail-styles';
+import { sansSonnerie } from '@/domain/rules/regles-niveau-notif';
 import { useDateLocale, useT } from '@/i18n';
 import { lienItineraire } from '@/domain/rules/liens-cartes';
 import { couleurMoment, allureMoment } from '@/constants/sortes-moments';
@@ -243,6 +244,14 @@ export default function EventDetailScreen() {
               </Text>
             </View>
           </View>
+
+          {/* « Sans sonnerie » (fiche 064) : il garde sa place, sans sonner */}
+          {sansSonnerie(event) && (
+            <View style={styles.infoRow} testID="event-silent">
+              <Ionicons name="notifications-off-outline" size={20} color={theme.tertiaire.defaut} />
+              <Text style={styles.infoTitle}>{t('alertLevel.silent')}</Text>
+            </View>
+          )}
 
           {/* Marge de trajet */}
           {!!event.travelBufferMinutes && event.travelBufferMinutes > 0 && (

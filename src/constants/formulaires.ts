@@ -1,58 +1,11 @@
 /**
- * Les formulaires de création des deux familles (étude 001, 12.2 « 2-B » ; fiche 012) : chaque
- * famille déclare ses sections, dans l'ordre, et les champs repliés sous « Plus d'options ». Un
- * seul jeu de briques les dessine : un champ ajouté ou retiré demain, c'est une ligne ici et sa
- * brique, pas chaque écran.
+ * Ce que partagent les écrans qui ouvrent le formulaire unique (fiches 063 et 064) : le jour et
+ * l'heure passés par l'adresse, l'heure d'une alerte, les choix de « Partir … min avant ». Ce que
+ * le formulaire montre selon « Quand ? » est dans domain/rules/regles-formulaire-unique.
  */
-
-import type { Famille } from './familles';
-
-export type IdSection = 'what' | 'kind' | 'when' | 'alert' | 'slot' | 'where' | 'leave' | 'who' | 'more';
-export type IdChampPlus = 'priority' | 'deadline' | 'duration' | 'subtasks' | 'tags' | 'availability' | 'color';
-
-export interface DefinitionFormulaire {
-  sections: readonly IdSection[];
-  plus: readonly IdChampPlus[];
-}
-
-export const FORMULAIRES: Readonly<Record<Famille, DefinitionFormulaire>> = {
-  todo: {
-    sections: ['what', 'when', 'alert', 'who', 'more'],
-    // La couleur de la carte (fiche 043)
-    plus: ['priority', 'deadline', 'duration', 'subtasks', 'tags', 'color'],
-  },
-  moment: {
-    // La sorte juste sous le titre (fiche 023) : elle s'en devine souvent
-    sections: ['what', 'kind', 'slot', 'where', 'leave', 'who', 'more'],
-    // La priorité choisit comment ça sonne (fiche 032), à la place de « Comment il te prévient »
-    plus: ['priority', 'availability', 'tags', 'color'],
-  },
-};
 
 /** « Partir … min avant », en minutes ; 0, c'est pas de rappel de départ. */
 export const OPTIONS_DEPART: readonly number[] = [0, 15, 30, 45, 60];
-
-export interface EtatFormulaire {
-  alerte?: boolean;
-  lieu?: string;
-}
-
-/**
- * Avec une alerte, un « À faire » est rangé comme un rappel : la priorité passe sous l'alerte, et
- * ce qu'un rappel n'a pas (échéance, sous-tâches) n'est pas proposé. Sa durée reste : elle occupe
- * ce temps dans le Planning (fiche 033).
- */
-const CACHES_AVEC_ALERTE: readonly IdChampPlus[] = ['priority', 'deadline', 'subtasks'];
-
-/** Les sections à dessiner, dans l'ordre : « Partir … min avant » seulement une fois un lieu écrit. */
-export function sectionsVisibles(famille: Famille, etat: EtatFormulaire = {}): IdSection[] {
-  return FORMULAIRES[famille].sections.filter(section => section !== 'leave' || (etat.lieu ?? '').trim() !== '');
-}
-
-/** Les champs sous « Plus d'options ». */
-export function champsPlusVisibles(famille: Famille, etat: EtatFormulaire = {}): IdChampPlus[] {
-  return FORMULAIRES[famille].plus.filter(champ => !(famille === 'todo' && etat.alerte && CACHES_AVEC_ALERTE.includes(champ)));
-}
 
 /** Le jour d'un paramètre d'adresse 'AAAA-MM-JJ…', ou undefined. */
 export function paramJour(valeur?: string): string | undefined {

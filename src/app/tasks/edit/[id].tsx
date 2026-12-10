@@ -1,10 +1,10 @@
-/** Change a task (sheet 022): the "To do" form that created it, filled in. Route /tasks/edit/[id]. */
+/** Modifier (fiche 064) : le formulaire unique, rempli. Route /tasks/edit/[id]. */
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
 
-import { TodoForm } from '@/features/create/TodoForm';
+import { FormulaireUnique } from '@/features/create/FormulaireUnique';
 
-export default function EditTaskScreen() {
+export default function EditScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <TodoForm editing={{ kind: 'task', id }} />;
+  return <FormulaireUnique modification={{ sorte: 'task', id }} />;
 }

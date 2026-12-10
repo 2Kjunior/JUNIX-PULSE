@@ -130,6 +130,8 @@ export interface UpdateReminderInput {
   color?: IdCouleur | null;
   /** A new repeat (a new rule; the old one stays in the data), null to stop it, undefined to keep it. */
   recurrenceRule?: Omit<RegleRecurrence, 'id'> | null;
+  /** Où ça se fait (fiche 064) : null l'enlève, undefined le garde. */
+  location?: string | null;
 }
 
 export async function updateReminder(input: UpdateReminderInput): Promise<void> {
@@ -158,6 +160,7 @@ export async function updateReminder(input: UpdateReminderInput): Promise<void> 
     alertLevel: input.alertLevel,
     estimatedMinutes: input.estimatedMinutes,
     color: input.color,
+    location: input.location,
     updatedAt: now,
   });
 
