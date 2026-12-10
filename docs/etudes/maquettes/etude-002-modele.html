@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Étude 002 — maquettes du modèle</title>
+<style>
+  :root { --fond:#f6f3ee; --carte:#fff; --bord:#e6e0d6; --texte:#1f1b2e; --doux:#6b6478; --violet:#6d4fd8; --violet-clair:#efeafd; --cyan:#0f8fa8; --cyan-clair:#e3f5f8; --ambre:#c27a12; --ambre-clair:#fbf0dc; --vert:#1d9e75; --rouge:#c8433d; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px; background:#ebe7e0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texte); }
+  h1 { font-size:24px; font-weight:600; margin:0 0 4px; }
+  h2 { font-size:19px; font-weight:600; margin:40px 0 4px; }
+  p.sous { color:var(--doux); margin:0 0 16px; font-size:14px; max-width:900px; line-height:1.5; }
+  .rang { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .tel { width:300px; background:var(--fond); border-radius:28px; border:1px solid var(--bord); padding:16px 14px 18px; }
+  .leg { font-size:13px; font-weight:600; margin:0 0 8px; color:var(--doux); }
+  .entete { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; font-weight:600; font-size:14px; margin-bottom:12px; border:1px solid; }
+  .e-tache { background:var(--cyan-clair); color:#0a5d6e; border-color:#bfe5ec; }
+  .e-rappel { background:var(--violet-clair); color:#4a32a6; border-color:#d9cff8; }
+  .e-moment { background:var(--ambre-clair); color:#7a4b06; border-color:#f0dcb4; }
+  .champ { background:var(--carte); border:1px solid var(--bord); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:10px; }
+  .etiq { font-size:11px; color:var(--doux); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+  .choix { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .choix span { border:1px solid var(--bord); border-radius:10px; padding:7px 6px; text-align:center; font-size:12.5px; background:#fff; }
+  .choix span.on { background:var(--texte); color:#fff; border-color:var(--texte); }
+  .inter { display:flex; justify-content:space-between; align-items:center; }
+  .bascule { width:36px; height:20px; border-radius:10px; background:#d5d0c8; position:relative; }
+  .bascule::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:8px; background:#fff; }
+  .bascule.on { background:var(--violet); } .bascule.on::after { left:18px; }
+  .gris { color:var(--doux); font-size:12.5px; }
+  .bouton { background:var(--violet); color:#fff; text-align:center; border-radius:14px; padding:11px; font-weight:600; font-size:14px; margin-top:6px; }
+  .arbre { list-style:none; margin:0; padding:0; font-size:13.5px; }
+  .arbre li { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #f0ece5; }
+  .arbre li:last-child { border-bottom:none; }
+  .case { width:16px; height:16px; border:1.5px solid #b9b2a6; border-radius:5px; flex:none; }
+  .case.ok { background:var(--vert); border-color:var(--vert); }
+  .n2 { padding-left:22px !important; } .n3 { padding-left:44px !important; }
+  .pastille { font-size:11px; border-radius:8px; padding:2px 7px; margin-left:auto; flex:none; }
+  .p-rappel { background:var(--violet-clair); color:#4a32a6; }
+  .p-tache { background:var(--cyan-clair); color:#0a5d6e; }
+  .barre { height:6px; background:#ece7df; border-radius:3px; overflow:hidden; margin:6px 0 2px; } .barre i { display:block; height:100%; background:var(--vert); }
+  .avis { background:#fff8e8; border:1px solid #f0dcb4; color:#6d4708; border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.45; margin-bottom:10px; }
+  .grille { background:#fff; border:1px solid var(--bord); border-radius:14px; overflow:hidden; font-size:11px; }
+  .gl { display:grid; grid-template-columns:38px repeat(3,1fr); height:34px; border-top:1px solid #f0ece5; }
+  .gl > div { border-left:1px solid #f0ece5; position:relative; } .gl > div:first-child { border-left:none; color:var(--doux); padding:3px; }
+  .tete { height:30px; border-top:none; font-weight:600; color:var(--doux); } .tete > div { display:flex; align-items:center; justify-content:center; }
+  .bloc { position:absolute; left:2px; right:2px; border-radius:8px; padding:4px 5px; font-size:10.5px; line-height:1.25; overflow:hidden; }
+  .b-moment { background:var(--ambre-clair); color:#7a4b06; border:1px solid #f0dcb4; }
+  .b-rappel { background:var(--violet-clair); color:#4a32a6; border:1px solid #d9cff8; }
+  .compteur { display:inline-block; margin-top:3px; background:#fff; border-radius:6px; padding:1px 5px; font-size:10px; }
+  .plus { position:absolute; right:3px; bottom:3px; background:var(--texte); color:#fff; border-radius:8px; font-size:10px; padding:1px 5px; }
+  .modeles { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; max-width:1000px; }
+  .modele { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.5; }
+  .modele.reco { border:2px solid var(--violet); }
+  .modele h3 { margin:0 0 6px; font-size:15px; }
+  .badge { display:inline-block; background:var(--violet-clair); color:#4a32a6; border-radius:8px; font-size:11.5px; padding:2px 8px; margin-bottom:6px; }
+  .modele ul { margin:6px 0 0; padding-left:18px; } .cout { margin-top:8px; font-weight:600; }
+</style>
+</head>
+<body>
+
+<h1>Étude 002 — le modèle de l'appli</h1>
+<p class="sous">Maquettes de travail (9 décembre 2026). Elles montrent le modèle recommandé, 3-C : un seul formulaire, les trois tables dessous. Les couleurs reprennent celles de l'appli : cyan pour une tâche, violet pour un rappel, ambre pour un moment.</p>
+
+<h2>1. Les trois modèles</h2>
+<p class="sous">Le détail est dans l'étude, section 3.</p>
+<div class="modeles">
+  <div class="modele">
+    <h3>3-A · Trois types + liens</h3>
+    <ul><li>Deux formulaires, comme aujourd'hui</li><li>« Fait partie de » et des étapes à plusieurs niveaux</li><li>Une action « Changer en… »</li></ul>
+    <div class="cout">Coût : moyen</div>
+  </div>
+  <div class="modele">
+    <h3>3-B · Un seul élément</h3>
+    <ul><li>Une seule table : le type se déduit de « Quand ? »</li><li>Changer de type = changer un champ</li><li>Toutes les données migrées d'un coup</li></ul>
+    <div class="cout">Coût : très fort</div>
+  </div>
+  <div class="modele reco">
+    <span class="badge">Recommandé</span>
+    <h3>3-C · Hybride</h3>
+    <ul><li>À l'écran : un « + », un formulaire, une question « Quand ? »</li><li>Dessous : les trois tables, des colonnes ajoutées</li><li>Changer « Quand ? » range l'élément ailleurs, tout seul</li></ul>
+    <div class="cout">Coût : moyen-fort, en petites fiches</div>
+  </div>
+</div>
+
+<h2>2. Un seul formulaire : le type suit la réponse à « Quand ? »</h2>
+<p class="sous">Le même écran, trois réponses. L'en-tête dit ce que ça devient et change de couleur pendant qu'on remplit. Les sections propres à un type (le lieu pour un moment, la répétition pour un rappel) apparaissent seulement quand elles servent.</p>
+<div class="rang">
+  <div><p class="leg">« Pas de date » ou « Un jour »</p><div class="tel">
+    <div class="entete e-tache">☑ C'est une tâche</div>
+    <div class="champ">Acheter le gâteau</div>
+    <div class="champ"><div class="etiq">Quand ?</div><div class="choix"><span>Pas de date</span><span class="on">Un jour</span><span>À une heure</span><span>De … à …</span></div><div class="gris" style="margin-top:8px">Samedi 12 déc.</div></div>
+    <div class="champ inter"><span>Me prévenir</span><span class="bascule"></span></div>
+    <div class="champ"><div class="etiq">Étapes</div><span class="gris">+ Ajouter une étape</span></div>
+    <div class="champ"><div class="etiq">Fait partie de</div>📅 Anniversaire de Zoé</div>
+    <div class="bouton">Ajouter</div>
+  </div></div>
+  <div><p class="leg">« À une heure » et « Me prévenir »</p><div class="tel">
+    <div class="entete e-rappel">🔔 C'est un rappel</div>
+    <div class="champ">Coder l'appli</div>
+    <div class="champ"><div class="etiq">Quand ?</div><div class="choix"><span>Pas de date</span><span>Un jour</span><span class="on">À une heure</span><span>De … à …</span></div><div class="gris" style="margin-top:8px">Aujourd'hui · 18:00</div></div>
+    <div class="champ inter"><span>Me prévenir</span><span class="bascule on"></span></div>
+    <div class="champ"><div class="etiq">Répéter</div>Du lundi au vendredi</div>
+    <div class="champ"><div class="etiq">Étapes</div><span class="gris">3 étapes</span></div>
+    <div class="bouton">Ajouter</div>
+  </div></div>
+  <div><p class="leg">« De … à … »</p><div class="tel">
+    <div class="entete e-moment">📅 C'est un moment</div>
+    <div class="champ">Anniversaire de Zoé</div>
+    <div class="champ"><div class="etiq">Quand ?</div><div class="choix"><span>Pas de date</span><span>Un jour</span><span>À une heure</span><span class="on">De … à …</span></div><div class="gris" style="margin-top:8px">Samedi 12 déc. · 19:00 → 23:00</div></div>
+    <div class="champ"><div class="etiq">Où</div>Chez Léa</div>
+    <div class="champ"><div class="etiq">Avec qui</div>Zoé, Léa, Marc</div>
+    <div class="champ"><div class="etiq">À préparer</div><span class="gris">2 tâches · 1 rappel</span></div>
+    <div class="bouton">Ajouter</div>
+  </div></div>
+</div>
+
+<h2>3. Ce qu'une chose contient</h2>
+<p class="sous">Un moment contient les choses à faire pour lui. Un rappel ou une tâche contient des étapes, sur 3 niveaux au plus. Une étape peut sonner : c'est alors un rappel enfant.</p>
+<div class="rang">
+  <div><p class="leg">Un moment et ce qu'il faut préparer</p><div class="tel">
+    <div class="entete e-moment">📅 Anniversaire de Zoé</div>
+    <div class="gris" style="margin:-4px 0 10px 2px">Samedi 12 déc. · 19:00 → 23:00 · Chez Léa</div>
+    <div class="champ"><div class="etiq">À préparer · 1 sur 4</div><div class="barre"><i style="width:25%"></i></div>
+      <ul class="arbre">
+        <li><span class="case ok"></span>Inviter les amis<span class="pastille p-tache">Tâche</span></li>
+        <li><span class="case"></span>Acheter le gâteau<span class="pastille p-tache">Ven. 11</span></li>
+        <li><span class="case"></span>Commencer la déco<span class="pastille p-rappel">🔔 Sam. 14:00</span></li>
+        <li class="n2"><span class="case"></span>Ballons</li>
+        <li class="n2"><span class="case"></span>Guirlandes</li>
+      </ul>
+      <div class="gris" style="margin-top:6px">+ Ajouter une chose à faire</div>
+    </div>
+  </div></div>
+  <div><p class="leg">Un rappel et ses étapes (3 niveaux)</p><div class="tel">
+    <div class="entete e-rappel">🔔 Coder l'appli · 18:00</div>
+    <div class="champ"><div class="etiq">Étapes · 2 sur 6</div><div class="barre"><i style="width:33%"></i></div>
+      <ul class="arbre">
+        <li><span class="case"></span>Ouvrir VS Code</li>
+        <li class="n2"><span class="case ok"></span>Configurer les réglages</li>
+        <li class="n3"><span class="case ok"></span>Installer l'extension</li>
+        <li><span class="case"></span>Aller au fichier TodoForm</li>
+        <li class="n2"><span class="case"></span>Coder la section Étapes</li>
+        <li class="n2"><span class="case"></span>Lancer les tests</li>
+      </ul>
+    </div>
+    <div class="avis">Tout est coché ? Pulse propose « Marquer “Coder l'appli” comme fait ». Il ne coche jamais tout seul.</div>
+  </div></div>
+</div>
+
+<h2>4. Une chose qui évolue</h2>
+<p class="sous">On ouvre un rappel enregistré, on change la réponse à « Quand ? » : il devient un moment. L'appli dit d'abord ce qui se garde et ce qui se perd. Dans l'autre sens, un moment redevient une tâche ou un rappel de la même façon.</p>
+<div class="rang">
+  <div><p class="leg">Avant : un rappel</p><div class="tel">
+    <div class="entete e-rappel">🔔 C'est un rappel</div>
+    <div class="champ">Chanter à l'église</div>
+    <div class="champ"><div class="etiq">Quand ?</div><div class="choix"><span>Pas de date</span><span>Un jour</span><span class="on">À une heure</span><span>De … à …</span></div><div class="gris" style="margin-top:8px">Dimanche 13 déc. · 10:00</div></div>
+    <div class="champ inter"><span>Me prévenir</span><span class="bascule on"></span></div>
+  </div></div>
+  <div><p class="leg">On choisit « De … à … »</p><div class="tel">
+    <div class="entete e-moment">📅 Devient un moment</div>
+    <div class="champ">Chanter à l'église</div>
+    <div class="champ"><div class="etiq">Quand ?</div><div class="choix"><span>Pas de date</span><span>Un jour</span><span>À une heure</span><span class="on">De … à …</span></div><div class="gris" style="margin-top:8px">Dimanche 13 déc. · 10:00 → 12:00</div></div>
+    <div class="avis">10:00 devient le début. Restent : titre, notes, personnes, étiquettes, couleur, étapes. Il sonnera toujours à 10:00 (alerte du moment).</div>
+    <div class="champ"><div class="etiq">Où</div><span class="gris">Ajouter un lieu</span></div>
+    <div class="champ"><div class="etiq">Avec qui</div>La chorale</div>
+    <div class="bouton">Enregistrer</div>
+  </div></div>
+</div>
+
+<h2>5. Dans le Planning</h2>
+<p class="sous">Un rappel qui fait partie d'un moment et qui sonne pendant ce moment se dessine dans sa carte, au lieu de la serrer à côté ; avant le moment, il garde sa place à son heure. Au-delà de 3 cartes en même temps, un « +2 » remplace les cartes empilées.</p>
+<div class="rang">
+  <div><p class="leg">Semaine</p><div class="tel" style="width:330px">
+    <div class="grille">
+      <div class="gl tete"><div></div><div>VEN 11</div><div>SAM 12</div><div>DIM 13</div></div>
+      <div class="gl"><div>14:00</div><div></div><div><div class="bloc b-rappel" style="top:2px;height:28px">🔔 Déco</div></div><div></div></div>
+      <div class="gl"><div>…</div><div></div><div></div><div></div></div>
+      <div class="gl"><div>19:00</div><div></div><div><div class="bloc b-moment" style="top:2px;height:132px"><b>Anniversaire de Zoé</b><br>19:00 – 23:00<br><span class="compteur">☑ 1/4 · 🔔 1</span></div></div><div><div class="bloc b-moment" style="top:2px;height:64px">Répétition</div><div class="plus">+2</div></div></div>
+      <div class="gl"><div>20:00</div><div></div><div></div><div></div></div>
+      <div class="gl"><div>21:00</div><div></div><div></div><div></div></div>
+      <div class="gl"><div>22:00</div><div></div><div></div><div></div></div>
+    </div>
+    <p class="gris" style="margin:8px 2px 0">« Déco » à 14:00 garde sa place à son heure. Le compteur sur le moment rappelle ce qu'il reste à préparer.</p>
+  </div></div>
+</div>
+
+</body>
+</html>

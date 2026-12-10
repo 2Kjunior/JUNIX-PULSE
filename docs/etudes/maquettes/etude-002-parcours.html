@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Étude 002 — les parcours du modèle 3-C</title>
+<style>
+  :root { --fond:#f6f3ee; --carte:#fff; --bord:#e6e0d6; --texte:#1f1b2e; --doux:#6b6478; --violet:#6d4fd8; --violet-clair:#efeafd; --cyan:#0f8fa8; --cyan-clair:#e3f5f8; --ambre:#c27a12; --ambre-clair:#fbf0dc; --vert:#1d9e75; --rouge:#c8433d; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px; background:#ebe7e0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texte); }
+  h1 { font-size:24px; font-weight:600; margin:0 0 4px; }
+  h2 { font-size:19px; font-weight:600; margin:40px 0 4px; }
+  p.sous { color:var(--doux); margin:0 0 16px; font-size:14px; max-width:900px; line-height:1.5; }
+  .rang { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .tel { width:300px; background:var(--fond); border-radius:28px; border:1px solid var(--bord); padding:16px 14px 18px; position:relative; }
+  .leg { font-size:13px; font-weight:600; margin:0 0 8px; color:var(--doux); }
+  .entete { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; font-weight:600; font-size:14px; margin-bottom:12px; border:1px solid; }
+  .e-faire { background:var(--cyan-clair); color:#0a5d6e; border-color:#bfe5ec; }
+  .e-moment { background:var(--ambre-clair); color:#7a4b06; border-color:#f0dcb4; }
+  .champ { background:var(--carte); border:1px solid var(--bord); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:10px; }
+  .etiq { font-size:11px; color:var(--doux); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+  .gris { color:var(--doux); font-size:12.5px; }
+  .bouton { background:var(--violet); color:#fff; text-align:center; border-radius:14px; padding:11px; font-weight:600; font-size:14px; margin-top:6px; }
+  .bouton2 { background:#fff; color:var(--texte); border:1px solid var(--bord); text-align:center; border-radius:14px; padding:10px; font-size:14px; margin-top:6px; }
+  .ligne { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #f0ece5; font-size:13.5px; }
+  .ligne:last-child { border-bottom:none; }
+  .case { width:16px; height:16px; border:1.5px solid #b9b2a6; border-radius:5px; flex:none; }
+  .case.ok { background:var(--vert); border-color:var(--vert); }
+  .quand { margin-left:auto; flex:none; font-size:11px; border:1px solid var(--bord); border-radius:8px; padding:2px 7px; color:var(--doux); background:#fff; }
+  .quand.on { background:var(--cyan-clair); color:#0a5d6e; border-color:#bfe5ec; }
+  .n2 { padding-left:22px; }
+  .fil { font-size:12px; color:var(--doux); margin:-4px 0 10px 2px; }
+  .fil b { color:var(--texte); font-weight:600; }
+  .barre { height:6px; background:#ece7df; border-radius:3px; overflow:hidden; margin:6px 0 2px; } .barre i { display:block; height:100%; background:var(--vert); }
+  .avis { background:#fff8e8; border:1px solid #f0dcb4; color:#6d4708; border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.45; margin-bottom:10px; }
+  .voile { position:absolute; inset:0; background:rgba(31,27,46,.38); border-radius:28px; display:flex; align-items:flex-end; padding:10px; }
+  .feuille { background:#fff; border-radius:20px; padding:14px; width:100%; font-size:14px; }
+  .feuille .op { padding:10px 4px; border-bottom:1px solid #f0ece5; display:flex; gap:10px; align-items:center; }
+  .feuille .op:last-child { border-bottom:none; }
+  .carteP { background:#fff; border:1px solid var(--bord); border-radius:14px; padding:10px 12px; font-size:13.5px; margin-bottom:8px; }
+  .groupe { font-size:12px; font-weight:600; color:#7a4b06; margin:12px 2px 6px; display:flex; gap:6px; align-items:center; }
+  .bas { display:flex; justify-content:space-around; background:#fff; border:1px solid var(--bord); border-radius:20px; padding:8px 4px; font-size:11px; color:var(--doux); margin-top:14px; }
+  .bas span { text-align:center; } .bas .on { color:var(--violet); font-weight:600; }
+  .fab { position:absolute; right:22px; bottom:70px; width:46px; height:46px; border-radius:23px; background:var(--violet); color:#fff; font-size:24px; display:flex; align-items:center; justify-content:center; }
+  .notif { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:10px 12px; font-size:13px; line-height:1.4; margin-bottom:10px; }
+  .notif .app { font-size:11px; color:var(--doux); margin-bottom:3px; }
+  .notif .act { display:flex; gap:14px; margin-top:8px; color:var(--violet); font-weight:600; font-size:12.5px; }
+  .grille { background:#fff; border:1px solid var(--bord); border-radius:14px; overflow:hidden; font-size:11px; }
+  .gl { display:grid; grid-template-columns:38px 1fr 1fr; height:34px; border-top:1px solid #f0ece5; }
+  .gl > div { border-left:1px solid #f0ece5; position:relative; } .gl > div:first-child { border-left:none; color:var(--doux); padding:3px; }
+  .bloc { position:absolute; left:3px; right:3px; border-radius:8px; padding:4px 6px; font-size:10.5px; line-height:1.25; }
+  .b-faire { background:var(--cyan-clair); color:#0a5d6e; border:1px solid #bfe5ec; }
+  .b-moment { background:var(--ambre-clair); color:#7a4b06; border:1px solid #f0dcb4; }
+  .poignee { position:absolute; left:40%; right:40%; bottom:-4px; height:6px; border-radius:3px; background:#0a5d6e; }
+  .code { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; max-width:760px; }
+  .codeb { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:14px 16px; font-size:13.5px; }
+  .pt { display:inline-block; width:10px; height:10px; border-radius:5px; margin-right:6px; vertical-align:-1px; }
+</style>
+</head>
+<body>
+
+<h1>Étude 002 — les parcours du modèle 3-C</h1>
+<p class="sous">Maquettes de travail (9 décembre 2026, suite). Elles suivent les parcours de l'étude, sections 8 à 14. Les mots affichés y sont « À faire » (avec 🔔 quand il sonne) et « Moment » : c'est la proposition 15.1.</p>
+
+<h2>P1 · Créer un moment avec ce qu'il faut préparer, en une fois</h2>
+<p class="sous">Le même formulaire. Pour un moment, la section des étapes s'appelle « À préparer ». Chaque ligne a sa petite pastille « Quand ? ». L'appli enregistre le moment et ses trois enfants, chacun là où il doit aller.</p>
+<div class="rang">
+  <div><p class="leg">Le formulaire</p><div class="tel">
+    <div class="entete e-moment">📅 Moment</div>
+    <div class="champ">Anniversaire de Zoé</div>
+    <div class="champ"><div class="etiq">Quand ?</div>Samedi 12 déc. · 19:00 → 23:00 <span class="gris">· De … à …</span></div>
+    <div class="champ"><div class="etiq">À préparer</div>
+      <div class="ligne"><span class="case"></span>Inviter les amis<span class="quand">Pas de date</span></div>
+      <div class="ligne"><span class="case"></span>Acheter le gâteau<span class="quand on">Ven. 11</span></div>
+      <div class="ligne"><span class="case"></span>Commencer la déco<span class="quand on">🔔 Sam. 14:00</span></div>
+      <div class="ligne gris">+ Ajouter</div>
+    </div>
+    <div class="champ"><div class="etiq">Où · Avec qui</div>Chez Léa · Zoé, Léa, Marc</div>
+    <div class="bouton">Ajouter</div>
+  </div></div>
+  <div><p class="leg">On touche la pastille d'une ligne</p><div class="tel">
+    <div class="entete e-moment">📅 Moment</div>
+    <div class="champ">Anniversaire de Zoé</div>
+    <div class="champ" style="height:250px"></div>
+    <div class="voile"><div class="feuille">
+      <div class="etiq">Commencer la déco · Quand ?</div>
+      <div class="op">○ Pas de date</div>
+      <div class="op">○ Un jour</div>
+      <div class="op">● À une heure · <b>Sam. 14:00</b></div>
+      <div class="op">🔔 Me prévenir <span style="margin-left:auto;color:var(--violet)">oui</span></div>
+      <div class="bouton">OK</div>
+    </div></div>
+  </div></div>
+</div>
+
+<h2>P3 · Une étape devient un rappel, et les étapes sans limite</h2>
+<p class="sous">Un élément montre 2 niveaux d'étapes. Plus bas, « 3 étapes › » ouvre l'étape comme un élément, avec le fil d'Ariane en haut. Toucher une étape l'ouvre : on peut lui donner une heure et 🔔, et elle sonne.</p>
+<div class="rang">
+  <div><p class="leg">« Coder l'appli » et ses étapes</p><div class="tel">
+    <div class="entete e-faire">🔔 À faire · Aujourd'hui 18:00</div>
+    <div class="champ">Coder l'appli</div>
+    <div class="champ"><div class="etiq">Étapes · 2 sur 7</div><div class="barre"><i style="width:28%"></i></div>
+      <div class="ligne"><span class="case"></span>Ouvrir VS Code</div>
+      <div class="ligne n2"><span class="case ok"></span>Configurer<span class="quand">3 étapes ›</span></div>
+      <div class="ligne n2"><span class="case ok"></span>Installer l'extension</div>
+      <div class="ligne"><span class="case"></span>Aller au fichier TodoForm</div>
+      <div class="ligne n2"><span class="case"></span>Coder la section Étapes</div>
+      <div class="ligne n2"><span class="case"></span>Lancer les tests<span class="quand on">🔔 19:30</span></div>
+      <div class="ligne gris">+ Ajouter une étape</div>
+    </div>
+    <div class="bouton2">⏱ Focus · 45 min</div>
+  </div></div>
+  <div><p class="leg">On ouvre « Configurer » (niveau 3 et plus)</p><div class="tel">
+    <div class="fil">Coder l'appli › Ouvrir VS Code › <b>Configurer</b></div>
+    <div class="entete e-faire">☑ À faire · étape</div>
+    <div class="champ">Configurer</div>
+    <div class="champ"><div class="etiq">Étapes · 1 sur 3</div>
+      <div class="ligne"><span class="case ok"></span>Choisir le thème</div>
+      <div class="ligne"><span class="case"></span>Réglages du formatage</div>
+      <div class="ligne n2"><span class="case"></span>Prettier<span class="quand">2 étapes ›</span></div>
+      <div class="ligne"><span class="case"></span>Raccourcis clavier</div>
+    </div>
+    <div class="champ"><div class="etiq">Quand ?</div><span class="gris">Pas de date · comme son parent</span></div>
+  </div></div>
+</div>
+
+<h2>P4 · Faire évoluer une carte depuis le Planning</h2>
+<p class="sous">Appui long ou « ⋯ » sur une carte : « Changer en… » ouvre le formulaire avec la nouvelle réponse déjà choisie, et l'encadré de ce qui se garde. Au doigt, tirer le bas d'une carte à une heure lui donne une fin, et l'appli propose d'en faire un moment.</p>
+<div class="rang">
+  <div><p class="leg">Appui long sur « Chanter à l'église »</p><div class="tel">
+    <div class="grille">
+      <div class="gl"><div>9:00</div><div></div><div></div></div>
+      <div class="gl"><div>10:00</div><div></div><div><div class="bloc b-faire" style="top:2px;height:28px">🔔 Chanter à l'église</div></div></div>
+      <div class="gl"><div>11:00</div><div></div><div></div></div>
+      <div class="gl"><div>12:00</div><div></div><div></div></div>
+    </div>
+    <div style="height:150px"></div>
+    <div class="voile"><div class="feuille">
+      <div class="etiq">Chanter à l'église · dim. 10:00</div>
+      <div class="op">✎ Modifier</div>
+      <div class="op">⇄ Changer en moment (de … à …)</div>
+      <div class="op">⇄ Changer en à faire sans heure</div>
+      <div class="op">＋ Ajouter une étape</div>
+      <div class="op" style="color:var(--rouge)">🗑 Supprimer</div>
+    </div></div>
+  </div></div>
+  <div><p class="leg">Ou : tirer le bas de la carte jusqu'à 12:00</p><div class="tel">
+    <div class="grille">
+      <div class="gl"><div>9:00</div><div></div><div></div></div>
+      <div class="gl"><div>10:00</div><div></div><div><div class="bloc b-faire" style="top:2px;height:98px">🔔 Chanter à l'église<br>10:00 – 12:00<span class="poignee"></span></div></div></div>
+      <div class="gl"><div>11:00</div><div></div><div></div></div>
+      <div class="gl"><div>12:00</div><div></div><div></div></div>
+    </div>
+    <div class="avis" style="margin-top:12px">Il a maintenant un début et une fin. En faire un moment ? Il garde sa cloche à 10:00, ses personnes et ses notes.</div>
+    <div class="bouton">En faire un moment</div>
+    <div class="bouton2">Non, garder la durée seulement</div>
+  </div></div>
+</div>
+
+<h2>Déplacer un parent, et la notification d'un enfant</h2>
+<p class="sous">Glisser le moment à un autre jour propose d'emporter ses enfants qui ont une heure. La notification d'un enfant dit de quoi il fait partie.</p>
+<div class="rang">
+  <div><p class="leg">On glisse l'anniversaire au dimanche</p><div class="tel">
+    <div class="avis">« Anniversaire de Zoé » passe au dimanche 13. Déplacer aussi ce qu'il faut préparer ?<br>· Acheter le gâteau (ven. → sam.)<br>· Commencer la déco 🔔 (sam. 14:00 → dim. 14:00)</div>
+    <div class="bouton">Déplacer les 2 aussi</div>
+    <div class="bouton2">Seulement le moment</div>
+  </div></div>
+  <div><p class="leg">Samedi 14:00, sur le téléphone</p><div class="tel">
+    <div class="notif"><div class="app">Junix Pulse · maintenant</div><b>Commencer la déco</b><br><span class="gris">Anniversaire de Zoé · ce soir 19:00 · 2 choses à préparer restent</span><div class="act"><span>Fait</span><span>Reporter 1 h</span></div></div>
+    <div class="notif"><div class="app">Junix Pulse · 19:00</div><b>Anniversaire de Zoé</b> · chez Léa<br><span class="gris">Prêt ✓ · tout est préparé</span></div>
+  </div></div>
+</div>
+
+<h2>L'onglet À faire, la barre du bas et le « + »</h2>
+<p class="sous">Toujours 4 onglets. Les enfants se rangent sous leur parent, dans un groupe repliable. Le « + » ouvre directement le formulaire : la feuille « Quelque chose à faire / Un moment » disparaît.</p>
+<div class="rang">
+  <div><p class="leg">À faire</p><div class="tel" style="padding-bottom:14px">
+    <div class="gris" style="margin:0 2px 8px">Tout · 🔔 · Sans heure · Fait</div>
+    <div class="carteP"><span class="case" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span>Payer le loyer <span class="gris">· 🔔 aujourd'hui 18:00</span></div>
+    <div class="groupe">📅 Anniversaire de Zoé · sam. 19:00 · 1/3 ▾</div>
+    <div class="carteP"><span class="case" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span>Acheter le gâteau <span class="gris">· ven. 11</span></div>
+    <div class="carteP"><span class="case" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span>Commencer la déco <span class="gris">· 🔔 sam. 14:00</span></div>
+    <div class="groupe" style="color:#0a5d6e">🔔 Coder l'appli · 18:00 · 2/7 ▸</div>
+    <div class="fab">+</div>
+    <div class="bas"><span>⌂<br>Accueil</span><span class="on">☑<br>À faire</span><span>▦<br>Planning</span><span>☺<br>Proches</span></div>
+  </div></div>
+</div>
+
+<h2>Un seul code couleur</h2>
+<p class="sous">Aujourd'hui, deux codes se contredisent. Proposition : celui des familles, partout. La couleur choisie pour une carte l'emporte toujours, et les thèmes suivent seuls.</p>
+<div class="code">
+  <div class="codeb"><div class="etiq">Aujourd'hui</div>
+    Formulaires : <span class="pt" style="background:var(--cyan)"></span>À faire <span class="pt" style="background:var(--ambre);margin-left:8px"></span>Moment<br><br>
+    Légende du Planning : <span class="pt" style="background:#0284C7"></span>Événements <span class="pt" style="background:var(--violet);margin-left:6px"></span>Rappels <span class="pt" style="background:#059669;margin-left:6px"></span>Tâches</div>
+  <div class="codeb"><div class="etiq">Proposé</div>
+    Partout : <span class="pt" style="background:var(--cyan)"></span>À faire (🔔 s'il sonne) <span class="pt" style="background:var(--ambre);margin-left:8px"></span>Moment<br><br>
+    <span class="pt" style="background:var(--rouge)"></span>Urgent · un moment avec une sorte prend la couleur de sa sorte · une couleur choisie l'emporte</div>
+</div>
+
+</body>
+</html>
