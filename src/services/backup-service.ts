@@ -132,7 +132,7 @@ const ENUM_COLUMNS: Partial<Record<BackupTable, Record<string, readonly string[]
     priority: ['URGENT', 'HIGH', 'NORMAL', 'LOW'],
     status: ['UPCOMING', 'TRIGGERED', 'SNOOZED', 'MISSED', 'COMPLETED', 'DELETED'],
     action_type: ['NONE', 'CALL', 'MESSAGE', 'EMAIL', 'MEET', 'TASK'],
-    alert_level: ['discreet', 'normal', 'alarm'],
+    alert_level: ['discreet', 'normal', 'alarm', 'silent'],
     parent_kind: ['task', 'reminder', 'event'],
   },
   tasks: {
@@ -143,7 +143,7 @@ const ENUM_COLUMNS: Partial<Record<BackupTable, Record<string, readonly string[]
   etapes: { owner_kind: ['task', 'reminder', 'event'] },
   events: {
     type: ['FREE', 'BUSY'],
-    alert_level: ['discreet', 'normal', 'alarm'],
+    alert_level: ['discreet', 'normal', 'alarm', 'silent'],
     priority: ['URGENT', 'HIGH', 'NORMAL', 'LOW'],
     parent_kind: ['task', 'reminder', 'event'],
   },

@@ -3,7 +3,7 @@
  * returns the values the form shows, or null when the item no longer exists.
  */
 
-import type { NiveauAlerte, SorteEvenement, SorteMoment, Rappel, PrioriteRappel, StatutTache } from '@/domain/entities';
+import type { NiveauChoisi, SorteEvenement, SorteMoment, Rappel, PrioriteRappel, StatutTache } from '@/domain/entities';
 import { recurrenceSimpleDe, separerMomentAlerte, type RecurrenceSimple } from '@/domain/rules/regles-modification';
 import { sorteMomentDe } from '@/domain/rules/regles-sortes-moments';
 import { niveauChoisiDe } from '@/domain/rules/regles-niveau-notif';
@@ -31,7 +31,7 @@ export interface TodoEditValues {
   recurrence: RecurrenceSimple | null;
   confirm: boolean;
   /** The level chosen for a reminder (sheet 023), null for "Auto". */
-  alertLevel: NiveauAlerte | null;
+  alertLevel: NiveauChoisi | null;
   dueDate: string | undefined;
   estimatedMinutes: number | undefined;
   /** The colour of its card (sheet 043), null for its family's. */
@@ -112,7 +112,7 @@ export interface MomentEditValues {
   travelBufferMinutes: number;
   type: SorteEvenement;
   momentKind: SorteMoment;
-  alertLevel: NiveauAlerte | null;
+  alertLevel: NiveauChoisi | null;
   /** Normale when none was chosen (sheet 032). */
   priority: PrioriteRappel;
   /** The colour of its card (sheet 043), null for its family's. */

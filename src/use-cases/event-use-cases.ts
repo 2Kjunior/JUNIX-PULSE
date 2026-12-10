@@ -5,7 +5,7 @@
 import { randomUUID } from 'expo-crypto';
 import { TagRepository } from '../repositories/tag-repository';
 import { EventRepository } from '../repositories/event-repository';
-import { NiveauAlerte, SorteEvenement, SorteMoment, PrioriteRappel } from '../domain/entities';
+import { NiveauChoisi, SorteEvenement, SorteMoment, PrioriteRappel } from '../domain/entities';
 import { t } from '../i18n';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { syncItemNotifications } from '../services/item-notification-service';
@@ -25,7 +25,7 @@ export interface CreateEventInput {
   /** Its type (sheet 023); absent is "Autre". */
   momentKind?: SorteMoment;
   /** How it warns (sheet 023); null or absent is "Auto". */
-  alertLevel?: NiveauAlerte | null;
+  alertLevel?: NiveauChoisi | null;
   /** It chooses how it rings (sheet 032). */
   priority?: PrioriteRappel;
   /** The colour of its card (sheet 043); absent is the colour of its family. */
@@ -46,7 +46,7 @@ export interface UpdateEventInput {
   travelBufferMinutes?: number;
   momentKind?: SorteMoment;
   /** null is "Auto", undefined keeps it. */
-  alertLevel?: NiveauAlerte | null;
+  alertLevel?: NiveauChoisi | null;
   /** It chooses how it rings (sheet 032). */
   priority?: PrioriteRappel;
   /** The colour of its card (sheet 043): null is its family's, undefined keeps it. */

@@ -1,30 +1,19 @@
 /**
- * Where each kind of new item opens, with the day and hour the user came from (a slot of the
- * Planning). Quick capture reads one sentence and picks the kind itself.
+ * Où s'ouvre une chose nouvelle (fiche 063) : le formulaire unique, avec le jour et l'heure d'où
+ * l'on vient (un créneau du Planning). Un jour et une heure ouvrent « De … à … » sur une heure ;
+ * un jour seul ouvre « Un jour » ce jour-là ; rien, c'est « Un jour », aujourd'hui.
  */
 
 import { format } from 'date-fns';
 
-export type NewItemKind = 'capture' | 'reminder' | 'task' | 'event';
-
-export interface NewItemRoute {
-  pathname: '/capture' | '/reminders/new' | '/tasks/new' | '/events/new';
+export interface RouteNouvelleChose {
+  pathname: '/new';
   params: Record<string, string>;
 }
 
-const PATHS: Record<NewItemKind, NewItemRoute['pathname']> = {
-  capture: '/capture',
-  reminder: '/reminders/new',
-  task: '/tasks/new',
-  event: '/events/new',
-};
-
-export function newItemRoute(kind: NewItemKind, date?: Date | null, hour?: number | null): NewItemRoute {
+export function routeNouvelleChose(jour?: Date | null, heure?: number | null): RouteNouvelleChose {
   const params: Record<string, string> = {};
-  if (kind !== 'capture' && date) params.defaultDate = format(date, 'yyyy-MM-dd');
-  // A task takes a day, never an hour
-  if ((kind === 'reminder' || kind === 'event') && date && hour !== undefined && hour !== null) {
-    params.defaultHour = String(hour);
-  }
-  return { pathname: PATHS[kind], params };
+  if (jour) params.defaultDate = format(jour, 'yyyy-MM-dd');
+  if (jour && heure !== undefined && heure !== null) params.defaultHour = String(heure);
+  return { pathname: '/new', params };
 }

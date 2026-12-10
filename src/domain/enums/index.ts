@@ -62,6 +62,16 @@ export type SorteMoment = (typeof SORTES_MOMENTS)[number];
 export const NIVEAUX_ALERTE = ['discreet', 'normal', 'alarm'] as const;
 export type NiveauAlerte = (typeof NIVEAUX_ALERTE)[number];
 
+/**
+ * « Sans sonnerie » (fiche 063) : choisi pour un élément, il garde son heure et sa place dans le
+ * Planning mais ne sonne jamais. Ce n'est pas un cran de plus sous « discret » : aucune
+ * notification n'est prévue.
+ */
+export const NIVEAU_SANS_SONNERIE = 'silent' as const;
+/** Ce qu'on peut choisir pour un élément : un des niveaux, ou « Sans sonnerie ». */
+export const NIVEAUX_CHOISIS = [...NIVEAUX_ALERTE, NIVEAU_SANS_SONNERIE] as const;
+export type NiveauChoisi = (typeof NIVEAUX_CHOISIS)[number];
+
 export type FrequenceHabitude =
   | 'DAILY'
   | 'WEEKLY';     // X fois par semaine

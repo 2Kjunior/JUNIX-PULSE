@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche 063 — le formulaire unique (créer)</title>
+<style>
+  :root { --fond:#f6f3ee; --carte:#fff; --bord:#e6e0d6; --texte:#1f1b2e; --doux:#6b6478; --violet:#6d4fd8; --violet-clair:#efeafd; --cyan:#0f8fa8; --cyan-clair:#e3f5f8; --ambre:#c27a12; --ambre-clair:#fbf0dc; --vert:#1d9e75; --rouge:#c8433d; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px; background:#ebe7e0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texte); }
+  h1 { font-size:24px; font-weight:600; margin:0 0 4px; }
+  h2 { font-size:19px; font-weight:600; margin:40px 0 4px; }
+  p.sous { color:var(--doux); margin:0 0 16px; font-size:14px; max-width:900px; line-height:1.5; }
+  .rang { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .tel { width:300px; background:var(--fond); border-radius:28px; border:1px solid var(--bord); padding:16px 14px 18px; }
+  .leg { font-size:13px; font-weight:600; margin:0 0 8px; color:var(--doux); }
+  .entete { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; font-weight:600; font-size:14px; margin-bottom:12px; border:1px solid; }
+  .e-tache { background:var(--cyan-clair); color:#0a5d6e; border-color:#bfe5ec; }
+  .e-rappel { background:var(--violet-clair); color:#4a32a6; border-color:#d9cff8; }
+  .e-moment { background:var(--ambre-clair); color:#7a4b06; border-color:#f0dcb4; }
+  .champ { background:var(--carte); border:1px solid var(--bord); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:10px; }
+  .etiq { font-size:11px; color:var(--doux); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+  .choix { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .choix span { border:1px solid var(--bord); border-radius:10px; padding:7px 6px; text-align:center; font-size:12.5px; background:#fff; }
+  .choix span.on { background:var(--texte); color:#fff; border-color:var(--texte); }
+  .inter { display:flex; justify-content:space-between; align-items:center; }
+  .bascule { width:36px; height:20px; border-radius:10px; background:#d5d0c8; position:relative; }
+  .bascule::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:8px; background:#fff; }
+  .bascule.on { background:var(--violet); } .bascule.on::after { left:18px; }
+  .gris { color:var(--doux); font-size:12.5px; }
+  .e-tache .cl, .e-moment .cl { margin-left:auto; font-weight:500; font-size:12px; }
+  .choix4 { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .choix4 span { border:1px solid var(--bord); border-radius:10px; padding:7px 6px; text-align:center; font-size:12.5px; background:#fff; }
+  .choix4 span.on { background:var(--cyan-clair); color:#0a5d6e; border-color:#9fd6e1; font-weight:600; }
+  .m .choix4 span.on { background:var(--ambre-clair); color:#7a4b06; border-color:#e8c88c; }
+  .puces { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .puces span { border:1px solid var(--bord); border-radius:14px; padding:4px 9px; font-size:11.5px; background:#fff; }
+  .puces span.on { background:var(--cyan-clair); border-color:#9fd6e1; color:#0a5d6e; font-weight:600; }
+  .m .puces span.on { background:var(--ambre-clair); border-color:#e8c88c; color:#7a4b06; }
+  .bascule.on { background:var(--cyan); } .m .bascule.on { background:var(--ambre); }
+  .sous-champ { border-top:1px dashed var(--bord); margin-top:9px; padding-top:9px; font-size:12.5px; display:grid; gap:6px; }
+  .liens { display:flex; gap:6px; margin-bottom:10px; }
+  .liens span { flex:1; background:#fff; border:1px solid var(--bord); border-radius:12px; padding:7px 8px; font-size:11.5px; text-align:center; color:var(--doux); }
+  .liens span.dicte { color:var(--violet); border-color:#d9cff8; font-weight:600; }
+  .plus { background:#fff; border:1px dashed #cfc7ba; border-radius:12px; padding:9px 12px; font-size:12.5px; color:var(--doux); margin-bottom:10px; }
+  .feuille { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:10px; display:grid; gap:7px; font-size:13px; }
+  .feuille div { border:1px solid var(--bord); border-radius:12px; padding:9px 10px; }
+  .feuille b { display:block; font-size:13px; }
+  .bouton { background:var(--cyan); color:#fff; text-align:center; border-radius:14px; padding:11px; font-weight:600; font-size:14px; margin-top:6px; }
+  .question { background:#fff; border:2px solid var(--violet); border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.5; max-width:920px; margin-bottom:14px; }
+  .question h3 { margin:0 0 6px; font-size:15px; }
+  .note { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.55; max-width:920px; }
+  table { border-collapse:collapse; font-size:13px; background:#fff; border:1px solid var(--bord); max-width:920px; width:100%; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--bord); vertical-align:top; }
+  th { background:#f3efe8; font-weight:600; }
+</style>
+</head>
+<body>
+
+<h1>Fiche 063 — le formulaire unique (créer)</h1>
+<p class="sous">Maquette du 10 décembre 2026, modèle 3-C de l'étude 002 (sections 8 et 9). <b>Un seul formulaire pour créer</b> : on écrit ce qu'il y a à faire, puis on répond à <b>« Quand ? »</b> (4 réponses). L'appli range la chose toute seule (tâche, rappel ou moment), et l'en-tête dit ce que ça devient. Toutes les briques des deux formulaires actuels sont gardées, réassemblées. Cette fiche ne touche que la <b>création</b> : modifier une chose déjà enregistrée viendra avec la fiche 064.</p>
+
+<h2>1 · Le « + » ouvre directement le formulaire</h2>
+<p class="sous">Aujourd'hui, le « + » ouvre d'abord une feuille où l'on choisit « Une chose à faire » ou « Un moment ». Après, il ouvre directement le formulaire. La question du choix devient « Quand ? », dans le formulaire. Les deux autres entrées de la feuille (écrire une phrase, coller une invitation) passent en haut du formulaire, à côté de « Dicter tout ».</p>
+<div class="rang">
+  <div><p class="leg">Avant : une feuille, puis un des deux formulaires</p><div class="tel">
+    <p style="font-weight:700;margin:0 0 10px">Que voulez-vous ajouter ?</p>
+    <div class="feuille">
+      <div><b>Écrire ou dicter en une phrase</b><span class="gris">Junix reconnaît s'il s'agit d'une chose à faire ou d'un moment</span></div>
+      <div><b>Une chose à faire</b><span class="gris">Sans alerte · Avec une alerte à une heure</span></div>
+      <div><b>Un moment qui a lieu</b><span class="gris">Ça occupe le planning, du début à la fin</span></div>
+      <div><span class="gris">Invitation reçue ? Colle le message</span></div>
+    </div>
+  </div></div>
+  <div><p class="leg">Après : le formulaire, tout de suite</p><div class="tel">
+    <div class="entete e-tache">☑ À faire<span class="cl">Aujourd'hui</span></div>
+    <div class="liens"><span class="dicte">🎙 Dicter tout</span><span>✎ Une phrase</span><span>✉ Invitation</span></div>
+    <div class="champ"><div class="etiq">Quoi</div><span class="gris">Que faut-il faire ?</span></div>
+    <div class="champ"><div class="etiq">Quand ?</div>
+      <div class="choix4"><span>Pas de date</span><span class="on">Un jour</span><span>À une heure</span><span>De … à …</span></div>
+      <div class="puces"><span class="on">Aujourd'hui</span><span>Demain</span><span>Lundi prochain</span><span>Autre date…</span></div>
+    </div>
+    <div class="champ inter"><span>Me prévenir</span><span class="bascule"></span></div>
+    <div class="champ"><div class="etiq">Avec qui</div><span class="gris">+ Une personne</span></div>
+    <div class="plus">Plus d'options ▾</div>
+    <div class="bouton">Ajouter</div>
+  </div></div>
+</div>
+
+<h2>2 · Les quatre réponses à « Quand ? »</h2>
+<p class="sous">Le même écran. Les sections qui ne servent pas à une réponse n'apparaissent pas. L'en-tête et la couleur suivent : <b>À faire</b> (cyan, avec la cloche quand ça sonne) ou <b>Moment</b> (ambre). Ce qui a été tapé reste quand on change de réponse.</p>
+<div class="rang">
+  <div><p class="leg">Pas de date → une tâche</p><div class="tel">
+    <div class="entete e-tache">☑ À faire<span class="cl">Sans date</span></div>
+    <div class="champ">Acheter du pain</div>
+    <div class="champ"><div class="etiq">Quand ?</div><div class="choix4"><span class="on">Pas de date</span><span>Un jour</span><span>À une heure</span><span>De … à …</span></div></div>
+    <p class="gris" style="margin:0 2px 10px">Sans date, rien ne sonne : « Me prévenir » n'est pas proposé.</p>
+    <div class="champ"><div class="etiq">Avec qui</div><span class="gris">+ Une personne</span></div>
+    <div class="plus">Plus d'options ▾ <span style="font-size:11px">(priorité, échéance, temps pour le faire, sous-tâches, lieu, étiquettes, couleur)</span></div>
+    <div class="bouton">Ajouter</div>
+  </div></div>
+
+  <div><p class="leg">Un jour → une tâche, ou un rappel s'il sonne</p><div class="tel">
+    <div class="entete e-tache">🔔 À faire<span class="cl">Ven. 12 · 09:00</span></div>
+    <div class="champ">Payer le loyer</div>
+    <div class="champ"><div class="etiq">Quand ?</div><div class="choix4"><span>Pas de date</span><span class="on">Un jour</span><span>À une heure</span><span>De … à …</span></div>
+      <div class="puces"><span>Aujourd'hui</span><span>Demain</span><span>Lundi prochain</span><span class="on">Ven. 12 déc.</span></div></div>
+    <div class="champ"><div class="inter"><span>Me prévenir</span><span class="bascule on"></span></div>
+      <div class="sous-champ"><span>🕘 À 09:00 ›</span><span>Priorité : Faible · <b>Normale</b> · Haute · Urgente</span><span>Ce que tu feras · Répéter · À confirmer</span></div></div>
+    <div class="plus">Plus d'options ▾</div>
+    <div class="bouton">Ajouter le rappel</div>
+  </div></div>
+
+  <div><p class="leg">À une heure → un rappel</p><div class="tel">
+    <div class="entete e-tache">🔔 À faire<span class="cl">Aujourd'hui · 18:00</span></div>
+    <div class="champ">Appeler maman</div>
+    <div class="champ"><div class="etiq">Quand ?</div><div class="choix4"><span>Pas de date</span><span>Un jour</span><span class="on">À une heure</span><span>De … à …</span></div>
+      <div class="puces"><span class="on">Aujourd'hui</span><span>Demain</span><span>Autre date…</span></div>
+      <div class="sous-champ"><span>🕕 À 18:00 ›</span></div>
+      <p class="gris" style="margin:8px 0 0">Ajouter une fin ? <u>En faire un moment</u></p></div>
+    <div class="champ"><div class="inter"><span>Me prévenir</span><span class="bascule on"></span></div>
+      <div class="sous-champ"><span>Priorité : Faible · <b>Normale</b> · Haute · Urgente</span><span>Ce que tu feras · Répéter · À confirmer</span></div></div>
+    <div class="bouton">Ajouter le rappel</div>
+  </div></div>
+
+  <div class="m"><p class="leg">De … à … → un moment</p><div class="tel">
+    <div class="entete e-moment">📅 Moment<span class="cl">Sam. 13 · 19:00 → 23:00</span></div>
+    <div class="champ">Dîner chez Léa</div>
+    <div class="champ"><div class="etiq">Type</div><div class="puces" style="margin-top:0"><span>Rendez-vous</span><span class="on">Fête</span><span>Anniversaire</span><span>…</span></div></div>
+    <div class="champ"><div class="etiq">Quand ?</div><div class="choix4"><span>Pas de date</span><span>Un jour</span><span>À une heure</span><span class="on">De … à …</span></div>
+      <div class="sous-champ"><span>Sam. 13 déc. ›</span><span>19:00 → 23:00 ›</span></div></div>
+    <div class="champ"><div class="etiq">Où</div>Chez Léa<div class="sous-champ"><span>Partir 30 min avant</span></div></div>
+    <div class="champ"><div class="inter"><span>Me prévenir</span><span class="bascule on"></span></div>
+      <div class="sous-champ"><span>Priorité : Faible · <b>Normale</b> · Haute · Urgente</span></div></div>
+    <div class="champ"><div class="etiq">Avec qui</div>Léa, Marc</div>
+    <div class="bouton" style="background:var(--ambre)">Ajouter le moment</div>
+  </div></div>
+</div>
+
+<h2>3 · Où va chaque brique</h2>
+<p class="sous">Rien n'est perdu : chaque brique des deux formulaires d'aujourd'hui a sa place. « Plus d'options » reste replié.</p>
+<table>
+<tr><th>Brique</th><th>Pas de date</th><th>Un jour</th><th>À une heure</th><th>De … à …</th></tr>
+<tr><td>Dicter tout · Une phrase · Invitation</td><td colspan="4">en haut, toujours</td></tr>
+<tr><td>Quoi (titre, notes)</td><td colspan="4">toujours</td></tr>
+<tr><td>Type de moment (anniversaire, repas…)</td><td>—</td><td>—</td><td>—</td><td>sous le titre</td></tr>
+<tr><td>Le jour (Aujourd'hui, Demain…)</td><td>—</td><td>oui</td><td>oui, avec l'heure</td><td>la date, le début et la fin</td></tr>
+<tr><td>Me prévenir</td><td>—</td><td>éteint au départ</td><td>allumé au départ</td><td>allumé au départ</td></tr>
+<tr><td>… l'heure de l'alerte</td><td>—</td><td>oui (9:00 au départ)</td><td>c'est l'heure choisie</td><td>au début</td></tr>
+<tr><td>… priorité (comment ça sonne)</td><td>Plus d'options</td><td>sous Me prévenir (sinon Plus d'options)</td><td>sous Me prévenir</td><td>sous Me prévenir</td></tr>
+<tr><td>… ce que tu feras, répéter, à confirmer</td><td>—</td><td>sous Me prévenir</td><td>sous Me prévenir</td><td>— (la répétition des moments : fiche 076)</td></tr>
+<tr><td>Où, partir … min avant</td><td>lieu dans Plus d'options</td><td>lieu dans Plus d'options</td><td>lieu dans Plus d'options</td><td>visibles</td></tr>
+<tr><td>Avec qui</td><td colspan="4">toujours</td></tr>
+<tr><td>Plus d'options</td><td colspan="2">échéance, temps pour le faire, sous-tâches (sans alerte), étiquettes, couleur</td><td>durée, étiquettes, couleur</td><td>disponibilité, étiquettes, couleur</td></tr>
+</table>
+
+<h2>4 · Deux points à trancher</h2>
+<div class="question">
+<h3>A. « À une heure » ou un moment, sans sonner</h3>
+L'étude dit que « Me prévenir » peut être éteint pour toutes les réponses. Mais aujourd'hui, <b>un rappel sonne toujours</b>, et <b>un moment sonne toujours à son début</b> : rien dans tes données ne sait dire « à cette heure, mais en silence ».<br>
+<b>Ma recommandation</b> : ajouter un niveau <b>« Sans sonnerie »</b> aux niveaux qui existent déjà (Discret, Normal, Alarme). La chose garde son heure et sa place dans le Planning, mais ne sonne pas. Il n'y a pas de nouvelle colonne, juste une valeur de plus, qui passe aussi dans la sauvegarde.<br>
+<span class="gris">L'autre choix : dans cette fiche, « À une heure » et « De … à … » sonnent toujours (l'interrupteur reste allumé et grisé), et on y revient plus tard.</span>
+</div>
+<div class="question">
+<h3>B. Toucher un créneau vide du Planning</h3>
+Aujourd'hui, toucher une heure libre du Planning ouvre la feuille « chose à faire ou moment ». Après, le formulaire s'ouvre directement.<br>
+<b>Ma recommandation</b> : <b>« De … à … »</b> sur ce créneau (une heure), parce qu'on touche un temps à occuper. Un toucher sur « À une heure » en fait un rappel.<br>
+<span class="gris">L'autre choix : « À une heure » à cette heure-là, avec Me prévenir allumé.</span>
+</div>
+
+<h2>5 · Ce que cette fiche ne fait pas encore</h2>
+<div class="note">
+<b>Modifier</b> une chose enregistrée ouvre encore les deux anciens formulaires. Le formulaire unique les remplace dans la <b>fiche 064</b>, qui branche aussi les notifications, le widget, la capture et les invitations.<br>
+<b>La dictée</b> garde ses deux analyses jusqu'à la <b>fiche 074</b>. Elle choisit déjà la réponse à « Quand ? » : une fin ou une durée dite donne « De … à … », une heure donne « À une heure », un jour donne « Un jour ».<br>
+<b>Les étapes</b> (plusieurs niveaux, pour les trois sortes) et <b>« Fait partie de »</b> viennent avec les fiches 065 et 066. Ici, les sous-tâches restent comme aujourd'hui.<br>
+<b>Tes données</b> ne changent pas : une tâche, un rappel ou un moment se rangent dans leur table, comme aujourd'hui.
+</div>
+
+</body>
+</html>

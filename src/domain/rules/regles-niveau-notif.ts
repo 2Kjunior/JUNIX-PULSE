@@ -10,8 +10,8 @@
  * Pur : ni téléphone ni base de données, donc chaque cas est testé. Un nouveau critère se range ici.
  */
 
-import type { NiveauAlerte, SorteMoment, PrioriteRappel } from '../entities';
-import { NIVEAUX_ALERTE } from '../enums';
+import type { NiveauAlerte, NiveauChoisi, SorteMoment, PrioriteRappel } from '../entities';
+import { NIVEAUX_ALERTE, NIVEAU_SANS_SONNERIE } from '../enums';
 import { DECALAGE_ALERTE_SORTES } from './regles-sortes-moments';
 
 export type NiveauNotif = NiveauAlerte;
@@ -109,8 +109,8 @@ export interface EntreeNiveauNotif {
   priority?: PrioriteRappel;
   instant: Date;
   heuresCalmes?: HeuresCalmes;
-  /** Le niveau choisi pour cet élément ; null ou absent, c'est « Auto ». */
-  choisi?: NiveauNotif | null;
+  /** Le niveau choisi pour cet élément ; null ou absent, c'est « Auto ». « Sans sonnerie » n'arrive jamais ici. */
+  choisi?: NiveauChoisi | null;
   /** La sorte du moment, pour momentBefore et momentLeave. */
   momentKind?: SorteMoment;
   /** Le niveau par défaut de chaque famille, pris des réglages. */
@@ -165,7 +165,7 @@ export function insiste(priority: PrioriteRappel | undefined, niveau: NiveauNoti
  * Si une chose sonne en alarme, pour son réveil sur les cartes (fiches 031 et 033) : un niveau
  * choisi avant la fiche 032 décide ; sinon, Urgente est une alarme.
  */
-export function sonneCommeAlarme(element: { alertLevel?: NiveauNotif | null; priority?: PrioriteRappel }): boolean {
+export function sonneCommeAlarme(element: { alertLevel?: NiveauChoisi | null; priority?: PrioriteRappel }): boolean {
   if (element.alertLevel) return element.alertLevel === 'alarm';
   return element.priority === 'URGENT';
 }
@@ -184,6 +184,12 @@ export function niveauDe(valeur: unknown): NiveauNotif {
 }
 
 /** Un niveau choisi pour un élément, tel qu'il est rangé : null pour « Auto » ou tout inconnu. */
-export function niveauChoisiDe(valeur: unknown): NiveauNotif | null {
+export function niveauChoisiDe(valeur: unknown): NiveauChoisi | null {
+  if (valeur === NIVEAU_SANS_SONNERIE) return NIVEAU_SANS_SONNERIE;
   return estNiveau(valeur) ? valeur : null;
+}
+
+/** Un élément « Sans sonnerie » (fiche 063) : il garde son heure, mais aucune notification n'est prévue. */
+export function sansSonnerie(element: { alertLevel?: NiveauChoisi | null }): boolean {
+  return element.alertLevel === NIVEAU_SANS_SONNERIE;
 }

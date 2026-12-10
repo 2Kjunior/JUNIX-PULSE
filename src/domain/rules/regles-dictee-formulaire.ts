@@ -317,3 +317,23 @@ export function momentDepuisPhrase(
     notes: notes?.valeur,
   };
 }
+
+// ─── Le formulaire unique (fiche 063) ─────────────────────────────────────────────────────
+
+/** Les quatre réponses à « Quand ? » (étude 002, section 8). */
+export type ReponseQuand = 'none' | 'day' | 'time' | 'range';
+
+/**
+ * La réponse à « Quand ? » que dit une phrase : une fin ou une durée dite (« pendant 2h »,
+ * « jusqu'à 23h ») donne « De … à … », une heure donne « À une heure », un jour ou une répétition
+ * donne « Un jour », sinon « Pas de date ». Les deux analyses (à faire, moment) restent jusqu'à la
+ * fiche 074 : celle-ci choisit laquelle remplit le formulaire.
+ */
+export function quandDepuisPhrase(phrase: string): ReponseQuand {
+  const reste = sans(phrase, [notesDe(phrase)]);
+  if (new RegExp(MOTS_DUREE.source, 'i').test(reste) || new RegExp(MOTS_JUSQUA.source, 'i').test(reste)) return 'range';
+  const sansTemps = sans(reste, [dureeTacheDe(reste)]);
+  if (HEURE_DITE.test(sansTemps)) return 'time';
+  if (ditUnJour(sansTemps) || new RegExp(MOTS_REPETITION.source, 'i').test(sansTemps)) return 'day';
+  return 'none';
+}

@@ -35,6 +35,8 @@ export interface CreateTaskInput {
   tagIds?: string[];
   tags?: string[];
   subtasks?: string[];         // Titres des sous-tâches initiales
+  /** Où ça se fait (fiche 063, « Plus d'options »). */
+  location?: string;
 }
 
 export interface UpdateTaskInput {
@@ -111,6 +113,7 @@ export const TaskUseCases = {
       goalId: input.goalId,
       personId: input.personIds?.[0] ?? input.personId,
       tags: input.tags,
+      location: input.location?.trim() || undefined,
       createdAt: now,
       updatedAt: now,
     });

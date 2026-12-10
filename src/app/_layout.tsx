@@ -531,6 +531,8 @@ export default function RootLayout() {
               {/* Tâches */}
               <Stack.Screen name="tasks/[id]" options={{ presentation: "card" }} />
               <Stack.Screen name="tasks/new" options={{ presentation: "modal" }} />
+              {/* Le formulaire unique (fiche 063) */}
+              <Stack.Screen name="new" options={{ presentation: "modal" }} />
               <Stack.Screen name="tasks/edit/[id]" options={{ presentation: "modal" }} />
               {/* Personnes */}
               <Stack.Screen name="people/[id]" options={{ presentation: "card" }} />

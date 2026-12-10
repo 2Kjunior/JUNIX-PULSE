@@ -6,7 +6,7 @@
 
 import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
-import { NiveauAlerte, Rappel, ElementListeRappel, RegleRecurrence } from '../domain/entities';
+import { NiveauChoisi, Rappel, ElementListeRappel, RegleRecurrence } from '../domain/entities';
 import { niveauChoisiDe } from '../domain/rules/regles-niveau-notif';
 import { couleurDeCarte, type IdCouleur } from '../constants/themes-couleurs';
 import { parentDeLigne } from './champs-communs';
@@ -23,7 +23,7 @@ export interface CreateReminderParams {
   actionType: Rappel['actionType'];
   personId?: string;
   requiresConfirmation?: boolean;
-  alertLevel?: NiveauAlerte | null;
+  alertLevel?: NiveauChoisi | null;
   /** Its time to do it, in minutes (sheet 033). */
   estimatedMinutes?: number | null;
   /** The colour of its card (sheet 043). */
@@ -54,7 +54,7 @@ export interface UpdateReminderParams {
   /** null: it no longer repeats. */
   recurrenceRuleId?: string | null;
   /** null: "Auto". */
-  alertLevel?: NiveauAlerte | null;
+  alertLevel?: NiveauChoisi | null;
   /** null: no time to do it (sheet 033). */
   estimatedMinutes?: number | null;
   /** null: the colour of its family (sheet 043). */

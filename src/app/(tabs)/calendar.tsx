@@ -54,7 +54,7 @@ import { usePlanningMove } from '@/features/planning/use-planning-move';
 import { useGestureTip } from '@/features/mascot/GestureTip';
 import { PREFS_PLANNING_DEFAUT, debutSemaineDe, type PrefsPlanning } from '@/domain/rules/regles-reglages-planning';
 import { jourDeCle, cleJour, plageGrilleMois, memeJourDansMois } from '@/domain/rules/regles-deplacement-planning';
-import { NewItemChooser } from '@/components/create/NewItemChooser';
+import { routeNouvelleChose } from '@/features/create/new-item-route';
 import { WeeklyTimetableGrid } from '@/components/schedule/WeeklyTimetableGrid';
 import { makeCalendarStyles } from '@/styles/tabs/calendar-styles';
 import { couleurMoment } from '@/constants/sortes-moments';
@@ -83,8 +83,6 @@ export default function CalendarScreen() {
   // nothing to choose (sheet 029)
   const weekStartsOn = debutSemaineDe(dateLocale.options?.weekStartsOn);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [selectedSlotHour, setSelectedSlotHour] = useState<number | null>(null);
-  const [showActionModal, setShowActionModal] = useState(false);
   const [events, setEvents] = useState<Evenement[]>([]);
   const [deviceEvents, setDeviceEvents] = useState<EvenementTelephone[]>([]);
   const [reminders, setReminders] = useState<Rappel[]>([]);
@@ -543,13 +541,9 @@ export default function CalendarScreen() {
             onAddBlock={(dayNum, defaultTime) => {
               const targetDate = weekDays.find(d => d.getDay() === dayNum) || selectedDate;
               setSelectedDate(targetDate);
-              if (defaultTime) {
-                const hour = parseInt(defaultTime.split(':')[0], 10);
-                setSelectedSlotHour(isNaN(hour) ? null : hour);
-              } else {
-                setSelectedSlotHour(null);
-              }
-              setShowActionModal(true);
+              // Le formulaire unique (fiche 063) : un créneau ouvre « De … à … » sur une heure
+              const hour = defaultTime ? parseInt(defaultTime.split(':')[0], 10) : NaN;
+              router.push(routeNouvelleChose(targetDate, isNaN(hour) ? null : hour));
             }}
             onDeleteBlock={(id, label) => handleDeleteWeeklyBlock(id, label)}
             onMoveBlock={(block, minutes, days) => {
@@ -603,10 +597,7 @@ export default function CalendarScreen() {
           onOpenTask={task => router.push({ pathname: '/tasks/[id]', params: { id: task.id } })}
           onMoveEvent={moveEventBy}
           onMoveReminder={moveReminderBy}
-          onAddAt={hour => {
-            setSelectedSlotHour(hour);
-            setShowActionModal(true);
-          }}
+          onAddAt={hour => router.push(routeNouvelleChose(selectedDate, hour))}
           onDeviceTouched={title => handleDeleteWeeklyBlock('', title)}
         />
       ) : (
@@ -816,21 +807,8 @@ export default function CalendarScreen() {
       <GlassFloatingActionButton
         label={t('calendar.add')}
         icon="add"
-        onPress={() => {
-          setSelectedSlotHour(null);
-          setShowActionModal(true);
-        }}
-      />
-
-      {/* Que voulez-vous ajouter ? Le même choix qu'à l'accueil, sur le jour et le créneau touchés */}
-      <NewItemChooser
-        visible={showActionModal}
-        onClose={() => {
-          setShowActionModal(false);
-          setSelectedSlotHour(null);
-        }}
-        date={selectedDate}
-        hour={selectedSlotHour}
+        // Le formulaire unique (fiche 063), sur le jour choisi
+        onPress={() => router.push(routeNouvelleChose(selectedDate))}
       />
 
       {/* Pulse shows the long press once (sheet 026) */}

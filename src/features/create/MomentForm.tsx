@@ -41,7 +41,9 @@ import { CardColorField } from '@/components/create/form/CardColorField';
 import { ALLURES_MOMENTS } from '@/constants/sortes-moments';
 import { Espacement } from '@/constants/theme';
 import type { SorteEvenement, SorteMoment, Personne, PrioriteRappel } from '@/domain/entities';
+import { NIVEAU_SANS_SONNERIE } from '@/domain/enums';
 import { momentDepuisPhrase } from '@/domain/rules/regles-dictee-formulaire';
+import { sansSonnerie } from '@/domain/rules/regles-niveau-notif';
 import { devinerSorteMoment, SORTES_MOMENTS } from '@/domain/rules/regles-sortes-moments';
 import { loadMomentForEdit } from '@/features/create/edit-loaders';
 import { useTheme } from '@/hooks/use-theme';
@@ -109,6 +111,8 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
 
   // What was saved, read once when changing a moment
   const [ready, setReady] = useState(!editingId);
+  // "Sans sonnerie" stays when changing a moment, until the single form changes it (sheets 063 and 064)
+  const [silent, setSilent] = useState(false);
   useEffect(() => {
     if (!editingId) return;
     let active = true;
@@ -132,6 +136,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
         setColor(values.color);
         setPersonIds(values.personIds);
         setTagIds(values.tagIds);
+        setSilent(sansSonnerie(values));
         setReady(true);
       })
       .catch(() => {
@@ -202,7 +207,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
           priority,
           color,
           // The priority chooses how it rings now (sheet 032): a level chosen before is let go
-          alertLevel: null,
+          alertLevel: silent ? NIVEAU_SANS_SONNERIE : null,
           personIds,
           tagIds,
         });

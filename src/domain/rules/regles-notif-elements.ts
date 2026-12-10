@@ -19,6 +19,7 @@ import {
   MomentNotif,
   insiste,
   niveauNotifPour,
+  sansSonnerie,
   HeuresCalmes,
 } from './regles-niveau-notif';
 import type { IdCouleur } from '../../constants/themes-couleurs';
@@ -121,7 +122,8 @@ export function prevoirNotifsElements({
   const horizon = maintenant.getTime() + HORIZON_MOMENTS_JOURS * 24 * 60 * MINUTE;
   for (const evenement of evenements) {
     const debut = new Date(evenement.startAt);
-    if (evenement.deletedAt || Number.isNaN(debut.getTime()) || debut.getTime() > horizon) continue;
+    // Un moment « Sans sonnerie » (fiche 063) garde sa place dans le Planning, sans aucune notification
+    if (evenement.deletedAt || sansSonnerie(evenement) || Number.isNaN(debut.getTime()) || debut.getTime() > horizon) continue;
     const base = { itemType: 'EVENT' as const, itemId: evenement.id, title: evenement.title, ...(evenement.color ? { color: evenement.color } : {}) };
     const lieu = evenement.location?.trim() ?? '';
     const trajet = evenement.travelBufferMinutes ?? 0;

@@ -13,7 +13,7 @@ import { ReminderRepository } from '../repositories/reminder-repository';
 import { syncReminderNotifications } from '../services/reminder-notification-service';
 import { NotificationService } from '../services/notification-service';
 import { prochaineOccurrence, reportJusqua, reportDemainMemeHeure, DELAI_ANNULER_SUPPRESSION_MS } from '../domain/rules/regles-rappels';
-import { NiveauAlerte, Rappel, RegleRecurrence } from '../domain/entities';
+import { NiveauChoisi, Rappel, RegleRecurrence } from '../domain/entities';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { sorteInteractionPourAction } from '../domain/rules/regles-lien-personne';
 import { recordLinkedInteraction } from './person-use-cases';
@@ -36,13 +36,15 @@ export interface CreateReminderInput {
   /** Rings again every few minutes until completed or snoozed. */
   requiresConfirmation?: boolean;
   /** How it warns (sheet 023); null or absent is "Auto". */
-  alertLevel?: NiveauAlerte | null;
+  alertLevel?: NiveauChoisi | null;
   /** Its time to do it, in minutes (sheet 033). */
   estimatedMinutes?: number;
   /** The colour of its card (sheet 043); absent is the colour of its family. */
   color?: IdCouleur;
   recurrenceRule?: Omit<RegleRecurrence, 'id'>;
   checklistItems?: { title: string; position: number }[];
+  /** Où ça se fait (fiche 063, « Plus d'options »). */
+  location?: string;
 }
 
 export async function createReminder(input: CreateReminderInput): Promise<string> {
@@ -74,6 +76,7 @@ export async function createReminder(input: CreateReminderInput): Promise<string
     alertLevel: input.alertLevel ?? null,
     estimatedMinutes: input.estimatedMinutes ?? null,
     color: input.color ?? null,
+    location: input.location?.trim() || null,
     recurrenceRuleId,
     createdAt: now,
     updatedAt: now,
@@ -120,7 +123,7 @@ export interface UpdateReminderInput {
   tagIds?: string[];
   requiresConfirmation?: boolean;
   /** How it warns (sheet 023): null is "Auto", undefined keeps it. */
-  alertLevel?: NiveauAlerte | null;
+  alertLevel?: NiveauChoisi | null;
   /** Its time to do it (sheet 033): null takes it off, undefined keeps it. */
   estimatedMinutes?: number | null;
   /** The colour of its card (sheet 043): null is its family's, undefined keeps it. */

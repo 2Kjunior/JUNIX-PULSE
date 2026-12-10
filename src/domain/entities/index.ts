@@ -24,7 +24,7 @@ import {
   PresenceMascotte,
   AdresseMascotte,
   NiveauPropositions,
-  NiveauAlerte,
+  NiveauChoisi,
   SorteMoment,
 } from '../enums';
 import type { ReglageLangue } from '../rules/regles-langue';
@@ -60,8 +60,8 @@ export interface Rappel {
   personId?: string;
   /** Sonne de nouveau toutes les quelques minutes tant qu'il n'est ni fait ni reporté. */
   requiresConfirmation?: boolean;
-  /** Le niveau choisi pour lui (fiche 023) ; absent, c'est « Auto ». */
-  alertLevel?: NiveauAlerte;
+  /** Le niveau choisi pour lui (fiche 023), ou « Sans sonnerie » (fiche 063) ; absent, c'est « Auto ». */
+  alertLevel?: NiveauChoisi;
   /** Sa durée (fiche 033) : il occupe ce temps dans le Planning. Absente, c'est un point. */
   estimatedMinutes?: number;
   /** La couleur de sa carte (fiche 043) ; absente, c'est la couleur de sa famille. */
@@ -164,8 +164,8 @@ export interface Evenement {
   travelBufferMinutes?: number; // Marge de déplacement avant l'événement (V1: valeur fixe)
   /** Sa sorte (fiche 023) ; absente, c'est « Autre ». */
   momentKind?: SorteMoment;
-  /** Le niveau choisi pour lui (fiche 023) ; absent, c'est « Auto ». */
-  alertLevel?: NiveauAlerte;
+  /** Le niveau choisi pour lui (fiche 023), ou « Sans sonnerie » (fiche 063) ; absent, c'est « Auto ». */
+  alertLevel?: NiveauChoisi;
   /** Son importance (fiche 032) : elle choisit comment il sonne. Absente, c'est Normale. */
   priority?: PrioriteRappel;
   /** La couleur de sa carte (fiche 043) ; absente, c'est la couleur de sa famille. */

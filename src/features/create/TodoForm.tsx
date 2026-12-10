@@ -46,7 +46,9 @@ import type { IdCouleur } from '@/constants/themes-couleurs';
 import { CardColorField } from '@/components/create/form/CardColorField';
 import { Rayon, Espacement } from '@/constants/theme';
 import type { Personne, Rappel, PrioriteRappel, StatutTache } from '@/domain/entities';
+import { NIVEAU_SANS_SONNERIE } from '@/domain/enums';
 import { aFaireDepuisPhrase } from '@/domain/rules/regles-dictee-formulaire';
+import { sansSonnerie } from '@/domain/rules/regles-niveau-notif';
 import { heureAlerteRefusee, statutTacheApresModif, type RecurrenceSimple } from '@/domain/rules/regles-modification';
 import { loadTodoForEdit, type TodoEditTarget } from '@/features/create/edit-loaders';
 import { offerExactAlarmsForConfirmation } from '@/features/reminders/offer-exact-alarms';
@@ -143,7 +145,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
   const [persons, setPersons] = useState<Personne[]>([]);
   // What was saved, read once when changing an item
   const [ready, setReady] = useState(!editing);
-  const savedRef = useRef<{ scheduledAt: Date | null; status: StatutTache | null }>({ scheduledAt: null, status: null });
+  const savedRef = useRef<{ scheduledAt: Date | null; status: StatutTache | null; silent: boolean }>({ scheduledAt: null, status: null, silent: false });
 
   useEffect(() => {
     PersonRepository.findAll()
@@ -176,7 +178,7 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
         setColor(values.color);
         setPersonIds(values.personIds);
         setTagIds(values.tagIds);
-        savedRef.current = { scheduledAt: values.scheduledAt, status: values.status };
+        savedRef.current = { scheduledAt: values.scheduledAt, status: values.status, silent: sansSonnerie(values) };
         setReady(true);
       })
       .catch(() => {
@@ -306,8 +308,9 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
           tagIds,
           requiresConfirmation: confirm,
           recurrenceRule: recurrenceToSave(scheduledAt),
-          // The priority chooses how it rings now (sheet 032): a level chosen before is let go
-          alertLevel: null,
+          // The priority chooses how it rings now (sheet 032): a level chosen before is let go,
+          // but "Sans sonnerie" stays until the single form changes it (sheets 063 and 064)
+          alertLevel: savedRef.current.silent ? NIVEAU_SANS_SONNERIE : null,
           // Its time in the Planning (sheet 033)
           estimatedMinutes: estimatedMinutes ?? null,
           color,

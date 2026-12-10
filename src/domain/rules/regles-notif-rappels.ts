@@ -17,6 +17,7 @@ import {
   HEURES_CALMES_DEFAUT,
   NiveauNotif,
   niveauNotifPour,
+  sansSonnerie,
   HeuresCalmes,
 } from './regles-niveau-notif';
 import type { IdCouleur } from '../../constants/themes-couleurs';
@@ -130,7 +131,8 @@ export function prevoirNotifsRappels(
   heuresCalmes: HeuresCalmes = HEURES_CALMES_DEFAUT,
   parDefaut: NiveauxParDefaut = NIVEAUX_PAR_DEFAUT_DE_BASE
 ): NotifRappelPrevue[] {
-  const actifs = elements.filter(({ rappel }) => STATUTS_ACTIFS.includes(rappel.status) && !rappel.deletedAt);
+  // Un rappel « Sans sonnerie » (fiche 063) garde son heure, mais rien n'est prévu sur le téléphone
+  const actifs = elements.filter(({ rappel }) => STATUTS_ACTIFS.includes(rappel.status) && !rappel.deletedAt && !sansSonnerie(rappel));
   const prevues = actifs
     .flatMap(element =>
       occurrencesDe(element, maintenant).map(occurrence => {
