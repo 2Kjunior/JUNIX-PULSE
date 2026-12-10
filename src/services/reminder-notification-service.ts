@@ -5,11 +5,11 @@
 
 import { RegleRecurrence } from '@/domain/entities';
 import {
-  planReminderNotifications,
-  REMINDER_CATEGORY_ID,
-  REMINDER_IDENTIFIER_PREFIX,
-  ReminderToPlan,
-} from '@/domain/rules/reminder-notification-rules';
+  prevoirNotifsRappels,
+  ID_CATEGORIE_RAPPEL,
+  PREFIXE_ID_RAPPEL,
+  RappelAPrevoir,
+} from '@/domain/rules/regles-notif-rappels';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { niveauDe, heuresCalmesDe } from '@/domain/rules/regles-niveau-notif';
@@ -18,7 +18,7 @@ import { syncItemNotifications } from '@/services/item-notification-service';
 import { syncHabitNotifications } from '@/services/habit-notification-service';
 import { useEtatAppli } from '@/store/etat-appli';
 import { journal } from '@/utils/journal';
-import { deviceSoundFor, soundFor } from '@/domain/rules/sound-rules';
+import { sonTelephonePour, sonPour } from '@/domain/rules/regles-sons';
 import type { NiveauNotif } from '@/domain/rules/regles-niveau-notif';
 import { alarmeDe, separerAlarmes } from '@/domain/rules/regles-relais-alarme';
 import { handOverAlarms, nativeAlarmsOn, phoneSoundOf, syncPhoneChannels } from '@/services/alarm-bridge';
@@ -47,14 +47,14 @@ export function onReminderSyncProblem(listener: ReportListener): () => void {
   return () => listeners.delete(listener);
 }
 
-async function loadReminders(): Promise<ReminderToPlan[]> {
+async function loadReminders(): Promise<RappelAPrevoir[]> {
   const reminders = await ReminderRepository.findAll();
   const rules = new Map<string, RegleRecurrence | null>();
-  const items: ReminderToPlan[] = [];
+  const items: RappelAPrevoir[] = [];
   for (const reminder of reminders) {
     const ruleId = reminder.recurrenceRuleId;
     if (ruleId && !rules.has(ruleId)) rules.set(ruleId, await ReminderRepository.findRecurrenceRule(ruleId));
-    items.push({ reminder, rule: ruleId ? (rules.get(ruleId) ?? null) : null });
+    items.push({ rappel: reminder, regle: ruleId ? (rules.get(ruleId) ?? null) : null });
   }
   return items;
 }
@@ -65,9 +65,9 @@ async function sync({ interactive = false, force = false }: ReminderSyncOptions)
     const settings = await SettingsRepository.get();
     // The sound of each notification, from its level and the settings (sheet 031)
     const soundOf = (level: NiveauNotif) =>
-      soundFor({ level, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled });
+      sonPour({ level, prefs: settings.soundPrefs, sonActif: settings.notificationSoundEnabled });
     const allPlanned = settings.notificationsEnabled
-      ? planReminderNotifications(
+      ? prevoirNotifsRappels(
           await loadReminders(),
           new Date(),
           useEtatAppli.getState().langue,
@@ -79,11 +79,11 @@ async function sync({ interactive = false, force = false }: ReminderSyncOptions)
     // does not take them, they stay notifications
     const language = useEtatAppli.getState().langue;
     // A sound of the phone for the alarms (sheet 037); the sound of Junix stays its safety net
-    const deviceUri = deviceSoundFor({ level: 'alarm', prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled })?.uri ?? '';
+    const deviceUri = sonTelephonePour({ level: 'alarm', prefs: settings.soundPrefs, sonActif: settings.notificationSoundEnabled })?.uri ?? '';
     // The musics of the phone of the ordinary notifications, their channels first (sheet 039)
     syncPhoneChannels(settings.soundPrefs, language);
     const phoneOf = (item: { level: NiveauNotif; insists?: boolean }) =>
-      phoneSoundOf(item.level, deviceSoundFor({ level: item.level, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled }), item.insists);
+      phoneSoundOf(item.level, sonTelephonePour({ level: item.level, prefs: settings.soundPrefs, sonActif: settings.notificationSoundEnabled }), item.insists);
     const split = separerAlarmes(allPlanned, nativeAlarmsOn());
     const handed = await handOverAlarms(
       'reminder',
@@ -92,7 +92,7 @@ async function sync({ interactive = false, force = false }: ReminderSyncOptions)
     const planned = handed ? split.notifications : allPlanned;
 
     const held = (await NotificationService.getAllScheduled()).filter(request =>
-      request.identifier.startsWith(REMINDER_IDENTIFIER_PREFIX)
+      request.identifier.startsWith(PREFIXE_ID_RAPPEL)
     );
     const plannedById = new Map(planned.map(item => [item.identifier, item]));
     const upToDate = new Set<string>();
@@ -111,7 +111,7 @@ async function sync({ interactive = false, force = false }: ReminderSyncOptions)
         // Haute moves it to the insisting channel, and back (sheet 032)
         Boolean(request.content.data?.insists) === Boolean(item.insists) &&
         // Notifications planned before the buttons existed are planned again with them
-        request.content.categoryIdentifier === REMINDER_CATEGORY_ID
+        request.content.categoryIdentifier === ID_CATEGORIE_RAPPEL
       ) {
         upToDate.add(request.identifier);
       } else {

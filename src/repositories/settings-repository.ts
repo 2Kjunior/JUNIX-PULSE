@@ -17,7 +17,7 @@ import { REGLAGE_LANGUE_DEFAUT, estReglageLangue } from '../domain/rules/regles-
 import { estDelaiVerrou } from '../domain/rules/regles-verrou';
 import { niveauxParDefautDe, texteNiveauxParDefaut } from '../domain/rules/regles-niveau-notif';
 import { prefsPlanningDe, textePrefsPlanning } from '../domain/rules/regles-reglages-planning';
-import { soundPrefsOf, soundPrefsText } from '../domain/rules/sound-rules';
+import { prefsSonsDe, textePrefsSons } from '../domain/rules/regles-sons';
 import { lireChoixCouleurs, lireBibliotheque } from '../constants/themes-couleurs';
 
 const VALID_APPEARANCE_MODES: ReadonlySet<ModeApparence> = new Set(['system', 'light', 'dark', 'neutral']);
@@ -55,7 +55,7 @@ function rowToSettings(row: Record<string, unknown>): Reglages {
     quietHoursEnd: (row.quiet_hours_end as number | undefined) ?? 7,
     alertLevels: niveauxParDefautDe(row.alert_levels as string | null | undefined),
     planningPrefs: prefsPlanningDe(row.planning_prefs as string | null | undefined),
-    soundPrefs: soundPrefsOf(row.sound_prefs as string | null | undefined),
+    soundPrefs: prefsSonsDe(row.sound_prefs as string | null | undefined),
     appearanceMode,
     reduceTransparency: (row.reduce_transparency as number) === 1,
     // On unless switched off (sheet 041): empty for the settings made before
@@ -184,7 +184,7 @@ export const SettingsRepository = {
     }
     if (params.soundPrefs !== undefined) {
       setClauses.push('sound_prefs = ?');
-      values.push(soundPrefsText(params.soundPrefs));
+      values.push(textePrefsSons(params.soundPrefs));
     }
 
     if (params.mascotPresence !== undefined && VALID_MASCOT_PRESENCE.has(params.mascotPresence)) {

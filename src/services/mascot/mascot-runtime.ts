@@ -5,7 +5,7 @@
  * so a screen follows a change made in the settings at once.
  */
 
-import type { FocusState } from '../../domain/rules/focus-rules';
+import type { EtatFocus } from '../../domain/rules/regles-focus';
 import type { LangueAppli } from '../../domain/rules/regles-langue';
 import {
   DEFAULT_MASCOT_SETTINGS,
@@ -15,18 +15,18 @@ import {
   mascotPreferencesFromSettings,
 } from '../../domain/rules/mascot-preferences';
 
-let focusState: FocusState = 'idle';
+let focusState: EtatFocus = 'idle';
 let settings: MascotSettings = DEFAULT_MASCOT_SETTINGS;
 let language: LangueAppli = 'fr';
 let preferences: MascotPreferences = mascotPreferencesFromSettings(settings, language);
 
 const listeners = new Set<() => void>();
 
-export function setMascotFocusState(state: FocusState): void {
+export function setMascotFocusState(state: EtatFocus): void {
   focusState = state;
 }
 
-export function getMascotFocusState(): FocusState {
+export function getMascotFocusState(): EtatFocus {
   return focusState;
 }
 

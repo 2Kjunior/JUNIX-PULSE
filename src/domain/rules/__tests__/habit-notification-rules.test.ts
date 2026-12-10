@@ -1,5 +1,5 @@
 import type { Habitude } from '../../entities';
-import { notificationActionFor, notificationRoute } from '../reminder-notification-rules';
+import { actionNotifPour, routeNotif } from '../regles-notif-rappels';
 import { ACTION_HABITUDE_FAITE, lireHeureRappel, prevoirNotifsHabitudes } from '../regles-notif-habitudes';
 
 /** Wednesday 25 November 2026, 10:00. */
@@ -51,7 +51,7 @@ describe('a habit that rings', () => {
   it('reads its time, and its button ticks it and opens it', () => {
     expect(lireHeureRappel('07:30')).toEqual({ heure: 7, minute: 30 });
     expect(lireHeureRappel('25:00')).toBeNull();
-    expect(notificationActionFor(ACTION_HABITUDE_FAITE)).toBe('habitDone');
-    expect(notificationRoute({ type: 'HABIT', habitId: 'h1' })).toBe('/habits/h1');
+    expect(actionNotifPour(ACTION_HABITUDE_FAITE)).toBe('habitDone');
+    expect(routeNotif({ type: 'HABIT', habitId: 'h1' })).toBe('/habits/h1');
   });
 });

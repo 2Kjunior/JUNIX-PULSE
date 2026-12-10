@@ -53,7 +53,7 @@ import { MonthView, type MonthItem } from '@/components/planning/MonthView';
 import { usePlanningMove } from '@/features/planning/use-planning-move';
 import { useGestureTip } from '@/features/mascot/GestureTip';
 import { PREFS_PLANNING_DEFAUT, debutSemaineDe, type PrefsPlanning } from '@/domain/rules/regles-reglages-planning';
-import { dayFromKey, dayKey, monthGridRange, sameDayInMonth } from '@/domain/rules/planning-move-rules';
+import { jourDeCle, cleJour, plageGrilleMois, memeJourDansMois } from '@/domain/rules/regles-deplacement-planning';
 import { NewItemChooser } from '@/components/create/NewItemChooser';
 import { WeeklyTimetableGrid } from '@/components/schedule/WeeklyTimetableGrid';
 import { makeCalendarStyles } from '@/styles/tabs/calendar-styles';
@@ -213,9 +213,9 @@ export default function CalendarScreen() {
 
       // The month, only when it is shown: its moments, reminders and tasks (sheets 026 and 027)
       if (viewMode === 'month') {
-        const range = monthGridRange(shownMonth, weekStartsOn);
-        const from = dayFromKey(range.from);
-        const to = addDays(dayFromKey(range.to), 1);
+        const range = plageGrilleMois(shownMonth, weekStartsOn);
+        const from = jourDeCle(range.depuis);
+        const to = addDays(jourDeCle(range.jusqua), 1);
         const inRange = (at: Date) => at >= from && at < to;
         const [monthEvents, allReminders, activeTasks, monthDevice] = await Promise.all([
           EventRepository.findForRange(subDays(from, 1).toISOString(), addDays(to, 1).toISOString()),
@@ -235,7 +235,7 @@ export default function CalendarScreen() {
             time: `${format(at, 'HH:mm')} – ${format(new Date(e.endAt), 'HH:mm')}`,
             look: allurePlanning(theme, 'event', { sorteMoment: e.momentKind }),
             place: e.location,
-            day: dayKey(at),
+            day: cleJour(at),
             event: e,
           });
         }
@@ -248,12 +248,12 @@ export default function CalendarScreen() {
             title: r.title,
             time: format(at, 'HH:mm'),
             look: allurePlanning(theme, 'reminder', { priorite: r.priority }),
-            day: dayKey(at),
+            day: cleJour(at),
             reminder: r,
           });
         }
         for (const task of activeTasks) {
-          if (!task.scheduledDate || task.status === 'COMPLETED' || task.scheduledDate < range.from || task.scheduledDate > range.to) continue;
+          if (!task.scheduledDate || task.status === 'COMPLETED' || task.scheduledDate < range.depuis || task.scheduledDate > range.jusqua) continue;
           items.push({ key: `t-${task.id}`, kind: 'task', title: task.title, time: null, look: allurePlanning(theme, 'task'), day: task.scheduledDate, task });
         }
         for (const d of monthDevice) {
@@ -264,7 +264,7 @@ export default function CalendarScreen() {
             time: d.allDay ? null : format(d.startAt, 'HH:mm'),
             look: allurePlanning(theme, 'device'),
             place: d.location,
-            day: dayKey(d.startAt),
+            day: cleJour(d.startAt),
           });
         }
         items.sort((a, b) => a.day.localeCompare(b.day) || (a.time ?? '').localeCompare(b.time ?? ''));
@@ -314,7 +314,7 @@ export default function CalendarScreen() {
   /** Another month by the arrows or the strip: the chosen day follows (the same day in that month). */
   const showMonth = (m: Date) => {
     setShownMonth(m);
-    setSelectedDate(prev => sameDayInMonth(prev, m));
+    setSelectedDate(prev => memeJourDansMois(prev, m));
   };
 
   const handlePrevWeek = () => {
@@ -350,7 +350,7 @@ export default function CalendarScreen() {
 
   // The thing travels with its item: it can be let go in another month than the one it came from
   const moveMonthItem = (item: MonthItem, toDay: Date) => {
-    const days = Math.round((toDay.getTime() - dayFromKey(item.day).getTime()) / 86400000);
+    const days = Math.round((toDay.getTime() - jourDeCle(item.day).getTime()) / 86400000);
     if (item.event) moveEventBy(item.event, 0, days);
     else if (item.reminder) moveReminderBy(item.reminder, 0, days);
     else if (item.task) moveTaskTo(item.task, toDay);

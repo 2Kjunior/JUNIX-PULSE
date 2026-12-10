@@ -23,20 +23,20 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
 
 import {
-  FocusSession,
-  FocusPreset,
-  FOCUS_PRESETS,
-  createFocusSession,
-  applyPreset,
-  applyCustomAdjustment,
-  startFocusSession,
-  pauseFocusSession,
-  resetFocusSession,
-  syncFocusSessionWithClock,
-  formatRemainingTime,
-  calculateFocusProgress,
-  focusMinutesForTask,
-} from '@/domain/rules/focus-rules';
+  SeanceFocus,
+  DureeFocus,
+  DUREES_FOCUS,
+  creerSeanceFocus,
+  appliquerDuree,
+  ajusterDuree,
+  demarrerSeanceFocus,
+  mettreEnPauseSeanceFocus,
+  reinitialiserSeanceFocus,
+  recalerSeanceFocus,
+  formaterTempsRestant,
+  progressionFocus,
+  minutesFocusPourTache,
+} from '@/domain/rules/regles-focus';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useEtatAppli } from '@/store/etat-appli';
@@ -74,12 +74,12 @@ export default function FocusScreen() {
   const plan = params.taskId ? planFocus(taskMinutes, doneMinutes) : null;
   const durationLabel = useDurationLabel();
 
-  const [session, setSession] = useState<FocusSession>(() =>
-    createFocusSession({
+  const [session, setSession] = useState<SeanceFocus>(() =>
+    creerSeanceFocus({
       // From a task: its next session (sheet 033), otherwise 25 minutes
-      ...focusMinutesForTask(planFocus(taskMinutes, Math.max(0, Number(params.done) || 0))?.minutesSeance ?? taskMinutes),
+      ...minutesFocusPourTache(planFocus(taskMinutes, Math.max(0, Number(params.done) || 0))?.minutesSeance ?? taskMinutes),
       taskId: params.taskId,
-      taskTitle: params.taskTitle,
+      titreTache: params.taskTitle,
     })
   );
 
@@ -88,22 +88,22 @@ export default function FocusScreen() {
 
   // ─── Horloge du minuteur ───────────────────────────────────────────────────
   useEffect(() => {
-    if (session.state === 'running') {
+    if (session.etat === 'running') {
       // La fin est programmée dès le départ : elle sonne même si l'application passe en arrière-plan
-      endsAtRef.current = Date.now() + session.remainingSeconds * 1000;
+      endsAtRef.current = Date.now() + session.secondesRestantes * 1000;
       NotificationService.scheduleFocusEnd(
         new Date(endsAtRef.current),
-        session.taskTitle
-          ? t('focus.endNotifTask', { title: session.taskTitle })
+        session.titreTache
+          ? t('focus.endNotifTask', { title: session.titreTache })
           : t('focus.endNotif')
       );
       timerRef.current = setInterval(() => {
         // Only the clock here: what the end of a session does is in the effect below (sheet 033),
         // never inside a state update, where it would update other components while rendering
-        setSession((prev) => syncFocusSessionWithClock(prev, endsAtRef.current));
+        setSession((prev) => recalerSeanceFocus(prev, endsAtRef.current));
       }, 1000);
     } else {
-      if (session.state !== 'completed') NotificationService.cancelFocusEnd();
+      if (session.etat !== 'completed') NotificationService.cancelFocusEnd();
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
@@ -117,27 +117,27 @@ export default function FocusScreen() {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the timer follows the session state; the remaining seconds it reads change every second
-  }, [session.state, afficherBandeau]);
+  }, [session.etat, afficherBandeau]);
 
   // The end of a session of a task (sheet 033): its Focus time is kept, then the person says whether
   // the task is done. It is never ticked by itself: a session over is not the work over
   const finishedRef = useRef(false);
   useEffect(() => {
-    if (session.state !== 'completed') {
+    if (session.etat !== 'completed') {
       finishedRef.current = false;
       return;
     }
     if (finishedRef.current) return;
     finishedRef.current = true;
     // Kept for the day, even if the app is closed afterwards
-    void addFocusMinutes(session.durationMinutes).catch(() => {});
-    emitMascotEvent({ type: 'FOCUS_COMPLETED', durationMinutes: session.durationMinutes });
+    void addFocusMinutes(session.dureeMinutes).catch(() => {});
+    emitMascotEvent({ type: 'FOCUS_COMPLETED', durationMinutes: session.dureeMinutes });
     if (!session.taskId) {
       afficherBandeau(t('focus.done'));
       return;
     }
     const taskId = session.taskId;
-    const done = doneMinutes + session.durationMinutes;
+    const done = doneMinutes + session.dureeMinutes;
     setDoneMinutes(done);
     void TaskRepository.update({ id: taskId, focusMinutes: done, updatedAt: new Date().toISOString() }).catch(() => {});
     GlassAlert.alert(t('focus.taskDoneTitle'), t('focus.taskDoneBody'), [
@@ -147,10 +147,10 @@ export default function FocusScreen() {
         // The next session is ready, with what is left
         onPress: () =>
           setSession(
-            createFocusSession({
-              ...focusMinutesForTask(planFocus(taskMinutes, done)?.minutesSeance ?? session.durationMinutes),
+            creerSeanceFocus({
+              ...minutesFocusPourTache(planFocus(taskMinutes, done)?.minutesSeance ?? session.dureeMinutes),
               taskId,
-              taskTitle: session.taskTitle,
+              titreTache: session.titreTache,
             })
           ),
       },
@@ -167,12 +167,12 @@ export default function FocusScreen() {
       },
     ]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when a session of a task ends
-  }, [session.state]);
+  }, [session.etat]);
 
   // La mascotte se tait pendant une session : elle doit savoir qu'elle est en cours
   useEffect(() => {
-    setMascotFocusState(session.state);
-  }, [session.state]);
+    setMascotFocusState(session.etat);
+  }, [session.etat]);
 
   useEffect(
     () => () => {
@@ -185,33 +185,33 @@ export default function FocusScreen() {
 
   // ─── Gestionnaires d'actions ───────────────────────────────────────────────
   const handleTogglePlayPause = () => {
-    if (session.state === 'running') {
-      setSession((prev) => pauseFocusSession(prev));
+    if (session.etat === 'running') {
+      setSession((prev) => mettreEnPauseSeanceFocus(prev));
     } else {
-      setSession((prev) => startFocusSession(prev));
+      setSession((prev) => demarrerSeanceFocus(prev));
     }
   };
 
   const handleReset = () => {
-    setSession((prev) => resetFocusSession(prev));
+    setSession((prev) => reinitialiserSeanceFocus(prev));
   };
 
-  const handleSelectPreset = (preset: FocusPreset) => {
-    if (session.state === 'running') return;
-    setSession((prev) => applyPreset(prev, preset));
+  const handleSelectPreset = (preset: DureeFocus) => {
+    if (session.etat === 'running') return;
+    setSession((prev) => appliquerDuree(prev, preset));
   };
 
   const handleAdjustCustom = (deltaMinutes: number) => {
-    if (session.state === 'running') return;
-    setSession((prev) => applyCustomAdjustment(prev, deltaMinutes));
+    if (session.etat === 'running') return;
+    setSession((prev) => ajusterDuree(prev, deltaMinutes));
   };
 
   // Progression SVG
-  const progress = calculateFocusProgress(session.remainingSeconds, session.durationMinutes);
+  const progress = progressionFocus(session.secondesRestantes, session.dureeMinutes);
   const strokeDashoffset = CIRCUMFERENCE * (1 - progress);
 
-  const isRunning = session.state === 'running';
-  const isCompleted = session.state === 'completed';
+  const isRunning = session.etat === 'running';
+  const isCompleted = session.etat === 'completed';
 
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + Espacement.md }]}>
@@ -231,25 +231,25 @@ export default function FocusScreen() {
         <TouchableOpacity
           style={styles.headerRightButton}
           onPress={handleReset}
-          disabled={session.state === 'idle'}
+          disabled={session.etat === 'idle'}
           accessibilityRole="button"
           accessibilityLabel={t('focus.resetA11y')}
         >
           <Ionicons
             name="refresh-outline"
             size={22}
-            color={session.state === 'idle' ? palette.texte.inactif : palette.principal.defaut}
+            color={session.etat === 'idle' ? palette.texte.inactif : palette.principal.defaut}
           />
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* ─── Tâche liée (optionnelle) ──────────────────────────────────────── */}
-        {session.taskTitle ? (
+        {session.titreTache ? (
           <View style={styles.taskBadge}>
             <Ionicons name="checkmark-circle-outline" size={16} color={palette.tertiaire.defaut} />
             <Text style={styles.taskBadgeText} numberOfLines={1}>
-              {session.taskTitle}
+              {session.titreTache}
             </Text>
           </View>
         ) : null}
@@ -268,7 +268,7 @@ export default function FocusScreen() {
         {/* ─── Pulse se concentre avec vous pendant la session, se réjouit à la fin ─── */}
         <View style={styles.mascot} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           <PulseMascot
-            mood={isCompleted ? 'happy' : session.state === 'running' || session.state === 'paused' ? 'focused' : 'calm'}
+            mood={isCompleted ? 'happy' : session.etat === 'running' || session.etat === 'paused' ? 'focused' : 'calm'}
             size={48}
           />
         </View>
@@ -302,7 +302,7 @@ export default function FocusScreen() {
 
           <View style={styles.timerCenterContent}>
             <Text style={styles.timeText}>
-              {formatRemainingTime(session.remainingSeconds)}
+              {formaterTempsRestant(session.secondesRestantes)}
             </Text>
             <View style={styles.statusPill}>
               <Text style={styles.statusPillText}>
@@ -310,7 +310,7 @@ export default function FocusScreen() {
                   ? t('focus.status.done')
                   : isRunning
                   ? t('focus.status.running')
-                  : session.state === 'paused'
+                  : session.etat === 'paused'
                   ? t('habitDetail.statusPaused')
                   : t('focus.status.ready')}
               </Text>
@@ -321,16 +321,16 @@ export default function FocusScreen() {
         {/* ─── Contrôles de Durée (Exclusion Mutuelle) ──────────────────────── */}
         <View style={styles.modesSection}>
           <Text style={styles.sectionSubtitle}>
-            {session.selectionMode === 'preset'
+            {session.modeChoix === 'preset'
               ? t('focus.modePreset')
               : t('focus.modeCustom')}
           </Text>
 
           {/* 1. Raccourcis Rapides (Presets) */}
           <View style={styles.presetRow}>
-            {FOCUS_PRESETS.map((minutes) => {
+            {DUREES_FOCUS.map((minutes) => {
               const isSelected =
-                session.selectionMode === 'preset' && session.durationMinutes === minutes;
+                session.modeChoix === 'preset' && session.dureeMinutes === minutes;
               return (
                 <TouchableOpacity
                   key={minutes}
@@ -383,7 +383,7 @@ export default function FocusScreen() {
               </TouchableOpacity>
 
               <View style={styles.customDurationValue}>
-                <Text style={styles.customDurationText}>{t('tasks.minutes', { minutes: session.durationMinutes })}</Text>
+                <Text style={styles.customDurationText}>{t('tasks.minutes', { minutes: session.dureeMinutes })}</Text>
               </View>
 
               <TouchableOpacity
@@ -417,7 +417,7 @@ export default function FocusScreen() {
                 ? t('focus.newSession')
                 : isRunning
                 ? t('focus.pause')
-                : session.state === 'paused'
+                : session.etat === 'paused'
                 ? t('habits.resume')
                 : t('focus.start')
             }
@@ -435,7 +435,7 @@ export default function FocusScreen() {
             style={styles.mainActionButton}
           />
 
-          {(isRunning || session.state === 'paused') && (
+          {(isRunning || session.etat === 'paused') && (
             <TouchableOpacity
               style={styles.stopButton}
               onPress={handleReset}

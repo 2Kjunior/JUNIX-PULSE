@@ -11,7 +11,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { Button } from '@/components/ui/Button';
 import { SnoozeInput } from '@/use-cases/reminder-use-cases';
 import { Espacement } from '@/constants/theme';
-import { SNOOZE_OPTIONS_MINUTES } from '@/domain/rules/reminder-rules';
+import { REPORTS_MINUTES } from '@/domain/rules/regles-rappels';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { makeReminderDetailStyles } from '@/styles/reminders/reminder-detail-styles';
@@ -60,7 +60,7 @@ export function ReminderSnoozeSheet({
         {/* 4 durées rapides en grille de chips (R-06) */}
         <Text style={styles.snoozeSubtitle}>{t('snooze.shortcuts')}</Text>
         <View style={styles.snoozeGrid}>
-          {SNOOZE_OPTIONS_MINUTES.map(minutes => (
+          {REPORTS_MINUTES.map(minutes => (
             <TouchableOpacity
               key={minutes}
               style={styles.snoozeTile}

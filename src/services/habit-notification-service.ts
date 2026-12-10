@@ -10,7 +10,7 @@ import { SettingsRepository } from '@/repositories/settings-repository';
 import { NotificationService } from '@/services/notification-service';
 import { useEtatAppli } from '@/store/etat-appli';
 import { journal } from '@/utils/journal';
-import { deviceSoundFor, soundFor } from '@/domain/rules/sound-rules';
+import { sonTelephonePour, sonPour } from '@/domain/rules/regles-sons';
 import { alarmeDe, separerAlarmes } from '@/domain/rules/regles-relais-alarme';
 import { handOverAlarms, nativeAlarmsOn, phoneSoundOf, syncPhoneChannels } from '@/services/alarm-bridge';
 
@@ -37,17 +37,17 @@ async function sync(force: boolean): Promise<void> {
 
     // The sound of each notification, from its level and the settings (sheet 031)
     const soundOf = (level: (typeof allPlanned)[number]['level']) =>
-      soundFor({ level, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled });
+      sonPour({ level, prefs: settings.soundPrefs, sonActif: settings.notificationSoundEnabled });
 
     // The Alarm level rings until a gesture, through the alarm of Junix (sheet 034); if Android
     // does not take them, they stay notifications
     const language = useEtatAppli.getState().langue;
     // A sound of the phone for the alarms (sheet 037); the sound of Junix stays its safety net
-    const deviceUri = deviceSoundFor({ level: 'alarm', prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled })?.uri ?? '';
+    const deviceUri = sonTelephonePour({ level: 'alarm', prefs: settings.soundPrefs, sonActif: settings.notificationSoundEnabled })?.uri ?? '';
     // The musics of the phone of the ordinary notifications, their channels first (sheet 039)
     syncPhoneChannels(settings.soundPrefs, language);
     const phoneOf = (level: (typeof allPlanned)[number]['level']) =>
-      phoneSoundOf(level, deviceSoundFor({ level, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled }));
+      phoneSoundOf(level, sonTelephonePour({ level, prefs: settings.soundPrefs, sonActif: settings.notificationSoundEnabled }));
     const split = separerAlarmes(allPlanned, nativeAlarmsOn());
     const handed = await handOverAlarms(
       'habit',

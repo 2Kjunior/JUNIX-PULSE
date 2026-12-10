@@ -77,7 +77,7 @@ import {
   previewPhoneSound,
 } from '@/services/alarm-bridge';
 import { offerExactAlarmsForAlarmLevel } from '@/features/reminders/offer-exact-alarms';
-import { DEFAULT_SOUND_PREFS, type SoundChoice, type SoundPrefs } from '@/domain/rules/sound-rules';
+import { PREFS_SONS_DEFAUT, type ChoixSon, type PrefsSons } from '@/domain/rules/regles-sons';
 import { NotificationSoundService } from '@/services/sound/NotificationSoundService';
 import { PlanningSetting } from '@/components/settings/PlanningSetting';
 import { GlassDialog } from '@/components/feedback/GlassDialog';
@@ -472,7 +472,7 @@ export default function SettingsScreen() {
   };
 
   // The sound of each level (sheet 031): the planned notifications move to the channels of their new sound
-  const handleUpdateSounds = async (soundPrefs: SoundPrefs) => {
+  const handleUpdateSounds = async (soundPrefs: PrefsSons) => {
     try {
       await SettingsRepository.update({ soundPrefs, updatedAt: new Date().toISOString() });
       setSettings(s => (s ? { ...s, soundPrefs } : s));
@@ -483,7 +483,7 @@ export default function SettingsScreen() {
     }
   };
   // Listening before choosing: up to six seconds, the length of a turn of the long alarms
-  const handlePreviewSound = (sound: SoundChoice) => {
+  const handlePreviewSound = (sound: ChoixSon) => {
     void NotificationSoundService.preview(sound, 6000);
   };
 
@@ -858,7 +858,7 @@ export default function SettingsScreen() {
         <View style={styles.rowCol}>
           <Text style={styles.rowLabel}>{t('soundSettings.title')}</Text>
           <SoundSetting
-            value={settings.soundPrefs ?? DEFAULT_SOUND_PREFS}
+            value={settings.soundPrefs ?? PREFS_SONS_DEFAUT}
             onChange={handleUpdateSounds}
             onPreview={handlePreviewSound}
             // The sounds of the phone, where the alarm of Junix exists (sheet 037)
@@ -872,9 +872,9 @@ export default function SettingsScreen() {
               <Text style={styles.rowSub}>{t('soundSettings.tonesHint')}</Text>
             </View>
             <Switch
-              value={(settings.soundPrefs ?? DEFAULT_SOUND_PREFS).momentTones}
-              onValueChange={momentTones => handleUpdateSounds({ ...(settings.soundPrefs ?? DEFAULT_SOUND_PREFS), momentTones })}
-              {...switchColors((settings.soundPrefs ?? DEFAULT_SOUND_PREFS).momentTones)}
+              value={(settings.soundPrefs ?? PREFS_SONS_DEFAUT).tonsMoments}
+              onValueChange={momentTones => handleUpdateSounds({ ...(settings.soundPrefs ?? PREFS_SONS_DEFAUT), tonsMoments: momentTones })}
+              {...switchColors((settings.soundPrefs ?? PREFS_SONS_DEFAUT).tonsMoments)}
               accessibilityLabel={t('soundSettings.tones')}
               testID="sound-tones"
             />

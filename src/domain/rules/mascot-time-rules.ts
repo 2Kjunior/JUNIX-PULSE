@@ -4,7 +4,7 @@
  * The caller resolves dates (day key, event and block timestamps); nothing here reads the clock.
  */
 
-import { FocusState } from './focus-rules';
+import { EtatFocus } from './regles-focus';
 import { isNightHour, MascotMood } from './mascot-mood-rules';
 
 export type MascotTimeTriggerKind =
@@ -51,7 +51,7 @@ export interface MascotTimeInput {
   morningBriefingHour: number;
   endOfDayHour: number;
   briefingsEnabled: boolean; // Existing switch for the morning and evening summaries
-  focusState: FocusState;
+  focusState: EtatFocus;
   events: readonly MascotTimeEvent[];
   blocks: readonly MascotTimeBlock[];
   /** Tasks due within the warning days. */

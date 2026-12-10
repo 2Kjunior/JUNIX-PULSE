@@ -7,10 +7,10 @@ import { getDatabase } from '../database/sqlite';
 import { Personne, Interaction } from '../domain/entities';
 import { personneOubliee } from '../domain/rules/regles-personnes';
 import {
-  isValidTimezone,
-  parseAvailability,
-  serializeAvailability,
-} from '../domain/rules/person-availability-rules';
+  fuseauValide,
+  lireDisponibilite,
+  ecrireDisponibilite,
+} from '../domain/rules/regles-disponibilites';
 
 type NullableFields<T> = {
   [K in keyof T]?: T[K] | null;
@@ -30,8 +30,8 @@ function rowToPerson(row: Record<string, unknown>): Personne {
     lastInteractionAt: (row.last_interaction_at as string | null) ?? undefined,
     forgottenThresholdDays: (row.forgotten_threshold_days as number) ?? 30,
     importedFromContacts: (row.imported_from_contacts as number) === 1,
-    timezone: isValidTimezone(row.timezone as string | null) ? (row.timezone as string) : undefined,
-    availability: parseAvailability(row.availability as string | null) ?? undefined,
+    timezone: fuseauValide(row.timezone as string | null) ? (row.timezone as string) : undefined,
+    availability: lireDisponibilite(row.availability as string | null) ?? undefined,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
     deletedAt: (row.deleted_at as string | null) ?? undefined,
@@ -71,7 +71,7 @@ export const PersonRepository = {
       person.forgottenThresholdDays ?? 30,
       person.importedFromContacts ? 1 : 0,
       person.timezone ?? null,
-      person.availability ? serializeAvailability(person.availability) : null,
+      person.availability ? ecrireDisponibilite(person.availability) : null,
       person.createdAt,
       person.updatedAt
     );
@@ -123,7 +123,7 @@ export const PersonRepository = {
     }
     if (params.availability !== undefined) {
       setClauses.push('availability = ?');
-      values.push(params.availability ? serializeAvailability(params.availability) : null);
+      values.push(params.availability ? ecrireDisponibilite(params.availability) : null);
     }
     if (params.deletedAt !== undefined) {
       setClauses.push('deleted_at = ?');

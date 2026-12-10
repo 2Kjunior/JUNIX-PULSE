@@ -30,7 +30,7 @@ import {
 import type { ReglageLangue } from '../rules/regles-langue';
 import type { NiveauxParDefaut } from '../rules/regles-niveau-notif';
 import type { PrefsPlanning } from '../rules/regles-reglages-planning';
-import type { SoundPrefs } from '../rules/sound-rules';
+import type { PrefsSons } from '../rules/regles-sons';
 import type { CouleurEtiquette } from '../rules/regles-etiquettes';
 import type { ChoixCouleurs, IdCouleur, BibliothequeCouleurs } from '../../constants/themes-couleurs';
 
@@ -341,7 +341,7 @@ export interface Reglages {
   /** La vue d'ouverture du Planning, le premier jour de la semaine et le pas d'un déplacement (fiche 028). */
   planningPrefs?: PrefsPlanning;
   /** Le son de chaque niveau, et si les moments gardent le son de leur ton (fiche 031). */
-  soundPrefs?: SoundPrefs;
+  soundPrefs?: PrefsSons;
   /**
    * Mode d'apparence choisi : suit le système, clair, ou sombre.
    * Valeur par défaut : 'light' pour un appareil neuf depuis la fiche 028 ('dark' avant).

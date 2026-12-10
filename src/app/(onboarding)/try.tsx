@@ -15,7 +15,7 @@ import { momentAlerte } from '@/constants/formulaires';
 import { couleurFamille } from '@/constants/familles';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
-import { todoFromSentence } from '@/domain/rules/form-dictation-rules';
+import { aFaireDepuisPhrase } from '@/domain/rules/regles-dictee-formulaire';
 import { GUIDE_ROOM, OnboardingFrame } from '@/features/onboarding/OnboardingFrame';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
@@ -40,27 +40,27 @@ export default function OnboardingTry() {
 
   // What the sentence says, as the card it will become
   const fill = useMemo(
-    () => (sentence.trim() ? todoFromSentence(sentence, [], new Date(), language) : null),
+    () => (sentence.trim() ? aFaireDepuisPhrase(sentence, [], new Date(), language) : null),
     [sentence, language]
   );
   const when = useMemo(() => {
     if (!fill) return null;
-    if (!fill.alert) return fill.day ? format(new Date(`${fill.day}T12:00:00`), 'EEE d MMM', { locale: dateLocale }) : null;
-    return format(momentAlerte(fill.day, fill.time, new Date()), 'EEE d MMM · HH:mm', { locale: dateLocale });
+    if (!fill.alerte) return fill.jour ? format(new Date(`${fill.jour}T12:00:00`), 'EEE d MMM', { locale: dateLocale }) : null;
+    return format(momentAlerte(fill.jour, fill.horaire, new Date()), 'EEE d MMM · HH:mm', { locale: dateLocale });
   }, [fill, dateLocale]);
 
   async function add() {
     if (!fill || !fill.title.trim()) return;
     setSaving(true);
     try {
-      if (fill.alert) {
+      if (fill.alerte) {
         const now = new Date();
-        let at = momentAlerte(fill.day, fill.time, now);
+        let at = momentAlerte(fill.jour, fill.horaire, now);
         // An hour already past today rings tomorrow
         if (at.getTime() <= now.getTime()) at = new Date(at.getTime() + DAY_MS);
         await createReminder({ title: fill.title.trim(), scheduledAt: at, timezone: detectDeviceTimezone(), priority: fill.priority });
       } else {
-        await TaskUseCases.createTask({ title: fill.title.trim(), scheduledDate: fill.day, priority: fill.priority });
+        await TaskUseCases.createTask({ title: fill.title.trim(), scheduledDate: fill.jour, priority: fill.priority });
       }
       router.push({ pathname: '/(onboarding)/permissions', params: { first: fill.title.trim() } });
     } catch {
@@ -99,7 +99,7 @@ export default function OnboardingTry() {
             <Text style={[styles.kind, { color }]}>{t('itemFamily.todo')}</Text>
             <View style={styles.spacer} />
             {when ? <Text style={[styles.when, { color }]}>{when}</Text> : null}
-            {fill.alert ? <Ionicons name="notifications" size={12} color={color} /> : null}
+            {fill.alerte ? <Ionicons name="notifications" size={12} color={color} /> : null}
           </View>
           <Text style={styles.cardTitle}>{fill.title}</Text>
         </View>

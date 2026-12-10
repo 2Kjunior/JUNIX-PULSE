@@ -1,5 +1,5 @@
 import { cleRelationConnue } from '../regles-personnes';
-import { monthGrid, movedStart, snapMinutes } from '../planning-move-rules';
+import { grilleMois, debutDeplace, calerMinutes } from '../regles-deplacement-planning';
 import { PREFS_PLANNING_DEFAUT, prefsPlanningDe, textePrefsPlanning, debutSemaineDe } from '../regles-reglages-planning';
 
 describe('planning settings (sheet 028)', () => {
@@ -13,16 +13,16 @@ describe('planning settings (sheet 028)', () => {
   });
 
   it('moves by the chosen step', () => {
-    expect(snapMinutes(7, 5)).toBe(5);
-    expect(snapMinutes(14, 30)).toBe(0);
-    expect(snapMinutes(16, 30)).toBe(30);
-    expect(movedStart(new Date(2026, 10, 25, 9, 0), 22, 0, 10)).toEqual(new Date(2026, 10, 25, 9, 20));
+    expect(calerMinutes(7, 5)).toBe(5);
+    expect(calerMinutes(14, 30)).toBe(0);
+    expect(calerMinutes(16, 30)).toBe(30);
+    expect(debutDeplace(new Date(2026, 10, 25, 9, 0), 22, 0, 10)).toEqual(new Date(2026, 10, 25, 9, 20));
   });
 
   it('starts the month on Sunday when asked', () => {
     // November 2026 starts on a Sunday
-    expect(monthGrid(new Date(2026, 10, 25), 0)[0]).toEqual(new Date(2026, 10, 1));
-    expect(monthGrid(new Date(2026, 10, 25), 1)[0]).toEqual(new Date(2026, 9, 26));
+    expect(grilleMois(new Date(2026, 10, 25), 0)[0]).toEqual(new Date(2026, 10, 1));
+    expect(grilleMois(new Date(2026, 10, 25), 1)[0]).toEqual(new Date(2026, 9, 26));
   });
 });
 

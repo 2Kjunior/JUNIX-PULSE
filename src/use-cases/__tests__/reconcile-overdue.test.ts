@@ -12,18 +12,18 @@
 
 import { reconcileOverdueRecurringReminders } from '../reminder-use-cases';
 import { ReminderRepository } from '../../repositories/reminder-repository';
-import { getNextOccurrence } from '../../domain/rules/reminder-rules';
+import { prochaineOccurrence } from '../../domain/rules/regles-rappels';
 
 // --- Mocks -------------------------------------------------------------------
 
 jest.mock('../../repositories/reminder-repository');
-jest.mock('../../domain/rules/reminder-rules', () => ({
-  ...jest.requireActual('../../domain/rules/reminder-rules'),
-  getNextOccurrence: jest.fn(),
+jest.mock('../../domain/rules/regles-rappels', () => ({
+  ...jest.requireActual('../../domain/rules/regles-rappels'),
+  prochaineOccurrence: jest.fn(),
 }));
 
 const mockRepo = ReminderRepository as jest.Mocked<typeof ReminderRepository>;
-const mockGetNextOccurrence = getNextOccurrence as jest.MockedFunction<typeof getNextOccurrence>;
+const mockGetNextOccurrence = prochaineOccurrence as jest.MockedFunction<typeof prochaineOccurrence>;
 
 // Figer "maintenant" pour des tests deterministes
 const NOW = new Date('2025-06-15T14:00:00.000Z');

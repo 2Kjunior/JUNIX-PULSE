@@ -43,7 +43,7 @@ import { Espacement, Rayon } from '@/constants/theme';
 import { DraggableBlock } from '@/components/planning/DraggableBlock';
 import { PlanningCard } from '@/components/planning/PlanningCard';
 import { accentMoment, allurePlanning, accentTache, type AllurePlanning } from '@/constants/allure-planning';
-import { columnsForOffset, MIN_CARD_HEIGHT, minutesForOffset, SNAP_MINUTES } from '@/domain/rules/planning-move-rules';
+import { colonnesPourDecalage, HAUTEUR_CARTE_MIN, minutesPourDecalage, PAS_MINUTES } from '@/domain/rules/regles-deplacement-planning';
 import { avecOpacite } from '@/utils/couleur';
 import {
   ZOOM_SEMAINE_DEFAUT,
@@ -198,7 +198,7 @@ function layoutForegroundBlocks(
       const topPx = ((a.item.startMin - startHour * 60) / 60) * hourHeight;
       const heightPx = (a.item.durationMin / 60) * hourHeight;
       const clampedTop = Math.max(0, topPx);
-      const clampedHeight = Math.max(MIN_CARD_HEIGHT, heightPx - 2);
+      const clampedHeight = Math.max(HAUTEUR_CARTE_MIN, heightPx - 2);
 
       result.push({
         block: a.item.block,
@@ -226,7 +226,7 @@ export function WeeklyTimetableGrid({
   onPressTasksDay,
   onMoveBlock,
   onLift,
-  step = SNAP_MINUTES,
+  step = PAS_MINUTES,
   looks,
   refreshControl,
 }: WeeklyTimetableGridProps) {
@@ -825,7 +825,7 @@ export function WeeklyTimetableGrid({
                                   stepY={(hauteurHeure * step) / 60}
                                   stepX={largeurJour}
                                   onLift={lift}
-                                  onDrop={drop => onMoveBlock?.(block, minutesForOffset(drop.dy, hauteurHeure, step), columnsForOffset(drop.dx, largeurJour))}
+                                  onDrop={drop => onMoveBlock?.(block, minutesPourDecalage(drop.dy, hauteurHeure, step), colonnesPourDecalage(drop.dx, largeurJour))}
                                   onMoveBy={(minutes, days) => onMoveBlock?.(block, Math.sign(minutes) * step, days)}
                                   accessibilityLabel={
                                     isReminder

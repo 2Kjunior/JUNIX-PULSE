@@ -4,7 +4,7 @@
  */
 
 import { PrioriteRappel, StatutRappel, StatutTache } from '../enums';
-import { FocusState } from './focus-rules';
+import { EtatFocus } from './regles-focus';
 import { MascotMoodInput } from './mascot-mood-rules';
 
 export interface MascotDayReminder {
@@ -28,7 +28,7 @@ export interface MascotDayPerson {
 
 export interface MascotDayInput {
   now: Date;
-  focusState: FocusState;
+  focusState: EtatFocus;
   reminders: readonly MascotDayReminder[];
   todayTasks: readonly MascotDayTask[];
   persons: readonly MascotDayPerson[];

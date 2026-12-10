@@ -5,7 +5,7 @@
  * The morning and evening summaries (P8, P9) follow their own switch and are not counted.
  */
 
-import { FocusState } from './focus-rules';
+import { EtatFocus } from './regles-focus';
 import { isNightHour } from './mascot-mood-rules';
 import {
   isProposalFamilyEnabled,
@@ -36,7 +36,7 @@ export type ProposalDecision = { allowed: true } | { allowed: false; reason: Pro
 export interface ProposalState {
   now: number;
   hour: number; // Local hour, 0 to 23
-  focusState: FocusState;
+  focusState: EtatFocus;
   keyboardOpen: boolean;
   bubbleVisible: boolean;
   briefingsEnabled: boolean;

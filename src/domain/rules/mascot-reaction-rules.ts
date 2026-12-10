@@ -5,7 +5,7 @@
  */
 
 import { PrioriteRappel } from '../enums';
-import { FocusState } from './focus-rules';
+import { EtatFocus } from './regles-focus';
 import { isNightHour, MascotMood } from './mascot-mood-rules';
 import { MascotPresence } from './mascot-preferences';
 
@@ -112,7 +112,7 @@ export interface MascotReactionContext {
   now: number; // Epoch milliseconds
   hour: number; // Local hour, 0 to 23
   keyboardOpen: boolean;
-  focusState: FocusState;
+  focusState: EtatFocus;
   history: readonly { type: MascotEventType; at: number }[]; // Previously emitted reactions
   lastReaction: { weight: number; at: number } | null;
   presence?: MascotPresence; // Defaults to 'full'

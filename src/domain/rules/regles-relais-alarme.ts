@@ -6,7 +6,7 @@
 import { translate } from '../../i18n/translate';
 import type { LangueAppli } from './regles-langue';
 import type { NiveauNotif } from './regles-niveau-notif';
-import { SOUNDS, type SoundChoice } from './sound-rules';
+import { SONS, type ChoixSon } from './regles-sons';
 
 /** Ce que reçoit Android pour une alarme (la même forme que NativeAlarm du module, qui lit ces noms). */
 export interface RelaisAlarme {
@@ -59,7 +59,7 @@ export function lienAlarme(route: string | null): string {
 /** Une notification prévue, en alarme, dans la langue de la personne. */
 export function alarmeDe(
   element: { identifier: string; title: string; body: string; scheduledAt: Date },
-  son: SoundChoice,
+  son: ChoixSon,
   route: string | null,
   language: LangueAppli,
   sorte: SorteAlarme = 'reminder',
@@ -72,7 +72,7 @@ export function alarmeDe(
     at: element.scheduledAt.getTime(),
     title: element.title,
     body: element.body,
-    sound: son === 'none' ? '' : SOUNDS[son].file,
+    sound: son === 'none' ? '' : SONS[son].fichier,
     url: lienAlarme(route),
     stopLabel: translate(language, 'alarm.stop'),
     snoozeLabel: translate(language, 'alarm.snooze'),

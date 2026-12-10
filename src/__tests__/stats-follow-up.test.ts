@@ -4,7 +4,7 @@
  * its last task (and active again if one is reopened).
  */
 
-import { calculateBestStreak, calculateCurrentStreak, type HabitRhythm } from '@/domain/rules/habit-rules';
+import { meilleureSerie, serieActuelle, type RythmeHabitude } from '@/domain/rules/regles-habitudes';
 import type { HabitudeFaite, PauseHabitude } from '@/domain/entities';
 import { GoalRepository } from '@/repositories/goal-repository';
 import { addFocusMinutes, getTodayFocusMinutes } from '@/services/focus-stats-service';
@@ -51,7 +51,7 @@ describe('minutes of Focus', () => {
 });
 
 describe('streak of a habit "3 times a week"', () => {
-  const rhythm: HabitRhythm = { frequency: 'WEEKLY', targetDaysPerWeek: 3, createdAt: '2026-10-19T08:00:00.000Z' };
+  const rhythm: RythmeHabitude = { frequency: 'WEEKLY', targetDaysPerWeek: 3, createdAt: '2026-10-19T08:00:00.000Z' };
   const done = (...dates: string[]): HabitudeFaite[] =>
     dates.map(completedDate => ({ id: completedDate, habitId: 'h', completedDate, createdAt: completedDate }));
   // Weeks start on Monday: 19 October, 26 October, 2 November; today is Monday 9 November
@@ -65,22 +65,22 @@ describe('streak of a habit "3 times a week"', () => {
       '2026-11-02', '2026-11-04', '2026-11-06', // week of 2 November: 3
       '2026-11-09' // this week, so far: 1
     );
-    expect(calculateCurrentStreak(completions, [], now, rhythm)).toBe(7);
+    expect(serieActuelle(completions, [], now, rhythm)).toBe(7);
     // As a daily habit the same days would have broken it at once
-    expect(calculateCurrentStreak(completions, [], now)).toBe(1);
+    expect(serieActuelle(completions, [], now)).toBe(1);
   });
 
   it('breaks when a past week missed its target, never for the week in progress', () => {
     const completions = done('2026-10-26', '2026-10-28', '2026-10-30', '2026-11-03', '2026-11-09');
-    expect(calculateCurrentStreak(completions, [], now, rhythm)).toBe(1);
+    expect(serieActuelle(completions, [], now, rhythm)).toBe(1);
     // Nothing yet this Monday: the streak of the weeks before still stands
-    expect(calculateCurrentStreak(done('2026-11-02', '2026-11-04', '2026-11-06'), [], now, rhythm)).toBe(3);
+    expect(serieActuelle(done('2026-11-02', '2026-11-04', '2026-11-06'), [], now, rhythm)).toBe(3);
   });
 
   it('never fails a week with a pause', () => {
     const pause: PauseHabitude = { id: 'p', habitId: 'h', startDate: '2026-11-03', endDate: '2026-11-05', createdAt: '' };
     const completions = done('2026-10-26', '2026-10-28', '2026-10-30', '2026-11-02', '2026-11-09');
-    expect(calculateCurrentStreak(completions, [pause], now, rhythm)).toBe(5);
+    expect(serieActuelle(completions, [pause], now, rhythm)).toBe(5);
   });
 
   it('keeps the best streak of weeks reached', () => {
@@ -90,7 +90,7 @@ describe('streak of a habit "3 times a week"', () => {
       '2026-11-02', // missed
       '2026-11-09'
     );
-    expect(calculateBestStreak(completions, [], rhythm.createdAt, rhythm)).toBe(6);
+    expect(meilleureSerie(completions, [], rhythm.createdAt, rhythm)).toBe(6);
   });
 });
 

@@ -5,7 +5,7 @@
  */
 
 import { PREFIXE_ID_ELEMENT, prevoirNotifsElements, type NotifElementPrevue } from '@/domain/rules/regles-notif-elements';
-import { deviceSoundFor, soundFor } from '@/domain/rules/sound-rules';
+import { sonTelephonePour, sonPour } from '@/domain/rules/regles-sons';
 import { niveauDe, heuresCalmesDe } from '@/domain/rules/regles-niveau-notif';
 import { EventRepository } from '@/repositories/event-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
@@ -34,19 +34,19 @@ async function sync(force: boolean): Promise<void> {
 
     // The sound of each notification: its level, the tone of its moment, the settings (sheet 031)
     const soundOf = (item: { level: NotifElementPrevue['level']; tone?: NotifElementPrevue['tone'] }) =>
-      soundFor({ level: item.level, tone: item.tone, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled });
+      sonPour({ level: item.level, tone: item.tone, prefs: settings.soundPrefs, sonActif: settings.notificationSoundEnabled });
 
     // The Alarm level rings until a gesture, through the alarm of Junix (sheet 034); if Android
     // does not take them, they stay notifications
     const language = useEtatAppli.getState().langue;
     // A sound of the phone for the alarms (sheet 037); the sound of Junix stays its safety net
-    const deviceUri = deviceSoundFor({ level: 'alarm', prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled })?.uri ?? '';
+    const deviceUri = sonTelephonePour({ level: 'alarm', prefs: settings.soundPrefs, sonActif: settings.notificationSoundEnabled })?.uri ?? '';
     // The musics of the phone of the ordinary notifications, their channels first (sheet 039)
     syncPhoneChannels(settings.soundPrefs, language);
     const phoneOf = (item: { level: NotifElementPrevue['level']; tone?: NotifElementPrevue['tone']; insists?: boolean }) =>
       phoneSoundOf(
         item.level,
-        deviceSoundFor({ level: item.level, tone: item.tone, prefs: settings.soundPrefs, soundOn: settings.notificationSoundEnabled }),
+        sonTelephonePour({ level: item.level, tone: item.tone, prefs: settings.soundPrefs, sonActif: settings.notificationSoundEnabled }),
         item.insists
       );
     const split = separerAlarmes(allPlanned, nativeAlarmsOn());

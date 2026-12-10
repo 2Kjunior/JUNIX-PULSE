@@ -19,7 +19,7 @@ import type { SortePlanning, AllurePlanning } from '@/constants/allure-planning'
 import type { PaletteTheme } from '@/constants/palettes';
 import { Rayon, Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
 import type { Evenement, Rappel, Tache } from '@/domain/entities';
-import { dayDots, dayKey, monthGrid, monthStrip, type WeekStart } from '@/domain/rules/planning-move-rules';
+import { pointsJour, cleJour, grilleMois, bandeMois, type DebutSemaine } from '@/domain/rules/regles-deplacement-planning';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useT } from '@/i18n';
@@ -59,7 +59,7 @@ export interface MonthViewProps {
   onShowMonth: (month: Date, by: 'strip' | 'edge') => void;
   onDeviceTouched: (title: string) => void;
   /** Monday (1) or Sunday (0), from the Planning settings (sheet 028). */
-  weekStart?: WeekStart;
+  weekStart?: DebutSemaine;
 }
 
 const CELL_HEIGHT = 54;
@@ -95,14 +95,14 @@ export const MonthView = memo(function MonthView({
   const [frozen, setFrozen] = useState<MonthItem[] | null>(null);
   shownRef.current = month;
 
-  const days = useMemo(() => monthGrid(month, weekStart), [month, weekStart]);
-  const strip = useMemo(() => monthStrip(month), [month]);
+  const days = useMemo(() => grilleMois(month, weekStart), [month, weekStart]);
+  const strip = useMemo(() => bandeMois(month), [month]);
   const byDay = useMemo(() => {
     const map = new Map<string, MonthItem[]>();
     for (const item of items) map.set(item.day, [...(map.get(item.day) ?? []), item]);
     return map;
   }, [items]);
-  const ofSelected = frozen ?? byDay.get(dayKey(selected)) ?? [];
+  const ofSelected = frozen ?? byDay.get(cleJour(selected)) ?? [];
   const weekdayNames = days.slice(0, 7).map(d => format(d, 'EEEEE', { locale: dateLocale }).toUpperCase());
 
   // The strip keeps the month shown in view (it is the 7th of the strip)
@@ -141,7 +141,7 @@ export const MonthView = memo(function MonthView({
   const onLift = (value: boolean, item: MonthItem | null) => {
     setLifted(value);
     if (value) {
-      setFrozen(byDay.get(dayKey(selected)) ?? (item ? [item] : []));
+      setFrozen(byDay.get(cleJour(selected)) ?? (item ? [item] : []));
       measureGrid();
     } else {
       stopEdge();
@@ -167,8 +167,8 @@ export const MonthView = memo(function MonthView({
       const column = Math.floor(((drop.x - x) / width) * 7);
       const row = Math.floor(((drop.y - y) / height) * 6);
       if (column < 0 || column > 6 || row < 0 || row > 5) return;
-      const target = monthGrid(shownRef.current, weekStart)[row * 7 + column];
-      if (dayKey(target) !== item.day) onMoveItem(item, target);
+      const target = grilleMois(shownRef.current, weekStart)[row * 7 + column];
+      if (cleJour(target) !== item.day) onMoveItem(item, target);
     });
   };
 
@@ -185,7 +185,7 @@ export const MonthView = memo(function MonthView({
           const label = format(m, m.getFullYear() === new Date().getFullYear() ? 'MMM' : 'MMM yy', { locale: dateLocale }).toUpperCase();
           return (
             <TouchableOpacity
-              key={dayKey(m)}
+              key={cleJour(m)}
               style={[styles.monthPill, current && styles.monthPillActive, isSameMonth(m, new Date()) && !current && styles.monthPillToday]}
               onPress={() => onShowMonth(m, 'strip')}
               accessibilityRole="button"
@@ -210,9 +210,9 @@ export const MonthView = memo(function MonthView({
           {[0, 1, 2, 3, 4, 5].map(row => (
           <View key={row} style={styles.gridRow}>
           {days.slice(row * 7, row * 7 + 7).map(day => {
-            const key = dayKey(day);
+            const key = cleJour(day);
             const things = byDay.get(key) ?? [];
-            const { dots, more } = dayDots(things.map(thing => thing.look.couleur));
+            const { points, enPlus } = pointsJour(things.map(thing => thing.look.couleur));
             const inMonth = isSameMonth(day, month);
             const isSelected = isSameDay(day, selected);
             const today = isToday(day);
@@ -231,10 +231,10 @@ export const MonthView = memo(function MonthView({
                   </Text>
                 </View>
                 <View style={styles.dots}>
-                  {dots.map((color, index) => (
+                  {points.map((color, index) => (
                     <View key={index} style={[styles.dot, { backgroundColor: color }, !inMonth && styles.dotOutside]} />
                   ))}
-                  {more > 0 && <Text style={styles.more}>+{more}</Text>}
+                  {enPlus > 0 && <Text style={styles.more}>+{enPlus}</Text>}
                 </View>
               </TouchableOpacity>
             );

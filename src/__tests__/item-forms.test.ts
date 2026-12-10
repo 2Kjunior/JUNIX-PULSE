@@ -7,7 +7,7 @@ import {
   sectionsVisibles,
 } from '../constants/formulaires';
 import { FAMILLES } from '../constants/familles';
-import { focusMinutesForTask } from '../domain/rules/focus-rules';
+import { minutesFocusPourTache } from '../domain/rules/regles-focus';
 
 describe('the forms registry', () => {
   it('gives each family its own form, in the order of the study', () => {
@@ -53,17 +53,17 @@ describe('the forms registry', () => {
 
 describe('the time to do a task, in Focus', () => {
   it('sets the timer to the time of the task', () => {
-    expect(focusMinutesForTask(15)).toEqual({ durationMinutes: 15, selectionMode: 'preset' });
-    expect(focusMinutesForTask(45)).toEqual({ durationMinutes: 45, selectionMode: 'custom' });
+    expect(minutesFocusPourTache(15)).toEqual({ dureeMinutes: 15, modeChoix: 'preset' });
+    expect(minutesFocusPourTache(45)).toEqual({ dureeMinutes: 45, modeChoix: 'custom' });
   });
 
   it('keeps 25 minutes for a task without a time', () => {
-    expect(focusMinutesForTask(undefined)).toEqual({ durationMinutes: 25, selectionMode: 'preset' });
-    expect(focusMinutesForTask(Number(''))).toEqual({ durationMinutes: 25, selectionMode: 'preset' });
-    expect(focusMinutesForTask(Number(undefined))).toEqual({ durationMinutes: 25, selectionMode: 'preset' });
+    expect(minutesFocusPourTache(undefined)).toEqual({ dureeMinutes: 25, modeChoix: 'preset' });
+    expect(minutesFocusPourTache(Number(''))).toEqual({ dureeMinutes: 25, modeChoix: 'preset' });
+    expect(minutesFocusPourTache(Number(undefined))).toEqual({ dureeMinutes: 25, modeChoix: 'preset' });
   });
 
   it('keeps the timer within what Focus allows', () => {
-    expect(focusMinutesForTask(180)).toEqual({ durationMinutes: 120, selectionMode: 'custom' });
+    expect(minutesFocusPourTache(180)).toEqual({ dureeMinutes: 120, modeChoix: 'custom' });
   });
 });

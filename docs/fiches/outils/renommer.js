@@ -127,6 +127,34 @@ function isShorthandBinding(file, position) {
   return result;
 }
 
+// Calls whose object keys are data, not code (fiche 058): the holes of a translated text
+// (`translate(language, 'invite.whenAt', { day, time })` fills « {day} »), and what JSON.stringify
+// writes. Such a key keeps its name; a shorthand `{ day }` still sees its local renamed.
+const DATA_CALLS = new Set(['translate', 't', 'JSON.stringify']);
+function isDataKey(property) {
+  if (!ts.isPropertyAssignment(property) && !ts.isShorthandPropertyAssignment(property)) return false;
+  // A key of a library's type keeps its name too: `{ start, end }` of date-fns, the options of
+  // Intl.DateTimeFormat (`{ year: 'numeric' }`)
+  const checker = service.getProgram().getTypeChecker();
+  const context = checker.getContextualType(property.parent);
+  if (context && ts.isIdentifier(property.name)) {
+    const types = context.isUnion() ? context.types : [context];
+    for (const type of types) {
+      const symbol = checker.getPropertyOfType(checker.getApparentType(type), property.name.text);
+      if (symbol?.declarations?.some(d => d.getSourceFile().fileName.replace(/\\/g, '/').includes('/node_modules/'))) return true;
+    }
+  }
+  let node = property.parent;
+  while (node && (ts.isObjectLiteralExpression(node) || ts.isPropertyAssignment(node) || ts.isArrayLiteralExpression(node) ||
+    ts.isSpreadAssignment(node) || ts.isParenthesizedExpression(node) || ts.isConditionalExpression(node) || ts.isAsExpression(node))) {
+    if (node.parent && ts.isCallExpression(node.parent) && node.parent.arguments.includes(node)) {
+      return DATA_CALLS.has(node.parent.expression.getText());
+    }
+    node = node.parent;
+  }
+  return false;
+}
+
 /** Every declaration called `name` in `file`. */
 function findDeclarations(file, name) {
   const source = service.getProgram().getSourceFile(file);
@@ -135,7 +163,7 @@ function findDeclarations(file, name) {
     if (ts.isIdentifier(node) && node.text === name) {
       const parent = node.parent;
       // `{ a }` in a destructuring: the local `a`; `{ a: b }`: only `b` is a declaration here
-      if (parent && DECLARATIONS.has(parent.kind) && parent.name === node && !(ts.isBindingElement(parent) && parent.propertyName)) {
+      if (parent && DECLARATIONS.has(parent.kind) && parent.name === node && !(ts.isBindingElement(parent) && parent.propertyName) && !isDataKey(parent)) {
         found.push(node.getStart(source));
       }
     }

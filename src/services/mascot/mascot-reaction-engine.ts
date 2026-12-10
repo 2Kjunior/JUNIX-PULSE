@@ -3,7 +3,7 @@
  * and the last reaction, for the cooldown. It owns no React state and reads no clock itself.
  */
 
-import type { FocusState } from '../../domain/rules/focus-rules';
+import type { EtatFocus } from '../../domain/rules/regles-focus';
 import type { MascotPresence } from '../../domain/rules/mascot-preferences';
 import {
   computeMascotReaction,
@@ -17,7 +17,7 @@ export interface MascotReactionEnvironment {
   now: number; // Epoch milliseconds
   hour: number; // Local hour, 0 to 23
   keyboardOpen: boolean;
-  focusState: FocusState;
+  focusState: EtatFocus;
   presence: MascotPresence;
 }
 

@@ -6,7 +6,7 @@
  *  - la vue d'ouverture : la dernière utilisée, gardée par le Planning lui-même ;
  *  - le premier jour de la semaine : plus lu ici ; il suit la langue (debutSemaineDe).
  */
-import type { WeekStart } from './planning-move-rules';
+import type { DebutSemaine } from './regles-deplacement-planning';
 
 export const VUES_PLANNING = ['agenda', 'timetable', 'week', 'month'] as const;
 export type VuePlanning = (typeof VUES_PLANNING)[number];
@@ -17,7 +17,7 @@ export type PasDeplacement = (typeof PAS_DEPLACEMENT)[number];
 
 export interface PrefsPlanning {
   openView: VuePlanning;
-  weekStart: WeekStart;
+  weekStart: DebutSemaine;
   dragStep: PasDeplacement;
 }
 
@@ -50,6 +50,6 @@ export function textePrefsPlanning(prefs: PrefsPlanning): string {
  * Le premier jour de la semaine selon la langue de l'appli (fiche 029) : la langue le dit
  * (date-fns : 1 en français, 0 en anglais américain) ; tout le reste est pris pour lundi.
  */
-export function debutSemaineDe(selonLangue: number | undefined): WeekStart {
+export function debutSemaineDe(selonLangue: number | undefined): DebutSemaine {
   return selonLangue === 0 ? 0 : 1;
 }

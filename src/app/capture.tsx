@@ -37,8 +37,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
 
-import { parseQuickCapture, type CaptureKind, type CaptureRecurrence } from '@/domain/rules/capture-rules';
-import { callAdvice } from '@/domain/rules/person-availability-rules';
+import { lireCapture, type SorteCapture, type RecurrenceCapture } from '@/domain/rules/regles-capture';
+import { conseilAppel } from '@/domain/rules/regles-disponibilites';
 import { useDateLocale, useLanguage, useT } from '@/i18n';
 import { WEEKDAY_KEYS } from '@/i18n/weekdays';
 
@@ -62,8 +62,8 @@ export default function QuickCaptureScreen() {
   const [targetTime, setTargetTime] = useState<string>('09:00');
   const [priority, setPriority] = useState<PrioriteRappel>('NORMAL');
   const [cleanTitle, setCleanTitle] = useState('');
-  const [kind, setKind] = useState<CaptureKind>('reminder');
-  const [recurrence, setRecurrence] = useState<CaptureRecurrence | undefined>(undefined);
+  const [kind, setKind] = useState<SorteCapture>('reminder');
+  const [recurrence, setRecurrence] = useState<RecurrenceCapture | undefined>(undefined);
 
   // Charger les contacts pour la reconnaissance
   useEffect(() => {
@@ -80,14 +80,14 @@ export default function QuickCaptureScreen() {
 
   // Analyseur en langage naturel (local, déterministe et testé — DEF-10)
   useEffect(() => {
-    const parsed = parseQuickCapture(input, persons, new Date(), language);
-    setCleanTitle(parsed.cleanTitle);
-    setKind(parsed.kind);
+    const parsed = lireCapture(input, persons, new Date(), language);
+    setCleanTitle(parsed.titrePropre);
+    setKind(parsed.sorte);
     setRecurrence(parsed.recurrence);
     setActionType(parsed.actionType);
-    setTargetPerson(parsed.targetPerson ?? null);
-    setTargetDate(parsed.targetDate);
-    setTargetTime(parsed.targetTime);
+    setTargetPerson(parsed.personneVisee ?? null);
+    setTargetDate(parsed.dateVisee);
+    setTargetTime(parsed.heureVisee);
     setPriority(parsed.priority);
   }, [input, persons, language]);
 
@@ -106,7 +106,7 @@ export default function QuickCaptureScreen() {
   const advice = useMemo(
     () =>
       actionType === 'CALL' && targetPerson && !isDateTimePast
-        ? callAdvice(targetPerson, computedDateTime, fuseauHoraire)
+        ? conseilAppel(targetPerson, computedDateTime, fuseauHoraire)
         : null,
     [actionType, targetPerson, computedDateTime, fuseauHoraire, isDateTimePast]
   );
@@ -184,7 +184,7 @@ export default function QuickCaptureScreen() {
   );
   const dictation = useDictation(language, setInput, onDictationProblem);
 
-  const recurrenceLabel = (rule: CaptureRecurrence): string => {
+  const recurrenceLabel = (rule: RecurrenceCapture): string => {
     if (rule.type === 'MONTHLY') return t('capture.repeat.monthly', { day: rule.dayOfMonth ?? targetDate.getDate() });
     if (rule.type === 'WEEKLY') {
       // getDay() counts Sunday as 0, the weekday keys go from Monday (1) to Sunday (7)
@@ -388,20 +388,20 @@ export default function QuickCaptureScreen() {
             {advice && targetPerson && (
               <View style={styles.adviceBox} testID="capture-call-advice">
                 <Ionicons
-                  name={advice.kind === 'outside' ? 'moon-outline' : 'earth-outline'}
+                  name={advice.sorte === 'outside' ? 'moon-outline' : 'earth-outline'}
                   size={16}
-                  color={advice.kind === 'outside' ? palette.priorite.HIGH : palette.principal.defaut}
+                  color={advice.sorte === 'outside' ? palette.priorite.HIGH : palette.principal.defaut}
                 />
                 <View style={{ flex: 1, gap: 6 }}>
                   <Text style={styles.adviceText}>
-                    {advice.kind === 'info' &&
-                      t('capture.callInfo', { time: advice.localTime, name: targetPerson.displayName })}
-                    {advice.kind === 'inside' &&
-                      t('capture.callInside', { time: advice.localTime, name: targetPerson.displayName })}
-                    {advice.kind === 'outside' &&
-                      t('capture.callOutside', { time: advice.localTime, name: targetPerson.displayName })}
+                    {advice.sorte === 'info' &&
+                      t('capture.callInfo', { time: advice.heureLocale, name: targetPerson.displayName })}
+                    {advice.sorte === 'inside' &&
+                      t('capture.callInside', { time: advice.heureLocale, name: targetPerson.displayName })}
+                    {advice.sorte === 'outside' &&
+                      t('capture.callOutside', { time: advice.heureLocale, name: targetPerson.displayName })}
                   </Text>
-                  {advice.kind === 'outside' && advice.suggestion && (
+                  {advice.sorte === 'outside' && advice.suggestion && (
                     <TouchableOpacity
                       onPress={() => advice.suggestion && applySuggestedSlot(advice.suggestion.instant)}
                       accessibilityRole="button"
@@ -409,8 +409,8 @@ export default function QuickCaptureScreen() {
                     >
                       <Text style={styles.adviceAction}>
                         {t('capture.callSuggestion', {
-                          here: `${t(WEEKDAY_KEYS[advice.suggestion.here.weekday - 1])} ${advice.suggestion.here.time}`,
-                          there: advice.suggestion.there.time,
+                          here: `${t(WEEKDAY_KEYS[advice.suggestion.ici.jourSemaine - 1])} ${advice.suggestion.ici.horaire}`,
+                          there: advice.suggestion.laBas.horaire,
                         })}
                       </Text>
                     </TouchableOpacity>

@@ -41,7 +41,7 @@ import { CardColorField } from '@/components/create/form/CardColorField';
 import { ALLURES_MOMENTS } from '@/constants/sortes-moments';
 import { Espacement } from '@/constants/theme';
 import type { SorteEvenement, SorteMoment, Personne, PrioriteRappel } from '@/domain/entities';
-import { momentFromSentence } from '@/domain/rules/form-dictation-rules';
+import { momentDepuisPhrase } from '@/domain/rules/regles-dictee-formulaire';
 import { devinerSorteMoment, SORTES_MOMENTS } from '@/domain/rules/regles-sortes-moments';
 import { loadMomentForEdit } from '@/features/create/edit-loaders';
 import { useTheme } from '@/hooks/use-theme';
@@ -150,7 +150,7 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
   // sentence; "Compris" lists them so the person checks before adding
   const [understood, setUnderstood] = useState<string[]>([]);
   const applySentence = (sentence: string) => {
-    const fill = momentFromSentence(sentence, persons, new Date(), language);
+    const fill = momentDepuisPhrase(sentence, persons, new Date(), language);
     const kind = devinerSorteMoment(sentence, language);
     if (kind) {
       setMomentKind(kind);
@@ -158,17 +158,17 @@ export function MomentForm({ defaultDate, defaultHour, personId, editingId }: Mo
     }
     setTitle(fill.title);
     if (fill.title) setTitleError('');
-    setStartAt(fill.start);
-    setEndAt(fill.end);
-    if (fill.place) setLocation(fill.place);
+    setStartAt(fill.debut);
+    setEndAt(fill.fin);
+    if (fill.lieu) setLocation(fill.lieu);
     if (fill.notes) setNotes(fill.notes);
     const personId = fill.personId;
     if (personId) setPersonIds(ids => (ids.includes(personId) ? ids : [personId, ...ids]));
     setUnderstood(
       [
-        `${format(fill.start, 'EEE d MMM HH:mm', { locale: dateLocale })} – ${format(fill.end, 'HH:mm')}`,
+        `${format(fill.debut, 'EEE d MMM HH:mm', { locale: dateLocale })} – ${format(fill.fin, 'HH:mm')}`,
         kind && kind !== 'other' ? t(ALLURES_MOMENTS[kind].cleLibelle) : '',
-        fill.place ?? '',
+        fill.lieu ?? '',
         persons.find(person => person.id === personId)?.displayName ?? '',
         fill.notes ? t('itemForm.understoodNote') : '',
       ].filter(Boolean)

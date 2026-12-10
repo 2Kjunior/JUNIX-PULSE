@@ -14,7 +14,7 @@ import { FUSEAUX_COURANTS, villeFuseau, libelleFuseau } from '@/constants/fuseau
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
 import type { DisponibilitePersonne } from '@/domain/entities';
-import { DEFAULT_AVAILABILITY, formatMinutes } from '@/domain/rules/person-availability-rules';
+import { DISPONIBILITE_DEFAUT, formaterMinutes } from '@/domain/rules/regles-disponibilites';
 import { useLanguage, useT } from '@/i18n';
 import { WEEKDAY_KEYS, WEEKDAY_SHORT_KEYS } from '@/i18n/weekdays';
 import { useTheme } from '@/hooks/use-theme';
@@ -124,7 +124,7 @@ export function PersonTimeFields({ value, onChange }: PersonTimeFieldsProps) {
             </View>
             <Switch
               value={!!availability}
-              onValueChange={on => setWindow(on ? DEFAULT_AVAILABILITY : undefined)}
+              onValueChange={on => setWindow(on ? DISPONIBILITE_DEFAUT : undefined)}
               trackColor={{ false: palette.contour.variante, true: palette.principal.conteneur }}
               thumbColor={availability ? palette.principal.defaut : palette.texte.desactive}
               testID="person-availability-switch"
@@ -156,13 +156,13 @@ export function PersonTimeFields({ value, onChange }: PersonTimeFieldsProps) {
               <View style={styles.hoursRow}>
                 <Stepper
                   label={t('personTime.from')}
-                  text={formatMinutes(availability.startMinutes)}
+                  text={formaterMinutes(availability.startMinutes)}
                   onLess={() => moveStart(-STEP_MINUTES)}
                   onMore={() => moveStart(STEP_MINUTES)}
                 />
                 <Stepper
                   label={t('personTime.to')}
-                  text={formatMinutes(availability.endMinutes)}
+                  text={formaterMinutes(availability.endMinutes)}
                   onLess={() => moveEnd(-STEP_MINUTES)}
                   onMore={() => moveEnd(STEP_MINUTES)}
                 />

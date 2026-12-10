@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/Button';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Espacement, Typographie } from '@/constants/theme';
 import type { NiveauNotif } from '@/domain/rules/regles-niveau-notif';
-import { SOUNDS, SOUND_CHOICES, type DeviceSound, type SoundChoice, type SoundPrefs } from '@/domain/rules/sound-rules';
+import { SONS, CHOIX_SONS, type SonTelephone, type ChoixSon, type PrefsSons } from '@/domain/rules/regles-sons';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT, type MessageKey } from '@/i18n';
@@ -42,11 +42,11 @@ export function SoundSetting({
   onPickPhone,
   onPreviewPhone,
 }: {
-  value: SoundPrefs;
-  onChange: (prefs: SoundPrefs) => void;
-  onPreview: (sound: SoundChoice) => void;
+  value: PrefsSons;
+  onChange: (prefs: PrefsSons) => void;
+  onPreview: (sound: ChoixSon) => void;
   /** A music of the phone (sheets 037 and 039); absent where the alarm of Junix is not. */
-  onPickPhone?: (kind: DeviceSound['kind'], current: string | null) => Promise<DeviceSound | null>;
+  onPickPhone?: (kind: SonTelephone['sorte'], current: string | null) => Promise<SonTelephone | null>;
   onPreviewPhone?: (uri: string) => void;
 }) {
   const t = useT();
@@ -54,37 +54,37 @@ export function SoundSetting({
   const styles = useStylesDuTheme(makeStyles);
   const [picking, setPicking] = useState<NiveauNotif | null>(null);
   // A sound of Junix, or "device": the music of the phone below (sheets 037 and 039)
-  const [ticked, setTicked] = useState<SoundChoice | 'device'>('pulse');
-  const [draftDevice, setDraftDevice] = useState<DeviceSound | undefined>(undefined);
-  const nameOf = (sound: SoundChoice) => t(sound === 'none' ? 'sound.none' : SOUNDS[sound].labelKey);
-  const phoneName = (device: DeviceSound) =>
-    t(device.kind === 'ringtone' ? 'soundSettings.ringtoneName' : 'soundSettings.musicName', { name: device.name || '…' });
+  const [ticked, setTicked] = useState<ChoixSon | 'device'>('pulse');
+  const [draftDevice, setDraftDevice] = useState<SonTelephone | undefined>(undefined);
+  const nameOf = (sound: ChoixSon) => t(sound === 'none' ? 'sound.none' : SONS[sound].cleLibelle);
+  const phoneName = (device: SonTelephone) =>
+    t(device.sorte === 'ringtone' ? 'soundSettings.ringtoneName' : 'soundSettings.musicName', { name: device.name || '…' });
   /** What the row of a level says: its music of the phone, when chosen, or its sound of Junix. */
   const rowValue = (level: NiveauNotif) => {
-    const phone = value.devices?.[level];
+    const phone = value.sonsTelephone?.[level];
     return phone ? phoneName(phone) : nameOf(value[level]);
   };
   /** The musics of the phone, with the one of this level changed (or taken away: undefined). */
-  const devicesWith = (level: NiveauNotif, device: DeviceSound | undefined) => {
-    const next = { ...value.devices };
+  const devicesWith = (level: NiveauNotif, device: SonTelephone | undefined) => {
+    const next = { ...value.sonsTelephone };
     if (device) next[level] = device;
     else delete next[level];
     return Object.keys(next).length > 0 ? next : undefined;
   };
 
   const open = (level: NiveauNotif) => {
-    const phone = value.devices?.[level];
+    const phone = value.sonsTelephone?.[level];
     setDraftDevice(phone);
     setTicked(phone ? 'device' : value[level]);
     setPicking(level);
   };
   const choose = () => {
     if (picking && ticked === 'device' && draftDevice) {
-      if (draftDevice.uri !== value.devices?.[picking]?.uri) onChange({ ...value, devices: devicesWith(picking, draftDevice) });
+      if (draftDevice.uri !== value.sonsTelephone?.[picking]?.uri) onChange({ ...value, sonsTelephone: devicesWith(picking, draftDevice) });
     } else if (picking && ticked !== 'device') {
       // A sound of Junix: the music of the phone is let go
-      const leavesPhone = value.devices?.[picking] !== undefined;
-      if (ticked !== value[picking] || leavesPhone) onChange({ ...value, [picking]: ticked, devices: devicesWith(picking, undefined) });
+      const leavesPhone = value.sonsTelephone?.[picking] !== undefined;
+      if (ticked !== value[picking] || leavesPhone) onChange({ ...value, [picking]: ticked, sonsTelephone: devicesWith(picking, undefined) });
     }
     setPicking(null);
   };
@@ -94,9 +94,9 @@ export function SoundSetting({
     setDraftDevice(undefined);
     setTicked(value[picking]);
   };
-  const pickPhone = async (kind: DeviceSound['kind']) => {
+  const pickPhone = async (kind: SonTelephone['sorte']) => {
     if (!onPickPhone) return;
-    const picked = await onPickPhone(kind, draftDevice?.kind === kind ? draftDevice.uri : null);
+    const picked = await onPickPhone(kind, draftDevice?.sorte === kind ? draftDevice.uri : null);
     if (!picked) return;
     setDraftDevice(picked);
     setTicked('device');
@@ -133,7 +133,7 @@ export function SoundSetting({
           <>
             <Text style={styles.title}>{t(PICKER_TITLES[picking])}</Text>
             <View style={styles.list} accessibilityRole="radiogroup">
-              {SOUND_CHOICES[picking].map((sound, index) => {
+              {CHOIX_SONS[picking].map((sound, index) => {
                 const on = sound === ticked;
                 return (
                   <View key={sound} style={[styles.choice, index > 0 && styles.rowLine]}>

@@ -7,10 +7,10 @@ import { format } from 'date-fns';
 import { HabitRepository } from '../repositories/habit-repository';
 import { Habitude, HabitudeFaite, PauseHabitude, FrequenceHabitude, StatutHabitude } from '../domain/entities';
 import {
-  calculateCurrentStreak,
-  calculateBestStreak,
-  isCompletedToday,
-} from '../domain/rules/habit-rules';
+  serieActuelle,
+  meilleureSerie,
+  faiteAujourdhui,
+} from '../domain/rules/regles-habitudes';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { syncHabitNotifications } from '../services/habit-notification-service';
 
@@ -165,9 +165,9 @@ export const HabitUseCases = {
       HabitRepository.getPauses(habitId),
     ]);
 
-    const currentStreak = calculateCurrentStreak(completions, pauses, new Date(), habit);
-    const bestStreak = calculateBestStreak(completions, pauses, habit.createdAt, habit);
-    const completedToday = isCompletedToday(completions);
+    const currentStreak = serieActuelle(completions, pauses, new Date(), habit);
+    const bestStreak = meilleureSerie(completions, pauses, habit.createdAt, habit);
+    const completedToday = faiteAujourdhui(completions);
 
     return {
       habit,
@@ -190,9 +190,9 @@ export const HabitUseCases = {
       ]);
 
       // A habit "n times a week" keeps its streak through its days of rest
-      const currentStreak = calculateCurrentStreak(completions, pauses, new Date(), habit);
-      const bestStreak = calculateBestStreak(completions, pauses, habit.createdAt, habit);
-      const completedToday = isCompletedToday(completions);
+      const currentStreak = serieActuelle(completions, pauses, new Date(), habit);
+      const bestStreak = meilleureSerie(completions, pauses, habit.createdAt, habit);
+      const completedToday = faiteAujourdhui(completions);
 
       statsList.push({
         habit,

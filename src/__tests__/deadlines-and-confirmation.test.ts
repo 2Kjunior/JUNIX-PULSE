@@ -8,12 +8,12 @@ import { dueMascotTimeTriggers, MascotTimeInput } from '@/domain/rules/mascot-ti
 import { triggerToMascotMessage } from '@/domain/rules/mascot-trigger-message-rules';
 import { resolveMascotMessage } from '@/domain/rules/mascot-message-rules';
 import {
-  CONFIRMATION_INTERVAL_MINUTES,
-  CONFIRMATION_REPEATS,
-  MAX_SCHEDULED_REMINDERS,
-  planReminderNotifications,
-  ReminderToPlan,
-} from '@/domain/rules/reminder-notification-rules';
+  INTERVALLE_CONFIRMATION_MINUTES,
+  REPETITIONS_CONFIRMATION,
+  MAX_RAPPELS_PREVUS,
+  prevoirNotifsRappels,
+  RappelAPrevoir,
+} from '@/domain/rules/regles-notif-rappels';
 import type { Rappel } from '@/domain/entities';
 
 const now = new Date(2026, 10, 7, 15, 0); // samedi 7 novembre 2026, 15:00
@@ -82,8 +82,8 @@ describe('deadline of a task', () => {
 });
 
 describe('reminder to confirm', () => {
-  const reminder = (overrides: Partial<Rappel>): ReminderToPlan => ({
-    reminder: {
+  const reminder = (overrides: Partial<Rappel>): RappelAPrevoir => ({
+    rappel: {
       id: 'med',
       title: 'Médicament',
       scheduledAt: new Date(now.getTime() + 10 * MINUTE).toISOString(),
@@ -96,17 +96,17 @@ describe('reminder to confirm', () => {
       updatedAt: '',
       ...overrides,
     } as Rappel,
-    rule: null,
+    regle: null,
   });
 
   it('rings again three times, five minutes apart, after its time', () => {
-    const planned = planReminderNotifications([reminder({})], now);
-    expect(planned).toHaveLength(1 + CONFIRMATION_REPEATS);
+    const planned = prevoirNotifsRappels([reminder({})], now);
+    expect(planned).toHaveLength(1 + REPETITIONS_CONFIRMATION);
     const ring = planned[0].scheduledAt.getTime();
     expect(planned.slice(1).map(item => (item.scheduledAt.getTime() - ring) / MINUTE)).toEqual([
-      CONFIRMATION_INTERVAL_MINUTES,
-      2 * CONFIRMATION_INTERVAL_MINUTES,
-      3 * CONFIRMATION_INTERVAL_MINUTES,
+      INTERVALLE_CONFIRMATION_MINUTES,
+      2 * INTERVALLE_CONFIRMATION_MINUTES,
+      3 * INTERVALLE_CONFIRMATION_MINUTES,
     ]);
     expect(planned[1].identifier).toMatch(/^reminder-med-\d+-r1$/);
     expect(planned[1].body).toContain('Terminer');
@@ -114,25 +114,25 @@ describe('reminder to confirm', () => {
 
   it('keeps the repeats still to come once its time has passed, so a sync does not drop them', () => {
     const rangSixMinutesAgo = reminder({ scheduledAt: new Date(now.getTime() - 6 * MINUTE).toISOString() });
-    const planned = planReminderNotifications([rangSixMinutesAgo], now);
+    const planned = prevoirNotifsRappels([rangSixMinutesAgo], now);
     expect(planned.map(item => item.identifier.slice(-2))).toEqual(['r2', 'r3']);
   });
 
   it('stops once done, and rings only once without the option', () => {
-    expect(planReminderNotifications([reminder({ status: 'COMPLETED' })], now)).toHaveLength(0);
-    expect(planReminderNotifications([reminder({ requiresConfirmation: false })], now)).toHaveLength(1);
+    expect(prevoirNotifsRappels([reminder({ status: 'COMPLETED' })], now)).toHaveLength(0);
+    expect(prevoirNotifsRappels([reminder({ requiresConfirmation: false })], now)).toHaveLength(1);
   });
 
   it('never pushes a reminder of its own out to make room for repeats', () => {
-    const others = Array.from({ length: MAX_SCHEDULED_REMINDERS }, (_, index) =>
+    const others = Array.from({ length: MAX_RAPPELS_PREVUS }, (_, index) =>
       reminder({ id: `r${index}`, requiresConfirmation: false, scheduledAt: new Date(now.getTime() + (index + 1) * 60 * MINUTE).toISOString() })
     );
-    const planned = planReminderNotifications([reminder({}), ...others], now);
-    expect(planned).toHaveLength(MAX_SCHEDULED_REMINDERS);
+    const planned = prevoirNotifsRappels([reminder({}), ...others], now);
+    expect(planned).toHaveLength(MAX_RAPPELS_PREVUS);
     // A repeat ends with "-<time>-r<turn>"
     expect(planned.some(item => /-\d+-r\d$/.test(item.identifier))).toBe(false);
     // ...whereas with room left, the repeats are there
-    const roomy = planReminderNotifications([reminder({}), ...others.slice(0, 10)], now);
-    expect(roomy.filter(item => /-\d+-r\d$/.test(item.identifier))).toHaveLength(CONFIRMATION_REPEATS);
+    const roomy = prevoirNotifsRappels([reminder({}), ...others.slice(0, 10)], now);
+    expect(roomy.filter(item => /-\d+-r\d$/.test(item.identifier))).toHaveLength(REPETITIONS_CONFIRMATION);
   });
 });

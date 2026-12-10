@@ -17,7 +17,7 @@ import { libelleFuseau } from '@/constants/fuseaux-horaires';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { PaletteTheme } from '@/constants/palettes';
 import type { Personne } from '@/domain/entities';
-import { MomentLabel, personTimeState } from '@/domain/rules/person-availability-rules';
+import { LibelleMoment, etatHeurePersonne } from '@/domain/rules/regles-disponibilites';
 import { useLanguage, useT } from '@/i18n';
 import type { TFunction } from '@/i18n';
 import { WEEKDAY_KEYS } from '@/i18n/weekdays';
@@ -40,8 +40,8 @@ function weekdayName(t: TFunction, weekday: number): string {
   return key ? t(key) : '';
 }
 
-function describeMoment(t: TFunction, moment: MomentLabel): string {
-  return `${weekdayName(t, moment.weekday)} ${moment.time}`;
+function describeMoment(t: TFunction, moment: LibelleMoment): string {
+  return `${weekdayName(t, moment.jourSemaine)} ${moment.horaire}`;
 }
 
 export function PersonTimeCard({ person, userTimezone, onSaved, onError }: PersonTimeCardProps) {
@@ -119,7 +119,7 @@ export function PersonTimeCard({ person, userTimezone, onSaved, onError }: Perso
     );
   }
 
-  const state = personTimeState({ timezone: person.timezone, availability: person.availability }, now, userTimezone);
+  const state = etatHeurePersonne({ timezone: person.timezone, availability: person.availability }, now, userTimezone);
 
   return (
     <GlowCard tone="neutral">
@@ -129,8 +129,8 @@ export function PersonTimeCard({ person, userTimezone, onSaved, onError }: Perso
             <Text style={styles.place}>
               {t('personTime.at', { name: person.displayName.split(' ')[0], city: libelleFuseau(person.timezone, language) })}
             </Text>
-            <Text style={styles.clock}>{state.localTime}</Text>
-            <Text style={styles.day}>{weekdayName(t, state.weekday)}</Text>
+            <Text style={styles.clock}>{state.heureLocale}</Text>
+            <Text style={styles.day}>{weekdayName(t, state.jourSemaine)}</Text>
           </View>
           <TouchableOpacity
             onPress={startEditing}
@@ -142,23 +142,23 @@ export function PersonTimeCard({ person, userTimezone, onSaved, onError }: Perso
           </TouchableOpacity>
         </View>
 
-        {state.kind === 'available' && (
+        {state.sorte === 'available' && (
           <View style={[styles.status, styles.statusOk]}>
             <Ionicons name="call-outline" size={16} color={palette.succes.defaut} />
             <Text style={[styles.statusText, { color: palette.succes.defaut }]}>
-              {t('personTime.available', { time: state.untilTime })}
+              {t('personTime.available', { time: state.heureFin })}
             </Text>
           </View>
         )}
 
-        {state.kind === 'unavailable' && (
+        {state.sorte === 'unavailable' && (
           <View style={[styles.status, styles.statusLater]}>
             <Ionicons name="moon-outline" size={16} color={palette.priorite.HIGH} />
             <Text style={[styles.statusText, { color: palette.priorite.HIGH }]}>
-              {state.next
+              {state.prochain
                 ? t('personTime.nextSlot', {
-                    there: describeMoment(t, state.next.there),
-                    here: state.next.sameDay ? state.next.here.time : describeMoment(t, state.next.here),
+                    there: describeMoment(t, state.prochain.laBas),
+                    here: state.prochain.memeJour ? state.prochain.ici.horaire : describeMoment(t, state.prochain.ici),
                   })
                 : t('personTime.unavailable')}
             </Text>

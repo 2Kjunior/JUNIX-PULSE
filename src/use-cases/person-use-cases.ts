@@ -5,7 +5,7 @@
 import { randomUUID } from 'expo-crypto';
 import { PersonRepository } from '../repositories/person-repository';
 import { Interaction, SorteInteraction, DisponibilitePersonne } from '../domain/entities';
-import { isValidAvailability, isValidTimezone } from '../domain/rules/person-availability-rules';
+import { disponibiliteValide, fuseauValide } from '../domain/rules/regles-disponibilites';
 import { personneOubliee } from '../domain/rules/regles-personnes';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 
@@ -43,9 +43,9 @@ function cleanTimeInfo(
   timezone: string | null | undefined,
   availability: DisponibilitePersonne | null | undefined
 ): { timezone: string | null | undefined; availability: DisponibilitePersonne | null | undefined } {
-  const validZone = timezone === undefined || timezone === null ? timezone : isValidTimezone(timezone) ? timezone : null;
+  const validZone = timezone === undefined || timezone === null ? timezone : fuseauValide(timezone) ? timezone : null;
   const validWindow =
-    availability && validZone && isValidAvailability(availability) ? availability : availability === undefined ? undefined : null;
+    availability && validZone && disponibiliteValide(availability) ? availability : availability === undefined ? undefined : null;
   return { timezone: validZone, availability: validWindow };
 }
 

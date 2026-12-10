@@ -7,10 +7,10 @@
  */
 
 import {
-  notificationActionFor,
-  REMINDER_ACTION_SNOOZE_MINUTES,
-  REMINDER_ACTION_TASK,
-} from '@/domain/rules/reminder-notification-rules';
+  actionNotifPour,
+  ACTION_RAPPEL_REPORT_MINUTES,
+  TACHE_ACTIONS_RAPPEL,
+} from '@/domain/rules/regles-notif-rappels';
 import { format } from 'date-fns';
 import { HabitRepository } from '@/repositories/habit-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
@@ -19,7 +19,7 @@ import { NotificationService } from '@/services/notification-service';
 import { completeReminder, snoozeReminder } from '@/use-cases/reminder-use-cases';
 import { journal } from '@/utils/journal';
 
-export { REMINDER_ACTION_TASK };
+export { TACHE_ACTIONS_RAPPEL as REMINDER_ACTION_TASK };
 
 export type ReminderActionOutcome = 'completed' | 'snoozed' | 'skipped';
 
@@ -35,7 +35,7 @@ const handled = new Set<string>();
 
 /** Completes or snoozes the reminder of a tapped button, once per tap. */
 export async function runReminderAction(request: ReminderActionRequest): Promise<ReminderActionOutcome> {
-  const action = notificationActionFor(request.actionIdentifier);
+  const action = actionNotifPour(request.actionIdentifier);
   // Only the buttons of a reminder are handled here ("Fait" of a habit: runHabitAction)
   if (action !== 'complete' && action !== 'snooze') return 'skipped';
 
@@ -52,7 +52,7 @@ export async function runReminderAction(request: ReminderActionRequest): Promise
     await completeReminder(reminder);
     return 'completed';
   }
-  await snoozeReminder(reminder, { kind: 'quick', minutes: REMINDER_ACTION_SNOOZE_MINUTES });
+  await snoozeReminder(reminder, { kind: 'quick', minutes: ACTION_RAPPEL_REPORT_MINUTES });
   return 'snoozed';
 }
 
@@ -103,7 +103,7 @@ export interface HabitActionRequest {
 
 /** "Fait" on the notification of a habit (sheet 019): ticks the day it rang, once per tap. */
 export async function runHabitAction(request: HabitActionRequest): Promise<'completed' | 'skipped'> {
-  if (notificationActionFor(request.actionIdentifier) !== 'habitDone') return 'skipped';
+  if (actionNotifPour(request.actionIdentifier) !== 'habitDone') return 'skipped';
   const key = `${request.notificationIdentifier}:${request.actionIdentifier}:${request.date}`;
   if (handled.has(key)) return 'skipped';
   handled.add(key);

@@ -14,7 +14,7 @@ import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { useGestureTip } from '@/features/mascot/GestureTip';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
-import { inviteMessage, nextInviteStatus, type InviteKind } from '@/domain/rules/invite-rules';
+import { messageInvitation, statutInvitationSuivant, type SorteInvitation } from '@/domain/rules/regles-invitations';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguage, useT } from '@/i18n';
 import { useEtatAppli } from '@/store/etat-appli';
@@ -25,7 +25,7 @@ export function ShareItemCard({
   itemId,
   refreshKey,
 }: {
-  kind: InviteKind;
+  kind: SorteInvitation;
   itemId: string;
   /** Changes when the page changes the item's people itself, so the list follows. */
   refreshKey?: unknown;
@@ -55,7 +55,7 @@ export function ShareItemCard({
     try {
       const invite = await InviteUseCases.inviteOf(kind, itemId);
       if (!invite) return;
-      await Share.share({ message: inviteMessage(invite, language) });
+      await Share.share({ message: messageInvitation(invite, language) });
       // Android does not say whether the message left: opening the share sheet counts as sending
       await InviteUseCases.markSent(kind, itemId);
       await load();
@@ -67,7 +67,7 @@ export function ShareItemCard({
   };
 
   const touchStatus = async (entry: InvitePerson) => {
-    const next = nextInviteStatus(entry.status);
+    const next = statutInvitationSuivant(entry.status);
     if (!next) return;
     setPeople(list => list.map(item => (item.person.id === entry.person.id ? { ...item, status: next } : item)));
     await InviteUseCases.setStatus(kind, itemId, entry.person.id, next).catch(() => void load());

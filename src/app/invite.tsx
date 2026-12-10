@@ -17,13 +17,13 @@ import { couleurFamille } from '@/constants/familles';
 import { allureMoment } from '@/constants/sortes-moments';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { Personne } from '@/domain/entities';
-import { findInvite, inviteWhen, parseInviteParams, receivedKind, type Invite } from '@/domain/rules/invite-rules';
+import { trouverInvitation, quandInvitation, lireParametresInvitation, sorteRecue, type Invitation } from '@/domain/rules/regles-invitations';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguage, useT, type MessageKey } from '@/i18n';
 import { useEtatAppli } from '@/store/etat-appli';
 import { InviteUseCases } from '@/use-cases/invite-use-cases';
 
-const KIND_NAMES: Readonly<Record<Invite['kind'], MessageKey>> = {
+const KIND_NAMES: Readonly<Record<Invitation['sorte'], MessageKey>> = {
   task: 'itemForm.todo.title',
   reminder: 'itemForm.todo.titleAlert',
   event: 'itemForm.moment.title',
@@ -37,9 +37,9 @@ export default function InviteScreen() {
   const { afficherBandeau } = useEtatAppli();
   const params = useLocalSearchParams<Record<string, string>>();
 
-  const fromLink = useMemo(() => parseInviteParams(params), [params]);
+  const fromLink = useMemo(() => lireParametresInvitation(params), [params]);
   const [pasted, setPasted] = useState('');
-  const fromPaste = useMemo(() => (pasted ? findInvite(pasted) : null), [pasted]);
+  const fromPaste = useMemo(() => (pasted ? trouverInvitation(pasted) : null), [pasted]);
   const invite = fromLink ?? fromPaste;
 
   const [sender, setSender] = useState<Personne | null>(null);
@@ -65,10 +65,10 @@ export default function InviteScreen() {
     }
   };
 
-  const kind = invite ? receivedKind(invite, new Date()) : null;
+  const kind = invite ? sorteRecue(invite, new Date()) : null;
   const color = couleurFamille(palette, kind === 'event' ? 'moment' : 'todo');
-  const look = invite?.kind === 'event' && invite.momentKind ? allureMoment(invite.momentKind) : null;
-  const when = invite ? inviteWhen(invite, language) : '';
+  const look = invite?.sorte === 'event' && invite.momentKind ? allureMoment(invite.momentKind) : null;
+  const when = invite ? quandInvitation(invite, language) : '';
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.surface.base, paddingTop: insets.top }}>
@@ -128,21 +128,21 @@ export default function InviteScreen() {
                 </View>
                 <Text style={{ ...Typographie.titreGrand, color: palette.texte.principal }}>{invite.title}</Text>
                 {when ? <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.principal }}>{when}</Text> : null}
-                {invite.place ? <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.variante }}>{invite.place}</Text> : null}
-                {invite.from ? (
-                  <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>{t('invite.fromName', { name: invite.from })}</Text>
+                {invite.lieu ? <Text style={{ ...Typographie.corpsMoyen, color: palette.texte.variante }}>{invite.lieu}</Text> : null}
+                {invite.expediteur ? (
+                  <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>{t('invite.fromName', { name: invite.expediteur })}</Text>
                 ) : null}
-                {kind !== invite.kind ? (
+                {kind !== invite.sorte ? (
                   <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>{t('invite.pastReminder')}</Text>
                 ) : null}
               </View>
             </GlowCard>
 
-            {invite.from && sender ? (
+            {invite.expediteur && sender ? (
               <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>{t('invite.senderKnown', { name: sender.displayName })}</Text>
-            ) : invite.from ? (
+            ) : invite.expediteur ? (
               <SwitchRow
-                label={t('invite.addSender', { name: invite.from })}
+                label={t('invite.addSender', { name: invite.expediteur })}
                 hint={t('invite.addSenderHint')}
                 value={addSender}
                 onChange={setAddSender}

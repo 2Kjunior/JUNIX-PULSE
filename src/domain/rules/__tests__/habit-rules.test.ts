@@ -4,11 +4,11 @@
  */
 
 import {
-  isDayPaused,
-  calculateCurrentStreak,
-  calculateBestStreak,
-  isCompletedToday,
-} from '../habit-rules';
+  jourEnPause,
+  serieActuelle,
+  meilleureSerie,
+  faiteAujourdhui,
+} from '../regles-habitudes';
 import { HabitudeFaite, PauseHabitude } from '../../entities';
 
 // --- Helpers -----------------------------------------------------------------
@@ -38,33 +38,33 @@ function makePause(startDate: string, endDate?: string): PauseHabitude {
 
 describe('isDayPaused', () => {
   it('retourne false sans aucune pause', () => {
-    expect(isDayPaused(new Date('2025-06-15'), [])).toBe(false);
+    expect(jourEnPause(new Date('2025-06-15'), [])).toBe(false);
   });
 
   it('retourne true pour un jour couvert par une pause avec endDate', () => {
     const pauses = [makePause('2025-06-10', '2025-06-20')];
-    expect(isDayPaused(new Date('2025-06-15'), pauses)).toBe(true);
+    expect(jourEnPause(new Date('2025-06-15'), pauses)).toBe(true);
   });
 
   it('retourne false pour un jour hors de la pause', () => {
     const pauses = [makePause('2025-06-10', '2025-06-12')];
-    expect(isDayPaused(new Date('2025-06-15'), pauses)).toBe(false);
+    expect(jourEnPause(new Date('2025-06-15'), pauses)).toBe(false);
   });
 
   it('retourne true le jour de debut de la pause', () => {
     const pauses = [makePause('2025-06-10', '2025-06-12')];
-    expect(isDayPaused(new Date('2025-06-10'), pauses)).toBe(true);
+    expect(jourEnPause(new Date('2025-06-10'), pauses)).toBe(true);
   });
 
   it('retourne true le jour de fin de la pause', () => {
     const pauses = [makePause('2025-06-10', '2025-06-12')];
-    expect(isDayPaused(new Date('2025-06-12'), pauses)).toBe(true);
+    expect(jourEnPause(new Date('2025-06-12'), pauses)).toBe(true);
   });
 
   it('pause sans endDate (en cours) couvre le jour actuel', () => {
     const pauses = [makePause('2025-06-10')]; // pas de endDate
     const today = new Date('2025-06-15');
-    expect(isDayPaused(today, pauses)).toBe(true);
+    expect(jourEnPause(today, pauses)).toBe(true);
   });
 });
 
@@ -72,7 +72,7 @@ describe('isDayPaused', () => {
 
 describe('calculateCurrentStreak', () => {
   it('retourne 0 sans aucune completion', () => {
-    const result = calculateCurrentStreak([], [], new Date('2025-06-15'));
+    const result = serieActuelle([], [], new Date('2025-06-15'));
     expect(result).toBe(0);
   });
 
@@ -82,7 +82,7 @@ describe('calculateCurrentStreak', () => {
       makeCompletion('2025-06-14'),
       makeCompletion('2025-06-15'),
     ];
-    const result = calculateCurrentStreak(completions, [], new Date('2025-06-15'));
+    const result = serieActuelle(completions, [], new Date('2025-06-15'));
     expect(result).toBe(3);
   });
 
@@ -92,7 +92,7 @@ describe('calculateCurrentStreak', () => {
       makeCompletion('2025-06-13'),
       makeCompletion('2025-06-14'),
     ];
-    const result = calculateCurrentStreak(completions, [], new Date('2025-06-15'));
+    const result = serieActuelle(completions, [], new Date('2025-06-15'));
     expect(result).toBe(2);
   });
 
@@ -104,7 +104,7 @@ describe('calculateCurrentStreak', () => {
       makeCompletion('2025-06-15'),
     ];
     const pauses = [makePause('2025-06-14', '2025-06-14')];
-    const result = calculateCurrentStreak(completions, pauses, new Date('2025-06-15'));
+    const result = serieActuelle(completions, pauses, new Date('2025-06-15'));
     expect(result).toBe(3); // 15 + 13 + 12 (14 ignore)
   });
 
@@ -115,7 +115,7 @@ describe('calculateCurrentStreak', () => {
       makeCompletion('2025-06-14'),
       makeCompletion('2025-06-15'),
     ];
-    const result = calculateCurrentStreak(completions, [], new Date('2025-06-15'));
+    const result = serieActuelle(completions, [], new Date('2025-06-15'));
     expect(result).toBe(2); // seulement 14+15
   });
 });
@@ -124,7 +124,7 @@ describe('calculateCurrentStreak', () => {
 
 describe('calculateBestStreak', () => {
   it('retourne 0 sans completion', () => {
-    expect(calculateBestStreak([], [], '2025-06-01')).toBe(0);
+    expect(meilleureSerie([], [], '2025-06-01')).toBe(0);
   });
 
   it("retourne le streak max quand il y a une interruption", () => {
@@ -136,7 +136,7 @@ describe('calculateBestStreak', () => {
       makeCompletion('2025-06-05'),
       makeCompletion('2025-06-06'),
     ];
-    const result = calculateBestStreak(completions, [], '2025-06-01');
+    const result = meilleureSerie(completions, [], '2025-06-01');
     expect(result).toBe(3);
   });
 
@@ -150,7 +150,7 @@ describe('calculateBestStreak', () => {
       makeCompletion('2025-06-06'),
     ];
     const pauses = [makePause('2025-06-04', '2025-06-04')];
-    const result = calculateBestStreak(completions, pauses, '2025-06-01');
+    const result = meilleureSerie(completions, pauses, '2025-06-01');
     expect(result).toBe(5); // continu grace a la pause
   });
 });
@@ -160,15 +160,15 @@ describe('calculateBestStreak', () => {
 describe('isCompletedToday', () => {
   it("retourne true si aujourd'hui est dans la liste", () => {
     const completions = [makeCompletion('2025-06-15')];
-    expect(isCompletedToday(completions, new Date('2025-06-15'))).toBe(true);
+    expect(faiteAujourdhui(completions, new Date('2025-06-15'))).toBe(true);
   });
 
   it("retourne false si aujourd'hui n'est pas dans la liste", () => {
     const completions = [makeCompletion('2025-06-14')];
-    expect(isCompletedToday(completions, new Date('2025-06-15'))).toBe(false);
+    expect(faiteAujourdhui(completions, new Date('2025-06-15'))).toBe(false);
   });
 
   it('retourne false avec une liste vide', () => {
-    expect(isCompletedToday([], new Date('2025-06-15'))).toBe(false);
+    expect(faiteAujourdhui([], new Date('2025-06-15'))).toBe(false);
   });
 });

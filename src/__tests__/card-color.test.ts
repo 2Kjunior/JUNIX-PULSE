@@ -5,7 +5,7 @@ import { paletteSombre, paletteClaire } from '../constants/palettes';
 import { MIGRATIONS } from '../database/migrations';
 import type { Evenement, Rappel, Tache } from '../domain/entities';
 import { prevoirNotifsElements } from '../domain/rules/regles-notif-elements';
-import { planReminderNotifications } from '../domain/rules/reminder-notification-rules';
+import { prevoirNotifsRappels } from '../domain/rules/regles-notif-rappels';
 import { entreeDeRappel, entreeDeTache } from '../domain/rules/regles-a-faire';
 
 describe('the colour of a card (sheet 043)', () => {
@@ -76,9 +76,9 @@ describe('the colour of a card (sheet 043)', () => {
     expect(tasks.filter(item => item.itemType === 'EVENT').every(item => item.color === 'slate')).toBe(true);
     expect(prevoirNotifsElements({ taches: [task()], evenements: [], maintenant: now }).every(item => !('color' in item))).toBe(true);
 
-    const reminders = planReminderNotifications([{ reminder: reminder({ color: 'amber' }), rule: null }], now);
+    const reminders = prevoirNotifsRappels([{ rappel: reminder({ color: 'amber' }), regle: null }], now);
     expect(reminders.length).toBeGreaterThan(0);
     expect(reminders.every(item => item.color === 'amber')).toBe(true);
-    expect(planReminderNotifications([{ reminder: reminder(), rule: null }], now).every(item => !('color' in item))).toBe(true);
+    expect(prevoirNotifsRappels([{ rappel: reminder(), regle: null }], now).every(item => !('color' in item))).toBe(true);
   });
 });

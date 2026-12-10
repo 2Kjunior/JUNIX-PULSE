@@ -20,14 +20,14 @@ import { Rayon, Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constan
 import type { Evenement, Rappel, Tache } from '@/domain/entities';
 import type { EvenementTelephone } from '@/domain/rules/regles-agenda-telephone';
 import {
-  DAY_HOUR_HEIGHT,
-  dayHours,
-  freeHours,
-  layoutDay,
-  minutesForOffset,
-  minutesOfDay,
-  SNAP_MINUTES,
-} from '@/domain/rules/planning-move-rules';
+  HAUTEUR_HEURE_JOUR,
+  heuresJour,
+  heuresLibres,
+  disposerJour,
+  minutesPourDecalage,
+  minutesDuJour,
+  PAS_MINUTES,
+} from '@/domain/rules/regles-deplacement-planning';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
@@ -90,7 +90,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
   onMoveReminder,
   onAddAt,
   onDeviceTouched,
-  step = SNAP_MINUTES,
+  step = PAS_MINUTES,
 }: DayTimeGridProps) {
   const t = useT();
   const { theme } = useTheme();
@@ -110,7 +110,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
       });
     }
     for (const reminder of reminders) {
-      const startMin = minutesOfDay(new Date(reminder.scheduledAt));
+      const startMin = minutesDuJour(new Date(reminder.scheduledAt));
       // Its time to do it fills the grid (sheet 033); without one, a point as before
       list.push({ key: `r-${reminder.id}`, kind: 'reminder', reminder, startMin, endMin: startMin + (reminder.estimatedMinutes ?? 0) });
     }
@@ -126,18 +126,18 @@ export const DayTimeGrid = memo(function DayTimeGrid({
     return list;
   }, [events, reminders, deviceEvents, date]);
 
-  const { first, last } = dayHours(cards);
-  const hours = Array.from({ length: last - first }, (_, i) => first + i);
+  const { premier, dernier } = heuresJour(cards);
+  const hours = Array.from({ length: dernier - premier }, (_, i) => premier + i);
   const boxes = useMemo(
-    () => new Map(layoutDay(cards.map(c => ({ id: c.key, startMin: c.startMin, endMin: c.endMin })), first, DAY_HOUR_HEIGHT).map(b => [b.id, b])),
-    [cards, first]
+    () => new Map(disposerJour(cards.map(c => ({ id: c.key, startMin: c.startMin, endMin: c.endMin })), premier, HAUTEUR_HEURE_JOUR).map(b => [b.id, b])),
+    [cards, premier]
   );
-  const free = freeHours(cards, first, last, DAY_HOUR_HEIGHT);
+  const free = heuresLibres(cards, premier, dernier, HAUTEUR_HEURE_JOUR);
   const occupied = hours.length - free.length;
   const allDay = deviceEvents.filter(d => d.allDay);
   const now = new Date();
-  const nowTop = isToday(date) ? ((minutesOfDay(now) - first * 60) / 60) * DAY_HOUR_HEIGHT : null;
-  const quarter = (DAY_HOUR_HEIGHT * step) / 60;
+  const nowTop = isToday(date) ? ((minutesDuJour(now) - premier * 60) / 60) * HAUTEUR_HEURE_JOUR : null;
+  const quarter = (HAUTEUR_HEURE_JOUR * step) / 60;
   const taskColor = accentTache(theme);
 
   return (
@@ -225,23 +225,23 @@ export const DayTimeGrid = memo(function DayTimeGrid({
           {hours.map(hour => {
             const current = isToday(date) && now.getHours() === hour;
             return (
-              <View key={hour} style={{ height: DAY_HOUR_HEIGHT }}>
+              <View key={hour} style={{ height: HAUTEUR_HEURE_JOUR }}>
                 <Text style={[styles.hourText, current && styles.hourTextCurrent]}>{String(hour).padStart(2, '0')}:00</Text>
               </View>
             );
           })}
         </View>
 
-        <View style={[styles.area, { height: hours.length * DAY_HOUR_HEIGHT }]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+        <View style={[styles.area, { height: hours.length * HAUTEUR_HEURE_JOUR }]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
           {hours.map((hour, index) => (
-            <View key={hour} pointerEvents="none" style={[styles.hourLine, { top: index * DAY_HOUR_HEIGHT }]} />
+            <View key={hour} pointerEvents="none" style={[styles.hourLine, { top: index * HAUTEUR_HEURE_JOUR }]} />
           ))}
 
           {/* A free hour: "Créneau disponible", touch it to add something at that hour */}
           {free.map(hour => (
             <TouchableOpacity
               key={`free-${hour}`}
-              style={[styles.freeSlot, { top: (hour - first) * DAY_HOUR_HEIGHT + 6 }]}
+              style={[styles.freeSlot, { top: (hour - premier) * HAUTEUR_HEURE_JOUR + 6 }]}
               onPress={() => onAddAt(hour)}
               activeOpacity={0.65}
               accessibilityRole="button"
@@ -256,7 +256,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
             cards.map((card, index) => {
               const box = boxes.get(card.key);
               if (!box) return null;
-              const columnWidth = (width - 2) / box.columns;
+              const columnWidth = (width - 2) / box.colonnes;
               const look =
                 card.kind === 'event'
                   ? allurePlanning(theme, 'event', { sorteMoment: card.event.momentKind })
@@ -275,7 +275,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
                   key={card.key}
                   style={[
                     styles.cardBox,
-                    { top: box.top + 1, height: box.height, left: box.column * columnWidth, width: columnWidth - 4 },
+                    { top: box.top + 1, height: box.height, left: box.colonne * columnWidth, width: columnWidth - 4 },
                   ]}
                   stepY={quarter}
                   movable={card.kind !== 'device'}
@@ -287,7 +287,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
                     else onDeviceTouched(card.device.title);
                   }}
                   onDrop={drop => {
-                    const minutes = minutesForOffset(drop.dy, DAY_HOUR_HEIGHT, step);
+                    const minutes = minutesPourDecalage(drop.dy, HAUTEUR_HEURE_JOUR, step);
                     if (minutes === 0) return;
                     if (card.kind === 'event') onMoveEvent(card.event, minutes, 0);
                     else if (card.kind === 'reminder') onMoveReminder(card.reminder, minutes, 0);
@@ -307,7 +307,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
                     height={box.height}
                     place={card.kind === 'event' ? card.event.location : card.kind === 'device' ? card.device.location : null}
                     note={card.kind === 'reminder' ? card.reminder.notes : null}
-                    showOptions={card.kind === 'reminder' && box.columns <= 2}
+                    showOptions={card.kind === 'reminder' && box.colonnes <= 2}
                     narrow={columnWidth < NARROW_CARD_WIDTH}
                     alarm={card.kind === 'reminder' ? sonneCommeAlarme(card.reminder) : card.kind === 'event' ? sonneCommeAlarme(card.event) : false}
                   />
@@ -381,7 +381,7 @@ function makeDayGridStyles(theme: PaletteTheme) {
       position: 'absolute',
       left: 0,
       right: 2,
-      height: DAY_HOUR_HEIGHT - 12,
+      height: HAUTEUR_HEURE_JOUR - 12,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',

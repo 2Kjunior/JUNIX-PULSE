@@ -14,14 +14,14 @@ import { couleursDuChoix, pastillePour, type IdCouleur } from "@/constants/theme
 import { useEtatAppli } from "@/store/etat-appli";
 import { expectAppLockReturn } from "@/services/app-lock-service";
 import {
-  REMINDER_ACTION_COMPLETE,
-  REMINDER_ACTION_SNOOZE,
-  REMINDER_ACTION_TASK,
-  REMINDER_CATEGORY_ID,
-} from "@/domain/rules/reminder-notification-rules";
+  ACTION_RAPPEL_FAIT,
+  ACTION_RAPPEL_REPORT,
+  TACHE_ACTIONS_RAPPEL,
+  ID_CATEGORIE_RAPPEL,
+} from "@/domain/rules/regles-notif-rappels";
 import { Platform } from "react-native";
 import { NOTIFICATION_CHANNEL_ID, NOTIFICATION_SOUND_WAV_FILENAME } from "@/services/sound/notification-sound-constants";
-import { SOUNDS, soundChannelId, soundChannels, type SoundChoice } from "@/domain/rules/sound-rules";
+import { SONS, idCanalSon, canauxSons, type ChoixSon } from "@/domain/rules/regles-sons";
 import { ACTION_HABITUDE_FAITE, ID_CATEGORIE_HABITUDE } from "@/domain/rules/regles-notif-habitudes";
 import {
   canalNotifPour,
@@ -97,7 +97,7 @@ export interface ScheduleReminderParams {
   /** How loud it rings (sheet 011); normal when not given. */
   level?: NiveauNotif;
   /** The sound it rings with (sheet 031); without it, the sound of Junix of before. */
-  sound?: SoundChoice;
+  sound?: ChoixSon;
   /** Haute: it insists, with a longer vibration (sheet 032). */
   insists?: boolean;
   /** A music of the phone (sheet 039): its channel, its mark in the data, its address. */
@@ -128,7 +128,7 @@ export interface ScheduleItemParams {
   level: NiveauNotif;
   soundOn: boolean;
   /** The sound it rings with (sheet 031). */
-  sound?: SoundChoice;
+  sound?: ChoixSon;
   /** Haute: it insists, with a longer vibration (sheet 032). */
   insists?: boolean;
   /** A music of the phone (sheet 039): its channel, its mark in the data, its address. */
@@ -144,20 +144,20 @@ export interface ScheduleHabitParams {
   level: NiveauNotif;
   soundOn: boolean;
   /** The sound it rings with (sheet 031). */
-  sound?: SoundChoice;
+  sound?: ChoixSon;
   /** A music of the phone (sheet 039): its channel, its mark in the data, its address. */
   phone?: PhoneSound;
 }
 
 /** The file a sound plays, for iOS (Android takes the sound of the channel); false: silence. */
-function soundFileOf(sound: SoundChoice): string | false {
-  return sound === "none" ? false : `${SOUNDS[sound].file}.wav`;
+function soundFileOf(sound: ChoixSon): string | false {
+  return sound === "none" ? false : `${SONS[sound].fichier}.wav`;
 }
 
 /** The channel of a task, a moment or a habit: the one of its sound, or of its level as before. */
-function itemChannelOf(params: { level: NiveauNotif; soundOn: boolean; sound?: SoundChoice; insists?: boolean; phone?: PhoneSound }): string {
+function itemChannelOf(params: { level: NiveauNotif; soundOn: boolean; sound?: ChoixSon; insists?: boolean; phone?: PhoneSound }): string {
   if (params.phone) return params.phone.channel;
-  return params.sound ? soundChannelId(params.level, params.sound, params.insists) : channelIdFor(params.level, params.soundOn);
+  return params.sound ? idCanalSon(params.level, params.sound, params.insists) : channelIdFor(params.level, params.soundOn);
 }
 
 // ─── Service ─────────────────────────────────────────────────────────────────
@@ -259,7 +259,7 @@ export const NotificationService = {
           importance: Notifications.AndroidImportance.DEFAULT,
           lightColor: "#8B3DF0",
           showBadge: false,
-          sound: `${SOUNDS.soft.file}.wav`,
+          sound: `${SONS.soft.fichier}.wav`,
         });
 
         // One channel for each level and each sound of Junix (sheet 031): the sound chosen in the
@@ -269,9 +269,9 @@ export const NotificationService = {
           normal: Notifications.AndroidImportance.HIGH,
           alarm: Notifications.AndroidImportance.MAX,
         };
-        for (const { level, sound, insists } of soundChannels()) {
-          await Notifications.setNotificationChannelAsync(soundChannelId(level, sound, insists), {
-            name: t('notifChannel.soundName', { level: insists ? t('priority.high') : t(`alertLevel.${level}`), sound: t(SOUNDS[sound].labelKey) }),
+        for (const { level, sound, insists } of canauxSons()) {
+          await Notifications.setNotificationChannelAsync(idCanalSon(level, sound, insists), {
+            name: t('notifChannel.soundName', { level: insists ? t('priority.high') : t(`alertLevel.${level}`), sound: t(SONS[sound].cleLibelle) }),
             description: insists ? t('notifChannel.soundDesc.insist') : t(`notifChannel.soundDesc.${level}`),
             importance: importances[level],
             // Haute insists: a longer vibration (sheet 032)
@@ -279,7 +279,7 @@ export const NotificationService = {
             enableVibrate: level !== "discreet",
             lightColor: level === "alarm" ? "#FFB4AB" : "#8B3DF0",
             showBadge: false,
-            sound: `${SOUNDS[sound].file}.wav`,
+            sound: `${SONS[sound].fichier}.wav`,
             ...(level === "alarm" ? { lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC, bypassDnd: false } : {}),
           });
         }
@@ -290,14 +290,14 @@ export const NotificationService = {
       // No buttons on web, where notifications are not shown by the app
       if (Platform.OS !== "web") {
         const opensApp = Platform.OS !== "android";
-        await Notifications.setNotificationCategoryAsync(REMINDER_CATEGORY_ID, [
+        await Notifications.setNotificationCategoryAsync(ID_CATEGORIE_RAPPEL, [
           {
-            identifier: REMINDER_ACTION_COMPLETE,
+            identifier: ACTION_RAPPEL_FAIT,
             buttonTitle: t('notifAction.complete'),
             options: { opensAppToForeground: opensApp },
           },
           {
-            identifier: REMINDER_ACTION_SNOOZE,
+            identifier: ACTION_RAPPEL_REPORT,
             buttonTitle: t('notifAction.snooze'),
             options: { opensAppToForeground: opensApp },
           },
@@ -312,7 +312,7 @@ export const NotificationService = {
         ]);
       }
       if (Platform.OS === "android") {
-        await Notifications.registerTaskAsync(REMINDER_ACTION_TASK).catch(() =>
+        await Notifications.registerTaskAsync(TACHE_ACTIONS_RAPPEL).catch(() =>
           journal.avertir("[NotificationService] Tâche des boutons non enregistrée"),
         );
       }
@@ -362,7 +362,7 @@ export const NotificationService = {
           sound: params.sound
             ? soundFileOf(params.sound)
             : params.silent || params.level === "discreet" ? false : NOTIFICATION_SOUND_WAV_FILENAME,
-          categoryIdentifier: REMINDER_CATEGORY_ID,
+          categoryIdentifier: ID_CATEGORIE_RAPPEL,
           priority: Notifications.AndroidNotificationPriority.HIGH,
         },
         trigger: {
@@ -373,7 +373,7 @@ export const NotificationService = {
               ? params.phone
                 ? params.phone.channel
                 : params.sound
-                ? soundChannelId(params.level ?? "normal", params.sound, params.insists)
+                ? idCanalSon(params.level ?? "normal", params.sound, params.insists)
                 : channelIdFor(params.level ?? "normal", !params.silent)
               : undefined,
         } as import("expo-notifications").DateTriggerInput,

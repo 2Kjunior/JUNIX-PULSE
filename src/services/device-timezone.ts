@@ -5,12 +5,12 @@
 
 import { getCalendars } from 'expo-localization';
 
-import { isValidTimezone } from '../domain/rules/person-availability-rules';
+import { fuseauValide } from '../domain/rules/regles-disponibilites';
 
 export function detectDeviceTimezone(): string {
   try {
     const zone = getCalendars()[0]?.timeZone;
-    return isValidTimezone(zone) ? zone : 'UTC';
+    return fuseauValide(zone) ? zone : 'UTC';
   } catch {
     return 'UTC';
   }

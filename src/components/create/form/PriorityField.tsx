@@ -13,7 +13,7 @@ import { Espacement } from '@/constants/theme';
 import type { SorteMoment, PrioriteRappel, Reglages } from '@/domain/entities';
 import { TONS_SORTES_MOMENTS, sorteMomentDe } from '@/domain/rules/regles-sortes-moments';
 import { niveauNotifPour, type MomentNotif } from '@/domain/rules/regles-niveau-notif';
-import { SOUNDS, deviceSoundFor, soundFor } from '@/domain/rules/sound-rules';
+import { SONS, sonTelephonePour, sonPour } from '@/domain/rules/regles-sons';
 import { previewPhoneSound } from '@/services/alarm-bridge';
 import { offerExactAlarmsForAlarmLevel } from '@/features/reminders/offer-exact-alarms';
 import { useTheme } from '@/hooks/use-theme';
@@ -65,12 +65,12 @@ export function PriorityField({
     : null;
   const tone = rings?.momentKind ? TONS_SORTES_MOMENTS[sorteMomentDe(rings.momentKind)] : undefined;
   const sound = level
-    ? soundFor({ level, tone, prefs: settings?.soundPrefs, soundOn: settings ? settings.notificationSoundEnabled : true })
+    ? sonPour({ level, tone, prefs: settings?.soundPrefs, sonActif: settings ? settings.notificationSoundEnabled : true })
     : null;
   const alarm = level === 'alarm';
   // An alarm with a sound of the phone (sheet 037): its name, and it is heard from the phone
-  const phone = level ? deviceSoundFor({ level, tone, prefs: settings?.soundPrefs, soundOn: settings ? settings.notificationSoundEnabled : true }) : undefined;
-  const soundName = phone ? phone.name || '…' : sound && sound !== 'none' ? t(SOUNDS[sound].labelKey) : '';
+  const phone = level ? sonTelephonePour({ level, tone, prefs: settings?.soundPrefs, sonActif: settings ? settings.notificationSoundEnabled : true }) : undefined;
+  const soundName = phone ? phone.name || '…' : sound && sound !== 'none' ? t(SONS[sound].cleLibelle) : '';
   const lineColor = alarm ? palette.erreur.defaut : palette.texte.variante;
 
   return (

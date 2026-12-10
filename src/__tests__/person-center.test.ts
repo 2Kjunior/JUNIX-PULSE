@@ -3,7 +3,7 @@
  * planned with someone, the follow-up, the picker order and search, the quick capture.
  */
 
-import { parseQuickCapture } from '@/domain/rules/capture-rules';
+import { lireCapture } from '@/domain/rules/regles-capture';
 import {
   dateRelance,
   sorteInteractionPourAction,
@@ -175,10 +175,10 @@ describe('quick capture of a follow-up', () => {
   it('reads "Relancer Paul dans 3 jours" as a call to Paul in three days', () => {
     const now = new Date(2026, 10, 6, 15, 0);
     const paul = { id: 'paul', displayName: 'Paul', forgottenThresholdDays: 30, importedFromContacts: false, createdAt: '', updatedAt: '' };
-    const parsed = parseQuickCapture('Relancer Paul dans 3 jours', [paul], now);
+    const parsed = lireCapture('Relancer Paul dans 3 jours', [paul], now);
     expect(parsed.actionType).toBe('CALL');
-    expect(parsed.targetPerson?.id).toBe('paul');
-    expect(parsed.targetDate.getDate()).toBe(9);
-    expect(parseQuickCapture('Follow up with Paul tomorrow', [paul], now, 'en').actionType).toBe('CALL');
+    expect(parsed.personneVisee?.id).toBe('paul');
+    expect(parsed.dateVisee.getDate()).toBe(9);
+    expect(lireCapture('Follow up with Paul tomorrow', [paul], now, 'en').actionType).toBe('CALL');
   });
 });

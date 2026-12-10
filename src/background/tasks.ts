@@ -10,7 +10,7 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 
 import { SAUVEGARDE_AUTO_TACHE } from '@/domain/rules/regles-sauvegarde-auto';
-import { REMINDER_ACTION_TASK } from '@/domain/rules/reminder-notification-rules';
+import { TACHE_ACTIONS_RAPPEL } from '@/domain/rules/regles-notif-rappels';
 import { runAutoBackup } from '@/services/auto-backup-service';
 import { handleBackgroundResponse } from '@/services/notification-action-service';
 import { journal } from '@/utils/journal';
@@ -31,7 +31,7 @@ function define(name: string, run: (data: unknown) => Promise<unknown>): void {
   }
 }
 
-define(REMINDER_ACTION_TASK, handleBackgroundResponse);
+define(TACHE_ACTIONS_RAPPEL, handleBackgroundResponse);
 
 // The weekly backup, when the system lets it run (about twice a day at most)
 define(SAUVEGARDE_AUTO_TACHE, async () => {

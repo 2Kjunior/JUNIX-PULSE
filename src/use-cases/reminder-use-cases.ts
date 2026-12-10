@@ -12,7 +12,7 @@ import { TagRepository } from '../repositories/tag-repository';
 import { ReminderRepository } from '../repositories/reminder-repository';
 import { syncReminderNotifications } from '../services/reminder-notification-service';
 import { NotificationService } from '../services/notification-service';
-import { getNextOccurrence, computeSnoozeUntil, computeSnoozeTomorrowSameTime, UNDO_DELETE_TIMEOUT_MS } from '../domain/rules/reminder-rules';
+import { prochaineOccurrence, reportJusqua, reportDemainMemeHeure, DELAI_ANNULER_SUPPRESSION_MS } from '../domain/rules/regles-rappels';
 import { NiveauAlerte, Rappel, RegleRecurrence } from '../domain/entities';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
 import { sorteInteractionPourAction } from '../domain/rules/regles-lien-personne';
@@ -178,7 +178,7 @@ export async function completeReminder(reminder: Rappel): Promise<void> {
   if (reminder.recurrenceRuleId) {
     const rule = await ReminderRepository.findRecurrenceRule(reminder.recurrenceRuleId);
     if (rule) {
-      const nextDate = getNextOccurrence(reminder.scheduledAt, rule, new Date());
+      const nextDate = prochaineOccurrence(reminder.scheduledAt, rule, new Date());
       if (nextDate) {
         await createReminder({
           title: reminder.title,
@@ -239,10 +239,10 @@ export async function snoozeReminder(
   let snoozedUntil: string;
   switch (input.kind) {
     case 'quick':
-      snoozedUntil = computeSnoozeUntil(input.minutes);
+      snoozedUntil = reportJusqua(input.minutes);
       break;
     case 'tomorrow':
-      snoozedUntil = computeSnoozeTomorrowSameTime(reminder.scheduledAt, new Date());
+      snoozedUntil = reportDemainMemeHeure(reminder.scheduledAt, new Date());
       break;
     case 'custom':
       snoozedUntil = input.until.toISOString();
@@ -285,7 +285,7 @@ export async function deleteReminder(
   // Retourner la fonction d'annulation
   const timer = setTimeout(() => {
     onUndoExpired?.();
-  }, UNDO_DELETE_TIMEOUT_MS);
+  }, DELAI_ANNULER_SUPPRESSION_MS);
 
   return {
     undo: async () => {
@@ -326,7 +326,7 @@ export async function reconcileOverdueRecurringReminders(): Promise<number> {
     if (!rule) continue;
 
     // 2. Calculer la prochaine occurrence strictement future
-    const nextDate = getNextOccurrence(reminder.scheduledAt, rule, now);
+    const nextDate = prochaineOccurrence(reminder.scheduledAt, rule, now);
 
     if (nextDate) {
       // 3a. Avancer le rappel à la prochaine occurrence future

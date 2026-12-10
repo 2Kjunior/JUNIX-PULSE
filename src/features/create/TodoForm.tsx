@@ -46,7 +46,7 @@ import type { IdCouleur } from '@/constants/themes-couleurs';
 import { CardColorField } from '@/components/create/form/CardColorField';
 import { Rayon, Espacement } from '@/constants/theme';
 import type { Personne, Rappel, PrioriteRappel, StatutTache } from '@/domain/entities';
-import { todoFromSentence } from '@/domain/rules/form-dictation-rules';
+import { aFaireDepuisPhrase } from '@/domain/rules/regles-dictee-formulaire';
 import { heureAlerteRefusee, statutTacheApresModif, type RecurrenceSimple } from '@/domain/rules/regles-modification';
 import { loadTodoForEdit, type TodoEditTarget } from '@/features/create/edit-loaders';
 import { offerExactAlarmsForConfirmation } from '@/features/reminders/offer-exact-alarms';
@@ -206,19 +206,19 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
   // speaks of; "Compris" lists them so the person checks before adding
   const [understood, setUnderstood] = useState<string[]>([]);
   const applySentence = (sentence: string) => {
-    const fill = todoFromSentence(sentence, persons, new Date(), language);
+    const fill = aFaireDepuisPhrase(sentence, persons, new Date(), language);
     setTitle(fill.title);
     if (fill.title) setTitleError('');
-    setDay(fill.day);
+    setDay(fill.jour);
     // A saved item keeps its kind, whatever the sentence says
-    if (!editing) setAlert(fill.alert);
-    setAlertTime(fill.time);
+    if (!editing) setAlert(fill.alerte);
+    setAlertTime(fill.horaire);
     setPriority(fill.priority);
     setActionType(fill.actionType);
     if (Boolean(fill.recurrence) !== repeat || (fill.recurrence && fill.recurrence !== recurrence)) setRecurrenceTouched(true);
     setRepeat(Boolean(fill.recurrence));
     if (fill.recurrence) setRecurrence(fill.recurrence);
-    setConfirm(fill.confirm);
+    setConfirm(fill.aConfirmer);
     if (fill.dueDate) setDueDate(fill.dueDate);
     if (fill.estimatedMinutes) setEstimatedMinutes(fill.estimatedMinutes);
     if (fill.notes) setNotes(fill.notes);
@@ -230,12 +230,12 @@ export function TodoForm({ initialAlert = false, defaultDate, defaultHour, perso
     const recurrenceKey = RECURRENCES.find(option => option.value === fill.recurrence)?.labelKey;
     setUnderstood(
       [
-        fill.day ? shortDay(fill.day) : '',
-        fill.alert ? `${pad(fill.time.hour)}:${pad(fill.time.minute)}` : '',
+        fill.jour ? shortDay(fill.jour) : '',
+        fill.alerte ? `${pad(fill.horaire.hour)}:${pad(fill.horaire.minute)}` : '',
         fill.priority !== 'NORMAL' && priorityKey ? t(priorityKey) : '',
         fill.actionType !== 'NONE' && actionKey ? t(actionKey) : '',
         recurrenceKey ? t(recurrenceKey) : '',
-        fill.confirm ? t('confirmReminder.label') : '',
+        fill.aConfirmer ? t('confirmReminder.label') : '',
         fill.dueDate ? t('itemForm.understoodDeadline', { date: shortDay(fill.dueDate) }) : '',
         fill.estimatedMinutes ? durationLabel(fill.estimatedMinutes) : '',
         persons.find(person => person.id === personId)?.displayName ?? '',

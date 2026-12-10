@@ -18,10 +18,10 @@ import {
   sauvegardeAutoDue,
 } from '@/domain/rules/regles-sauvegarde-auto';
 import {
-  notificationActionFor,
-  REMINDER_ACTION_COMPLETE,
-  REMINDER_ACTION_SNOOZE,
-} from '@/domain/rules/reminder-notification-rules';
+  actionNotifPour,
+  ACTION_RAPPEL_FAIT,
+  ACTION_RAPPEL_REPORT,
+} from '@/domain/rules/regles-notif-rappels';
 import * as autoBackupService from '@/services/auto-backup-service';
 import * as databaseEncryption from '@/database/database-encryption';
 import { emitMascotEvent } from '@/services/mascot/mascot-event-bus';
@@ -255,9 +255,9 @@ describe('automatic backup service', () => {
 
 describe('reminder notification buttons', () => {
   it('maps each button to its action, and a plain tap to opening the app', () => {
-    expect(notificationActionFor(REMINDER_ACTION_COMPLETE)).toBe('complete');
-    expect(notificationActionFor(REMINDER_ACTION_SNOOZE)).toBe('snooze');
-    expect(notificationActionFor('expo.modules.notifications.actions.DEFAULT')).toBe('open');
+    expect(actionNotifPour(ACTION_RAPPEL_FAIT)).toBe('complete');
+    expect(actionNotifPour(ACTION_RAPPEL_REPORT)).toBe('snooze');
+    expect(actionNotifPour('expo.modules.notifications.actions.DEFAULT')).toBe('open');
   });
 });
 

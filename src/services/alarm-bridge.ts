@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 
 import { JunixAlarm } from '../../modules/junix-alarm';
 import type { RelaisAlarme } from '../domain/rules/regles-relais-alarme';
-import { phoneChannelId, phoneSoundKey, type DeviceSound, type SoundPrefs } from '../domain/rules/sound-rules';
+import { idCanalTelephone, cleSonTelephone, type SonTelephone, type PrefsSons } from '../domain/rules/regles-sons';
 import type { NiveauNotif } from '../domain/rules/regles-niveau-notif';
 import type { LangueAppli } from '../domain/rules/regles-langue';
 import { translate } from '../i18n/translate';
@@ -56,11 +56,11 @@ export function openFullScreenAlarmSettings(): boolean {
 }
 
 /** A music of the phone (sheets 037 and 039); null if none. The ringtones of Android are gone (039). */
-export async function pickPhoneSound(kind: 'ringtone' | 'music', _current: string | null): Promise<DeviceSound | null> {
+export async function pickPhoneSound(kind: 'ringtone' | 'music', _current: string | null): Promise<SonTelephone | null> {
   if (!nativeAlarmsOn() || kind !== 'music') return null;
   try {
     const picked = await JunixAlarm.pickMusic();
-    return picked && picked.uri.startsWith('content://') ? { kind: picked.kind, uri: picked.uri, name: picked.name } : null;
+    return picked && picked.uri.startsWith('content://') ? { sorte: picked.kind, uri: picked.uri, name: picked.name } : null;
   } catch (error) {
     journal.avertir('[AlarmBridge] Choix du son du téléphone impossible', error);
     return null;
@@ -72,15 +72,15 @@ export async function pickPhoneSound(kind: 'ringtone' | 'music', _current: strin
  * the settings: made when missing, the ones of musics no longer chosen removed. The sync services call
  * it before they plan: a notification never goes to a channel that does not exist.
  */
-export function syncPhoneChannels(prefs: SoundPrefs | undefined, language: LangueAppli): void {
+export function syncPhoneChannels(prefs: PrefsSons | undefined, language: LangueAppli): void {
   if (!nativeAlarmsOn()) return;
   const channels: PhoneChannel[] = [];
   for (const level of ['discreet', 'normal'] as const) {
-    const device = prefs?.devices?.[level];
+    const device = prefs?.sonsTelephone?.[level];
     if (!device) continue;
     for (const insists of level === 'normal' ? [false, true] : [false]) {
       channels.push({
-        id: phoneChannelId(level, device, insists),
+        id: idCanalTelephone(level, device, insists),
         name: translate(language, 'notifChannel.phoneName', {
           level: translate(language, insists ? 'priority.high' : `alertLevel.${level}`),
           name: device.name || '…',
@@ -106,11 +106,11 @@ export function syncPhoneChannels(prefs: SoundPrefs | undefined, language: Langu
  */
 export function phoneSoundOf(
   level: NiveauNotif,
-  device: DeviceSound | undefined,
+  device: SonTelephone | undefined,
   insists = false
 ): { channel: string; key: string; uri: string } | undefined {
   if (!device || level === 'alarm' || !nativeAlarmsOn()) return undefined;
-  return { channel: phoneChannelId(level, device, insists), key: phoneSoundKey(device), uri: device.uri };
+  return { channel: idCanalTelephone(level, device, insists), key: cleSonTelephone(device), uri: device.uri };
 }
 
 /** Hears a sound of the phone a few seconds, on the alarm volume. */

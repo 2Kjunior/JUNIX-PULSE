@@ -49,7 +49,7 @@ import { announceReminderArrived } from "@/services/mascot/mascot-announcers";
 import { getMascotPresence, setMascotSettings, subscribeMascotSettings } from "@/services/mascot/mascot-runtime";
 import { mascotSettingsFrom } from "@/services/mascot/mascot-settings-service";
 import { syncDailyRecapNotifications } from "@/services/daily-recap-service";
-import { notificationActionFor, notificationRoute } from "@/domain/rules/reminder-notification-rules";
+import { actionNotifPour, routeNotif } from "@/domain/rules/regles-notif-rappels";
 import { runHabitAction, runReminderAction } from "@/services/notification-action-service";
 import { setHapticsEnabled, startActionHaptics } from "@/services/haptic-service";
 import { subscribeMascotEvents } from "@/services/mascot/mascot-event-bus";
@@ -122,7 +122,7 @@ function StartupError({ detail, onRetry }: { detail: string; onRetry: () => void
 
 async function openNotification(response: NotificationResponse, atLaunch = false) {
   const data = response.notification.request.content.data;
-  const action = notificationActionFor(response.actionIdentifier);
+  const action = actionNotifPour(response.actionIdentifier);
 
   // A button of the notification: complete or snooze, without going through the reminder screen
   if (action !== "open") {
@@ -152,7 +152,7 @@ async function openNotification(response: NotificationResponse, atLaunch = false
     return;
   }
 
-  const route = notificationRoute(data);
+  const route = routeNotif(data);
   if (route) router.push(route as Href);
 }
 

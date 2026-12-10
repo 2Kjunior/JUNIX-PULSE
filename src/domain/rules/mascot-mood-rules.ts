@@ -4,7 +4,7 @@
  * Deterministic and testable without React or SQLite.
  */
 
-import { FocusState } from './focus-rules';
+import { EtatFocus } from './regles-focus';
 
 export type MascotMood = 'calm' | 'happy' | 'focused' | 'alert' | 'sleepy' | 'party' | 'worried';
 
@@ -19,7 +19,7 @@ export const WORRIED_ITEM_THRESHOLD = 8;
 
 export interface MascotMoodInput {
   hour: number; // Local hour, 0 to 23
-  focusState: FocusState;
+  focusState: EtatFocus;
   hasUrgentPendingReminder: boolean;
   todayTaskTotal: number;
   todayTaskCompleted: number;
@@ -50,7 +50,7 @@ export function isNightHour(hour: number): boolean {
 /**
  * A paused session is still in progress, so it keeps the focused mood.
  */
-function isFocusInProgress(focusState: FocusState): boolean {
+function isFocusInProgress(focusState: EtatFocus): boolean {
   return focusState === 'running' || focusState === 'paused';
 }
 

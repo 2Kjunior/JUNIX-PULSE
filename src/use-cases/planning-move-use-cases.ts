@@ -4,7 +4,7 @@
  * the same use-cases as the forms. The phone's own calendar is never changed.
  */
 import type { Evenement, Rappel, RegleRecurrence, Tache } from '@/domain/entities';
-import { dayKey, movedRange, movedStart, shiftedRecurrence } from '@/domain/rules/planning-move-rules';
+import { cleJour, plageDeplacee, debutDeplace, recurrenceDecalee } from '@/domain/rules/regles-deplacement-planning';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TaskRepository } from '@/repositories/task-repository';
 
@@ -22,11 +22,11 @@ export async function moveEvent(
 ): Promise<{ undo: Undo; start: Date } | null> {
   const start = new Date(event.startAt);
   const end = new Date(event.endAt);
-  const next = movedRange(start, end, minutes, days, step);
-  if (next.start.getTime() === start.getTime()) return null;
-  await EventUseCases.updateEvent({ id: event.id, startAt: next.start, endAt: next.end });
+  const next = plageDeplacee(start, end, minutes, days, step);
+  if (next.debut.getTime() === start.getTime()) return null;
+  await EventUseCases.updateEvent({ id: event.id, startAt: next.debut, endAt: next.fin });
   return {
-    start: next.start,
+    start: next.debut,
     undo: () => EventUseCases.updateEvent({ id: event.id, startAt: start, endAt: end }),
   };
 }
@@ -49,9 +49,9 @@ export async function moveReminder(
   step?: number
 ): Promise<{ undo: Undo; start: Date } | null> {
   const before = new Date(reminder.scheduledAt);
-  const after = movedStart(before, minutes, days, step);
+  const after = debutDeplace(before, minutes, days, step);
   if (after.getTime() === before.getTime()) return null;
-  const newRule = repeat ? shiftedRecurrence(repeat, before, after) : null;
+  const newRule = repeat ? recurrenceDecalee(repeat, before, after) : null;
   await updateReminder({ id: reminder.id, scheduledAt: after, ...(newRule ? { recurrenceRule: newRule } : {}) });
   return {
     start: after,
@@ -65,7 +65,7 @@ export async function moveReminder(
 
 /** A task changes day (it has no time); its state comes back too on undo. */
 export async function moveTask(task: Tache, toDay: Date): Promise<{ undo: Undo; start: Date } | null> {
-  const day = dayKey(toDay);
+  const day = cleJour(toDay);
   if (task.scheduledDate === day) return null;
   const now = () => new Date().toISOString();
   await TaskRepository.update({ id: task.id, scheduledDate: day, updatedAt: now() });
