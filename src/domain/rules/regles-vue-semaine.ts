@@ -90,12 +90,13 @@ export interface ElementBandeSemaine {
 /**
  * Les éléments de la bande « Cette semaine » : dans l'ordre de la semaine, par jour puis par
  * heure ; dans la semaine en cours, seulement ce qui reste à venir (depuis l'heure en cours). Au
- * plus `limite`.
+ * plus `limite`. Les éléments rendus gardent tout ce qu'on leur a donné en plus (par exemple leur
+ * sorte, pour l'icône de leur pastille).
  */
-export function elementsBandeSemaine(
-  elements: readonly ElementBandeSemaine[],
+export function elementsBandeSemaine<T extends ElementBandeSemaine>(
+  elements: readonly T[],
   { indexAujourdhui, minutesMaintenant, limite = 12 }: { indexAujourdhui: number | null; minutesMaintenant: number; limite?: number }
-): ElementBandeSemaine[] {
+): T[] {
   return elements
     .filter(element => indexAujourdhui === null || element.indexJour > indexAujourdhui || (element.indexJour === indexAujourdhui && element.minutes >= minutesMaintenant - 59))
     .slice()

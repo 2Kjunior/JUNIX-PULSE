@@ -541,11 +541,13 @@ export function WeeklyTimetableGrid({
           .map(b => ({
             id: b.id,
             label: b.label,
-                        indexJour: displayedDays.findIndex(d => d.num === b.dayOfWeek),
-                        minutes: timeToMinutes(b.startTime),
-                        startTime: b.startTime,
-                      }))
-                      .filter(item => item.indexJour >= 0),
+            // Sa sorte donne l'icône de sa pastille : un calendrier pour un moment, une cloche pour un rappel
+            rappel: b.scheduleId === 'reminder',
+            indexJour: displayedDays.findIndex(d => d.num === b.dayOfWeek),
+            minutes: timeToMinutes(b.startTime),
+            startTime: b.startTime,
+          }))
+          .filter(item => item.indexJour >= 0),
         { indexAujourdhui: todayIndex >= 0 ? todayIndex : null, minutesMaintenant: nowMinutes }
       ),
     // nowMinutes moves each minute; the band is made again with the blocks
@@ -616,7 +618,14 @@ export function WeeklyTimetableGrid({
 
       {/* ─── « Cette semaine »: a touch goes to the card (sheet 047) ─────────────────── */}
       {bandItems.length > 0 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.band} accessibilityLabel={t('weekGrid.thisWeek')}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          // Sans flexGrow: 0, la bande prend toute la place libre et étire ses pastilles (fiche 059)
+          style={styles.bandScroll}
+          contentContainerStyle={styles.band}
+          accessibilityLabel={t('weekGrid.thisWeek')}
+        >
           {bandItems.map(item => {
             const color = (looks?.[item.id] ?? allurePlanning(palette, 'event')).couleur;
             const day = displayedDays[item.indexJour];
@@ -632,7 +641,7 @@ export function WeeklyTimetableGrid({
                 accessibilityLabel={t('weekGrid.jumpA11y', { label: item.label, day: day.full, time: item.startTime })}
               >
                 <View style={styles.bandChipTop}>
-                  <View style={[styles.bandDot, { backgroundColor: color }]} />
+                  <Ionicons name={item.rappel ? 'notifications-outline' : 'calendar-outline'} size={11} color={color} />
                   <Text style={styles.bandWhen}>{`${day.label} ${item.startTime}`}</Text>
                 </View>
                 <Text style={styles.bandLabel} numberOfLines={1}>
@@ -945,9 +954,14 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       height: 8,
       borderRadius: 4,
     },
+    bandScroll: {
+      flexGrow: 0,
+      flexShrink: 0,
+    },
     band: {
       gap: Espacement.xs,
       paddingBottom: Espacement.xs,
+      alignItems: 'flex-start',
     },
     bandChip: {
       maxWidth: 150,
@@ -964,11 +978,6 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-    },
-    bandDot: {
-      width: 6,
-      height: 6,
-      borderRadius: 3,
     },
     bandWhen: {
       fontSize: 10,

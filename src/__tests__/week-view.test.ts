@@ -48,4 +48,15 @@ describe('the Week view (sheet 047)', () => {
     expect(elementsBandeSemaine(items, { indexAujourdhui: 3, minutesMaintenant: 18 * 60 + 30 }).map(i => i.id)).toEqual(['thuLate', 'sat']);
     expect(elementsBandeSemaine(items, { indexAujourdhui: null, minutesMaintenant: 0, limite: 2 })).toHaveLength(2);
   });
+
+  it("garde ce qu'on donne en plus à un élément, comme sa sorte (fiche 059)", () => {
+    const items = [
+      { id: 'cloche', label: 'Appeler Zoé', indexJour: 1, minutes: 18 * 60, startTime: '18:00', rappel: true },
+      { id: 'moment', label: 'Réunion', indexJour: 0, minutes: 9 * 60, startTime: '09:00', rappel: false },
+    ];
+    expect(elementsBandeSemaine(items, { indexAujourdhui: null, minutesMaintenant: 0 }).map(i => [i.id, i.rappel])).toEqual([
+      ['moment', false],
+      ['cloche', true],
+    ]);
+  });
 });
