@@ -641,3 +641,5 @@ Un élément seul reste le cas normal (16), et les couleurs restent modifiables 
 - **L'APK intermédiaire** (question 3 de la section 26) : pas encore répondu. On le redemandera à la pause d'après 064.
 
 **Prochaine fiche : 060, les fondations.**
+
+**Suivi** : fiche 060 faite le 10 décembre ([FICHE 060](../fiches/FICHE-060-fondations-3c.md)) ; les étapes vivent dans `etapes`. Prochaine : 061.

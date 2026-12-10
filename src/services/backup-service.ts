@@ -6,6 +6,7 @@ import { COULEURS_ETIQUETTES } from '../domain/rules/regles-etiquettes';
 import { decryptBackupContents, encryptBackupContents } from './backup-crypto';
 import { isSanctumNoteEncrypted, SANCTUM_CRYPTO_CONSTANTS } from './sanctum-crypto';
 import { SanctumAuthService, type SanctumBackupKeys } from './sanctum-auth-service';
+import { RECOPIE_VERS_ETAPES_SQL } from '../database/migrations';
 
 const BACKUP_TABLES = [
   'persons',
@@ -17,6 +18,8 @@ const BACKUP_TABLES = [
   'reminder_tags',
   'tasks',
   'subtasks',
+  // Since sheet 060: the steps of the three kinds (subtasks and reminder lists are copied there)
+  'etapes',
   'task_persons',
   'task_tags',
   'events',
@@ -45,11 +48,12 @@ type BackupRow = Record<string, SqlValue>;
 const TABLE_COLUMNS: Record<BackupTable, readonly string[]> = {
   persons: ['id', 'display_name', 'relationship', 'phone', 'email', 'birth_date', 'notes', 'last_interaction_at', 'forgotten_threshold_days', 'imported_from_contacts', 'timezone', 'availability', 'created_at', 'updated_at', 'deleted_at'],
   recurrence_rules: ['id', 'type', 'interval_val', 'days_of_week', 'day_of_month', 'week_position', 'end_date'],
-  reminders: ['id', 'title', 'notes', 'scheduled_at', 'timezone', 'priority', 'status', 'action_type', 'person_id', 'recurrence_rule_id', 'requires_confirmation', 'alert_level', 'estimated_minutes', 'color', 'notification_id', 'snoozed_until', 'created_at', 'updated_at', 'completed_at', 'deleted_at'],
+  reminders: ['id', 'title', 'notes', 'scheduled_at', 'timezone', 'priority', 'status', 'action_type', 'person_id', 'recurrence_rule_id', 'requires_confirmation', 'alert_level', 'estimated_minutes', 'color', 'parent_kind', 'parent_id', 'position', 'due_date', 'goal_id', 'location', 'focus_minutes', 'notification_id', 'snoozed_until', 'created_at', 'updated_at', 'completed_at', 'deleted_at'],
   reminder_checklist_items: ['id', 'reminder_id', 'title', 'is_completed', 'position'],
-  tasks: ['id', 'title', 'description', 'status', 'scheduled_date', 'due_date', 'estimated_minutes', 'focus_minutes', 'color', 'priority', 'goal_id', 'person_id', 'tags', 'created_at', 'updated_at', 'completed_at', 'deleted_at'],
+  tasks: ['id', 'title', 'description', 'status', 'scheduled_date', 'due_date', 'estimated_minutes', 'focus_minutes', 'color', 'priority', 'goal_id', 'person_id', 'tags', 'location', 'parent_kind', 'parent_id', 'position', 'created_at', 'updated_at', 'completed_at', 'deleted_at'],
   subtasks: ['id', 'task_id', 'title', 'is_completed', 'position', 'created_at', 'completed_at'],
-  events: ['id', 'title', 'notes', 'start_at', 'end_at', 'timezone', 'location', 'type', 'travel_buffer_minutes', 'moment_kind', 'alert_level', 'priority', 'color', 'created_at', 'updated_at', 'deleted_at'],
+  etapes: ['id', 'owner_kind', 'owner_id', 'parent_step_id', 'title', 'is_completed', 'position', 'created_at', 'completed_at'],
+  events: ['id', 'title', 'notes', 'start_at', 'end_at', 'timezone', 'location', 'type', 'travel_buffer_minutes', 'moment_kind', 'alert_level', 'priority', 'color', 'parent_kind', 'parent_id', 'position', 'due_date', 'goal_id', 'estimated_minutes', 'focus_minutes', 'created_at', 'updated_at', 'deleted_at'],
   event_persons: ['event_id', 'person_id'],
   reminder_persons: ['reminder_id', 'person_id'],
   task_persons: ['task_id', 'person_id'],
@@ -79,6 +83,7 @@ const REQUIRED_COLUMNS: Partial<Record<BackupTable, readonly string[]>> = {
   reminder_checklist_items: ['id', 'reminder_id', 'title', 'is_completed', 'position'],
   tasks: ['id', 'title', 'status', 'priority', 'created_at', 'updated_at'],
   subtasks: ['id', 'task_id', 'title', 'is_completed', 'position', 'created_at'],
+  etapes: ['id', 'owner_kind', 'owner_id', 'title', 'is_completed', 'position', 'created_at'],
   events: ['id', 'title', 'start_at', 'end_at', 'timezone', 'type', 'created_at', 'updated_at'],
   event_persons: ['event_id', 'person_id'],
   reminder_persons: ['reminder_id', 'person_id'],
@@ -106,10 +111,12 @@ const INTEGER_COLUMNS: Partial<Record<BackupTable, readonly string[]>> = {
   persons: ['forgotten_threshold_days', 'imported_from_contacts'],
   recurrence_rules: ['interval_val', 'day_of_month'],
   reminder_checklist_items: ['is_completed', 'position'],
-  tasks: ['estimated_minutes'],
-  reminders: ['requires_confirmation'],
+  // Since sheet 060, the minutes added by sheet 033 too: a backup holding them restores again
+  tasks: ['estimated_minutes', 'focus_minutes', 'position'],
+  reminders: ['requires_confirmation', 'estimated_minutes', 'focus_minutes', 'position'],
   subtasks: ['is_completed', 'position'],
-  events: ['travel_buffer_minutes'],
+  etapes: ['is_completed', 'position'],
+  events: ['travel_buffer_minutes', 'estimated_minutes', 'focus_minutes', 'position'],
   habits: ['target_days_per_week'],
   personal_schedules: [],
   planning_blocks: ['day_of_week'],
@@ -126,12 +133,20 @@ const ENUM_COLUMNS: Partial<Record<BackupTable, Record<string, readonly string[]
     status: ['UPCOMING', 'TRIGGERED', 'SNOOZED', 'MISSED', 'COMPLETED', 'DELETED'],
     action_type: ['NONE', 'CALL', 'MESSAGE', 'EMAIL', 'MEET', 'TASK'],
     alert_level: ['discreet', 'normal', 'alarm'],
+    parent_kind: ['task', 'reminder', 'event'],
   },
   tasks: {
     status: ['INBOX', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'POSTPONED'],
     priority: ['URGENT', 'HIGH', 'NORMAL', 'LOW'],
+    parent_kind: ['task', 'reminder', 'event'],
   },
-  events: { type: ['FREE', 'BUSY'], alert_level: ['discreet', 'normal', 'alarm'], priority: ['URGENT', 'HIGH', 'NORMAL', 'LOW'] },
+  etapes: { owner_kind: ['task', 'reminder', 'event'] },
+  events: {
+    type: ['FREE', 'BUSY'],
+    alert_level: ['discreet', 'normal', 'alarm'],
+    priority: ['URGENT', 'HIGH', 'NORMAL', 'LOW'],
+    parent_kind: ['task', 'reminder', 'event'],
+  },
   tags: { color: COULEURS_ETIQUETTES },
   habits: {
     frequency: ['DAILY', 'WEEKLY'],
@@ -173,6 +188,8 @@ const BackupDataSchema = z.object({
   reminder_checklist_items: z.array(BackupRowSchema),
   tasks: z.array(BackupRowSchema),
   subtasks: z.array(BackupRowSchema),
+  // Since sheet 060. Absent from an older backup: its subtasks and lists are copied at restore
+  etapes: z.array(BackupRowSchema).optional(),
   events: z.array(BackupRowSchema),
   event_persons: z.array(BackupRowSchema),
   // Not in the backups made before several people per reminder and task
@@ -240,7 +257,7 @@ function validateRows(data: BackupData): void {
     const required = REQUIRED_COLUMNS[table] ?? [];
     const integerColumns = new Set(INTEGER_COLUMNS[table] ?? []);
 
-    for (const [rowIndex, row] of data[table].entries()) {
+    for (const [rowIndex, row] of (data[table] ?? []).entries()) {
       const rowKeys = Object.keys(row);
       if (rowKeys.some(key => !expected.has(key))) {
         throw new Error(t('backup.badColumns', { table }));
@@ -363,7 +380,7 @@ export async function importBackup(db: SQLiteDatabase, data: BackupData): Promis
   // Same connection as the key: an exclusive transaction would open one without it
   await db.withTransactionAsync(async () => {
     for (const table of BACKUP_TABLES) {
-      for (const row of data[table]) {
+      for (const row of data[table] ?? []) {
         if (table === 'sanctum_notes' && row.id === '__pin_hash__') {
           continue;
         }
@@ -388,6 +405,10 @@ export async function importBackup(db: SQLiteDatabase, data: BackupData): Promis
         if (result.changes > 0) inserted += 1;
         else skipped += 1;
       }
+    }
+    // A backup made before sheet 060 has no steps: they come from its subtasks and lists
+    if (data.etapes === undefined) {
+      await db.execAsync(RECOPIE_VERS_ETAPES_SQL);
     }
   });
 

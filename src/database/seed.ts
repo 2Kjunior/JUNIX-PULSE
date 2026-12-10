@@ -64,14 +64,18 @@ export async function clearAllData(): Promise<void> {
   // 2. Réinitialiser les clés et secrets du Sanctuaire hors SQLite (SecureStore)
   await SanctumAuthService.clearSanctumSecrets();
 
-  // 3. Vider toutes les 19 tables SQLite de manière ordonnée et transactionnelle
+  // 3. Vider toutes les tables de données, dans l'ordre (les liens d'abord), en une transaction.
+  // Fiche 060 : les étapes, et deux tables oubliées jusque-là (objectifs ↔ habitudes, invitations).
   const db = await getDatabase();
   const tables = [
     'habit_completions',
     'habit_pauses',
+    'goal_habits',
     'habits',
     'goal_tasks',
     'goals',
+    'item_invites',
+    'etapes',
     'reminder_checklist_items',
     'reminder_persons',
     'reminder_tags',

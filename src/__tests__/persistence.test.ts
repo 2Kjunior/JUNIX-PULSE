@@ -334,9 +334,12 @@ describe('Phase P2 — Persistance & Sauvegarde', () => {
       const expectedTables = [
         'habit_completions',
         'habit_pauses',
+        'goal_habits',
         'habits',
         'goal_tasks',
         'goals',
+        'item_invites',
+        'etapes',
         'reminder_checklist_items',
         'reminder_persons',
         'reminder_tags',

@@ -7,6 +7,7 @@ import { getDatabase } from '../database/sqlite';
 import { Evenement, Personne, PrioriteRappel } from '../domain/entities';
 import { niveauChoisiDe } from '../domain/rules/regles-niveau-notif';
 import { couleurDeCarte } from '../constants/themes-couleurs';
+import { parentDeLigne } from './champs-communs';
 
 const PRIORITIES: readonly PrioriteRappel[] = ['LOW', 'NORMAL', 'HIGH', 'URGENT'];
 
@@ -32,6 +33,11 @@ function rowToEvent(row: Record<string, unknown>): Evenement {
     // Its priority (sheet 032); an unknown or empty one is Normale
     priority: PRIORITIES.includes(row.priority as PrioriteRappel) ? (row.priority as PrioriteRappel) : undefined,
     color: couleurDeCarte(row.color),
+    ...parentDeLigne(row),
+    dueDate: (row.due_date as string | null) ?? undefined,
+    goalId: (row.goal_id as string | null) ?? undefined,
+    estimatedMinutes: (row.estimated_minutes as number | null) ?? undefined,
+    focusMinutes: (row.focus_minutes as number | null) ?? undefined,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
     deletedAt: (row.deleted_at as string | null) ?? undefined,
@@ -60,8 +66,9 @@ export const EventRepository = {
   async create(event: Omit<Evenement, 'deletedAt'>, personIds?: string[]): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
-      `INSERT INTO events (id, title, notes, start_at, end_at, timezone, location, type, travel_buffer_minutes, moment_kind, alert_level, priority, color, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO events (id, title, notes, start_at, end_at, timezone, location, type, travel_buffer_minutes, moment_kind, alert_level, priority, color,
+        parent_kind, parent_id, position, due_date, goal_id, estimated_minutes, focus_minutes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       event.id,
       event.title,
       event.notes ?? null,
@@ -75,6 +82,13 @@ export const EventRepository = {
       event.alertLevel ?? null,
       event.priority ?? null,
       event.color ?? null,
+      event.parentKind ?? null,
+      event.parentId ?? null,
+      event.position ?? null,
+      event.dueDate ?? null,
+      event.goalId ?? null,
+      event.estimatedMinutes ?? null,
+      event.focusMinutes ?? null,
       event.createdAt,
       event.updatedAt
     );
@@ -140,6 +154,34 @@ export const EventRepository = {
     if (params.color !== undefined) {
       setClauses.push('color = ?');
       values.push(params.color);
+    }
+    if (params.parentKind !== undefined) {
+      setClauses.push('parent_kind = ?');
+      values.push(params.parentKind);
+    }
+    if (params.parentId !== undefined) {
+      setClauses.push('parent_id = ?');
+      values.push(params.parentId);
+    }
+    if (params.position !== undefined) {
+      setClauses.push('position = ?');
+      values.push(params.position);
+    }
+    if (params.dueDate !== undefined) {
+      setClauses.push('due_date = ?');
+      values.push(params.dueDate);
+    }
+    if (params.goalId !== undefined) {
+      setClauses.push('goal_id = ?');
+      values.push(params.goalId);
+    }
+    if (params.estimatedMinutes !== undefined) {
+      setClauses.push('estimated_minutes = ?');
+      values.push(params.estimatedMinutes);
+    }
+    if (params.focusMinutes !== undefined) {
+      setClauses.push('focus_minutes = ?');
+      values.push(params.focusMinutes);
     }
     if (params.deletedAt !== undefined) {
       setClauses.push('deleted_at = ?');

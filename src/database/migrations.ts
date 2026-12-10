@@ -35,6 +35,20 @@ export interface Migration {
   sql: string;
 }
 
+/**
+ * Recopie les sous-tâches et les listes des rappels dans la table `etapes` (fiche 060). Sert à la
+ * migration 47, et à la restauration d'une sauvegarde faite avant elle. `INSERT OR IGNORE` : une
+ * étape déjà là n'est jamais écrasée. Ne plus la changer : la migration 47 est déjà appliquée.
+ */
+export const RECOPIE_VERS_ETAPES_SQL = `
+      INSERT OR IGNORE INTO etapes (id, owner_kind, owner_id, parent_step_id, title, is_completed, position, created_at, completed_at)
+        SELECT id, 'task', task_id, NULL, title, is_completed, position, created_at, completed_at FROM subtasks;
+      INSERT OR IGNORE INTO etapes (id, owner_kind, owner_id, parent_step_id, title, is_completed, position, created_at, completed_at)
+        SELECT c.id, 'reminder', c.reminder_id, NULL, c.title, c.is_completed, c.position,
+          COALESCE(r.created_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), NULL
+        FROM reminder_checklist_items c LEFT JOIN reminders r ON r.id = c.reminder_id;
+`;
+
 export const MIGRATIONS: Migration[] = [
   {
     version: 1,
@@ -746,6 +760,55 @@ export const MIGRATIONS: Migration[] = [
     sql: `
       -- Les couleurs et les themes de l utilisateur (fiches 051 et 052). Vide : aucun, comme avant.
       ALTER TABLE settings ADD COLUMN color_library TEXT;
+    `,
+  },
+  {
+    version: 47,
+    name: 'add_3c_foundations',
+    sql: `
+      -- Les fondations du modele 3-C (fiche 060, etude 002 sections 8 et 23).
+      -- Le parent d un element (task, reminder ou event) et sa place parmi les enfants.
+      -- Vide : un element seul, comme avant.
+      ALTER TABLE reminders ADD COLUMN parent_kind TEXT;
+      ALTER TABLE reminders ADD COLUMN parent_id TEXT;
+      ALTER TABLE reminders ADD COLUMN position INTEGER;
+      ALTER TABLE tasks ADD COLUMN parent_kind TEXT;
+      ALTER TABLE tasks ADD COLUMN parent_id TEXT;
+      ALTER TABLE tasks ADD COLUMN position INTEGER;
+      ALTER TABLE events ADD COLUMN parent_kind TEXT;
+      ALTER TABLE events ADD COLUMN parent_id TEXT;
+      ALTER TABLE events ADD COLUMN position INTEGER;
+      -- Les champs communs, pour que rien ne se perde quand un element change de sorte.
+      ALTER TABLE reminders ADD COLUMN due_date TEXT;
+      ALTER TABLE reminders ADD COLUMN goal_id TEXT;
+      ALTER TABLE reminders ADD COLUMN location TEXT;
+      ALTER TABLE reminders ADD COLUMN focus_minutes INTEGER;
+      ALTER TABLE tasks ADD COLUMN location TEXT;
+      ALTER TABLE events ADD COLUMN due_date TEXT;
+      ALTER TABLE events ADD COLUMN goal_id TEXT;
+      ALTER TABLE events ADD COLUMN estimated_minutes INTEGER;
+      ALTER TABLE events ADD COLUMN focus_minutes INTEGER;
+      CREATE INDEX IF NOT EXISTS idx_reminders_parent ON reminders(parent_kind, parent_id);
+      CREATE INDEX IF NOT EXISTS idx_tasks_parent ON tasks(parent_kind, parent_id);
+      CREATE INDEX IF NOT EXISTS idx_events_parent ON events(parent_kind, parent_id);
+      -- Les etapes des trois sortes, sur autant de niveaux que voulu.
+      -- owner_kind : task, reminder ou event. parent_step_id vide : une etape du premier niveau.
+      CREATE TABLE IF NOT EXISTS etapes (
+        id TEXT PRIMARY KEY NOT NULL,
+        owner_kind TEXT NOT NULL,
+        owner_id TEXT NOT NULL,
+        parent_step_id TEXT,
+        title TEXT NOT NULL,
+        is_completed INTEGER NOT NULL DEFAULT 0,
+        position INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        completed_at TEXT
+      );
+      CREATE INDEX IF NOT EXISTS idx_etapes_owner ON etapes(owner_kind, owner_id);
+      CREATE INDEX IF NOT EXISTS idx_etapes_parent ON etapes(parent_step_id);
+      -- Les sous-taches et les listes des rappels y sont recopiees. Les anciennes tables restent
+      -- telles quelles, comme filet, jusqu a la fiche 077.
+      ${RECOPIE_VERS_ETAPES_SQL}
     `,
   },
 ];

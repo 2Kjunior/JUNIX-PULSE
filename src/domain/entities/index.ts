@@ -66,6 +66,16 @@ export interface Rappel {
   estimatedMinutes?: number;
   /** La couleur de sa carte (fiche 043) ; absente, c'est la couleur de sa famille. */
   color?: IdCouleur;
+  /** Le parent de cet élément (fiche 060, modèle 3-C) ; absent, c'est un élément seul. */
+  parentKind?: SorteElement;
+  parentId?: string;
+  /** Sa place parmi les enfants de son parent. */
+  position?: number;
+  /** Les champs communs (fiche 060) : rien ne se perd quand il change de sorte. */
+  dueDate?: string;
+  goalId?: string;
+  location?: string;
+  focusMinutes?: number;
   recurrenceRuleId?: string;
   notificationId?: string;     // ID fourni par expo-notifications (pour annulation)
   snoozedUntil?: string;       // ISO 8601 si snooze actif
@@ -101,6 +111,14 @@ export interface Tache {
   goalId?: string;
   personId?: string;
   tags?: string[];
+  /** Le parent de cet élément (fiche 060, modèle 3-C) ; absent, c'est un élément seul. */
+  parentKind?: SorteElement;
+  parentId?: string;
+  /** Sa place parmi les enfants de son parent. */
+  position?: number;
+  /** Le lieu (fiche 060), gardé s'il devient un moment. */
+  location?: string;
+
   createdAt: string;
   updatedAt: string;
   completedAt?: string;
@@ -116,8 +134,11 @@ export interface Etiquette {
   updatedAt: string;
 }
 
+/** Les trois sortes d'élément, telles qu'écrites dans la base (fiche 060 : parents et étapes). */
+export type SorteElement = 'task' | 'reminder' | 'event';
+
 /** Ce sur quoi une étiquette peut se poser. */
-export type SorteElementEtiquette = 'task' | 'reminder' | 'event';
+export type SorteElementEtiquette = SorteElement;
 
 // ─── Sous-tâche (niveau 1 uniquement) ───────────────────────────────────────
 export interface SousTache {
@@ -149,6 +170,16 @@ export interface Evenement {
   priority?: PrioriteRappel;
   /** La couleur de sa carte (fiche 043) ; absente, c'est la couleur de sa famille. */
   color?: IdCouleur;
+  /** Le parent de cet élément (fiche 060, modèle 3-C) ; absent, c'est un élément seul. */
+  parentKind?: SorteElement;
+  parentId?: string;
+  /** Sa place parmi les enfants de son parent. */
+  position?: number;
+  /** Les champs communs (fiche 060) : rien ne se perd quand il change de sorte. */
+  dueDate?: string;
+  goalId?: string;
+  estimatedMinutes?: number;
+  focusMinutes?: number;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;

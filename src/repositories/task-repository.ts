@@ -6,6 +6,7 @@ import type { SQLiteBindValue } from 'expo-sqlite';
 import { getDatabase } from '../database/sqlite';
 import { Tache, SousTache } from '../domain/entities';
 import { couleurDeCarte } from '../constants/themes-couleurs';
+import { parentDeLigne } from './champs-communs';
 
 type NullableFields<T> = {
   [K in keyof T]?: T[K] | null;
@@ -27,6 +28,8 @@ function rowToTask(row: Record<string, unknown>): Tache {
     priority: row.priority as Tache['priority'],
     goalId: (row.goal_id as string | null) ?? undefined,
     personId: (row.person_id as string | null) ?? undefined,
+    location: (row.location as string | null) ?? undefined,
+    ...parentDeLigne(row),
     tags: (() => {
       if (!row.tags || typeof row.tags !== 'string') return undefined;
       try {
@@ -42,10 +45,11 @@ function rowToTask(row: Record<string, unknown>): Tache {
   };
 }
 
+/** Une étape d'une tâche, lue dans la table `etapes` (fiche 060). */
 function rowToSubtask(row: Record<string, unknown>): SousTache {
   return {
     id: row.id as string,
-    taskId: row.task_id as string,
+    taskId: row.owner_id as string,
     title: row.title as string,
     isCompleted: (row.is_completed as number) === 1,
     position: row.position as number,
@@ -59,13 +63,14 @@ export const TaskRepository = {
     const db = await getDatabase();
     await db.runAsync(
       `INSERT INTO tasks (id, title, description, status, scheduled_date, due_date, estimated_minutes,
-        priority, goal_id, person_id, tags, color, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        priority, goal_id, person_id, tags, color, location, parent_kind, parent_id, position, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       task.id, task.title, task.description ?? null, task.status,
       task.scheduledDate ?? null, task.dueDate ?? null, task.estimatedMinutes ?? null, task.priority,
       task.goalId ?? null, task.personId ?? null,
       task.tags ? JSON.stringify(task.tags) : null,
       task.color ?? null,
+      task.location ?? null, task.parentKind ?? null, task.parentId ?? null, task.position ?? null,
       task.createdAt, task.updatedAt
     );
   },
@@ -117,6 +122,22 @@ export const TaskRepository = {
     if (params.personId !== undefined) {
       setClauses.push('person_id = ?');
       values.push(params.personId);
+    }
+    if (params.location !== undefined) {
+      setClauses.push('location = ?');
+      values.push(params.location);
+    }
+    if (params.parentKind !== undefined) {
+      setClauses.push('parent_kind = ?');
+      values.push(params.parentKind);
+    }
+    if (params.parentId !== undefined) {
+      setClauses.push('parent_id = ?');
+      values.push(params.parentId);
+    }
+    if (params.position !== undefined) {
+      setClauses.push('position = ?');
+      values.push(params.position);
     }
     if (params.tags !== undefined) {
       setClauses.push('tags = ?');
@@ -277,13 +298,13 @@ export const TaskRepository = {
     return rows.map(rowToTask);
   },
 
-  // ─── Sous-tâches ───────────────────────────────────────────────────────────
+  // ─── Sous-tâches : les étapes de la tâche, dans la table `etapes` depuis la fiche 060 ──────
 
   async createSubtask(subtask: SousTache): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
-      `INSERT INTO subtasks (id, task_id, title, is_completed, position, created_at)
-       VALUES (?, ?, ?, 0, ?, ?)`,
+      `INSERT INTO etapes (id, owner_kind, owner_id, parent_step_id, title, is_completed, position, created_at)
+       VALUES (?, 'task', ?, NULL, ?, 0, ?, ?)`,
       subtask.id, subtask.taskId, subtask.title, subtask.position, subtask.createdAt
     );
   },
@@ -291,20 +312,21 @@ export const TaskRepository = {
   async updateSubtask(id: string, isCompleted: boolean, completedAt?: string): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
-      `UPDATE subtasks SET is_completed = ?, completed_at = ? WHERE id = ?`,
+      `UPDATE etapes SET is_completed = ?, completed_at = ? WHERE id = ?`,
       isCompleted ? 1 : 0, completedAt ?? null, id
     );
   },
 
   async deleteSubtask(id: string): Promise<void> {
     const db = await getDatabase();
-    await db.runAsync(`DELETE FROM subtasks WHERE id = ?`, id);
+    await db.runAsync(`DELETE FROM etapes WHERE id = ?`, id);
   },
 
   async findSubtasks(taskId: string): Promise<SousTache[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
-      `SELECT * FROM subtasks WHERE task_id = ? ORDER BY position ASC`, taskId
+      `SELECT * FROM etapes WHERE owner_kind = 'task' AND owner_id = ? AND parent_step_id IS NULL ORDER BY position ASC`,
+      taskId
     );
     return rows.map(rowToSubtask);
   },

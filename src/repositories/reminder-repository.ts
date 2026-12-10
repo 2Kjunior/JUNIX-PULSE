@@ -9,6 +9,7 @@ import { getDatabase } from '../database/sqlite';
 import { NiveauAlerte, Rappel, ElementListeRappel, RegleRecurrence } from '../domain/entities';
 import { niveauChoisiDe } from '../domain/rules/regles-niveau-notif';
 import { couleurDeCarte, type IdCouleur } from '../constants/themes-couleurs';
+import { parentDeLigne } from './champs-communs';
 
 // ─── Types de paramètres ──────────────────────────────────────────────────────
 
@@ -27,6 +28,14 @@ export interface CreateReminderParams {
   estimatedMinutes?: number | null;
   /** The colour of its card (sheet 043). */
   color?: IdCouleur | null;
+  /** Sheet 060: its parent and its place among the children; the common fields. */
+  parentKind?: Rappel['parentKind'] | null;
+  parentId?: string | null;
+  position?: number | null;
+  dueDate?: string | null;
+  goalId?: string | null;
+  location?: string | null;
+  focusMinutes?: number | null;
   recurrenceRuleId?: string;
   createdAt: string;
   updatedAt: string;
@@ -50,6 +59,14 @@ export interface UpdateReminderParams {
   estimatedMinutes?: number | null;
   /** null: the colour of its family (sheet 043). */
   color?: IdCouleur | null;
+  /** Sheet 060. null: no parent, no deadline, no goal, no place, no Focus minutes. */
+  parentKind?: Rappel['parentKind'] | null;
+  parentId?: string | null;
+  position?: number | null;
+  dueDate?: string | null;
+  goalId?: string | null;
+  location?: string | null;
+  focusMinutes?: number | null;
   notificationId?: string | null;
   snoozedUntil?: string | null;
   updatedAt: string;
@@ -74,6 +91,11 @@ function rowToReminder(row: Record<string, unknown>): Rappel {
     alertLevel: niveauChoisiDe(row.alert_level) ?? undefined,
     estimatedMinutes: (row.estimated_minutes as number | null) ?? undefined,
     color: couleurDeCarte(row.color),
+    ...parentDeLigne(row),
+    dueDate: (row.due_date as string | null) ?? undefined,
+    goalId: (row.goal_id as string | null) ?? undefined,
+    location: (row.location as string | null) ?? undefined,
+    focusMinutes: (row.focus_minutes as number | null) ?? undefined,
     recurrenceRuleId: (row.recurrence_rule_id as string | null) ?? undefined,
     notificationId: (row.notification_id as string | null) ?? undefined,
     snoozedUntil: (row.snoozed_until as string | null) ?? undefined,
@@ -84,10 +106,11 @@ function rowToReminder(row: Record<string, unknown>): Rappel {
   };
 }
 
+/** Une étape d'un rappel, lue dans la table `etapes` (fiche 060). */
 function rowToChecklistItem(row: Record<string, unknown>): ElementListeRappel {
   return {
     id: row.id as string,
-    reminderId: row.reminder_id as string,
+    reminderId: row.owner_id as string,
     title: row.title as string,
     isCompleted: (row.is_completed as number) === 1,
     position: row.position as number,
@@ -105,8 +128,9 @@ export const ReminderRepository = {
     await db.runAsync(
       `INSERT INTO reminders (
         id, title, notes, scheduled_at, timezone, priority, status, action_type,
-        person_id, recurrence_rule_id, requires_confirmation, alert_level, estimated_minutes, color, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, 'UPCOMING', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        person_id, recurrence_rule_id, requires_confirmation, alert_level, estimated_minutes, color,
+        parent_kind, parent_id, position, due_date, goal_id, location, focus_minutes, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, 'UPCOMING', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       params.id,
       params.title,
       params.notes ?? null,
@@ -120,6 +144,13 @@ export const ReminderRepository = {
       params.alertLevel ?? null,
       params.estimatedMinutes ?? null,
       params.color ?? null,
+      params.parentKind ?? null,
+      params.parentId ?? null,
+      params.position ?? null,
+      params.dueDate ?? null,
+      params.goalId ?? null,
+      params.location ?? null,
+      params.focusMinutes ?? null,
       params.createdAt,
       params.updatedAt
     );
@@ -175,6 +206,34 @@ export const ReminderRepository = {
     if (params.color !== undefined) {
       setClauses.push('color = ?');
       values.push(params.color);
+    }
+    if (params.parentKind !== undefined) {
+      setClauses.push('parent_kind = ?');
+      values.push(params.parentKind);
+    }
+    if (params.parentId !== undefined) {
+      setClauses.push('parent_id = ?');
+      values.push(params.parentId);
+    }
+    if (params.position !== undefined) {
+      setClauses.push('position = ?');
+      values.push(params.position);
+    }
+    if (params.dueDate !== undefined) {
+      setClauses.push('due_date = ?');
+      values.push(params.dueDate);
+    }
+    if (params.goalId !== undefined) {
+      setClauses.push('goal_id = ?');
+      values.push(params.goalId);
+    }
+    if (params.location !== undefined) {
+      setClauses.push('location = ?');
+      values.push(params.location);
+    }
+    if (params.focusMinutes !== undefined) {
+      setClauses.push('focus_minutes = ?');
+      values.push(params.focusMinutes);
     }
     if (params.personId !== undefined) {
       setClauses.push('person_id = ?');
@@ -355,36 +414,36 @@ export const ReminderRepository = {
     return rows.map(rowToReminder);
   },
 
-  // ─── Checklist ─────────────────────────────────────────────────────────────
+  // ─── Checklist : les étapes du rappel, dans la table `etapes` depuis la fiche 060 ─────────
 
   async createChecklistItem(item: Omit<ElementListeRappel, 'isCompleted'>): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
-      `INSERT INTO reminder_checklist_items (id, reminder_id, title, is_completed, position)
-       VALUES (?, ?, ?, 0, ?)`,
-      item.id, item.reminderId, item.title, item.position
+      `INSERT INTO etapes (id, owner_kind, owner_id, parent_step_id, title, is_completed, position, created_at)
+       VALUES (?, 'reminder', ?, NULL, ?, 0, ?, ?)`,
+      item.id, item.reminderId, item.title, item.position, new Date().toISOString()
     );
   },
 
   async updateChecklistItem(id: string, isCompleted: boolean): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
-      `UPDATE reminder_checklist_items SET is_completed = ? WHERE id = ?`,
-      isCompleted ? 1 : 0, id
+      `UPDATE etapes SET is_completed = ?, completed_at = ? WHERE id = ?`,
+      isCompleted ? 1 : 0, isCompleted ? new Date().toISOString() : null, id
     );
   },
 
   async deleteChecklistItem(id: string): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
-      `DELETE FROM reminder_checklist_items WHERE id = ?`, id
+      `DELETE FROM etapes WHERE id = ?`, id
     );
   },
 
   async findChecklistItems(reminderId: string): Promise<ElementListeRappel[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<Record<string, unknown>>(
-      `SELECT * FROM reminder_checklist_items WHERE reminder_id = ? ORDER BY position ASC`,
+      `SELECT * FROM etapes WHERE owner_kind = 'reminder' AND owner_id = ? AND parent_step_id IS NULL ORDER BY position ASC`,
       reminderId
     );
     return rows.map(rowToChecklistItem);
