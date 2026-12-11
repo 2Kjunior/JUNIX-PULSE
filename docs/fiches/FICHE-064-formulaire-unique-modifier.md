@@ -25,7 +25,7 @@ Les deux points tranchés à la validation :
   - un rappel : « À une heure » ;
   - un moment : « De … à … ».
 
-  Les autres puces restent visibles, en pointillés. Les toucher affiche « « Changer en… » arrive bientôt » (fiche 069).
+  Les autres puces restent visibles, en pointillés. Les toucher explique, par exemple : « Ceci est un rappel : il garde son heure. Pour en faire une tâche ou un moment, crée-le à nouveau. Le bouton pour le transformer arrive bientôt. » (fiche 069).
 - **B.** Une **cloche barrée**, libellée « Sans sonnerie », se voit à côté de l'heure :
   - sur les cartes du Planning ;
   - sur les lignes de l'onglet « À faire » ;
@@ -80,7 +80,7 @@ Rien de nouveau : aucune dépendance ajoutée.
 | `components/planning/PlanningCard.tsx`, `DayTimeGrid.tsx`, `MonthView.tsx` | la prop `silent` : la cloche barrée |
 | `domain/rules/regles-a-faire.ts`, `components/todo/TodoRow.tsx` | `sansSonnerie` sur la ligne d'un rappel |
 | `app/reminders/[id].tsx`, `app/events/[id].tsx` | la pastille ou la ligne « Sans sonnerie » |
-| `i18n/messages-rest-fr.ts`, `-en.ts` | ajout de `unique.changeKindLater` et `alertLevel.silent` ; retrait de 7 textes `itemForm.*` des anciens formulaires |
+| `i18n/messages-rest-fr.ts`, `-en.ts` | ajout de `unique.lockedKind.task|reminder|event` et `alertLevel.silent` ; retrait de 7 textes `itemForm.*` des anciens formulaires |
 | `__tests__/formulaire-unique-modifier.test.ts` (**nouveau**) | 16 tests |
 | `__tests__/item-forms.test.ts`, `card-color.test.ts` | suivent le retrait du registre |
 
@@ -125,7 +125,7 @@ inactives={REPONSES_QUAND.filter(reponse => !reponsesPermises(modification?.sort
 onInactive={() => setAvisSorte(true)}
 ```
 
-Une puce inactive est estompée (`opacity: 0.4`), avec une bordure en pointillés. Elle est annoncée « désactivée » aux lecteurs d'écran. La toucher montre l'avis `unique.changeKindLater`.
+Une puce inactive est estompée (`opacity: 0.4`), avec une bordure en pointillés. Elle est annoncée « désactivée » aux lecteurs d'écran. La toucher montre l'avis de la sorte (`unique.lockedKind.*`) : ce qu'est la chose, quoi faire à la place, et que le bouton pour la transformer arrive bientôt. *Retouché après la validation : la première phrase, « « Changer en… » arrive bientôt », n'était pas claire.*
 
 ### 7.3 Le formulaire en modification
 
@@ -191,7 +191,7 @@ Les liens qui y mènent ne changent pas : l'onglet « À faire » (`/tasks/new?a
 | Web, `/reminders/new` | l'ouvrir | « À une heure » |
 | Web, `/events/new?defaultDate=2026-12-12&defaultHour=15` | l'ouvrir | « Moment », sam. 12, 15:00 → 16:00 |
 | Web, `/tasks/new?alert=1` | l'ouvrir | « Un jour », Me prévenir allumé |
-| Web, modifier un rappel | toucher « De … à … », éteindre Me prévenir, enregistrer | l'avis « Changer en… » (figure 64-1) ; la page du rappel montre « Sans sonnerie » (figure 64-4) |
+| Web, modifier un rappel | toucher « De … à … », éteindre Me prévenir, enregistrer | l'avis de la sorte (figure 64-1, avec la première phrase) ; la page du rappel montre « Sans sonnerie » (figure 64-4) |
 | Web, modifier une tâche sans date | « Un jour », Aujourd'hui, enregistrer | pas de Me prévenir, le lieu « La poste » gardé, pas de sous-tâches (figure 64-2) ; la tâche passe « Planifiée » le 10 décembre |
 | Web, modifier un moment « Sans sonnerie » | changer le titre, enregistrer | même créneau 21:00 → 22:00, « Sans sonnerie » gardé |
 | Web, la cloche barrée | Planning, onglet « À faire » | sur le moment et le rappel (figure 64-3), sur la ligne du rappel |

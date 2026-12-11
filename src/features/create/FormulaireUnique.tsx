@@ -854,7 +854,7 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
         />
         {avisSorte ? (
           <Text style={[formStyles.fieldLabel, { color: accent }]} testID="unique-kind-later">
-            {t('unique.changeKindLater')}
+            {t(`unique.lockedKind.${modification?.sorte ?? 'task'}`)}
           </Text>
         ) : null}
         {quand === 'none' ? <Text style={formStyles.fieldLabel}>{t('unique.noDateHint')}</Text> : null}
