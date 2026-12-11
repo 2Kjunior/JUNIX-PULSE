@@ -17,6 +17,7 @@ import { TaskUseCases } from '@/use-cases/task-use-cases';
 import { Tache, SousTache, StatutTache } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import { Espacement, Rayon, Typographie } from '@/constants/theme';
+import { BoutonRefaire } from '@/components/create/BoutonRefaire';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
@@ -172,6 +173,7 @@ export default function TaskDetailScreen() {
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('taskDetail.title')}</Text>
         <View style={{ flexDirection: 'row' }}>
+          <BoutonRefaire sorte="task" id={task.id} testID="task-redo" />
           <TouchableOpacity
             style={styles.headerBtn}
             onPress={() => router.push({ pathname: '/tasks/edit/[id]', params: { id: task.id } })}

@@ -31,16 +31,18 @@ describe('fiche 063 — ce que devient la chose', () => {
     expect(sorteDepuisQuand('none', false)).toBe('task');
     expect(sorteDepuisQuand('none', true)).toBe('task');
     expect(sorteDepuisQuand('day', false)).toBe('task');
-    expect(sorteDepuisQuand('day', true)).toBe('reminder');
+    // Un jour ne sonne plus : pour sonner, « À une heure » (fiche 064 b)
+    expect(sorteDepuisQuand('day', true)).toBe('task');
     expect(sorteDepuisQuand('time', true)).toBe('reminder');
     expect(sorteDepuisQuand('time', false)).toBe('reminder');
     expect(sorteDepuisQuand('range', true)).toBe('event');
     expect(sorteDepuisQuand('range', false)).toBe('event');
   });
 
-  it('ne propose pas « Me prévenir » sans date ; il est allumé au départ avec une heure', () => {
+  it('propose « Me prévenir » avec une heure seulement ; allumé au départ', () => {
     expect(mePrevenirPropose('none')).toBe(false);
-    expect(mePrevenirPropose('day')).toBe(true);
+    expect(mePrevenirPropose('day')).toBe(false);
+    expect(mePrevenirPropose('time')).toBe(true);
     expect(mePrevenirAuDepart('day')).toBe(false);
     expect(mePrevenirAuDepart('time')).toBe(true);
     expect(mePrevenirAuDepart('range')).toBe(true);
@@ -61,9 +63,9 @@ describe('fiche 063 — ce que devient la chose', () => {
 });
 
 describe('fiche 063 — comment le formulaire s\'ouvre', () => {
-  it('s\'ouvre sur « Un jour », Me prévenir éteint ; allumé depuis « Rappels »', () => {
+  it('s\'ouvre sur « Un jour » ; « À une heure » depuis « Rappels » (fiche 064 b)', () => {
     expect(ouvertureFormulaire({})).toEqual({ quand: 'day', mePrevenir: false });
-    expect(ouvertureFormulaire({ alerte: true })).toEqual({ quand: 'day', mePrevenir: true });
+    expect(ouvertureFormulaire({ alerte: true })).toEqual({ quand: 'time', mePrevenir: true });
     expect(ouvertureFormulaire({ jour: '2026-12-12' })).toEqual({ quand: 'day', mePrevenir: false });
   });
 
@@ -87,18 +89,18 @@ describe('fiche 063 — comment le formulaire s\'ouvre', () => {
 
 describe('fiche 063 — où va chaque brique (maquette, section 3)', () => {
   it('une tâche garde échéance, temps, sous-tâches, lieu replié', () => {
+    expect(champsPlusUnique('day', true)).toEqual(['priority', 'deadline', 'duration', 'subtasks', 'location', 'tags', 'color']);
     expect(champsPlusUnique('none', false)).toEqual(['priority', 'deadline', 'duration', 'subtasks', 'location', 'tags', 'color']);
     expect(champsPlusUnique('day', false)).toEqual(['priority', 'deadline', 'duration', 'subtasks', 'location', 'tags', 'color']);
   });
 
-  it('un rappel qui sonne a sa priorité sous « Me prévenir »', () => {
-    expect(champsPlusUnique('day', true)).toEqual(['duration', 'location', 'tags', 'color']);
-    expect(champsPlusUnique('time', true)).toEqual(['duration', 'location', 'tags', 'color']);
+  it('un rappel qui sonne range sa priorité et ses réglages sous « Plus d\'options » (fiche 064 b)', () => {
+    expect(champsPlusUnique('time', true)).toEqual(['priority', 'action', 'repeat', 'confirm', 'duration', 'location', 'tags', 'color']);
     expect(champsPlusUnique('time', false)).toEqual(['priority', 'duration', 'location', 'tags', 'color']);
   });
 
   it('un moment a son lieu visible et sa disponibilité repliée', () => {
-    expect(champsPlusUnique('range', true)).toEqual(['availability', 'tags', 'color']);
+    expect(champsPlusUnique('range', true)).toEqual(['priority', 'availability', 'tags', 'color']);
     expect(champsPlusUnique('range', false)).toEqual(['priority', 'availability', 'tags', 'color']);
   });
 });

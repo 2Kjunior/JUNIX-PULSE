@@ -32,6 +32,7 @@ import { TagRepository } from '@/repositories/tag-repository';
 import { PersonRepository } from '@/repositories/person-repository';
 import { makeEventDetailStyles } from '@/styles/events/event-detail-styles';
 import { sansSonnerie } from '@/domain/rules/regles-niveau-notif';
+import { BoutonRefaire } from '@/components/create/BoutonRefaire';
 import { useDateLocale, useT } from '@/i18n';
 import { lienItineraire } from '@/domain/rules/liens-cartes';
 import { couleurMoment, allureMoment } from '@/constants/sortes-moments';
@@ -175,6 +176,7 @@ export default function EventDetailScreen() {
           {event.title}
         </Text>
         <View style={{ flexDirection: 'row' }}>
+          <BoutonRefaire sorte="event" id={event.id} testID="event-redo" />
           <TouchableOpacity
             style={styles.headerBtn}
             onPress={() => router.push({ pathname: '/events/edit/[id]', params: { id: event.id } })}

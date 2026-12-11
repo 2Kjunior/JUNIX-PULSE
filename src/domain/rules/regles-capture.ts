@@ -230,8 +230,9 @@ function heureExplicite(minuscules: string): string | null {
     if (meridiem[3].toLowerCase() === 'pm') heures += 12;
     return `${String(heures).padStart(2, '0')}:${meridiem[2] ?? '00'}`;
   }
-  // Format 1 : 14h, 14h30, 9h, 9h15
-  const trouveH = minuscules.match(/\b([0-1]?[0-9]|2[0-3])h([0-5][0-9])?\b/i);
+  // Format 1 : 14h, 14h30, 9h, 9h15, et avec des espaces « 18 h », « 18 h 30 », « 18 heures » :
+  // la dictée du téléphone écrit l'heure ainsi (fiche 064 b)
+  const trouveH = minuscules.match(/\b([0-1]?[0-9]|2[0-3]) ?h(?:eures?)?(?: ?([0-5][0-9]))?\b/i);
   if (trouveH) return `${trouveH[1].padStart(2, '0')}:${(trouveH[2] || '00').padStart(2, '0')}`;
   // Format 2 : 14:30, 09:00, 9:30
   const trouveDeuxPoints = minuscules.match(/\b([0-1]?[0-9]|2[0-3]):([0-5][0-9])\b/);

@@ -1,15 +1,16 @@
 /**
- * Le formulaire unique (étude 002, sections 8 et 9 ; fiche 063) : on écrit ce qu'il y a à faire,
- * on répond à « Quand ? », et l'appli range la chose toute seule.
+ * Le formulaire unique (étude 002, sections 8 et 9 ; fiches 063, 064 et 064 b) : on choisit
+ * « À faire » ou « Moment » en haut, on répond à « Quand ? », et l'appli range la chose.
  *
- * | Quand ?     | Enregistré comme                                       |
- * |-------------|--------------------------------------------------------|
- * | Pas de date | une tâche                                              |
- * | Un jour     | une tâche, ou un rappel quand « Me prévenir » est allumé |
- * | À une heure | un rappel (« Sans sonnerie » si Me prévenir est éteint)  |
- * | De … à …    | un moment (« Sans sonnerie » si Me prévenir est éteint)  |
+ * | En haut  | Quand ?     | Enregistré comme                                        |
+ * |----------|-------------|---------------------------------------------------------|
+ * | À faire  | Sans date   | une tâche                                               |
+ * | À faire  | Un jour     | une tâche de ce jour (elle ne sonne pas, fiche 064 b)   |
+ * | À faire  | À une heure | un rappel (« Sans sonnerie » si Me prévenir est éteint) |
+ * | Moment   | début, fin  | un moment (« Sans sonnerie » si Me prévenir est éteint) |
  *
- * Dessous, les trois tables restent. Pur : chaque cas est testé.
+ * La réponse « De … à … » (`range`) reste le nom interne du Moment. Dessous, les trois tables
+ * restent. Pur : chaque cas est testé.
  */
 
 import { addDays, addWeeks, format, startOfWeek } from 'date-fns';
@@ -19,16 +20,21 @@ import type { ReponseQuand } from './regles-dictee-formulaire';
 
 export type { ReponseQuand } from './regles-dictee-formulaire';
 
-/** Les réponses, dans l'ordre des puces. */
+/** Les réponses, dans l'ordre. */
 export const REPONSES_QUAND: readonly ReponseQuand[] = ['none', 'day', 'time', 'range'];
 
+/** Les puces de « Quand ? » pour un « À faire » (fiche 064 b) ; le Moment se choisit en haut. */
+export const REPONSES_A_FAIRE: readonly ReponseQuand[] = ['none', 'day', 'time'];
+
 /** Ce que devient la chose. */
-export function sorteDepuisQuand(quand: ReponseQuand, mePrevenir: boolean): SorteElement {
+// « Me prévenir » ne change plus la sorte (fiche 064 b) : il dit seulement si ça sonne
+export function sorteDepuisQuand(quand: ReponseQuand, _mePrevenir: boolean): SorteElement {
   switch (quand) {
     case 'none':
       return 'task';
     case 'day':
-      return mePrevenir ? 'reminder' : 'task';
+      // Un jour ne sonne pas : pour sonner, « À une heure » (fiche 064 b, question A)
+      return 'task';
     case 'time':
       return 'reminder';
     case 'range':
@@ -36,9 +42,9 @@ export function sorteDepuisQuand(quand: ReponseQuand, mePrevenir: boolean): Sort
   }
 }
 
-/** « Me prévenir » est proposé : sans date, rien ne sonne. */
+/** « Me prévenir » est proposé : avec une heure seulement (fiche 064 b). */
 export function mePrevenirPropose(quand: ReponseQuand): boolean {
-  return quand !== 'none';
+  return quand === 'time' || quand === 'range';
 }
 
 /** « Me prévenir » au départ de chaque réponse : éteint pour un jour, allumé avec une heure. */
@@ -67,9 +73,9 @@ export interface OuvertureFormulaire {
 }
 
 /**
- * Comment le formulaire s'ouvre. Par défaut : « Un jour », aujourd'hui, Me prévenir éteint. Un
- * créneau du Planning (un jour et une heure) ouvre « De … à … » sur une heure ; un jour seul ouvre
- * « Un jour » ce jour-là. `alerte` (l'onglet « Rappels ») allume Me prévenir.
+ * Comment le formulaire s'ouvre. Par défaut : « Un jour », aujourd'hui. Un créneau du Planning
+ * (un jour et une heure) ouvre un Moment sur une heure ; un jour seul ouvre « Un jour » ce jour-là.
+ * `alerte` (l'onglet « Rappels ») ouvre « À une heure » : c'est elle qui sonne (fiche 064 b).
  */
 export function ouvertureFormulaire({
   jour,
@@ -83,9 +89,9 @@ export function ouvertureFormulaire({
   /** La réponse demandée par la route (fiche 064) : `/reminders/new` « À une heure », `/events/new` « De … à … ». */
   quand?: ReponseQuand;
 }): OuvertureFormulaire {
-  if (quand) return { quand, mePrevenir: quand === 'day' ? Boolean(alerte) : mePrevenirAuDepart(quand) };
-  if (jour && heure !== undefined) return { quand: 'range', mePrevenir: true };
-  return { quand: 'day', mePrevenir: Boolean(alerte) };
+  const reponse: ReponseQuand = quand ?? (jour && heure !== undefined ? 'range' : 'day');
+  const finale = reponse === 'day' && alerte ? 'time' : reponse;
+  return { quand: finale, mePrevenir: mePrevenirAuDepart(finale) };
 }
 
 // ─── Modifier (fiche 064) ─────────────────────────────────────────────────────────────────
@@ -127,6 +133,32 @@ export function mePrevenirVisible(quand: ReponseQuand, sorteModifiee?: SorteElem
   return mePrevenirPropose(quand) && sorteModifiee !== 'task';
 }
 
+/** La famille d'une chose modifiée : l'autre case de « À faire | Moment » est estompée. */
+export function famillePermise(sorte?: SorteElement): 'todo' | 'moment' | null {
+  if (!sorte) return null;
+  return sorte === 'event' ? 'moment' : 'todo';
+}
+
+/**
+ * La réponse après avoir touché « À faire | Moment » (fiche 064 b) : Moment, c'est « De … à … » ;
+ * revenir à « À faire » retrouve la dernière réponse d'« À faire » (« Un jour » au départ).
+ */
+export function quandApresBascule(famille: 'todo' | 'moment', derniereAFaire: ReponseQuand): ReponseQuand {
+  if (famille === 'moment') return 'range';
+  return REPONSES_A_FAIRE.includes(derniereAFaire) ? derniereAFaire : 'day';
+}
+
+// ─── Refaire (fiche 064 b, question D) ────────────────────────────────────────────────────
+
+/**
+ * Le jour d'une chose refaite : le même s'il est encore à venir, aujourd'hui s'il est passé.
+ * L'heure et la durée restent ; on choisit ensuite la nouvelle date.
+ */
+export function jourDeLaCopie(jourOriginal: string | null | undefined, aujourdhui: string): string {
+  if (!jourOriginal || jourOriginal < aujourdhui) return aujourdhui;
+  return jourOriginal;
+}
+
 /** L'heure proposée au départ : l'heure pleine suivante aujourd'hui, 9:00 un autre jour. */
 export function heureParDefaut(jour: string | undefined, maintenant: Date): { hour: number; minute: number } {
   if (!jour || jour === format(maintenant, 'yyyy-MM-dd')) return { hour: (maintenant.getHours() + 1) % 24, minute: 0 };
@@ -142,18 +174,31 @@ export function joursRapides(maintenant: Date): { aujourdhui: string; demain: st
   };
 }
 
-export type ChampPlusUnique = 'priority' | 'deadline' | 'duration' | 'subtasks' | 'location' | 'availability' | 'tags' | 'color';
+export type ChampPlusUnique =
+  | 'priority'
+  | 'action'
+  | 'repeat'
+  | 'confirm'
+  | 'deadline'
+  | 'duration'
+  | 'subtasks'
+  | 'location'
+  | 'availability'
+  | 'tags'
+  | 'color';
 
 /**
- * Les champs sous « Plus d'options » (maquette 063, section 3). La priorité passe sous
- * « Me prévenir » quand ça sonne ; l'échéance et les sous-tâches restent aux tâches ; le lieu est
- * visible pour un moment, replié sinon.
+ * Les champs sous « Plus d'options » (maquettes 063 et 064 b). La priorité y est toujours (elle
+ * dit comment ça sonne) ; un rappel qui sonne y ajoute ce que tu feras, répéter et à confirmer ;
+ * l'échéance et les sous-tâches restent aux tâches ; le lieu est visible pour un moment.
  */
 export function champsPlusUnique(quand: ReponseQuand, mePrevenir: boolean, modification = false): ChampPlusUnique[] {
   const sorte = sorteDepuisQuand(quand, mePrevenir);
-  const priorite: ChampPlusUnique[] = sonnera(quand, mePrevenir) ? [] : ['priority'];
   // Les sous-tâches d'une tâche enregistrée se cochent et se changent sur sa page
-  if (sorte === 'task') return [...priorite, 'deadline', 'duration', ...(modification ? [] : (['subtasks'] as const)), 'location', 'tags', 'color'];
-  if (sorte === 'reminder') return [...priorite, 'duration', 'location', 'tags', 'color'];
-  return [...priorite, 'availability', 'tags', 'color'];
+  if (sorte === 'task') return ['priority', 'deadline', 'duration', ...(modification ? [] : (['subtasks'] as const)), 'location', 'tags', 'color'];
+  if (sorte === 'reminder') {
+    const sonnerie: ChampPlusUnique[] = sonnera(quand, mePrevenir) ? ['action', 'repeat', 'confirm'] : [];
+    return ['priority', ...sonnerie, 'duration', 'location', 'tags', 'color'];
+  }
+  return ['priority', 'availability', 'tags', 'color'];
 }

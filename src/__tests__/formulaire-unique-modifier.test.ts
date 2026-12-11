@@ -58,7 +58,7 @@ describe('fiche 064 — modifier garde la sorte (décision A)', () => {
 
   it('ne propose pas « Me prévenir » à une tâche modifiée : elle deviendrait un rappel', () => {
     expect(mePrevenirVisible('day', 'task')).toBe(false);
-    expect(mePrevenirVisible('day')).toBe(true);
+    expect(mePrevenirVisible('day')).toBe(false);
     expect(mePrevenirVisible('time', 'reminder')).toBe(true);
     expect(mePrevenirVisible('range', 'event')).toBe(true);
     expect(mePrevenirVisible('none')).toBe(false);
@@ -75,7 +75,7 @@ describe('fiche 064 — toutes les routes ouvrent le formulaire unique', () => {
     expect(ouvertureFormulaire({ quand: 'time' })).toEqual({ quand: 'time', mePrevenir: true });
     expect(ouvertureFormulaire({ quand: 'range', jour: '2026-12-12' })).toEqual({ quand: 'range', mePrevenir: true });
     expect(ouvertureFormulaire({ quand: 'day' })).toEqual({ quand: 'day', mePrevenir: false });
-    expect(ouvertureFormulaire({ quand: 'day', alerte: true })).toEqual({ quand: 'day', mePrevenir: true });
+    expect(ouvertureFormulaire({ quand: 'day', alerte: true })).toEqual({ quand: 'time', mePrevenir: true });
   });
 
   it.each([

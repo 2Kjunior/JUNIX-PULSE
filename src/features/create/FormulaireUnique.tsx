@@ -5,6 +5,8 @@
  * la réponse ; ce qui a été tapé reste quand on change de réponse.
  * Le même formulaire modifie une chose enregistrée (`modification`, fiche 064) : il s'ouvre rempli,
  * et seules les réponses qui gardent sa sorte sont actives (changer de sorte : fiche 069).
+ * Fiche 064 b : « À faire | Moment » en haut, « Quand ? » à trois réponses pour un À faire, la
+ * ligne « Dire ou écrire une phrase », et « Refaire » (`copie`) : rempli, mais une chose nouvelle.
  */
 
 import { Ionicons } from '@expo/vector-icons';
@@ -16,7 +18,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
 import {
   ChoiceChips,
-  DictateAll,
+  LignePhrase,
   DictatedInput,
   FieldLabel,
   FormSection,
@@ -57,11 +59,14 @@ import {
   joursRapides,
   mePrevenirAuDepart,
   mePrevenirVisible,
+  famillePermise,
+  jourDeLaCopie,
   ouvertureFormulaire,
+  quandApresBascule,
   quandDeLaSorte,
   reponseDansSorte,
   reponsesPermises,
-  REPONSES_QUAND,
+  REPONSES_A_FAIRE,
   sonnera,
   sorteDepuisQuand,
   type ChampPlusUnique,
@@ -130,9 +135,19 @@ export interface FormulaireUniqueProps {
   quandInitial?: ReponseQuand;
   /** Une chose enregistrée à modifier (fiche 064) plutôt qu'une nouvelle. */
   modification?: { sorte: SorteElement; id: string };
+  /** Refaire (fiche 064 b) : rempli comme cette chose, mais enregistré comme une nouvelle. */
+  copie?: { sorte: SorteElement; id: string };
 }
 
-export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId, alerte, quandInitial, modification }: FormulaireUniqueProps) {
+export function FormulaireUnique({
+  jourParDefaut,
+  heureParDefautParam,
+  personId,
+  alerte,
+  quandInitial,
+  modification,
+  copie,
+}: FormulaireUniqueProps) {
   const t = useT();
   const language = useLanguage();
   const dateLocale = useDateLocale();
@@ -205,23 +220,29 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
   }, []);
 
   // ─── Modifier : ce qui est enregistré, lu une fois (fiche 064) ───────────────────────
-  const [pret, setPret] = useState(!modification);
+  // La chose lue : celle qu'on modifie, ou celle qu'on refait (fiche 064 b)
+  const source = modification ?? copie;
+  const [pret, setPret] = useState(!source);
   const [avisSorte, setAvisSorte] = useState(false);
   const enregistre = useRef<{ heure: Date | null; statut: StatutTache | null }>({ heure: null, statut: null });
   useEffect(() => {
-    if (!modification) return;
+    if (!source) return;
     let actif = true;
-    const introuvable = modification.sorte === 'event' ? 'eventDetail.notFound' : modification.sorte === 'reminder' ? 'remDetail.notFound' : 'taskDetail.notFound';
+    const introuvable = source.sorte === 'event' ? 'eventDetail.notFound' : source.sorte === 'reminder' ? 'remDetail.notFound' : 'taskDetail.notFound';
+    // Refaire : le même jour s'il est à venir, aujourd'hui s'il est passé ; l'heure et la durée restent
+    const jourLu = (lu: string | null | undefined) => (copie ? jourDeLaCopie(lu, aujourdhui) : lu ?? aujourdhui);
     const lire = async () => {
-      if (modification.sorte === 'event') {
-        const valeurs = await loadMomentForEdit(modification.id);
+      if (source.sorte === 'event') {
+        const valeurs = await loadMomentForEdit(source.id);
         if (!actif) return;
         if (!valeurs) throw new Error(introuvable);
+        const jourDebut = jourLu(format(valeurs.startAt, 'yyyy-MM-dd'));
+        const heureDebut = { hour: valeurs.startAt.getHours(), minute: valeurs.startAt.getMinutes() };
         setTitre(valeurs.title);
         setNotes(valeurs.notes);
-        setJour(format(valeurs.startAt, 'yyyy-MM-dd'));
-        setHeure({ hour: valeurs.startAt.getHours(), minute: valeurs.startAt.getMinutes() });
-        setFin(valeurs.endAt);
+        setJour(jourDebut);
+        setHeure(heureDebut);
+        setFin(new Date(momentAlerte(jourDebut, heureDebut, new Date()).getTime() + (valeurs.endAt.getTime() - valeurs.startAt.getTime())));
         setLieu(valeurs.location);
         setTrajet(valeurs.travelBufferMinutes);
         setDisponibilite(valeurs.type);
@@ -233,12 +254,12 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
         setQuand('range');
         setMePrevenir(!sansSonnerie(valeurs));
       } else {
-        const valeurs = await loadTodoForEdit({ kind: modification.sorte, id: modification.id });
+        const valeurs = await loadTodoForEdit({ kind: source.sorte, id: source.id });
         if (!actif) return;
         if (!valeurs) throw new Error(introuvable);
         setTitre(valeurs.title);
         setNotes(valeurs.notes);
-        setJour(valeurs.day ?? aujourdhui);
+        setJour(jourLu(valeurs.day));
         setHeure(valeurs.time);
         setPriorite(valeurs.priority);
         setAction(valeurs.actionType);
@@ -251,9 +272,9 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
         setLieu(valeurs.location);
         setPersonIds(valeurs.personIds);
         setTagIds(valeurs.tagIds);
-        setQuand(quandDeLaSorte(modification.sorte, Boolean(valeurs.day)));
-        setMePrevenir(modification.sorte === 'reminder' && !sansSonnerie(valeurs));
-        enregistre.current = { heure: valeurs.scheduledAt, statut: valeurs.status };
+        setQuand(quandDeLaSorte(source.sorte, Boolean(valeurs.day)));
+        setMePrevenir(source.sorte === 'reminder' && !sansSonnerie(valeurs));
+        if (modification) enregistre.current = { heure: valeurs.scheduledAt, statut: valeurs.status };
       }
       setHeureChoisie(true);
       setSorteChoisie(true);
@@ -269,7 +290,7 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
     };
     // Lu une fois pour la chose ouverte
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modification?.sorte, modification?.id]);
+  }, [source?.sorte, source?.id]);
 
   const famille = familleDepuisQuand(quand);
   const sorte = sorteDepuisQuand(quand, mePrevenir);
@@ -278,13 +299,27 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
   const place = lieu.trim();
 
   // ─── Changer de réponse ──────────────────────────────────────────────────────────────
+  // La dernière réponse d'« À faire » : on la retrouve en revenant du Moment (fiche 064 b)
+  const derniereAFaire = useRef<ReponseQuand>(ouverture.quand === 'range' ? 'day' : ouverture.quand);
   const changerQuand = (reponse: ReponseQuand) => {
     if (reponse === quand) return;
+    if (reponse !== 'range') derniereAFaire.current = reponse;
     // Avec une heure, ça sonne au départ ; un jour garde ce qui était choisi
     if (mePrevenirAuDepart(reponse)) setMePrevenir(true);
     // Un moment dure une heure au départ, ou garde sa fin si elle vient après le début
     if (reponse === 'range' && fin <= debut) setFin(addHours(debut, 1));
     setQuand(reponse);
+  };
+
+  // « À faire | Moment » en haut (fiche 064 b) : ce qui est tapé reste
+  const basculer = (vers: 'todo' | 'moment') => {
+    if (vers === famille) return;
+    const permise = famillePermise(modification?.sorte);
+    if (permise && permise !== vers) {
+      setAvisSorte(true);
+      return;
+    }
+    changerQuand(quandApresBascule(vers, derniereAFaire.current));
   };
 
   const changerJour = (valeur: string) => {
@@ -334,15 +369,18 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
       return;
     }
     const rempli = aFaireDepuisPhrase(phrase, personnes, new Date(), language);
+    // « Rappelle-moi lundi à 9 h » : une heure qui sonne, c'est « À une heure » (fiche 064 b)
+    const reponseAFaire = reponseDansSorte(reponse === 'day' && rempli.alerte ? 'time' : reponse, modification?.sorte);
     setTitre(rempli.title);
     if (rempli.title) setErreurTitre('');
     if (rempli.jour) setJour(rempli.jour);
-    if (reponse === 'time' || rempli.alerte) {
+    if (reponseAFaire === 'time' || rempli.alerte) {
       setHeure(rempli.horaire);
       setHeureChoisie(true);
     }
-    setQuand(reponse);
-    if (!modification) setMePrevenir(reponse === 'time' || rempli.alerte);
+    setQuand(reponseAFaire);
+    derniereAFaire.current = reponseAFaire;
+    if (!modification) setMePrevenir(reponseAFaire === 'time');
     setPriorite(rempli.priority);
     setAction(rempli.actionType);
     setRepeter(Boolean(rempli.recurrence));
@@ -361,7 +399,7 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
     const repetitionCle = cleDe(REPETITIONS, rempli.recurrence);
     setCompris(
       [
-        t(LIBELLES_QUAND[reponse].labelKey),
+        t(LIBELLES_QUAND[reponseAFaire].labelKey),
         rempli.jour ? jourCourt(rempli.jour) : '',
         rempli.alerte ? horloge(rempli.horaire) : '',
         rempli.priority !== 'NORMAL' && prioriteCle ? t(prioriteCle) : '',
@@ -576,54 +614,77 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
 
   const ligneHeure = ligneChoix('heure', 'time-outline', '', t('itemForm.alertTime', { time: horloge(heure) }), 'unique-time');
 
-  // Ce que l'on règle quand ça sonne : la priorité (comment ça sonne), puis pour un rappel
-  // ce que tu feras, répéter et à confirmer
-  const reglagesSonnerie = (
-    <View style={{ gap: Espacement.sm }}>
-      {quand === 'day' ? ligneHeure : null}
-      <PriorityField
-        value={priorite}
-        onChange={setPriorite}
-        accent={accent}
-        rings={quand === 'range' ? { moment: 'momentBefore', momentKind: sorteMoment } : { moment: 'reminder' }}
-        testIDPrefix="unique-priority"
-      />
-      {quand === 'range' ? null : (
-        <>
-          <FieldLabel label={t('itemForm.action')} />
-          <ChoiceChips
-            options={ACTIONS.map(option => ({ value: option.value, label: t(option.labelKey), icon: option.icon }))}
-            value={action}
-            onChange={setAction}
-            accent={accent}
-            testIDPrefix="unique-action"
-          />
+  const champPlus = (champ: ChampPlusUnique) => {
+    switch (champ) {
+      case 'priority':
+        return (
+          <View key={champ}>
+            <PriorityField
+              value={priorite}
+              onChange={setPriorite}
+              accent={accent}
+              // Ce qui sonne dit comment (fiche 032) ; une tâche sonne à son échéance, s'il y en a une
+              rings={
+                ringing
+                  ? quand === 'range'
+                    ? { moment: 'momentBefore', momentKind: sorteMoment }
+                    : { moment: 'reminder' }
+                  : sorte === 'task' && echeance
+                    ? { moment: 'taskDay' }
+                    : undefined
+              }
+              testIDPrefix="unique-priority"
+            />
+          </View>
+        );
+      // Ce que l'on règle quand un rappel sonne (fiche 064 b : sous « Plus d'options »)
+      case 'action':
+        return (
+          <View key={champ}>
+            <FieldLabel label={t('itemForm.action')} />
+            <ChoiceChips
+              options={ACTIONS.map(option => ({ value: option.value, label: t(option.labelKey), icon: option.icon }))}
+              value={action}
+              onChange={setAction}
+              accent={accent}
+              testIDPrefix="unique-action"
+            />
+          </View>
+        );
+      case 'repeat':
+        return (
+          <View key={champ} style={{ gap: Espacement.sm }}>
+            <SwitchRow
+              label={t('remNew.repeat')}
+              hint={t('remNew.repeatHelper')}
+              value={repeter}
+              onChange={allume => {
+                setRepeter(allume);
+                setRepetitionTouchee(true);
+                if (allume && repetition === null) setRepetition('DAILY');
+              }}
+              accent={accent}
+            />
+            {repeter ? (
+              <>
+                <ChoiceChips
+                  options={REPETITIONS.map(option => ({ value: option.value as Repetition | null, label: t(option.labelKey) }))}
+                  value={repetition}
+                  onChange={valeur => {
+                    setRepetition(valeur);
+                    setRepetitionTouchee(true);
+                  }}
+                  accent={accent}
+                />
+                {repetition === null ? <Text style={formStyles.fieldLabel}>{t('itemForm.customRepeatKept')}</Text> : null}
+              </>
+            ) : null}
+          </View>
+        );
+      case 'confirm':
+        return (
           <SwitchRow
-            label={t('remNew.repeat')}
-            hint={t('remNew.repeatHelper')}
-            value={repeter}
-            onChange={allume => {
-              setRepeter(allume);
-              setRepetitionTouchee(true);
-              if (allume && repetition === null) setRepetition('DAILY');
-            }}
-            accent={accent}
-          />
-          {repeter ? (
-            <>
-              <ChoiceChips
-                options={REPETITIONS.map(option => ({ value: option.value as Repetition | null, label: t(option.labelKey) }))}
-                value={repetition}
-                onChange={valeur => {
-                  setRepetition(valeur);
-                  setRepetitionTouchee(true);
-                }}
-                accent={accent}
-              />
-              {repetition === null ? <Text style={formStyles.fieldLabel}>{t('itemForm.customRepeatKept')}</Text> : null}
-            </>
-          ) : null}
-          <SwitchRow
+            key={champ}
             label={t('confirmReminder.label')}
             hint={t('confirmReminder.helper')}
             value={aConfirmer}
@@ -634,25 +695,6 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
             accent={accent}
             testID="unique-confirmation"
           />
-        </>
-      )}
-    </View>
-  );
-
-  const champPlus = (champ: ChampPlusUnique) => {
-    switch (champ) {
-      case 'priority':
-        return (
-          <View key={champ}>
-            <PriorityField
-              value={priorite}
-              onChange={setPriorite}
-              accent={accent}
-              // Une tâche sonne à son échéance : la ligne dit comment, une fois qu'il y en a une (fiche 032)
-              rings={sorte === 'task' && echeance ? { moment: 'taskDay' } : undefined}
-              testIDPrefix="unique-priority"
-            />
-          </View>
         );
       case 'deadline':
         return <DeadlineField key={champ} value={echeance} onChange={setEcheance} />;
@@ -743,19 +785,13 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
     quand === 'none'
       ? t('itemForm.noDay')
       : quand === 'day'
-        ? ringing
-          ? `${jourCourtEnTete(jour)} · ${horloge(heure)}`
-          : jourCourtEnTete(jour)
+        ? jourCourtEnTete(jour)
         : quand === 'time'
           ? `${jourCourtEnTete(jour)} · ${horloge(heure)}`
           : `${jourCourtEnTete(jour)} · ${format(debut, 'HH:mm')} → ${format(fin, 'HH:mm')}`;
-  const titreEnTete = t(famille === 'moment' ? 'itemForm.moment.title' : 'itemForm.todo.title');
+  // « Rappel » quand c'est un À faire à une heure (maquette 064 b)
+  const titreEnTete = t(famille === 'moment' ? 'itemForm.moment.title' : sorte === 'reminder' ? 'unique.title.reminder' : 'itemForm.todo.title');
   const boutonLibelle = t(sorte === 'event' ? 'itemForm.moment.submit' : sorte === 'reminder' ? 'itemForm.todo.submitAlert' : 'itemForm.todo.submit');
-
-  const liens: readonly { cle: string; libelle: MessageKey; icone: IconName; route: '/capture' | '/invite' }[] = [
-    { cle: 'sentence', libelle: 'unique.sentence', icone: 'create-outline', route: '/capture' },
-    { cle: 'invite', libelle: 'unique.invite', icone: 'mail-open-outline', route: '/invite' },
-  ];
 
   if (!pret) return <LoadingState />;
 
@@ -767,33 +803,58 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
       icon={famille === 'todo' && ringing ? 'notifications' : undefined}
       title={titreEnTete}
       // En modifiant, l'en-tête le dit (fiche 022)
-      subtitle={modification ? t('itemForm.editSubtitle') : sousTitre}
+      subtitle={modification ? t('itemForm.editSubtitle') : copie ? `${t('unique.redoSubtitle')} · ${sousTitre}` : sousTitre}
       saveLabel={modification ? t('itemForm.editSubmit') : boutonLibelle}
       editing={Boolean(modification)}
       saving={enregistrement}
       onSave={enregistrer}
       testID="unique-form"
     >
-      <DictateAll accent={accent} example={t('unique.dictateExample')} onSentence={appliquerPhrase} understood={compris} />
-      {/* Les deux autres entrées de la feuille d'avant : écrire une phrase, coller une invitation.
-          Elles servent à créer : pas en modifiant */}
-      {modification ? null : (
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: Espacement.lg }}>
-        {liens.map(lien => (
-          <TouchableOpacity
-            key={lien.cle}
-            onPress={() => router.replace(lien.route)}
-            accessibilityRole="link"
-            accessibilityLabel={t(lien.libelle)}
-            testID={`unique-link-${lien.cle}`}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.xs, minHeight: 44 }}
-          >
-            <Ionicons name={lien.icone} size={16} color={palette.texte.variante} />
-            <Text style={formStyles.fieldLabel}>{t(lien.libelle)}</Text>
-          </TouchableOpacity>
-        ))}
+      {/* « À faire | Moment » : c'est lui qui change le formulaire (fiche 064 b) */}
+      <View
+        accessibilityRole="radiogroup"
+        style={{ flexDirection: 'row', backgroundColor: palette.verre.controle.backgroundColor, borderRadius: Rayon.lg, padding: 3, gap: 3 }}
+      >
+        {(['todo', 'moment'] as const).map(valeur => {
+          const choisie = famille === valeur;
+          const estompee = famillePermise(modification?.sorte) !== null && famillePermise(modification?.sorte) !== valeur;
+          const couleurCase = couleurCarte(palette, null, valeur);
+          return (
+            <TouchableOpacity
+              key={valeur}
+              onPress={() => basculer(valeur)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: choisie, disabled: estompee }}
+              testID={`unique-family-${valeur}`}
+              style={[
+                {
+                  flex: 1,
+                  minHeight: 44,
+                  borderRadius: Rayon.md,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: Espacement.xs,
+                },
+                choisie && { backgroundColor: palette.surface.conteneur, borderWidth: 1, borderColor: `${couleurCase}66` },
+                estompee && { opacity: 0.4 },
+              ]}
+            >
+              <Ionicons name={valeur === 'moment' ? 'calendar-outline' : 'checkbox-outline'} size={16} color={choisie ? couleurCase : palette.texte.variante} />
+              <Text style={[formStyles.fieldLabel, { fontWeight: '700', color: choisie ? couleurCase : palette.texte.variante }]}>
+                {t(valeur === 'moment' ? 'itemFamily.moment' : 'itemFamily.todo')}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
-      )}
+      {avisSorte ? (
+        <Text style={[formStyles.fieldLabel, { color: accent }]} testID="unique-kind-later">
+          {t(`unique.lockedKind.${modification?.sorte ?? 'task'}`)}
+        </Text>
+      ) : null}
+
+      <LignePhrase accent={accent} onSentence={appliquerPhrase} understood={compris} />
 
       <FormSection icon="create-outline" title={t('itemForm.what')} accent={accent}>
         <DictatedInput
@@ -808,7 +869,7 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
           placeholder={t(famille === 'moment' ? 'itemForm.momentPlaceholder' : 'itemForm.todoPlaceholder')}
           inputStyle={formStyles.titleInput}
           // Une nouvelle chose commence par son titre ; une chose enregistrée s'ouvre sans le clavier
-          autoFocus={!modification}
+          autoFocus={!source}
           maxLength={120}
           testID="unique-title"
         />
@@ -826,6 +887,51 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
         />
       </FormSection>
 
+      {/* « Quand ? » toujours juste sous le titre, pour un À faire comme pour un Moment (fiche 064 b) */}
+      <FormSection icon="calendar-outline" title={t('unique.when')} accent={accent}>
+        {quand === 'range' ? (
+          <>
+            {ligneChoix('debut', 'play-outline', t('eventNew.start'), quandLibelleMoment(debut), 'unique-start')}
+            {ligneChoix('fin', 'stop-outline', t('eventNew.end'), quandLibelleMoment(fin), 'unique-end')}
+          </>
+        ) : (
+          <>
+            <ChoiceChips
+              options={REPONSES_A_FAIRE.map(reponse => ({ value: reponse, label: t(LIBELLES_QUAND[reponse].labelKey), icon: LIBELLES_QUAND[reponse].icon }))}
+              value={quand}
+              onChange={changerQuand}
+              accent={accent}
+              testIDPrefix="unique-when"
+              // En modifiant, les réponses qui changeraient la sorte attendent « Changer en… » (fiche 069)
+              inactives={REPONSES_A_FAIRE.filter(reponse => !reponsesPermises(modification?.sorte).includes(reponse))}
+              onInactive={() => setAvisSorte(true)}
+            />
+            {quand === 'none' ? <Text style={formStyles.fieldLabel}>{t('unique.noDateHint')}</Text> : null}
+            {quand === 'day' || quand === 'time' ? (
+              <ChoiceChips
+                options={puceJours}
+                value={jourChoix}
+                onChange={valeur => (valeur === 'pick' ? setSelecteur('jour') : changerJour(valeur))}
+                accent={accent}
+                testIDPrefix="unique-day"
+              />
+            ) : null}
+            {quand === 'time' ? ligneHeure : null}
+          </>
+        )}
+        {/* Me prévenir, sous l'heure : seulement avec une heure (fiche 064 b, question A) */}
+        {mePrevenirVisible(quand, modification?.sorte) ? (
+          <SwitchRow
+            label={t('unique.warnMe')}
+            hint={t(mePrevenir ? 'unique.warnMeHint' : 'unique.silentHint')}
+            value={mePrevenir}
+            onChange={setMePrevenir}
+            accent={accent}
+            testID="unique-warn"
+          />
+        ) : null}
+      </FormSection>
+
       {quand === 'range' ? (
         <FormSection icon="pricetag-outline" title={t('itemForm.kind')} accent={accent}>
           <ChoiceChips
@@ -840,57 +946,6 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
           />
         </FormSection>
       ) : null}
-
-      <FormSection icon="calendar-outline" title={t('unique.when')} accent={accent}>
-        <ChoiceChips
-          options={REPONSES_QUAND.map(reponse => ({ value: reponse, label: t(LIBELLES_QUAND[reponse].labelKey), icon: LIBELLES_QUAND[reponse].icon }))}
-          value={quand}
-          onChange={changerQuand}
-          accent={accent}
-          testIDPrefix="unique-when"
-          // En modifiant, les réponses qui changeraient la sorte attendent « Changer en… » (fiche 069)
-          inactives={REPONSES_QUAND.filter(reponse => !reponsesPermises(modification?.sorte).includes(reponse))}
-          onInactive={() => setAvisSorte(true)}
-        />
-        {avisSorte ? (
-          <Text style={[formStyles.fieldLabel, { color: accent }]} testID="unique-kind-later">
-            {t(`unique.lockedKind.${modification?.sorte ?? 'task'}`)}
-          </Text>
-        ) : null}
-        {quand === 'none' ? <Text style={formStyles.fieldLabel}>{t('unique.noDateHint')}</Text> : null}
-        {quand === 'day' || quand === 'time' ? (
-          <ChoiceChips
-            options={puceJours}
-            value={jourChoix}
-            onChange={valeur => (valeur === 'pick' ? setSelecteur('jour') : changerJour(valeur))}
-            accent={accent}
-            testIDPrefix="unique-day"
-          />
-        ) : null}
-        {quand === 'time' ? (
-          <>
-            {ligneHeure}
-            {/* Ajouter une fin en fait un moment : pas en modifiant un rappel (fiche 069) */}
-            {modification ? null : (
-            <TouchableOpacity
-              onPress={() => changerQuand('range')}
-              accessibilityRole="button"
-              accessibilityLabel={t('unique.addEnd')}
-              testID="unique-add-end"
-              style={{ minHeight: 44, justifyContent: 'center' }}
-            >
-              <Text style={[formStyles.fieldLabel, { color: accent, fontWeight: '600' }]}>{t('unique.addEnd')}</Text>
-            </TouchableOpacity>
-            )}
-          </>
-        ) : null}
-        {quand === 'range' ? (
-          <>
-            {ligneChoix('debut', 'play-outline', t('eventNew.start'), quandLibelleMoment(debut), 'unique-start')}
-            {ligneChoix('fin', 'stop-outline', t('eventNew.end'), quandLibelleMoment(fin), 'unique-end')}
-          </>
-        ) : null}
-      </FormSection>
 
       {quand === 'range' ? (
         <FormSection icon="location-outline" title={t('itemForm.where')} accent={accent}>
@@ -917,20 +972,6 @@ export function FormulaireUnique({ jourParDefaut, heureParDefautParam, personId,
               />
             </>
           ) : null}
-        </FormSection>
-      ) : null}
-
-      {mePrevenirVisible(quand, modification?.sorte) ? (
-        <FormSection icon="notifications-outline" title={t('itemForm.alert')} accent={accent}>
-          <SwitchRow
-            label={t('unique.warnMe')}
-            hint={t(mePrevenir ? 'unique.warnMeHint' : quand === 'day' ? 'unique.dayHint' : 'unique.silentHint')}
-            value={mePrevenir}
-            onChange={setMePrevenir}
-            accent={accent}
-            testID="unique-warn"
-          />
-          {mePrevenir ? reglagesSonnerie : null}
         </FormSection>
       ) : null}
 

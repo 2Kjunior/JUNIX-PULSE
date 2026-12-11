@@ -54,6 +54,7 @@ import { usePlanningMove } from '@/features/planning/use-planning-move';
 import { useGestureTip } from '@/features/mascot/GestureTip';
 import { PREFS_PLANNING_DEFAUT, debutSemaineDe, type PrefsPlanning } from '@/domain/rules/regles-reglages-planning';
 import { jourDeCle, cleJour, plageGrilleMois, memeJourDansMois } from '@/domain/rules/regles-deplacement-planning';
+import { FenetreAjouter } from '@/components/create/FenetreAjouter';
 import { routeNouvelleChose } from '@/features/create/new-item-route';
 import { WeeklyTimetableGrid } from '@/components/schedule/WeeklyTimetableGrid';
 import { makeCalendarStyles } from '@/styles/tabs/calendar-styles';
@@ -83,6 +84,8 @@ export default function CalendarScreen() {
   // nothing to choose (sheet 029)
   const weekStartsOn = debutSemaineDe(dateLocale.options?.weekStartsOn);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  // La fenêtre « Ajouter » du bouton flottant (fiche 064 b) ; un créneau ouvre directement un Moment
+  const [ajoutOuvert, setAjoutOuvert] = useState(false);
   const [events, setEvents] = useState<Evenement[]>([]);
   const [deviceEvents, setDeviceEvents] = useState<EvenementTelephone[]>([]);
   const [reminders, setReminders] = useState<Rappel[]>([]);
@@ -807,12 +810,13 @@ export default function CalendarScreen() {
       <GlassFloatingActionButton
         label={t('calendar.add')}
         icon="add"
-        // Le formulaire unique (fiche 063), sur le jour choisi
-        onPress={() => router.push(routeNouvelleChose(selectedDate))}
+        // La fenêtre « Ajouter » (fiche 064 b), sur le jour choisi
+        onPress={() => setAjoutOuvert(true)}
       />
 
       {/* Pulse shows the long press once (sheet 026) */}
       {dragTip.element}
+      <FenetreAjouter visible={ajoutOuvert} onClose={() => setAjoutOuvert(false)} jour={selectedDate} />
       {monthTip.element}
     </View>
   );

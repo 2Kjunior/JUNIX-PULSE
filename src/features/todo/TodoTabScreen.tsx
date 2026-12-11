@@ -8,6 +8,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { addHours } from 'date-fns';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
+
+import { FenetreAjouter } from '@/components/create/FenetreAjouter';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -68,6 +70,8 @@ export function TodoTabScreen() {
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<FiltreAFaire>(() => filtreDuParametre(params.filter));
+  // La fenêtre « Ajouter » du bouton flottant (fiche 064 b)
+  const [ajoutOuvert, setAjoutOuvert] = useState(false);
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [tasks, setTasks] = useState<Tache[]>([]);
   const [reminders, setReminders] = useState<Rappel[]>([]);
@@ -297,9 +301,10 @@ export function TodoTabScreen() {
         label={t('itemForm.save')}
         accessibilityLabel={t('todoTab.add')}
         icon="add"
-        onPress={() => router.push(addPath as never)}
+        onPress={() => setAjoutOuvert(true)}
       />
       {swipeTip.element}
+      <FenetreAjouter visible={ajoutOuvert} onClose={() => setAjoutOuvert(false)} />
     </View>
   );
 }

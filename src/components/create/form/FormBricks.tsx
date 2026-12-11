@@ -383,20 +383,18 @@ export function SwitchRow({
 }
 
 /**
- * "Dictate everything" (sheet 013): one sentence fills the form. The sentence heard is shown and
- * handed to the form at each new result, as the phone refines it while one speaks. Shown where
- * dictation exists (Android), like the microphone of the quick capture.
+ * « Dire ou écrire une phrase » (fiche 064 b) : une seule ligne remplace « Dicter tout » et le
+ * lien « Une phrase ». Repliée au départ ; ouverte, le micro (là où la dictée existe, Android) et
+ * un champ pour écrire. La phrase remplit le formulaire, qu'on vérifie avant d'enregistrer.
  */
-export function DictateAll({
+export function LignePhrase({
   accent,
-  example,
   onSentence,
   understood = [],
 }: {
   accent: string;
-  example: string;
   onSentence: (sentence: string) => void;
-  /** What the sentence filled in, shown so the person checks it before adding (sheet 014). */
+  /** Ce que la phrase a rempli, montré pour vérifier (fiche 014). */
   understood?: readonly string[];
 }) {
   const t = useT();
@@ -404,9 +402,10 @@ export function DictateAll({
   const { palette } = useTheme();
   const formStyles = useStylesDuTheme(makeFormStyles);
   const { afficherBandeau } = useEtatAppli();
+  const [ouverte, setOuverte] = useState(false);
+  const [texte, setTexte] = useState('');
   const mineRef = useRef(false);
   const onSentenceRef = useRef(onSentence);
-  const [heard, setHeard] = useState('');
 
   useEffect(() => {
     onSentenceRef.current = onSentence;
@@ -414,7 +413,7 @@ export function DictateAll({
 
   const onText = useCallback((sentence: string) => {
     if (!mineRef.current) return;
-    setHeard(sentence);
+    setTexte(sentence);
     onSentenceRef.current(sentence);
   }, []);
   const onProblem = useCallback(
@@ -429,44 +428,83 @@ export function DictateAll({
     if (!dictation.listening) mineRef.current = false;
   }, [dictation.listening]);
 
-  if (!dictation.available) return null;
+  const remplir = () => {
+    const propre = texte.trim();
+    if (propre) onSentence(propre);
+  };
+
+  if (!ouverte) {
+    return (
+      <TouchableOpacity
+        onPress={() => setOuverte(true)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: false }}
+        accessibilityLabel={t('unique.sentenceRow')}
+        testID="form-sentence-row"
+        style={[formStyles.cardGroup, { flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 48, borderWidth: 1, borderColor: `${accent}55` }]}
+      >
+        <View style={{ width: 32, height: 32, borderRadius: Rayon.plein, alignItems: 'center', justifyContent: 'center', backgroundColor: `${accent}22` }}>
+          <Ionicons name={dictation.available ? 'mic' : 'create-outline'} size={16} color={accent} />
+        </View>
+        <Text style={[formStyles.fieldLabel, { color: accent, flex: 1 }]}>{t('unique.sentenceRow')}</Text>
+        <Ionicons name="chevron-down" size={16} color={palette.texte.variante} />
+      </TouchableOpacity>
+    );
+  }
 
   return (
-    <View style={[formStyles.cardGroup, { borderWidth: 1, borderColor: `${accent}55` }]}>
-      <TouchableOpacity
-        onPress={() => {
-          if (!dictation.listening) mineRef.current = true;
-          void dictation.toggle();
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={t(dictation.listening ? 'capture.dictation.stop' : 'itemForm.dictateAll')}
-        testID="form-dictate-all"
-        style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 48 }}
-      >
-        <View
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: Rayon.plein,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: dictation.listening ? palette.erreur.defaut : `${accent}22`,
-          }}
+    <View style={[formStyles.cardGroup, { borderWidth: 1, borderColor: `${accent}55`, gap: Espacement.sm }]} testID="form-sentence">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
+        {dictation.available ? (
+          <TouchableOpacity
+            onPress={() => {
+              if (!dictation.listening) mineRef.current = true;
+              void dictation.toggle();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t(dictation.listening ? 'capture.dictation.stop' : 'itemForm.dictateAll')}
+            testID="form-dictate-all"
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: Rayon.plein,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: dictation.listening ? palette.erreur.defaut : accent,
+            }}
+          >
+            <Ionicons name={dictation.listening ? 'stop' : 'mic'} size={20} color={palette.mode === 'light' ? '#FFFFFF' : '#141317'} />
+          </TouchableOpacity>
+        ) : null}
+        <TextInput
+          style={[formStyles.inputBox, { flex: 1 }]}
+          value={texte}
+          onChangeText={setTexte}
+          placeholder={t('unique.sentencePlaceholder')}
+          placeholderTextColor={palette.texte.desactive}
+          onSubmitEditing={remplir}
+          returnKeyType="done"
+          autoFocus={!dictation.available}
+          testID="form-sentence-input"
+        />
+        <TouchableOpacity
+          onPress={remplir}
+          accessibilityRole="button"
+          accessibilityLabel={t('unique.sentenceFill')}
+          testID="form-sentence-fill"
+          style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: Espacement.sm }}
         >
-          <Ionicons name={dictation.listening ? 'stop' : 'mic'} size={20} color={dictation.listening ? palette.texte.principal : accent} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={[formStyles.fieldLabel, { color: accent }]}>
-            {t(dictation.listening ? 'itemForm.dictateListening' : 'itemForm.dictateAll')}
-          </Text>
-          <Text style={formStyles.fieldSub}>{heard ? t('itemForm.dictateHeard', { sentence: heard }) : example}</Text>
-          {understood.length > 0 ? (
-            <Text style={[formStyles.fieldSub, { color: accent, fontWeight: '600' }]} testID="form-understood">
-              {t('itemForm.understood', { items: understood.join(' · ') })}
-            </Text>
-          ) : null}
-        </View>
-      </TouchableOpacity>
+          <Text style={[formStyles.fieldLabel, { color: accent, fontWeight: '700' }]}>{t('unique.sentenceFill')}</Text>
+        </TouchableOpacity>
+      </View>
+      <Text style={formStyles.fieldSub}>
+        {dictation.listening ? t('itemForm.dictateListening') : t(dictation.available ? 'unique.sentenceHelpMic' : 'unique.sentenceHelp')}
+      </Text>
+      {understood.length > 0 ? (
+        <Text style={[formStyles.fieldSub, { color: accent, fontWeight: '600' }]} testID="form-understood">
+          {t('itemForm.understood', { items: understood.join(' · ') })}
+        </Text>
+      ) : null}
     </View>
   );
 }

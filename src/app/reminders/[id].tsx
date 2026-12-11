@@ -44,6 +44,7 @@ import { GlowCard } from '@/components/ui/GlowCard';
 import { ReminderSnoozeSheet } from '@/components/reminders/ReminderSnoozeSheet';
 import { makeReminderDetailStyles } from '@/styles/reminders/reminder-detail-styles';
 import { sansSonnerie } from '@/domain/rules/regles-niveau-notif';
+import { BoutonRefaire } from '@/components/create/BoutonRefaire';
 import { MessageKey, TFunction, useDateLocale, useT } from '@/i18n';
 
 type ScreenState = 'loading' | 'content' | 'error';
@@ -215,13 +216,16 @@ export default function ReminderDetailScreen() {
 
         <Text style={styles.navTitle}>{t('remDetail.title')}</Text>
 
-        <TouchableOpacity
-          onPress={() => router.push({ pathname: '/reminders/edit/[id]', params: { id: reminder.id } })}
-          style={styles.editBtn}
-          accessibilityLabel={t('common.edit')}
-        >
-          <Text style={styles.editLabel}>{t('common.edit')}</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <BoutonRefaire sorte="reminder" id={reminder.id} testID="reminder-redo" />
+          <TouchableOpacity
+            onPress={() => router.push({ pathname: '/reminders/edit/[id]', params: { id: reminder.id } })}
+            style={styles.editBtn}
+            accessibilityLabel={t('common.edit')}
+          >
+            <Text style={styles.editLabel}>{t('common.edit')}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView

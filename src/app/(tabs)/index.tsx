@@ -12,6 +12,8 @@
  */
 
 import { useState, useCallback, useMemo } from 'react';
+
+import { FenetreAjouter } from '@/components/create/FenetreAjouter';
 import {
   View,
   Text,
@@ -57,7 +59,6 @@ import { suggestionDestination } from '@/domain/rules/mascot-suggestion-rules';
 import { useMascotDayMood } from '@/features/mascot/use-mascot-day-mood';
 import { NowCard } from '@/components/today/NowCard';
 import { DEFINITIONS_SORTES, couleurCarte, allureSorte } from '@/constants/familles';
-import { routeNouvelleChose } from '@/features/create/new-item-route';
 import { journeeChargee, fileMaintenant, tachesAAlleger } from '@/domain/rules/regles-maintenant';
 import { useNowActions } from '@/features/now/use-now-actions';
 import { makeTodayStyles } from '@/styles/tabs/today-styles';
@@ -91,6 +92,8 @@ export default function TodayScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const { urgentReminderId, birthdayPerson } = useMascotDayMood();
 
+  // La fenêtre « Ajouter » (fiche 064 b)
+  const [ajoutOuvert, setAjoutOuvert] = useState(false);
   const [state, setState] = useState<ScreenState>('loading');
   const [reminders, setReminders] = useState<Rappel[]>([]);
   const [totalActiveReminders, setTotalActiveReminders] = useState(0);
@@ -478,7 +481,7 @@ export default function TodayScreen() {
         <TourTarget id="quickAdd">
         <TouchableOpacity
           style={styles.quickAddBar}
-          onPress={() => router.push(routeNouvelleChose())}
+          onPress={() => setAjoutOuvert(true)}
           activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel={t('home.quickAddA11y')}
@@ -675,7 +678,7 @@ export default function TodayScreen() {
             <GlowCard tone="neutral">
               <View style={styles.emptyContent}>
                 <Text style={styles.emptyText}>{t('home.timeline.empty')}</Text>
-                <TouchableOpacity onPress={() => router.push(routeNouvelleChose())}>
+                <TouchableOpacity onPress={() => setAjoutOuvert(true)}>
                   <Text style={styles.emptyAction}>{t('home.timeline.plan')}</Text>
                 </TouchableOpacity>
               </View>
@@ -738,6 +741,7 @@ export default function TodayScreen() {
         )}
       </View>
 
+      <FenetreAjouter visible={ajoutOuvert} onClose={() => setAjoutOuvert(false)} />
     </ScrollView>
   );
 }

@@ -25,7 +25,7 @@ Les deux points tranchés à la validation :
   - un rappel : « À une heure » ;
   - un moment : « De … à … ».
 
-  Les autres puces restent visibles, en pointillés. Les toucher explique, par exemple : « Ceci est un rappel : il garde son heure. Pour en faire une tâche ou un moment, crée-le à nouveau. Le bouton pour le transformer arrive bientôt. » (fiche 069).
+  Les autres puces restent visibles, en pointillés. Les toucher explique, par exemple : « Ceci est un rappel : il garde son heure. Pour en faire un « À faire » sans heure ou un moment, crée-le à nouveau. Le bouton pour le transformer arrive bientôt. » (fiche 069).
 - **B.** Une **cloche barrée**, libellée « Sans sonnerie », se voit à côté de l'heure :
   - sur les cartes du Planning ;
   - sur les lignes de l'onglet « À faire » ;
