@@ -1,0 +1,217 @@
+<!DOCTYPE html> <!-- page HTML moderne -->
+<html lang="fr"> <!-- la page est en français -->
+<head> <!-- réglages, non affichés -->
+  <meta charset="utf-8"> <!-- accents -->
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- indispensable au responsive -->
+  <title>Junix Pulse — télécharger l'application</title> <!-- titre de l'onglet -->
+  <meta name="description" content="Rappels qui sonnent, planning, proches, habitudes : tout reste sur ton téléphone. Version de test pour Android."> <!-- résumé -->
+  <meta property="og:title" content="Junix Pulse — viens tester l'application"> <!-- titre de l'aperçu WhatsApp -->
+  <meta property="og:description" content="Trop de choses à retenir ? Essaie la version de test sur Android et dis-moi ce que tu en penses."> <!-- texte de l'aperçu -->
+  <meta property="og:image" content="images/apercu.png"> <!-- image de l'aperçu : adresse complète à la mise en ligne -->
+  <meta name="theme-color" content="#141317"> <!-- couleur de la barre du navigateur -->
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml"> <!-- icône de l'onglet -->
+  <link rel="stylesheet" href="style.css"> <!-- apparence -->
+</head> <!-- fin des réglages -->
+<body> <!-- tout ce qui est affiché -->
+
+  <svg xmlns="http://www.w3.org/2000/svg" hidden> <!-- réserve d'icônes dessinées (aucun emoji) -->
+    <symbol id="i-telecharger" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol> <!-- flèche vers le bas -->
+    <symbol id="i-lecture" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol> <!-- lecture -->
+    <symbol id="i-gratuit" viewBox="0 0 24 24"><path d="M4 11v10h16V11M3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.5S10 2 12 7c2-5 5-4 5-2.500S15 7 12 7"/></symbol> <!-- cadeau -->
+    <symbol id="i-sans-compte" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 8l5 5m0-5-5 5"/></symbol> <!-- personne barrée -->
+    <symbol id="i-hors-ligne" viewBox="0 0 24 24"><path d="M3 3l18 18M5 12a10 10 0 0 1 5-3m4 0a10 10 0 0 1 5 3M8.500 15.500a5 5 0 0 1 7 0M12 19h.01"/></symbol> <!-- sans réseau -->
+    <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol> <!-- cadenas -->
+    <symbol id="i-micro" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol> <!-- micro -->
+    <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4"/></symbol> <!-- cloche -->
+    <symbol id="i-calendrier" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></symbol> <!-- calendrier -->
+    <symbol id="i-proches" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M22 21c0-3-2-6-4-6.500"/></symbol> <!-- deux personnes -->
+    <symbol id="i-coche" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol> <!-- case cochée -->
+    <symbol id="i-flamme" viewBox="0 0 24 24"><path d="M12 2c1 4 7 6 7 12a7 7 0 0 1-14 0c0-3 2-5 3-6 0 2 1 3 2 3 2-2 1-6 2-9z"/></symbol> <!-- flamme -->
+    <symbol id="i-cible" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol> <!-- cible -->
+    <symbol id="i-minuteur" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 14v-4M9 2h6M19 6l-1.500 1.500"/></symbol> <!-- minuteur -->
+    <symbol id="i-bilan" viewBox="0 0 24 24"><path d="M4 3v18h17M9 17v-5m5 5V8m5 9v-7"/></symbol> <!-- graphique -->
+    <symbol id="i-envoyer" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol> <!-- avion en papier -->
+    <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol> <!-- loupe -->
+    <symbol id="i-widget" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></symbol> <!-- widget -->
+    <symbol id="i-sauvegarde" viewBox="0 0 24 24"><path d="M12 2 4 5v7c0 5 4 8 8 10 4-2 8-5 8-10V5zM9 12l2 2 4-4"/></symbol> <!-- bouclier -->
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1 1.500-2.500S14 16 16 16h2c2 0 3-2 3-4 0-5-4-9-9-9zM7.500 11h.01M10 7h.01M15 7h.01"/></symbol> <!-- palette -->
+    <symbol id="i-langue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18"/></symbol> <!-- globe -->
+    <symbol id="i-gauche" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol> <!-- flèche gauche -->
+    <symbol id="i-droite" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol> <!-- flèche droite -->
+    <symbol id="i-fermer" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol> <!-- croix -->
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.500a8.500 8.500 0 0 1-12.500 7.500L3 21l2-5.500A8.500 8.500 0 1 1 21 11.500z"/></symbol> <!-- bulle -->
+  </svg> <!-- fin des icônes -->
+
+  <a class="passer" href="#contenu">Aller au contenu</a> <!-- raccourci clavier -->
+
+  <header class="entete"> <!-- barre du haut -->
+    <div class="largeur entete-ligne"> <!-- centre le contenu -->
+      <a class="marque" href="#contenu"><img src="images/logo.svg" alt="" width="36" height="36"><span>Junix Pulse</span></a> <!-- logo et nom -->
+      <nav class="liens" aria-label="Sections"> <!-- masqués sur téléphone -->
+        <a href="#video">Vidéo</a> <!-- lien -->
+        <a href="#fonctions">Fonctions</a> <!-- lien -->
+        <a href="#installer">Installer</a> <!-- lien -->
+        <a href="#questions">Questions</a> <!-- lien -->
+      </nav> <!-- fin des liens -->
+      <a class="bouton bouton-petit" href="#installer" data-telecharger><svg class="icone"><use href="#i-telecharger"/></svg>Télécharger</a> <!-- toujours à portée -->
+    </div> <!-- fin de la ligne -->
+  </header> <!-- fin de la barre -->
+
+  <main id="contenu"> <!-- contenu principal -->
+
+    <section class="largeur accueil"> <!-- présentation -->
+      <div class="accueil-texte"> <!-- texte -->
+        <p class="etiquette">Version de test · Android</p> <!-- c'est un essai -->
+        <h1>Trop de choses à retenir ? <span class="degrade">Junix Pulse s'en charge.</span></h1> <!-- accroche -->
+        <p class="chapeau">Des rappels qui sonnent vraiment, ta semaine d'un coup d'œil, et un signe quand il est temps de prendre des nouvelles de tes proches.</p> <!-- promesse -->
+        <p class="avertissement" id="message-appareil" hidden></p> <!-- rempli par script.js -->
+        <div class="actions"> <!-- deux boutons -->
+          <a class="bouton bouton-principal" href="#installer" data-telecharger><svg class="icone"><use href="#i-telecharger"/></svg>Télécharger l'APK</a> <!-- action principale -->
+          <a class="bouton bouton-discret" href="#video"><svg class="icone"><use href="#i-lecture"/></svg>Voir la vidéo</a> <!-- action secondaire -->
+        </div> <!-- fin des boutons -->
+        <p class="detail">Version 1.1.0 · 67 Mo · Android 7 ou plus (64 bits)</p> <!-- informations -->
+      </div> <!-- fin du texte -->
+      <div class="duo"> <!-- deux téléphones -->
+        <div class="telephone duo-arriere"><img src="images/afaire.jpg" alt="La liste À faire, en thème clair" width="1170" height="2532"></div> <!-- derrière -->
+        <div class="telephone duo-avant"><img src="images/accueil.jpg" alt="L'accueil de Junix Pulse, en thème sombre" width="1170" height="2532"></div> <!-- devant -->
+      </div> <!-- fin des téléphones -->
+    </section> <!-- fin de la présentation -->
+
+    <ul class="largeur atouts"> <!-- quatre promesses -->
+      <li><svg class="icone"><use href="#i-gratuit"/></svg>Gratuit</li> <!-- 1 -->
+      <li><svg class="icone"><use href="#i-sans-compte"/></svg>Sans compte à créer</li> <!-- 2 -->
+      <li><svg class="icone"><use href="#i-hors-ligne"/></svg>Marche sans Internet</li> <!-- 3 -->
+      <li><svg class="icone"><use href="#i-cadenas"/></svg>Données chiffrées sur ton téléphone</li> <!-- 4 -->
+    </ul> <!-- fin des promesses -->
+
+    <section class="largeur bloc video" id="video"> <!-- vidéo -->
+      <div class="video-texte"> <!-- texte -->
+        <h2>30 secondes pour comprendre</h2> <!-- titre -->
+        <p>Regarde l'application en mouvement, avec le son.</p> <!-- invitation -->
+        <details class="film"> <!-- s'ouvre à la demande -->
+          <summary class="bouton bouton-discret"><svg class="icone"><use href="#i-lecture"/></svg>Voir le film complet (50 s)</summary> <!-- bouton -->
+          <video controls preload="none" playsinline poster="images/affiche-film.jpg" src="videos/film.mp4"></video> <!-- film carré -->
+        </details> <!-- fin du film -->
+      </div> <!-- fin du texte -->
+      <video class="teaser" controls preload="none" playsinline poster="images/affiche-teaser.jpg" src="videos/teaser.mp4"></video> <!-- teaser vertical -->
+    </section> <!-- fin de la vidéo -->
+
+    <div id="fonctions"> <!-- les quatre grandes fonctions, texte et image en alternance -->
+      <section class="largeur bloc rang"> <!-- 1 -->
+        <div> <!-- texte -->
+          <span class="pastille"><svg class="icone"><use href="#i-micro"/></svg></span> <!-- icône -->
+          <h2>Une phrase suffit</h2> <!-- titre -->
+          <p>Dis ou écris « Appeler maman vendredi à 18 h » : le titre, le jour et l'alerte se remplissent tout seuls.</p> <!-- explication -->
+        </div> <!-- fin du texte -->
+        <div class="telephone"><img src="images/nouveau.jpg" alt="L'écran pour ajouter une chose à faire" loading="lazy" width="1170" height="2532"></div> <!-- image -->
+      </section> <!-- fin 1 -->
+      <section class="largeur bloc rang"> <!-- 2 -->
+        <div> <!-- texte -->
+          <span class="pastille"><svg class="icone"><use href="#i-cloche"/></svg></span> <!-- icône -->
+          <h2>Des alarmes qui réveillent</h2> <!-- titre -->
+          <p>Quand c'est important, l'alarme s'affiche en plein écran, même téléphone verrouillé. Tu arrêtes, tu termines, ou tu reportes.</p> <!-- explication -->
+        </div> <!-- fin du texte -->
+        <img class="affiche" src="images/alarme.jpg" alt="L'alarme en plein écran pour « Appeler maman »" loading="lazy" width="720" height="1280"> <!-- image tirée de la vidéo -->
+      </section> <!-- fin 2 -->
+      <section class="largeur bloc rang"> <!-- 3 -->
+        <div> <!-- texte -->
+          <span class="pastille"><svg class="icone"><use href="#i-calendrier"/></svg></span> <!-- icône -->
+          <h2>Ta semaine d'un coup d'œil</h2> <!-- titre -->
+          <p>Agenda, journée, semaine et mois. Un imprévu ? Fais glisser la carte vers un autre créneau.</p> <!-- explication -->
+        </div> <!-- fin du texte -->
+        <div class="telephone"><img src="images/semaine.jpg" alt="Le planning de la semaine" loading="lazy" width="1170" height="2532"></div> <!-- image -->
+      </section> <!-- fin 3 -->
+      <section class="largeur bloc rang"> <!-- 4 -->
+        <div> <!-- texte -->
+          <span class="pastille"><svg class="icone"><use href="#i-proches"/></svg></span> <!-- icône -->
+          <h2>Tes proches, sans les oublier</h2> <!-- titre -->
+          <p>Junix te signale qui tu n'as pas contacté depuis un moment. Appelle ou écris d'un geste, et envoie-leur un rappel par WhatsApp.</p> <!-- explication -->
+        </div> <!-- fin du texte -->
+        <div class="telephone"><img src="images/proches.jpg" alt="La liste des proches avec les relances conseillées" loading="lazy" width="1170" height="2532"></div> <!-- image -->
+      </section> <!-- fin 4 -->
+    </div> <!-- fin des grandes fonctions -->
+
+    <section class="bloc"> <!-- galerie de tous les écrans -->
+      <div class="largeur galerie-tete"> <!-- titre et flèches -->
+        <div><h2>Et bien plus encore</h2><p>Touche une image pour l'agrandir.</p></div> <!-- titre -->
+        <div class="fleches"> <!-- boutons -->
+          <button type="button" data-glisser="-1" aria-label="Images précédentes"><svg class="icone"><use href="#i-gauche"/></svg></button> <!-- recule -->
+          <button type="button" data-glisser="1" aria-label="Images suivantes"><svg class="icone"><use href="#i-droite"/></svg></button> <!-- avance -->
+        </div> <!-- fin des boutons -->
+      </div> <!-- fin du haut -->
+      <div class="galerie" tabindex="0"> <!-- défile de côté -->
+        <figure><button type="button" class="telephone"><img src="images/agenda.jpg" alt="L'agenda du jour" loading="lazy" width="1170" height="2532"></button><figcaption>L'agenda du jour</figcaption></figure> <!-- agenda -->
+        <figure><button type="button" class="telephone"><img src="images/mois.jpg" alt="La vue du mois" loading="lazy" width="1170" height="2532"></button><figcaption>Le mois</figcaption></figure> <!-- mois -->
+        <figure><button type="button" class="telephone"><img src="images/detail.jpg" alt="Le détail d'une chose à faire avec le bouton Envoyer" loading="lazy" width="1170" height="2532"></button><figcaption>Sous-tâches et envoi à un proche</figcaption></figure> <!-- détail -->
+        <figure><button type="button" class="telephone"><img src="images/habitudes.jpg" alt="Les habitudes et leurs séries" loading="lazy" width="1170" height="2532"></button><figcaption>Habitudes et séries</figcaption></figure> <!-- habitudes -->
+        <figure><button type="button" class="telephone"><img src="images/objectifs.jpg" alt="Les objectifs en cours" loading="lazy" width="1170" height="2532"></button><figcaption>Objectifs</figcaption></figure> <!-- objectifs -->
+        <figure><button type="button" class="telephone"><img src="images/focus.jpg" alt="Le minuteur Focus" loading="lazy" width="1170" height="2532"></button><figcaption>Focus et Pomodoro</figcaption></figure> <!-- focus -->
+        <figure><button type="button" class="telephone"><img src="images/bilan.jpg" alt="Le bilan de la journée" loading="lazy" width="1170" height="2532"></button><figcaption>Le bilan du jour</figcaption></figure> <!-- bilan -->
+        <figure><button type="button" class="telephone"><img src="images/sanctuaire.jpg" alt="Le Sanctuaire, protégé par un code" loading="lazy" width="1170" height="2532"></button><figcaption>Le Sanctuaire, sous code</figcaption></figure> <!-- sanctuaire -->
+        <figure><button type="button" class="telephone"><img src="images/reglages.jpg" alt="Les réglages : clair, sombre et thèmes" loading="lazy" width="1170" height="2532"></button><figcaption>Clair, sombre et couleurs</figcaption></figure> <!-- réglages -->
+      </div> <!-- fin du défilement -->
+    </section> <!-- fin de la galerie -->
+
+    <section class="largeur bloc"> <!-- liste complète -->
+      <h2>Tout ce que tu peux faire</h2> <!-- titre -->
+      <ul class="cartes"> <!-- cartes avec icônes -->
+        <li><svg class="icone"><use href="#i-coche"/></svg><h3>À faire</h3><p>Avec ou sans date, avec des sous-tâches.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-cloche"/></svg><h3>Rappels et alarmes</h3><p>Plusieurs sons, plusieurs niveaux, et « Plus tard ».</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-micro"/></svg><h3>Dictée</h3><p>Parle, la fiche se remplit.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-calendrier"/></svg><h3>Planning</h3><p>Rendez-vous, cours, fêtes et voyages.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-proches"/></svg><h3>Proches</h3><p>Relances conseillées et anniversaires.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-envoyer"/></svg><h3>Invitations</h3><p>Envoie un rappel ou un moment par message.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-flamme"/></svg><h3>Habitudes</h3><p>Des séries, avec des pauses permises.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-cible"/></svg><h3>Objectifs</h3><p>La progression avance avec tes actions.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-minuteur"/></svg><h3>Focus</h3><p>Des séances minutées, une chose à la fois.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-bilan"/></svg><h3>Bilan</h3><p>Ta journée et ta semaine en un écran.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-cadenas"/></svg><h3>Sanctuaire</h3><p>Des notes privées, protégées par un code.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-loupe"/></svg><h3>Recherche</h3><p>Retrouve une chose ou une personne.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-widget"/></svg><h3>Widget</h3><p>Ta journée sur l'écran d'accueil du téléphone.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-sauvegarde"/></svg><h3>Sauvegarde chiffrée</h3><p>Change de téléphone sans rien perdre.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-palette"/></svg><h3>Thèmes</h3><p>Clair, sombre, et tes couleurs.</p></li> <!-- carte -->
+        <li><svg class="icone"><use href="#i-langue"/></svg><h3>Français et anglais</h3><p>Au choix, ou comme ton téléphone.</p></li> <!-- carte -->
+      </ul> <!-- fin des cartes -->
+    </section> <!-- fin de la liste -->
+
+    <section class="largeur bloc" id="installer"> <!-- installation -->
+      <h2>Installer en 4 étapes</h2> <!-- titre -->
+      <ol class="etapes"> <!-- numérotées -->
+        <li><h3>Télécharge</h3><p>Ouvre cette page sur ton téléphone Android et touche « Télécharger l'APK ».</p></li> <!-- 1 -->
+        <li><h3>Ouvre le fichier</h3><p>Touche la notification de fin, ou cherche-le dans « Téléchargements ».</p></li> <!-- 2 -->
+        <li><h3>Autorise</h3><p>Android demande d'autoriser les applications inconnues : c'est normal hors Play Store.</p></li> <!-- 3 -->
+        <li><h3>Installe</h3><p>Touche « Installer ». Si Play Protect s'inquiète, choisis « Installer quand même ».</p></li> <!-- 4 -->
+      </ol> <!-- fin des étapes -->
+    </section> <!-- fin de l'installation -->
+
+    <section class="largeur bloc questions" id="questions"> <!-- questions fréquentes -->
+      <h2>Questions fréquentes</h2> <!-- titre -->
+      <details><summary>C'est gratuit ?</summary><p>Oui. C'est une version de test : en échange, je te demande ton avis.</p></details> <!-- question 1 -->
+      <details><summary>Pourquoi pas sur le Play Store ?</summary><p>Elle est encore en test. Le fichier APK est l'installation directe, sans magasin d'applications.</p></details> <!-- question 2 -->
+      <details><summary>Et mes données ?</summary><p>Elles restent sur ton téléphone, chiffrées. Il n'y a aucun compte à créer.</p></details> <!-- question 3 -->
+      <details><summary>Ça marche sur iPhone ?</summary><p>Non, seulement sur Android pour le moment.</p></details> <!-- question 4 -->
+      <details><summary>Comment avoir les nouveautés ?</summary><p>Reviens sur cette page et installe la nouvelle version par-dessus l'ancienne. Par prudence, fais d'abord une sauvegarde.</p></details> <!-- question 5 -->
+    </section> <!-- fin des questions -->
+
+    <section class="largeur bloc" id="avis"> <!-- dernier appel -->
+      <div class="avis"> <!-- encadré -->
+        <h2>Essaie, puis raconte-moi</h2> <!-- titre -->
+        <p>Ce qui t'a plu, ce qui t'a bloqué, ce qui manque : chaque retour compte.</p> <!-- consigne -->
+        <div class="actions"> <!-- deux boutons -->
+          <a class="bouton bouton-principal" href="#installer" data-telecharger><svg class="icone"><use href="#i-telecharger"/></svg>Télécharger l'APK</a> <!-- télécharger -->
+          <a class="bouton bouton-discret" href="#avis" data-avis><svg class="icone"><use href="#i-message"/></svg>Donner mon avis sur WhatsApp</a> <!-- avis -->
+        </div> <!-- fin des boutons -->
+      </div> <!-- fin de l'encadré -->
+    </section> <!-- fin de l'appel -->
+  </main> <!-- fin du contenu -->
+
+  <footer class="largeur pied"><p>Junix Pulse · version de test 1.1.0 · décembre 2026</p></footer> <!-- bas de page -->
+
+  <dialog class="loupe" id="loupe" aria-label="Image agrandie"> <!-- agrandissement -->
+    <button type="button" aria-label="Fermer"><svg class="icone"><use href="#i-fermer"/></svg></button> <!-- ferme -->
+    <img alt=""> <!-- remplie par script.js -->
+  </dialog> <!-- fin de l'agrandissement -->
+  <p class="bulle" id="bulle" role="status" hidden></p> <!-- message temporaire -->
+  <script src="script.js"></script> <!-- comportements -->
+</body> <!-- fin de l'affichage -->
+</html> <!-- fin de la page -->
