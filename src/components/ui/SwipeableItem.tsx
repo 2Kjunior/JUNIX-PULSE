@@ -75,6 +75,11 @@ export interface SwipeableItemProps {
    * (sheet 024, the gesture tip). Not with reduced motion.
    */
   peek?: boolean;
+  /**
+   * Des actions du menu « ⋯ » seulement, pas du glissement (fiche 064 c : « Changer en… ») ;
+   * elles se placent avant « Supprimer ».
+   */
+  menuActions?: SwipeAction[];
   containerStyle?: StyleProp<ViewStyle>;
 }
 
@@ -196,6 +201,7 @@ export function SwipeableItem({
   enabled = true,
   containerStyle,
   peek = false,
+  menuActions,
 }: SwipeableItemProps) {
   const swipeableRef = useRef<SwipeableMethods>(null);
   const reducedMotion = useReducedMotion();
@@ -256,10 +262,12 @@ export function SwipeableItem({
     [leftActions]
   );
 
-  const accessibilityActions = useMemo(
-    () => [...(leftActions ?? []), ...(rightActions ?? [])],
-    [leftActions, rightActions]
-  );
+  const accessibilityActions = useMemo(() => {
+    const toutes = [...(leftActions ?? []), ...(rightActions ?? [])];
+    if (!menuActions?.length) return toutes;
+    const supprimer = toutes.findIndex(action => action.key === 'delete');
+    return supprimer < 0 ? [...toutes, ...menuActions] : [...toutes.slice(0, supprimer), ...menuActions, ...toutes.slice(supprimer)];
+  }, [leftActions, rightActions, menuActions]);
 
   if (!enabled || !hasActions) {
     return <View style={containerStyle}>{children}</View>;

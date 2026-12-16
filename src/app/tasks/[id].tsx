@@ -25,6 +25,8 @@ import { GlowCard } from '@/components/ui/GlowCard';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { makeTaskDetailStyles } from '@/styles/tasks/task-detail-styles';
 import { ShareItemCard } from '@/features/share/ShareItemCard';
+import { BlocChangerEn } from '@/components/create/BlocChangerEn';
+import { routeModifier } from '@/features/create/new-item-route';
 import { useDateLocale, useT, type MessageKey } from '@/i18n';
 
 type ScreenState = 'loading' | 'content' | 'error';
@@ -176,7 +178,7 @@ export default function TaskDetailScreen() {
           <BoutonRefaire sorte="task" id={task.id} testID="task-redo" />
           <TouchableOpacity
             style={styles.headerBtn}
-            onPress={() => router.push({ pathname: '/tasks/edit/[id]', params: { id: task.id } })}
+            onPress={() => router.push(routeModifier('task', task.id, { depuisDetail: true }))}
             accessibilityRole="button"
             accessibilityLabel={t('common.edit')}
             testID="task-edit"
@@ -236,7 +238,7 @@ export default function TaskDetailScreen() {
 
         {/* What the task says; "Modifier" changes it */}
         <TouchableOpacity
-          onPress={() => router.push({ pathname: '/tasks/edit/[id]', params: { id: task.id } })}
+          onPress={() => router.push(routeModifier('task', task.id, { depuisDetail: true }))}
           accessibilityRole="button"
           accessibilityLabel={`${task.title}. ${t('common.edit')}`}
           style={{
@@ -328,6 +330,8 @@ export default function TaskDetailScreen() {
         </View>
 
         {/* Send it to someone, without an account (sheet 025) */}
+        {/* Changer en… (fiche 064 c) */}
+        <BlocChangerEn sorte="task" id={task.id} etat={{ fait: task.status === 'COMPLETED', repete: false }} />
         <ShareItemCard kind="task" itemId={task.id} />
       </ScrollView>
     </KeyboardAvoidingView>

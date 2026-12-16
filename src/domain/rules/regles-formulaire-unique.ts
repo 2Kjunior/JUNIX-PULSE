@@ -128,9 +128,12 @@ export function reponseDansSorte(reponse: ReponseQuand, sorte?: SorteElement): R
   return permises[0];
 }
 
-/** « Me prévenir » se montre : jamais pour une tâche modifiée (elle deviendrait un rappel). */
-export function mePrevenirVisible(quand: ReponseQuand, sorteModifiee?: SorteElement): boolean {
-  return mePrevenirPropose(quand) && sorteModifiee !== 'task';
+/**
+ * « Me prévenir » se montre avec une heure. Depuis la fiche 064 c, une tâche modifiée peut prendre
+ * une heure : elle devient alors un rappel (« Changer en… »).
+ */
+export function mePrevenirVisible(quand: ReponseQuand, _sorteModifiee?: SorteElement): boolean {
+  return mePrevenirPropose(quand);
 }
 
 /** La famille d'une chose modifiée : l'autre case de « À faire | Moment » est estompée. */

@@ -3,8 +3,10 @@
  * faire, on répond à « Quand ? », et l'appli range la chose toute seule : une tâche, un rappel ou
  * un moment (règles dans domain/rules/regles-formulaire-unique). L'en-tête et la couleur suivent
  * la réponse ; ce qui a été tapé reste quand on change de réponse.
- * Le même formulaire modifie une chose enregistrée (`modification`, fiche 064) : il s'ouvre rempli,
- * et seules les réponses qui gardent sa sorte sont actives (changer de sorte : fiche 069).
+ * Le même formulaire modifie une chose enregistrée (`modification`, fiche 064) : il s'ouvre rempli.
+ * Fiche 064 c : une autre réponse à « Quand ? » la change de sorte (« Changer en… ») ; un encadré
+ * dit ce qui est gardé et ce qui se perd, et le bouton dit « Changer ». Une chose faite, et un
+ * rappel répété pour le Moment, gardent leurs réponses estompées (domain/rules/regles-changer-en).
  * Fiche 064 b : « À faire | Moment » en haut, « Quand ? » à trois réponses pour un À faire, la
  * ligne « Dire ou écrire une phrase », et « Refaire » (`copie`) : rempli, mais une chose nouvelle.
  */
@@ -59,30 +61,43 @@ import {
   joursRapides,
   mePrevenirAuDepart,
   mePrevenirVisible,
-  famillePermise,
   jourDeLaCopie,
   ouvertureFormulaire,
   quandApresBascule,
   quandDeLaSorte,
   reponseDansSorte,
-  reponsesPermises,
   REPONSES_A_FAIRE,
   sonnera,
   sorteDepuisQuand,
   type ChampPlusUnique,
   type ReponseQuand,
 } from '@/domain/rules/regles-formulaire-unique';
+import {
+  aChoisirDuChangement,
+  etapesCacheesPourLInstant,
+  famillesEnModifiant,
+  pertesDuChangement,
+  quandDuChangement,
+  raisonDuVerrou,
+  reponsesEnModifiant,
+  type CeQuElleAvait,
+  type EtatDeLaChose,
+  type Perte,
+} from '@/domain/rules/regles-changer-en';
 import { heureAlerteRefusee, statutTacheApresModif } from '@/domain/rules/regles-modification';
 import { sansSonnerie } from '@/domain/rules/regles-niveau-notif';
 import { devinerSorteMoment, SORTES_MOMENTS } from '@/domain/rules/regles-sortes-moments';
 import { loadMomentForEdit, loadTodoForEdit } from '@/features/create/edit-loaders';
+import { routeDetail } from '@/features/create/new-item-route';
 import { offerExactAlarmsForConfirmation } from '@/features/reminders/offer-exact-alarms';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useDateLocale, useLanguage, useT, type MessageKey } from '@/i18n';
+import { ChangementSorteRepository } from '@/repositories/changement-sorte-repository';
 import { PersonRepository } from '@/repositories/person-repository';
 import { useEtatAppli } from '@/store/etat-appli';
 import { makeFormStyles } from '@/styles/common/form-styles';
+import { changerDeSorte } from '@/use-cases/changer-sorte-use-cases';
 import { EventUseCases } from '@/use-cases/event-use-cases';
 import { createReminder, updateReminder } from '@/use-cases/reminder-use-cases';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
@@ -137,6 +152,10 @@ export interface FormulaireUniqueProps {
   modification?: { sorte: SorteElement; id: string };
   /** Refaire (fiche 064 b) : rempli comme cette chose, mais enregistré comme une nouvelle. */
   copie?: { sorte: SorteElement; id: string };
+  /** « Changer en… » (fiche 064 c) : la modification s'ouvre déjà sur cette sorte. */
+  changerVers?: SorteElement;
+  /** Ouvert depuis la page de la chose : après un changement, la page de la nouvelle sorte la remplace. */
+  depuisDetail?: boolean;
 }
 
 export function FormulaireUnique({
@@ -147,6 +166,8 @@ export function FormulaireUnique({
   quandInitial,
   modification,
   copie,
+  changerVers,
+  depuisDetail = false,
 }: FormulaireUniqueProps) {
   const t = useT();
   const language = useLanguage();
@@ -225,6 +246,10 @@ export function FormulaireUnique({
   const [pret, setPret] = useState(!source);
   const [avisSorte, setAvisSorte] = useState(false);
   const enregistre = useRef<{ heure: Date | null; statut: StatutTache | null }>({ heure: null, statut: null });
+  // « Changer en… » (fiche 064 c) : ce que la chose peut devenir, ce qu'elle avait, ses étapes
+  const [etat, setEtat] = useState<EtatDeLaChose>({ fait: false, repete: false });
+  const avait = useRef<CeQuElleAvait>({ sonne: false, repete: false, action: false, aConfirmer: false, sorteMoment: false, trajet: false });
+  const [etapes, setEtapes] = useState(0);
   useEffect(() => {
     if (!source) return;
     let actif = true;
@@ -253,6 +278,20 @@ export function FormulaireUnique({
         setTagIds(valeurs.tagIds);
         setQuand('range');
         setMePrevenir(!sansSonnerie(valeurs));
+        const etatLu = { fait: false, repete: false };
+        setEtat(etatLu);
+        avait.current = {
+          sonne: !sansSonnerie(valeurs),
+          repete: false,
+          action: false,
+          aConfirmer: false,
+          sorteMoment: valeurs.momentKind !== 'other',
+          trajet: valeurs.travelBufferMinutes > 0,
+        };
+        if (modification) {
+          const debutLu = momentAlerte(jourDebut, heureDebut, new Date());
+          ouvrirLeChangement(etatLu, { jour: jourDebut, heure: heureDebut, debut: debutLu, sonne: !sansSonnerie(valeurs), duree: undefined });
+        }
       } else {
         const valeurs = await loadTodoForEdit({ kind: source.sorte, id: source.id });
         if (!actif) return;
@@ -275,7 +314,31 @@ export function FormulaireUnique({
         setQuand(quandDeLaSorte(source.sorte, Boolean(valeurs.day)));
         setMePrevenir(source.sorte === 'reminder' && !sansSonnerie(valeurs));
         if (modification) enregistre.current = { heure: valeurs.scheduledAt, statut: valeurs.status };
+        const etatLu = { fait: valeurs.done, repete: valeurs.repeat };
+        setEtat(etatLu);
+        const sonneLu = source.sorte === 'reminder' && !sansSonnerie(valeurs);
+        avait.current = {
+          sonne: sonneLu,
+          repete: valeurs.repeat,
+          action: valeurs.actionType !== 'NONE',
+          aConfirmer: valeurs.confirm,
+          sorteMoment: false,
+          trajet: false,
+        };
+        if (modification) {
+          const jourDebut = valeurs.day ?? aujourdhui;
+          ouvrirLeChangement(etatLu, {
+            jour: jourDebut,
+            heure: valeurs.time,
+            debut: momentAlerte(jourDebut, valeurs.time, new Date()),
+            // Un « À faire » sans heure prendra la sonnerie ; un rappel garde la sienne
+            sonne: source.sorte === 'task' ? true : sonneLu,
+            duree: valeurs.estimatedMinutes,
+            aUnJour: Boolean(valeurs.day),
+          });
+        }
       }
+      if (modification) setEtapes(await ChangementSorteRepository.compterEtapes(source.sorte, source.id));
       setHeureChoisie(true);
       setSorteChoisie(true);
       setPret(true);
@@ -291,6 +354,29 @@ export function FormulaireUnique({
     // Lu une fois pour la chose ouverte
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source?.sorte, source?.id]);
+
+  /** Une réponse touchée ou dite, ramenée à ce que la chose modifiée peut devenir (fiche 064 c). */
+  function reponsePermise(reponse: ReponseQuand): ReponseQuand {
+    if (!modification || reponsesEnModifiant(modification.sorte, etat).includes(reponse)) return reponse;
+    return reponseDansSorte(reponse, modification.sorte);
+  }
+
+  /**
+   * « Changer en… » depuis la page ou le menu (fiche 064 c) : le formulaire s'ouvre déjà sur la
+   * nouvelle sorte. Un moment venu d'une tâche dure sa durée prévue (une heure sinon).
+   */
+  function ouvrirLeChangement(
+    etatLu: EtatDeLaChose,
+    lu: { jour: string; heure: { hour: number; minute: number }; debut: Date; sonne: boolean; duree?: number; aUnJour?: boolean }
+  ) {
+    if (!modification || !changerVers || changerVers === modification.sorte) return;
+    const cible = quandDuChangement(changerVers, lu.aUnJour ?? true);
+    if (!reponsesEnModifiant(modification.sorte, etatLu).includes(cible)) return;
+    if (cible !== 'range') derniereAFaire.current = cible;
+    if (cible === 'range') setFin(new Date(lu.debut.getTime() + (lu.duree ?? 60) * 60000));
+    setMePrevenir((cible === 'time' || cible === 'range') && lu.sonne);
+    setQuand(cible);
+  }
 
   const famille = familleDepuisQuand(quand);
   const sorte = sorteDepuisQuand(quand, mePrevenir);
@@ -314,8 +400,7 @@ export function FormulaireUnique({
   // « À faire | Moment » en haut (fiche 064 b) : ce qui est tapé reste
   const basculer = (vers: 'todo' | 'moment') => {
     if (vers === famille) return;
-    const permise = famillePermise(modification?.sorte);
-    if (permise && permise !== vers) {
+    if (modification && !famillesEnModifiant(modification.sorte, etat).includes(vers)) {
       setAvisSorte(true);
       return;
     }
@@ -334,8 +419,8 @@ export function FormulaireUnique({
 
   // ─── Tout dicter : une phrase choisit aussi la réponse à « Quand ? » (fiche 063) ─────
   const appliquerPhrase = (phrase: string) => {
-    // En modifiant, la phrase remplit mais ne change pas la sorte (fiche 064)
-    const reponse = reponseDansSorte(quandDepuisPhrase(phrase), modification?.sorte);
+    // En modifiant, la phrase peut changer la sorte, sauf là où elle est gardée (fiche 064 c)
+    const reponse = reponsePermise(quandDepuisPhrase(phrase));
     const jourCourt = (ymd: string) => format(new Date(`${ymd}T12:00:00`), 'EEE d MMM', { locale: dateLocale });
     if (reponse === 'range') {
       const rempli = momentDepuisPhrase(phrase, personnes, new Date(), language);
@@ -370,7 +455,7 @@ export function FormulaireUnique({
     }
     const rempli = aFaireDepuisPhrase(phrase, personnes, new Date(), language);
     // « Rappelle-moi lundi à 9 h » : une heure qui sonne, c'est « À une heure » (fiche 064 b)
-    const reponseAFaire = reponseDansSorte(reponse === 'day' && rempli.alerte ? 'time' : reponse, modification?.sorte);
+    const reponseAFaire = reponsePermise(reponse === 'day' && rempli.alerte ? 'time' : reponse);
     setTitre(rempli.title);
     if (rempli.title) setErreurTitre('');
     if (rempli.jour) setJour(rempli.jour);
@@ -440,6 +525,10 @@ export function FormulaireUnique({
     const silencieux = estSansSonnerie(quand, mePrevenir);
     setEnregistrement(true);
     try {
+      if (modification && sorte !== modification.sorte) {
+        await enregistrerChangement(modification, silencieux);
+        return;
+      }
       if (modification) {
         await enregistrerModification(modification, silencieux);
         router.back();
@@ -516,6 +605,57 @@ export function FormulaireUnique({
     if (!repeter || !repetition) return null;
     return { type: repetition, interval: 1, dayOfMonth: repetition === 'MONTHLY' ? debut.getDate() : undefined };
   };
+
+  /** « Changer en… » (fiche 064 c) : la même chose, dans la table de sa nouvelle sorte. */
+  async function enregistrerChangement(cible: { sorte: SorteElement; id: string }, silencieux: boolean) {
+    // Un moment n'a montré ni échéance ni durée : celles qui sont enregistrées sont gardées
+    const depuisMoment = cible.sorte === 'event';
+    await changerDeSorte({
+      id: cible.id,
+      depuis: cible.sorte,
+      vers: sorte,
+      title: titre.trim(),
+      notes: notes.trim(),
+      priority: priorite,
+      color: couleur,
+      location: place || null,
+      personIds,
+      tagIds,
+      dueDate: depuisMoment ? undefined : echeance ?? null,
+      estimatedMinutes: depuisMoment ? undefined : duree ?? null,
+      tache: sorte === 'task' ? { scheduledDate: quand === 'day' ? jour : null } : undefined,
+      rappel:
+        sorte === 'reminder'
+          ? {
+              scheduledAt: debut,
+              timezone: fuseauHoraire,
+              actionType: ringing ? action : 'NONE',
+              requiresConfirmation: ringing && aConfirmer,
+              alertLevel: silencieux ? NIVEAU_SANS_SONNERIE : null,
+              recurrenceRule:
+                ringing && repeter && repetition
+                  ? { type: repetition, interval: 1, dayOfMonth: repetition === 'MONTHLY' ? debut.getDate() : undefined }
+                  : undefined,
+            }
+          : undefined,
+      moment:
+        sorte === 'event'
+          ? {
+              startAt: debut,
+              endAt: fin,
+              timezone: fuseauHoraire,
+              type: disponibilite,
+              travelBufferMinutes: trajet,
+              momentKind: sorteMoment,
+              alertLevel: silencieux ? NIVEAU_SANS_SONNERIE : null,
+            }
+          : undefined,
+    });
+    afficherBandeau(t(`unique.changed.${sorte}`));
+    router.back();
+    // Ouvert depuis sa page : l'ancienne page n'existe plus, celle de la nouvelle sorte la remplace
+    if (depuisDetail) router.replace(routeDetail(sorte, cible.id));
+  }
 
   /** Modifier (fiche 064) : la chose reste dans sa table, avec ses liens. */
   async function enregistrerModification(cible: { sorte: SorteElement; id: string }, silencieux: boolean) {
@@ -790,7 +930,11 @@ export function FormulaireUnique({
           ? `${jourCourtEnTete(jour)} · ${horloge(heure)}`
           : `${jourCourtEnTete(jour)} · ${format(debut, 'HH:mm')} → ${format(fin, 'HH:mm')}`;
   // « Rappel » quand c'est un À faire à une heure (maquette 064 b)
-  const titreEnTete = t(famille === 'moment' ? 'itemForm.moment.title' : sorte === 'reminder' ? 'unique.title.reminder' : 'itemForm.todo.title');
+  // « Changer en… » (fiche 064 c) : l'en-tête et le bouton le disent
+  const changement = Boolean(modification && sorte !== modification.sorte);
+  const titreEnTete = changement
+    ? t(`unique.change.title.${sorte}`)
+    : t(famille === 'moment' ? 'itemForm.moment.title' : sorte === 'reminder' ? 'unique.title.reminder' : 'itemForm.todo.title');
   const boutonLibelle = t(sorte === 'event' ? 'itemForm.moment.submit' : sorte === 'reminder' ? 'itemForm.todo.submitAlert' : 'itemForm.todo.submit');
 
   if (!pret) return <LoadingState />;
@@ -803,9 +947,12 @@ export function FormulaireUnique({
       icon={famille === 'todo' && ringing ? 'notifications' : undefined}
       title={titreEnTete}
       // En modifiant, l'en-tête le dit (fiche 022)
-      subtitle={modification ? t('itemForm.editSubtitle') : copie ? `${t('unique.redoSubtitle')} · ${sousTitre}` : sousTitre}
-      saveLabel={modification ? t('itemForm.editSubmit') : boutonLibelle}
+      subtitle={
+        changement ? titre.trim() || t('itemForm.editSubtitle') : modification ? t('itemForm.editSubtitle') : copie ? `${t('unique.redoSubtitle')} · ${sousTitre}` : sousTitre
+      }
+      saveLabel={changement ? t('unique.change.submit') : modification ? t('itemForm.editSubmit') : boutonLibelle}
       editing={Boolean(modification)}
+      topLabel={changement ? t('unique.change.submit') : undefined}
       saving={enregistrement}
       onSave={enregistrer}
       testID="unique-form"
@@ -817,7 +964,7 @@ export function FormulaireUnique({
       >
         {(['todo', 'moment'] as const).map(valeur => {
           const choisie = famille === valeur;
-          const estompee = famillePermise(modification?.sorte) !== null && famillePermise(modification?.sorte) !== valeur;
+          const estompee = modification ? !famillesEnModifiant(modification.sorte, etat).includes(valeur) : false;
           const couleurCase = couleurCarte(palette, null, valeur);
           return (
             <TouchableOpacity
@@ -850,8 +997,26 @@ export function FormulaireUnique({
       </View>
       {avisSorte ? (
         <Text style={[formStyles.fieldLabel, { color: accent }]} testID="unique-kind-later">
-          {t(`unique.lockedKind.${modification?.sorte ?? 'task'}`)}
+          {t(modification && raisonDuVerrou(modification.sorte, etat) === 'repeating' ? 'unique.lockedKind.repeating' : 'unique.lockedKind.done')}
         </Text>
+      ) : null}
+      {modification && changement ? (
+        <EncadreChangement
+          depuis={modification.sorte}
+          vers={sorte}
+          gardes={[
+            t('unique.change.keep.title'),
+            notes.trim() ? t('unique.change.keep.notes') : '',
+            ...personnes.filter(personne => personIds.includes(personne.id)).map(personne => personne.displayName),
+            tagIds.length ? t('unique.change.keep.tags', { count: tagIds.length }) : '',
+            place ? t('unique.change.keep.place') : '',
+            couleur ? t('unique.change.keep.color') : '',
+            etapes ? t('unique.change.keep.steps', { count: etapes }) : '',
+          ].filter(Boolean)}
+          pertes={pertesDuChangement(modification.sorte, sorte, avait.current)}
+          aChoisir={aChoisirDuChangement(modification.sorte, sorte)}
+          etapesCachees={etapesCacheesPourLInstant(sorte, etapes) ? etapes : 0}
+        />
       ) : null}
 
       <LignePhrase accent={accent} onSentence={appliquerPhrase} understood={compris} />
@@ -902,8 +1067,8 @@ export function FormulaireUnique({
               onChange={changerQuand}
               accent={accent}
               testIDPrefix="unique-when"
-              // En modifiant, les réponses qui changeraient la sorte attendent « Changer en… » (fiche 069)
-              inactives={REPONSES_A_FAIRE.filter(reponse => !reponsesPermises(modification?.sorte).includes(reponse))}
+              // En modifiant, une chose faite garde sa sorte (fiche 064 c)
+              inactives={modification ? REPONSES_A_FAIRE.filter(reponse => !reponsesEnModifiant(modification.sorte, etat).includes(reponse)) : []}
               onInactive={() => setAvisSorte(true)}
             />
             {quand === 'none' ? <Text style={formStyles.fieldLabel}>{t('unique.noDateHint')}</Text> : null}
@@ -1008,5 +1173,69 @@ export function FormulaireUnique({
         locale={language === 'fr' ? 'fr-FR' : 'en-US'}
       />
     </FormShell>
+  );
+}
+
+const LIBELLES_PERTES: Readonly<Record<Perte, MessageKey>> = {
+  time: 'unique.change.lose.time',
+  times: 'unique.change.lose.times',
+  end: 'unique.change.lose.end',
+  ringing: 'unique.change.lose.ringing',
+  repeat: 'unique.change.lose.repeat',
+  action: 'unique.change.lose.action',
+  confirm: 'unique.change.lose.confirm',
+  momentKind: 'unique.change.lose.momentKind',
+  availability: 'unique.change.lose.availability',
+  travel: 'unique.change.lose.travel',
+};
+
+/** L'encadré de « Changer en… » (fiche 064 c) : gardé, perdu, à choisir, avant d'enregistrer. */
+function EncadreChangement({
+  depuis,
+  vers,
+  gardes,
+  pertes,
+  aChoisir,
+  etapesCachees,
+}: {
+  depuis: SorteElement;
+  vers: SorteElement;
+  gardes: string[];
+  pertes: Perte[];
+  aChoisir: 'time' | 'times' | null;
+  etapesCachees: number;
+}) {
+  const t = useT();
+  const { palette } = useTheme();
+  const formStyles = useStylesDuTheme(makeFormStyles);
+  const ligne = (icone: IconName, couleur: string, texte: string, testID: string) => (
+    <View style={{ flexDirection: 'row', gap: Espacement.xs, alignItems: 'flex-start' }} testID={testID}>
+      <Ionicons name={icone} size={16} color={couleur} style={{ marginTop: 1 }} />
+      <Text style={[formStyles.fieldLabel, { flex: 1, color: couleur }]}>{texte}</Text>
+    </View>
+  );
+  return (
+    <View
+      style={{
+        borderWidth: 1,
+        borderColor: palette.principal.defaut,
+        borderRadius: Rayon.lg,
+        padding: Espacement.md,
+        gap: Espacement.xs,
+        backgroundColor: palette.surface.conteneur,
+      }}
+      testID="unique-change-box"
+      accessibilityLiveRegion="polite"
+    >
+      <Text style={[formStyles.fieldLabel, { fontWeight: '700', color: palette.principal.defaut }]}>
+        {t('unique.change.head', { from: t(`unique.change.from.${depuis}`), to: t(`unique.change.to.${vers}`) })}
+      </Text>
+      {ligne('checkmark', palette.succes.defaut, `${t('unique.change.kept')} ${gardes.join(', ')}`, 'unique-change-kept')}
+      {pertes.length
+        ? ligne('close', palette.erreur.defaut, `${t('unique.change.lost')} ${pertes.map(perte => t(LIBELLES_PERTES[perte])).join(', ')}`, 'unique-change-lost')
+        : null}
+      {aChoisir ? ligne('add', palette.texte.principal, t(`unique.change.pick.${aChoisir}`), 'unique-change-pick') : null}
+      {etapesCachees ? ligne('information-circle-outline', palette.texte.variante, t('unique.change.stepsLater', { count: etapesCachees }), 'unique-change-steps') : null}
+    </View>
   );
 }

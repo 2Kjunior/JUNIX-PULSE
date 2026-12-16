@@ -31,6 +31,8 @@ import {
 import { Rappel, ElementListeRappel, Personne, type Etiquette } from '@/domain/entities';
 import { SORTES_AVEC_SOUS_TACHES } from '@/constants/familles';
 import { ShareItemCard } from '@/features/share/ShareItemCard';
+import { BlocChangerEn } from '@/components/create/BlocChangerEn';
+import { routeModifier } from '@/features/create/new-item-route';
 import { TagChip } from '@/components/tags/TagChip';
 import { TagRepository } from '@/repositories/tag-repository';
 import { etiquettesDe } from '@/domain/rules/regles-etiquettes';
@@ -219,7 +221,7 @@ export default function ReminderDetailScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <BoutonRefaire sorte="reminder" id={reminder.id} testID="reminder-redo" />
           <TouchableOpacity
-            onPress={() => router.push({ pathname: '/reminders/edit/[id]', params: { id: reminder.id } })}
+            onPress={() => router.push(routeModifier('reminder', reminder.id, { depuisDetail: true }))}
             style={styles.editBtn}
             accessibilityLabel={t('common.edit')}
           >
@@ -293,7 +295,8 @@ export default function ReminderDetailScreen() {
         </GlowCard>
 
         {/* ─── Action Rapide Associée (Haut R-06) ─────────────────────────────── */}
-        {actionInfo && actionInfo.label && (
+        {/* Un libellé vide (« NONE ») ne doit pas finir en texte hors d'un <Text> sur le web (fiche 064 c) */}
+        {actionInfo?.label ? (
           <View style={styles.actionSection}>
             <GlowCard tone="neutral">
             <View style={styles.actionCardRow}>
@@ -327,7 +330,7 @@ export default function ReminderDetailScreen() {
             </View>
             </GlowCard>
           </View>
-        )}
+        ) : null}
 
         {/* ─── Les personnes du rappel : chacune ouvre sa fiche (sauf la seule déjà dans l'action) ── */}
         {persons.length > 0 && (!actionInfo?.label || persons.length > 1) && (
@@ -402,6 +405,8 @@ export default function ReminderDetailScreen() {
         )}
 
         {/* Send it to someone, without an account (sheet 025) */}
+        {/* Changer en… (fiche 064 c) */}
+        <BlocChangerEn sorte="reminder" id={reminder.id} etat={{ fait: reminder.status === 'COMPLETED', repete: Boolean(reminder.recurrenceRuleId) }} />
         <ShareItemCard kind="reminder" itemId={reminder.id} />
       </ScrollView>
 

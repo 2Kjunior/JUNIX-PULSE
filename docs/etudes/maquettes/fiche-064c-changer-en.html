@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche 064 c — Changer en…</title>
+<style>
+  :root { --fond:#f6f3ee; --carte:#fff; --bord:#e6e0d6; --texte:#1f1b2e; --doux:#6b6478; --violet:#6d4fd8; --violet-clair:#efeafd; --cyan:#0f8fa8; --cyan-clair:#e3f5f8; --ambre:#c27a12; --ambre-clair:#fbf0dc; --vert:#1d9e75; --vert-clair:#e2f4ec; --rouge:#c8433d; --rouge-clair:#fbe9e7; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px; background:#ebe7e0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texte); }
+  h1 { font-size:24px; font-weight:600; margin:0 0 4px; }
+  h2 { font-size:19px; font-weight:600; margin:44px 0 4px; }
+  p.sous { color:var(--doux); margin:0 0 16px; font-size:14px; max-width:920px; line-height:1.5; }
+  .rang { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .tel { width:300px; background:var(--fond); border-radius:28px; border:1px solid var(--bord); padding:14px 14px 18px; position:relative; }
+  .leg { font-size:13px; font-weight:600; margin:0 0 8px; color:var(--doux); }
+  svg.i { width:16px; height:16px; vertical-align:-3px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .barre { display:flex; align-items:center; justify-content:space-between; font-size:13px; margin-bottom:10px; gap:6px; }
+  .barre .t { text-align:center; font-weight:700; font-size:14px; }
+  .barre .t small { display:block; font-weight:500; font-size:10.5px; color:var(--doux); letter-spacing:.05em; }
+  .barre .ok { background:var(--violet-clair); color:#4a32a6; border-radius:14px; padding:4px 10px; font-weight:600; font-size:12px; }
+  .pastille { border:1px solid var(--violet); color:var(--violet); border-radius:14px; padding:2px 8px; font-size:11.5px; font-weight:700; }
+  .icones { display:flex; gap:8px; align-items:center; color:var(--texte); }
+  .carteD { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:12px; margin-bottom:12px; }
+  .carteD h3 { margin:0 0 8px; font-size:16px; }
+  .carteD .quand { background:#f3efe8; border-radius:10px; padding:8px 10px; font-size:12.5px; }
+  .carteD .quand small { display:block; color:var(--doux); font-size:11px; }
+  .bloc { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:12px; margin-bottom:12px; }
+  .bloc .titre { font-weight:700; font-size:13.5px; margin-bottom:2px; }
+  .bloc .aide { color:var(--doux); font-size:11.5px; line-height:1.4; margin-bottom:8px; }
+  .deux { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .choix { border:1px solid var(--bord); border-radius:12px; padding:9px 8px; font-size:12px; line-height:1.35; }
+  .choix b { display:block; font-size:13px; margin-bottom:2px; }
+  .choix.a b { color:#0a5d6e; } .choix.m b { color:#7a4b06; } .choix.r b { color:#4a32a6; }
+  .choix small { color:var(--doux); font-size:11px; }
+  .choix.non { border-style:dashed; color:var(--doux); }
+  .envoyer { background:var(--violet-clair); color:#4a32a6; border-radius:12px; padding:9px 12px; font-weight:600; font-size:13px; }
+  .bascule2 { display:grid; grid-template-columns:1fr 1fr; background:#e9e4dc; border-radius:14px; padding:3px; margin-bottom:10px; }
+  .bascule2 span { text-align:center; padding:8px 4px; border-radius:11px; font-size:13px; color:var(--doux); font-weight:600; }
+  .bascule2 span.a { background:#fff; color:#0a5d6e; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .bascule2 span.m { background:#fff; color:#7a4b06; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .encadre { background:#fff; border:1px solid #d9cff8; border-radius:14px; padding:10px 12px; font-size:12px; line-height:1.45; margin-bottom:12px; }
+  .encadre .tete { font-weight:700; font-size:13px; color:#4a32a6; margin-bottom:6px; }
+  .encadre .l { display:flex; gap:6px; align-items:flex-start; margin-top:3px; }
+  .encadre .l svg { flex:none; margin-top:1px; }
+  .garde { color:var(--vert); } .perd { color:var(--rouge); } .neuf { color:var(--cyan); }
+  .etiq { font-size:11px; color:var(--doux); text-transform:uppercase; letter-spacing:.04em; margin:0 0 6px 2px; font-weight:600; }
+  .champ { background:var(--carte); border:1px solid var(--bord); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:12px; }
+  .champ .gris2 { color:var(--doux); font-size:12px; margin-top:4px; }
+  .trois { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .trois span { border:1px solid var(--bord); border-radius:10px; padding:7px 4px; text-align:center; font-size:12px; background:#fff; }
+  .trois span.on { background:var(--cyan-clair); color:#0a5d6e; border-color:#9fd6e1; font-weight:600; }
+  .ligne { display:flex; justify-content:space-between; align-items:center; border:1px solid var(--bord); border-radius:10px; padding:8px 10px; font-size:12.5px; margin-top:8px; background:#faf8f5; }
+  .ligne.vise { border-color:var(--cyan); background:var(--cyan-clair); }
+  .inter { display:flex; justify-content:space-between; align-items:center; font-size:13.5px; margin-top:10px; }
+  .inter small { display:block; color:var(--doux); font-size:11.5px; }
+  .bascule { width:36px; height:20px; border-radius:10px; background:#d5d0c8; position:relative; flex:none; }
+  .bascule::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:8px; background:#fff; }
+  .bascule.on { background:var(--cyan); } .bascule.on::after { left:18px; }
+  .voile { background:rgba(31,27,46,.35); border-radius:22px; padding:170px 0 0; margin:-14px -14px -18px; }
+  .feuille { background:#fff; border-radius:20px 20px 22px 22px; padding:12px 12px 16px; }
+  .feuille .poignee { width:36px; height:4px; border-radius:2px; background:#d5d0c8; margin:0 auto 10px; }
+  .feuille h4 { margin:0 0 8px; font-size:15px; text-align:center; }
+  .menu { display:flex; gap:10px; align-items:center; padding:9px 4px; font-size:13.5px; border-top:1px solid #f0ebe3; }
+  .menu:first-of-type { border-top:none; }
+  .menu.vise { background:var(--violet-clair); border-radius:10px; color:#4a32a6; font-weight:600; }
+  .menu.rouge { color:var(--rouge); }
+  .bandeau { background:var(--texte); color:#fff; border-radius:12px; padding:9px 12px; font-size:12.5px; margin-top:10px; }
+  .note { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.55; max-width:920px; margin-bottom:12px; }
+  .question { background:#fff; border:2px solid var(--violet); border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.5; max-width:920px; margin-bottom:14px; }
+  .question h3 { margin:0 0 6px; font-size:15px; }
+  table { border-collapse:collapse; font-size:13px; background:#fff; border:1px solid var(--bord); max-width:920px; width:100%; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--bord); vertical-align:top; line-height:1.45; }
+  th { background:#f3efe8; font-weight:600; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="cloche" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+    <symbol id="case" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="echange" viewBox="0 0 24 24"><path d="M5 8h12l-3-3M19 16H7l3 3"/></symbol>
+    <symbol id="refaire" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4.5V8h-3.5"/></symbol>
+    <symbol id="crayon" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z"/></symbol>
+    <symbol id="poubelle" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V5h5v2M7 7l1 12h8l1-12"/></symbol>
+    <symbol id="retour" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="papier" viewBox="0 0 24 24"><path d="M4 12l16-7-6 16-3-6z"/></symbol>
+    <symbol id="points" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></symbol>
+  </defs>
+</svg>
+
+<h1>Fiche 064 c — « Changer en… »</h1>
+<p class="sous">Maquette du 16 décembre 2026. Elle suit la fiche 064 b et passe avant la fiche 065. Elle répond à ta question : <b>une chose enregistrée peut-elle évoluer ?</b> Aujourd'hui, non : une tâche reste une tâche. Avec cette fiche, <b>oui</b>, et sans rien perdre en route sans te prévenir.</p>
+
+<h2>0 · En bref</h2>
+<table>
+<tr><th style="width:28%">Question</th><th>Réponse</th></tr>
+<tr><td>Ça fait quoi ?</td><td>Une chose déjà enregistrée <b>change de sorte</b> : un « À faire » devient un rappel ou un moment, un rappel devient un « À faire » ou un moment, un moment devient un « À faire » ou un rappel. C'est <b>la même chose</b> qui change : pas de doublon, rien à recréer.</td></tr>
+<tr><td>Et « Refaire » ?</td><td>Ce n'est pas pareil. <b>Refaire</b> crée une <b>deuxième</b> chose, pareille, et l'ancienne reste. <b>Changer en…</b> transforme <b>celle-ci</b> : il n'y en a toujours qu'une.</td></tr>
+<tr><td>Je perds quelque chose ?</td><td>Le titre, les notes, les personnes, les étiquettes, le lieu, la couleur, les étapes, l'objectif et les invitations envoyées <b>sont toujours gardés</b>. Seul ce qui n'a pas de sens dans la nouvelle sorte se perd (par exemple la fin d'un moment qui devient un « À faire »). <b>Un encadré le dit avant</b> d'enregistrer (section 2).</td></tr>
+<tr><td>Les notifications ?</td><td>L'appli les refait seule : les anciennes sont annulées, les nouvelles prévues. Rien ne sonne deux fois.</td></tr>
+</table>
+
+<h2>1 · Où on le trouve</h2>
+<p class="sous">Deux endroits, qui mènent au même formulaire : la <b>page de la chose</b> (un bloc « Changer en… » au-dessus de « Envoyer »), qu'on ouvre en touchant n'importe quelle carte (Planning, Accueil, « À faire ») ; et le menu <b>« ⋯ »</b> (ou l'appui long) d'une ligne de l'onglet « À faire », le seul qui a ce menu aujourd'hui.</p>
+<div class="rang">
+  <div>
+    <p class="leg">La page d'un « À faire »</p>
+    <div class="tel">
+      <div class="barre">
+        <svg class="i"><use href="#retour"/></svg>
+        <span class="t">Appeler Paul</span>
+        <span class="icones"><span class="pastille"><svg class="i" style="width:12px;height:12px"><use href="#refaire"/></svg> Refaire</span><svg class="i"><use href="#crayon"/></svg><svg class="i" style="color:var(--rouge)"><use href="#poubelle"/></svg></span>
+      </div>
+      <div class="carteD">
+        <h3>Appeler Paul</h3>
+        <div class="quand">Demain, samedi 19 décembre<small>À faire · un jour · ne sonne pas</small></div>
+      </div>
+      <div class="bloc">
+        <div class="titre"><svg class="i"><use href="#echange"/></svg> Changer en…</div>
+        <div class="aide">La même chose, d'une autre sorte. Rien n'est recréé.</div>
+        <div class="deux">
+          <div class="choix r"><b><svg class="i" style="width:14px;height:14px"><use href="#cloche"/></svg> Rappel</b><small>À une heure, ton téléphone sonne.</small></div>
+          <div class="choix m"><b><svg class="i" style="width:14px;height:14px"><use href="#cal"/></svg> Moment</b><small>Un début et une fin, dans le Planning.</small></div>
+        </div>
+      </div>
+      <div class="bloc"><div class="envoyer"><svg class="i"><use href="#papier"/></svg> Envoyer</div></div>
+    </div>
+  </div>
+  <div>
+    <p class="leg">Le menu « ⋯ » d'une ligne d'« À faire »</p>
+    <div class="tel">
+      <div class="voile">
+        <div class="feuille">
+          <div class="poignee"></div>
+          <h4>Appeler Paul</h4>
+          <div class="menu">Focus</div>
+          <div class="menu">Modifier</div>
+          <div class="menu vise"><svg class="i"><use href="#echange"/></svg>Changer en…</div>
+          <div class="menu rouge">Supprimer</div>
+          <div class="menu" style="color:var(--doux)">Annuler</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="max-width:300px">
+    <b>Ce que propose le bloc</b>, selon la chose :<br>
+    • un <b>À faire</b> : Rappel, Moment ;<br>
+    • un <b>rappel</b> : À faire (sans heure), Moment ;<br>
+    • un <b>moment</b> : À faire, Rappel.<br><br>
+    Dans le menu « ⋯ », une ligne s'ajoute entre « Modifier » et « Supprimer » ; elle ouvre une petite fenêtre avec <b>les deux mêmes choix</b>.<br><br>
+    Dans le formulaire « Modifier », les cases estompées <b>ne le sont plus</b> : toucher « Moment » ou « À une heure » fait la même chose. L'avis « le bouton arrive bientôt » disparaît.
+  </div>
+</div>
+
+<h2>2 · Le formulaire dit ce qui change, avant d'enregistrer</h2>
+<p class="sous">Un choix ouvre le formulaire, rempli, déjà sur la nouvelle sorte. En haut, un encadré dit <b>ce qui est gardé</b>, <b>ce qui se perd</b> et <b>ce qu'il reste à choisir</b>. Le bouton dit <b>« Changer »</b>, pas « Enregistrer » : on sait ce qu'on fait.</p>
+<div class="rang">
+  <div>
+    <p class="leg">Un « À faire » qui devient un rappel</p>
+    <div class="tel">
+      <div class="barre"><span>Annuler</span><span class="t">En rappel<small>APPELER PAUL</small></span><span class="ok">Changer</span></div>
+      <div class="bascule2"><span class="a">À faire</span><span>Moment</span></div>
+      <div class="encadre">
+        <div class="tete">Cet « À faire » devient un rappel</div>
+        <div class="l garde"><svg class="i"><use href="#ok"/></svg><span>Gardé : le titre, les notes, Paul, 2 étiquettes, la couleur, 3 étapes</span></div>
+        <div class="l neuf"><svg class="i"><use href="#plus"/></svg><span>À choisir : l'heure. Ton téléphone sonnera.</span></div>
+      </div>
+      <div class="etiq">Quoi</div>
+      <div class="champ">Appeler Paul<div class="gris2">Lui parler du week-end</div></div>
+      <div class="etiq">Quand ?</div>
+      <div class="champ">
+        <div class="trois"><span>Sans date</span><span>Un jour</span><span class="on">À une heure</span></div>
+        <div class="ligne"><span>Demain, sam. 19</span><span>›</span></div>
+        <div class="ligne vise"><span><svg class="i"><use href="#cloche"/></svg> L'heure</span><b>09:00 ›</b></div>
+        <div class="inter"><div>Me prévenir<small>Ton téléphone sonnera.</small></div><div class="bascule on"></div></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="leg">Un moment qui devient un « À faire »</p>
+    <div class="tel">
+      <div class="barre"><span>Annuler</span><span class="t">En « À faire »<small>ANNIVERSAIRE DE ZOÉ</small></span><span class="ok">Changer</span></div>
+      <div class="bascule2"><span class="a">À faire</span><span>Moment</span></div>
+      <div class="encadre">
+        <div class="tete">Ce moment devient un « À faire »</div>
+        <div class="l garde"><svg class="i"><use href="#ok"/></svg><span>Gardé : le titre, les notes, Zoé et Léa, le lieu, la couleur, le jour (samedi 19)</span></div>
+        <div class="l perd"><svg class="i"><use href="#x"/></svg><span>Perdu : les heures (15:00 → 18:00), le type « Anniversaire », « Occupé », « Partir 20 min avant »</span></div>
+      </div>
+      <div class="etiq">Quoi</div>
+      <div class="champ">Anniversaire de Zoé</div>
+      <div class="etiq">Quand ?</div>
+      <div class="champ">
+        <div class="trois"><span>Sans date</span><span class="on">Un jour</span><span>À une heure</span></div>
+        <div class="ligne"><span>Samedi 19 décembre</span><span>›</span></div>
+      </div>
+      <div class="gris2" style="font-size:11.5px;color:var(--doux);padding:0 4px">Si tu choisis « À une heure », 15:00 est repris et l'encadré ne dit plus « les heures » mais « la fin ».</div>
+    </div>
+  </div>
+  <div>
+    <p class="leg">Après « Changer »</p>
+    <div class="tel">
+      <div class="barre">
+        <svg class="i"><use href="#retour"/></svg>
+        <span class="t">Détail du rappel</span>
+        <span class="icones"><span class="pastille">Refaire</span><span style="color:var(--violet);font-weight:700;font-size:12px">Modifier</span></span>
+      </div>
+      <div class="carteD">
+        <h3>Appeler Paul</h3>
+        <div class="quand"><svg class="i" style="width:13px;height:13px"><use href="#cloche"/></svg> Demain à 09:00<small>Rappel · sonne</small></div>
+      </div>
+      <div class="bloc">
+        <div class="titre"><svg class="i"><use href="#echange"/></svg> Changer en…</div>
+        <div class="deux" style="margin-top:6px">
+          <div class="choix a"><b><svg class="i" style="width:14px;height:14px"><use href="#case"/></svg> À faire</b><small>Sans heure : il ne sonne plus.</small></div>
+          <div class="choix m"><b><svg class="i" style="width:14px;height:14px"><use href="#cal"/></svg> Moment</b><small>09:00 devient le début.</small></div>
+        </div>
+      </div>
+      <div class="bandeau">Changé en rappel. Il sonnera demain à 09:00.</div>
+    </div>
+  </div>
+</div>
+
+<h2>3 · Ce qui se garde et ce qui se perd, cas par cas</h2>
+<p class="sous">Toujours gardés, dans les six cas : le titre, les notes, les personnes, les étiquettes, le lieu, la couleur, les étapes, l'objectif, les invitations envoyées, les minutes de Focus. La chose garde aussi <b>son identifiant</b> : tout ce qui la cite (un proche, un objectif) la retrouve.</p>
+<table>
+<tr><th style="width:22%">Changement</th><th style="width:36%">Ce qui est repris</th><th>Ce qui se perd (dit dans l'encadré)</th></tr>
+<tr><td>À faire → <b>Rappel</b></td><td>le jour (ou aujourd'hui) ; tu choisis l'heure</td><td>rien</td></tr>
+<tr><td>À faire → <b>Moment</b></td><td>le jour ; la durée prévue devient la longueur du moment (une heure sinon)</td><td>rien</td></tr>
+<tr><td>Rappel → <b>À faire</b></td><td>le jour (« Un jour »)</td><td>l'heure, la sonnerie, la répétition, l'action « Appeler… », « À confirmer »</td></tr>
+<tr><td>Rappel → <b>Moment</b></td><td>l'heure devient le début ; la fin, une heure plus tard ; « Me prévenir » suit</td><td>l'action « Appeler… », « À confirmer » ; la répétition : voir question B</td></tr>
+<tr><td>Moment → <b>À faire</b></td><td>le jour du début</td><td>les heures, le type de moment, « Occupé / Libre », « Partir … avant »</td></tr>
+<tr><td>Moment → <b>Rappel</b></td><td>le début devient l'heure ; « Me prévenir » suit</td><td>la fin, le type de moment, « Occupé / Libre », « Partir … avant »</td></tr>
+</table>
+
+<h2>4 · Ce que l'appli fait toute seule</h2>
+<div class="note">
+• <b>Les notifications</b> : celles de l'ancienne sorte sont annulées, celles de la nouvelle prévues. L'alarme d'un rappel urgent aussi.<br>
+• <b>Le changement se fait d'un bloc</b> : si quelque chose échoue au milieu, rien n'est changé (l'ancienne chose reste entière). Jamais une chose à moitié dans deux sortes.<br>
+• <b>Les écrans se mettent à jour</b> : le Planning, « À faire », l'Accueil et le widget montrent la nouvelle sorte, avec ses couleurs.<br>
+• <b>La sauvegarde</b> n'a rien de nouveau à apprendre : aucune table ni colonne n'est ajoutée (la fiche 060 a déjà tout préparé).
+</div>
+
+<h2>5 · Tes choix</h2>
+<div class="question">
+  <h3>A · Où mettre « Changer en… » ?</h3>
+  <b>Recommandé : les trois endroits de la section 1</b> : le bloc sur la page de la chose, le menu « ⋯ » des lignes d'« À faire », et les cases du formulaire « Modifier » qui ne sont plus estompées.<br>
+  Autre possibilité : seulement la page de la chose (plus petit, mais il faut l'ouvrir à chaque fois).
+</div>
+<div class="question">
+  <h3>B · Un rappel qui se répète devient un moment</h3>
+  L'étude a décidé que les moments se répéteront aussi, mais c'est la fiche 076, plus tard. Jusque-là :<br>
+  <b>Recommandé : on ne le propose pas encore.</b> Le choix « Moment » est en pointillés et dit : « Un rappel qui se répète deviendra un moment répété avec une prochaine fiche. » Rien ne se perd.<br>
+  Autre possibilité : le proposer, et dire dans l'encadré que la répétition se perd.
+</div>
+<div class="question">
+  <h3>C · Les étapes d'une chose qui devient un moment</h3>
+  Elles sont <b>gardées</b>. Mais la page d'un moment ne montre pas encore les étapes : ce sera la fiche 065, la suivante.<br>
+  <b>Recommandé : les garder</b>, et l'encadré dit « 3 étapes gardées, visibles sur le moment avec la prochaine fiche ». Elles réapparaissent si on le rechange en « À faire ».<br>
+  Autre possibilité : attendre la fiche 065 pour proposer « Moment » quand il y a des étapes.
+</div>
+<div class="question">
+  <h3>D · Revenir en arrière</h3>
+  <b>Recommandé : pas de bouton « Annuler » après coup.</b> L'encadré prévient avant ; et on peut toujours rechanger dans l'autre sens (sans retrouver ce qui a été perdu, comme la fin d'un moment).<br>
+  Autre possibilité : un bandeau « Changé en rappel · Annuler » pendant quelques secondes, qui remet tout comme avant (plus de travail et de tests).
+</div>
+
+<h2>6 · Pas dans cette fiche</h2>
+<table>
+<tr><th style="width:30%">Quoi</th><th>Quand</th></tr>
+<tr><td>Tirer le bas d'une carte du Planning pour lui donner une fin (« En faire un moment ? »)</td><td>fiche 070</td></tr>
+<tr><td>Les moments qui se répètent</td><td>fiche 076</td></tr>
+<tr><td>Les étapes visibles sur un moment</td><td>fiche 065, la suivante</td></tr>
+</table>
+
+</body>
+</html>

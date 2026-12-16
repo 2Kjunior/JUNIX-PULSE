@@ -4,6 +4,7 @@
  * heure ; un jour seul ouvre « Un jour » ce jour-là ; rien, c'est « Un jour », aujourd'hui.
  */
 
+import type { Href } from 'expo-router';
 import { format } from 'date-fns';
 
 export interface RouteNouvelleChose {
@@ -30,4 +31,26 @@ export function routeNouvelleChose(jour?: Date | null, heure?: number | null, op
  */
 export function routeRefaire(sorte: 'task' | 'reminder' | 'event', id: string): RouteNouvelleChose {
   return { pathname: '/new', params: { copyOf: id, copyKind: sorte } };
+}
+
+/** La page d'une chose, selon sa sorte. */
+export function routeDetail(sorte: 'task' | 'reminder' | 'event', id: string): Href {
+  const pathname = sorte === 'task' ? '/tasks/[id]' : sorte === 'reminder' ? '/reminders/[id]' : '/events/[id]';
+  return { pathname, params: { id } } as Href;
+}
+
+/**
+ * Modifier une chose (fiche 064) ; avec `vers`, la changer de sorte (fiche 064 c). `depuisDetail` :
+ * ouvert depuis sa page, qui est remplacée par la page de la nouvelle sorte après « Changer ».
+ */
+export function routeModifier(
+  sorte: 'task' | 'reminder' | 'event',
+  id: string,
+  options: { vers?: 'task' | 'reminder' | 'event'; depuisDetail?: boolean } = {}
+): Href {
+  const pathname = sorte === 'task' ? '/tasks/edit/[id]' : sorte === 'reminder' ? '/reminders/edit/[id]' : '/events/edit/[id]';
+  const params: Record<string, string> = { id };
+  if (options.vers) params.to = options.vers;
+  if (options.depuisDetail) params.from = 'detail';
+  return { pathname, params } as Href;
 }

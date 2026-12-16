@@ -27,6 +27,8 @@ import { useGestureTip } from '@/features/mascot/GestureTip';
 import { couleurFamille } from '@/constants/familles';
 import { Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
 import type { Rappel, Etiquette, Tache } from '@/domain/entities';
+import { GlassAlert } from '@/components/feedback/GlassAlert';
+import { sortesProposees } from '@/domain/rules/regles-changer-en';
 import { etiquettesDe } from '@/domain/rules/regles-etiquettes';
 import {
   entreeDeRappel,
@@ -38,6 +40,7 @@ import {
   type FiltreAFaire,
   type IdSectionAFaire,
 } from '@/domain/rules/regles-a-faire';
+import { routeModifier } from '@/features/create/new-item-route';
 import { useTheme } from '@/hooks/use-theme';
 import { type MessageKey, useT } from '@/i18n';
 import { ReminderRepository } from '@/repositories/reminder-repository';
@@ -190,6 +193,28 @@ export function TodoTabScreen() {
     }),
   ];
 
+  // « Changer en… » dans le menu « ⋯ » seulement (fiche 064 c) : une petite fenêtre, les deux autres sortes
+  const menuActionsOf = (entry: EntreeAFaire): SwipeAction[] => {
+    const choix = sortesProposees(entry.sorte, { fait: entry.fait, repete: Boolean(entry.repete) }).filter(un => un.permise);
+    if (choix.length === 0) return [];
+    return [
+      {
+        key: 'change',
+        icon: 'swap-horizontal-outline',
+        label: t('changeTo.title'),
+        color: palette.principal.defaut,
+        onPress: () =>
+          GlassAlert.alert(t('changeTo.title'), entry.title, [
+            ...choix.map(({ vers }) => ({
+              text: t(`changeTo.${vers}`),
+              onPress: () => router.push(routeModifier(entry.sorte, entry.id, { vers })),
+            })),
+            { text: t('common.cancel'), style: 'cancel' as const },
+          ]),
+      },
+    ];
+  };
+
   if (state === 'loading') return <LoadingState />;
   if (state === 'error') return <ErrorState message={error} onRetry={load} />;
 
@@ -277,6 +302,7 @@ export function TodoTabScreen() {
                   key={`${entry.sorte}-${entry.id}`}
                   peek={swipeTip.peeking && `${entry.sorte}-${entry.id}` === firstKey}
                   rightActions={rightActionsOf(entry)}
+                  menuActions={menuActionsOf(entry)}
                   leftActions={
                     entry.fait
                       ? []

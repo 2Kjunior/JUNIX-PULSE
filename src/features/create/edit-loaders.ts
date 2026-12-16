@@ -44,6 +44,8 @@ export interface TodoEditValues {
   status: StatutTache | null;
   /** Où ça se fait (fiche 064). */
   location: string;
+  /** Faite (cochée) : elle garde sa sorte (fiche 064 c). */
+  done: boolean;
 }
 
 export async function loadTodoForEdit(target: TodoEditTarget): Promise<TodoEditValues | null> {
@@ -76,6 +78,7 @@ export async function loadTodoForEdit(target: TodoEditTarget): Promise<TodoEditV
       scheduledAt,
       status: null,
       location: reminder.location ?? '',
+      done: reminder.status === 'COMPLETED',
     };
   }
 
@@ -104,6 +107,7 @@ export async function loadTodoForEdit(target: TodoEditTarget): Promise<TodoEditV
     scheduledAt: null,
     status: task.status,
     location: task.location ?? '',
+    done: task.status === 'COMPLETED',
   };
 }
 

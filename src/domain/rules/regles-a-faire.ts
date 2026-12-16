@@ -40,6 +40,8 @@ export interface EntreeAFaire {
   focusMinutes?: number;
   /** La couleur choisie pour sa carte (fiche 043). */
   color?: IdCouleur;
+  /** Un rappel qui se répète : il ne devient pas encore un moment (fiche 064 c). */
+  repete?: boolean;
 }
 
 export interface SectionAFaire {
@@ -91,6 +93,7 @@ export function entreeDeRappel(rappel: Rappel, idsEtiquettes: readonly string[] 
     sansSonnerie: sansSonnerie(rappel),
     color: rappel.color,
     idsEtiquettes,
+    ...(rappel.recurrenceRuleId ? { repete: true } : {}),
   };
 }
 

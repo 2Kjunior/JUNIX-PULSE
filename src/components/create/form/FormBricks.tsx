@@ -48,6 +48,7 @@ export function FormShell({
   subtitle,
   saveLabel,
   editing = false,
+  topLabel,
   saving,
   onSave,
   testID,
@@ -64,6 +65,8 @@ export function FormShell({
   saveLabel: string;
   /** Changing a saved item (sheet 022): the bar says "Enregistrer" rather than "Ajouter". */
   editing?: boolean;
+  /** Le mot du bouton du haut, s'il n'est ni « Ajouter » ni « Enregistrer » (« Changer », fiche 064 c). */
+  topLabel?: string;
   saving: boolean;
   onSave: () => void;
   testID?: string;
@@ -111,7 +114,7 @@ export function FormShell({
           accessibilityLabel={saveLabel}
         >
           <Text style={[formStyles.toolbarSave, { color: accent }, saving && formStyles.toolbarSaveDisabled]}>
-            {saving ? t(editing ? 'itemForm.savingEdit' : 'itemForm.saving') : t(editing ? 'itemForm.saveEdit' : 'itemForm.save')}
+            {saving ? t(editing ? 'itemForm.savingEdit' : 'itemForm.saving') : topLabel ?? t(editing ? 'itemForm.saveEdit' : 'itemForm.save')}
           </Text>
         </TouchableOpacity>
       </View>

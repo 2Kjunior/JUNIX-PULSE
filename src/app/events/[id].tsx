@@ -37,6 +37,8 @@ import { useDateLocale, useT } from '@/i18n';
 import { lienItineraire } from '@/domain/rules/liens-cartes';
 import { couleurMoment, allureMoment } from '@/constants/sortes-moments';
 import { ShareItemCard } from '@/features/share/ShareItemCard';
+import { BlocChangerEn } from '@/components/create/BlocChangerEn';
+import { routeModifier } from '@/features/create/new-item-route';
 
 type ScreenState = 'loading' | 'content' | 'error';
 
@@ -179,7 +181,7 @@ export default function EventDetailScreen() {
           <BoutonRefaire sorte="event" id={event.id} testID="event-redo" />
           <TouchableOpacity
             style={styles.headerBtn}
-            onPress={() => router.push({ pathname: '/events/edit/[id]', params: { id: event.id } })}
+            onPress={() => router.push(routeModifier('event', event.id, { depuisDetail: true }))}
             accessibilityRole="button"
             accessibilityLabel={t('common.edit')}
             testID="event-edit"
@@ -379,6 +381,8 @@ export default function EventDetailScreen() {
         </View>
 
         {/* Send it to someone, without an account (sheet 025); follows the people changed above */}
+        {/* Changer en… (fiche 064 c) */}
+        <BlocChangerEn sorte="event" id={event.id} etat={{ fait: false, repete: false }} />
         <ShareItemCard kind="event" itemId={event.id} refreshKey={associatedPersons.map(person => person.id).join(',')} />
       </ScrollView>
       <PersonPicker

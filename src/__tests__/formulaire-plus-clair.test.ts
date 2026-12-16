@@ -88,7 +88,9 @@ describe('fiche 064 b — la fenêtre « Ajouter » et les autres façons', () =
 
   it('« Une phrase » et « Invitation » ne remplacent plus le formulaire : le retour revient', () => {
     const formulaire = lire('features/create/FormulaireUnique.tsx');
-    expect(formulaire).not.toContain('router.replace');
+    // Le seul « replace » : la page de la nouvelle sorte après « Changer en… » (fiche 064 c)
+    expect(formulaire).not.toMatch(/router\.replace\([^)]*(capture|invite)/);
+    expect(formulaire.match(/router\.replace\(/g)).toHaveLength(1);
     expect(formulaire).toContain('<LignePhrase');
     expect(lire('components/create/FenetreAjouter.tsx')).toContain("'/invite'");
   });
