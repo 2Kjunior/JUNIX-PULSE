@@ -45,7 +45,16 @@ type BackupTable = (typeof BACKUP_TABLES)[number];
 type SqlValue = string | number | null;
 type BackupRow = Record<string, SqlValue>;
 
-const TABLE_COLUMNS: Record<BackupTable, readonly string[]> = {
+// Réglages propres au téléphone (verrou, agenda, effet verre) : jamais sauvegardés ni restaurés
+export const COLONNES_DU_TELEPHONE = ['app_lock_enabled', 'app_lock_delay_minutes', 'device_calendar_enabled', 'reduce_transparency'];
+
+function sansReglagesDuTelephone(lignes: BackupRow[]): BackupRow[] {
+  return lignes.map(ligne => Object.fromEntries(
+    Object.entries(ligne).filter(([colonne]) => !COLONNES_DU_TELEPHONE.includes(colonne))
+  ));
+}
+
+export const TABLE_COLUMNS: Record<BackupTable, readonly string[]> = {
   persons: ['id', 'display_name', 'relationship', 'phone', 'email', 'birth_date', 'notes', 'last_interaction_at', 'forgotten_threshold_days', 'imported_from_contacts', 'timezone', 'availability', 'created_at', 'updated_at', 'deleted_at'],
   recurrence_rules: ['id', 'type', 'interval_val', 'days_of_week', 'day_of_month', 'week_position', 'end_date'],
   reminders: ['id', 'title', 'notes', 'scheduled_at', 'timezone', 'priority', 'status', 'action_type', 'person_id', 'recurrence_rule_id', 'requires_confirmation', 'alert_level', 'estimated_minutes', 'color', 'parent_kind', 'parent_id', 'position', 'due_date', 'goal_id', 'location', 'focus_minutes', 'notification_id', 'snoozed_until', 'created_at', 'updated_at', 'completed_at', 'deleted_at'],
@@ -120,7 +129,7 @@ const INTEGER_COLUMNS: Partial<Record<BackupTable, readonly string[]>> = {
   habits: ['target_days_per_week'],
   personal_schedules: [],
   planning_blocks: ['day_of_week'],
-  settings: ['onboarding_completed', 'notifications_enabled', 'forgotten_contact_threshold_days', 'end_of_day_hour', 'morning_briefing_hour', 'appearance_dark', 'mascot_briefings', 'notification_sound_enabled', 'haptics_enabled', 'quiet_hours_start', 'quiet_hours_end'],
+  settings: ['onboarding_completed', 'notifications_enabled', 'forgotten_contact_threshold_days', 'end_of_day_hour', 'morning_briefing_hour', 'appearance_dark', 'mascot_briefings', 'notification_sound_enabled', 'haptics_enabled', 'quiet_hours_start', 'quiet_hours_end', 'ambient_background'],
 };
 
 const ENUM_COLUMNS: Partial<Record<BackupTable, Record<string, readonly string[]>>> = {
@@ -305,6 +314,8 @@ export async function createBackup(db: SQLiteDatabase): Promise<string> {
     }
   }
 
+  data.settings = sansReglagesDuTelephone(data.settings);
+
   const sanctumKeys = await SanctumAuthService.exportBackupKeys();
 
   return JSON.stringify({
@@ -329,6 +340,8 @@ export function parseBackup(contents: string): BackupData {
     throw new Error(t('backup.incompatible'));
   }
 
+  // Les sauvegardes déjà faites portent ces réglages : on les écarte au lieu de refuser le fichier
+  parsed.data.data.settings = sansReglagesDuTelephone(parsed.data.data.settings);
   validateRows(parsed.data.data);
   return parsed.data.data;
 }
