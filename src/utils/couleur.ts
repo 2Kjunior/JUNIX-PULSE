@@ -127,6 +127,16 @@ export function rapportContraste(hex1: string, hex2: string): number {
   return (plusClaire + 0.05) / (plusSombre + 0.05);
 }
 
+// ─── Cartes sans effet verre (fiche 066 b) ───────────────────────────────────
+
+/** La part de la couleur d'une carte dans son fond pâle. */
+export const PART_FOND_PALE = 0.14;
+
+/** L'encre d'un aplat de couleur : blanc ou noir, celui qui se lit le mieux (toujours ≥ 4,5:1). */
+export function encreSur(fond: string): string {
+  return rapportContraste('#FFFFFF', fond) >= rapportContraste('#000000', fond) ? '#FFFFFF' : '#000000';
+}
+
 // ─── accentAdapte ────────────────────────────────────────────────────────────
 
 /**

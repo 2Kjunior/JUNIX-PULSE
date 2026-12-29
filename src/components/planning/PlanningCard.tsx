@@ -10,13 +10,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { GlowCard } from '@/components/ui/GlowCard';
+import { GlowCard, GlowLight } from '@/components/ui/GlowCard';
 import type { AllurePlanning } from '@/constants/allure-planning';
 import type { PaletteTheme } from '@/constants/palettes';
-import { Rayon, Typographie } from '@/constants/theme';
+import { Lueur, Rayon, Typographie } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
+import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useT } from '@/i18n';
+import { useEtatAppli } from '@/store/etat-appli';
+import { encreSur } from '@/utils/couleur';
 
 /** Below this height the card is one line; from the second, it shows its details. */
 export const ONE_LINE_HEIGHT = 60;
@@ -68,14 +71,23 @@ export const PlanningCard = memo(function PlanningCard({
   const t = useT();
   const { theme } = useTheme();
   const styles = useStylesDuTheme(makePlanningCardStyles);
+  const sansVerre = useTransparenceReduite();
+  const neutre = useEtatAppli(state => state.modeTheme === 'neutral');
+  // Sans verre, la carte du Planning est pleine, comme sur la maquette 066 ; une chose faite reste pâle
+  const plein = sansVerre && !neutre && !done && look.ton !== 'neutral'
+    ? look.ton === 'urgent' ? (theme.mode === 'light' ? GlowLight.urgent : Lueur.urgent) : look.couleur
+    : undefined;
+  const encre = plein ? encreSur(plein) : null;
+  const couleur = encre ?? look.couleur;
+  const texte = encre ? { color: encre } : null;
   const sized = height !== undefined;
   const oneLine = sized && height < ONE_LINE_HEIGHT;
   const details = !sized || height >= DETAILS_HEIGHT;
   const badge = (
-    <View style={[styles.badge, { backgroundColor: look.couleur + (theme.mode === 'light' ? '1F' : '26') }]}>
-      <Ionicons name={look.icone} size={11} color={look.couleur} />
+    <View style={[styles.badge, { backgroundColor: couleur + (theme.mode === 'light' ? '1F' : '26') }]}>
+      <Ionicons name={look.icone} size={11} color={couleur} />
       {!narrow && (
-        <Text style={[styles.badgeText, { color: look.couleur }]} numberOfLines={1}>
+        <Text style={[styles.badgeText, { color: couleur }]} numberOfLines={1}>
           {t(look.cleLibelle).toUpperCase()}
         </Text>
       )}
@@ -87,6 +99,7 @@ export const PlanningCard = memo(function PlanningCard({
       tone={look.ton}
       // The glow takes the colour of the card, so the theme (sheet 061); red and no glow stay as they are
       accentColor={look.ton === 'neutral' || look.ton === 'urgent' ? undefined : look.couleur}
+      solidColor={plein}
       intensity={done ? 'soft' : 'default'}
       index={index}
       fill={sized}
@@ -95,43 +108,43 @@ export const PlanningCard = memo(function PlanningCard({
     >
       {tiny ? (
         <View style={styles.tinyContent}>
-          <Ionicons name={done ? 'checkmark-circle' : look.icone} size={13} color={look.couleur} />
-          <Text style={[styles.tinyTitle, done && styles.done]} numberOfLines={!sized ? 2 : height > 80 ? 4 : height < ONE_LINE_HEIGHT ? 1 : 2}>
+          <Ionicons name={done ? 'checkmark-circle' : look.icone} size={13} color={couleur} />
+          <Text style={[styles.tinyTitle, texte, done && styles.done]} numberOfLines={!sized ? 2 : height > 80 ? 4 : height < ONE_LINE_HEIGHT ? 1 : 2}>
             {title}
           </Text>
         </View>
       ) : oneLine ? (
         <View style={styles.row}>
-          <Ionicons name={done ? 'checkmark-circle' : look.icone} size={13} color={look.couleur} />
-          {!narrow && <Text style={[styles.time, { color: look.couleur }]}>{time}</Text>}
-          {alarm && <Ionicons name="alarm" size={12} color={look.couleur} accessibilityLabel={t('alertLevel.alarm')} />}
-          {silent && <Ionicons name="notifications-off-outline" size={12} color={look.couleur} accessibilityLabel={t('alertLevel.silent')} />}
-          <Text style={[styles.title, done && styles.done]} numberOfLines={1}>{title}</Text>
+          <Ionicons name={done ? 'checkmark-circle' : look.icone} size={13} color={couleur} />
+          {!narrow && <Text style={[styles.time, { color: couleur }]}>{time}</Text>}
+          {alarm && <Ionicons name="alarm" size={12} color={couleur} accessibilityLabel={t('alertLevel.alarm')} />}
+          {silent && <Ionicons name="notifications-off-outline" size={12} color={couleur} accessibilityLabel={t('alertLevel.silent')} />}
+          <Text style={[styles.title, texte, done && styles.done]} numberOfLines={1}>{title}</Text>
         </View>
       ) : (
         <>
           <View style={styles.head}>
             {badge}
-            {!narrow && <Text style={styles.headTime} numberOfLines={1}>{time}</Text>}
-            {alarm && <Ionicons name="alarm" size={12} color={look.couleur} accessibilityLabel={t('alertLevel.alarm')} />}
-            {silent && <Ionicons name="notifications-off-outline" size={12} color={look.couleur} accessibilityLabel={t('alertLevel.silent')} />}
+            {!narrow && <Text style={[styles.headTime, texte]} numberOfLines={1}>{time}</Text>}
+            {alarm && <Ionicons name="alarm" size={12} color={couleur} accessibilityLabel={t('alertLevel.alarm')} />}
+            {silent && <Ionicons name="notifications-off-outline" size={12} color={couleur} accessibilityLabel={t('alertLevel.silent')} />}
           </View>
-          <Text style={[styles.title, done && styles.done]} numberOfLines={narrow || !sized || height >= DETAILS_HEIGHT ? 2 : 1}>
+          <Text style={[styles.title, texte, done && styles.done]} numberOfLines={narrow || !sized || height >= DETAILS_HEIGHT ? 2 : 1}>
             {title}
           </Text>
-          {narrow && <Text style={styles.headTime} numberOfLines={1}>{time}</Text>}
+          {narrow && <Text style={[styles.headTime, texte]} numberOfLines={1}>{time}</Text>}
           {details && !!place && (
             <View style={styles.meta}>
-              <Ionicons name="location-outline" size={13} color={theme.texte.variante} />
-              <Text style={styles.metaText} numberOfLines={1}>{place}</Text>
+              <Ionicons name="location-outline" size={13} color={encre ?? theme.texte.variante} />
+              <Text style={[styles.metaText, texte]} numberOfLines={1}>{place}</Text>
             </View>
           )}
-          {details && !place && !!note && <Text style={styles.metaText} numberOfLines={1}>{note}</Text>}
+          {details && !place && !!note && <Text style={[styles.metaText, texte]} numberOfLines={1}>{note}</Text>}
           {details && showOptions && (
             <View style={styles.footer} importantForAccessibility="no-hide-descendants">
-              <View style={[styles.options, { backgroundColor: look.couleur + '1A' }]}>
-                <Ionicons name="timer-outline" size={12} color={look.couleur} />
-                <Text style={[styles.optionsText, { color: look.couleur }]}>{t('planning.options')}</Text>
+              <View style={[styles.options, { backgroundColor: couleur + '1A' }]}>
+                <Ionicons name="timer-outline" size={12} color={couleur} />
+                <Text style={[styles.optionsText, { color: couleur }]}>{t('planning.options')}</Text>
               </View>
             </View>
           )}

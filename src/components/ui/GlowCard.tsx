@@ -39,7 +39,7 @@ import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useTheme } from '@/hooks/use-theme';
 import { couleursDuChoix, pastillePour } from '@/constants/themes-couleurs';
 import { useEtatAppli } from '@/store/etat-appli';
-import { hexVersRgba } from '@/utils/couleur';
+import { hexVersRgba, melangerHex, PART_FOND_PALE } from '@/utils/couleur';
 
 export type GlowCardSize = 'list' | 'hero';
 export type GlowCardIntensity = 'soft' | 'default';
@@ -74,6 +74,8 @@ export interface GlowCardProps {
   disableEntranceAnimation?: boolean;
   /** The colour chosen for the card (sheet 043): its glow and its rim take it, whatever the tone. */
   accentColor?: string;
+  /** Without glass, the whole card takes this colour (sheet 066 b): the Planning cards. */
+  solidColor?: string;
 }
 
 // Teintes Glow en mode clair (Section 10 du Master Prompt)
@@ -102,9 +104,11 @@ function GlowCardInner({
   delay,
   disableEntranceAnimation = false,
   accentColor,
+  solidColor,
 }: GlowCardProps) {
   const { estSombre } = useTheme();
   const reduceTransparency = useTransparenceReduite();
+  const neutral = useEtatAppli(state => state.modeTheme === 'neutral');
   const swipeAccessibility = useSwipeAccessibilityProps();
   // In a row with actions, a long press opens them in a menu (sheet 024)
   const openMenu = useCardMenu(accessibilityLabel ?? '');
@@ -205,10 +209,17 @@ function GlowCardInner({
   const opaqueColors: readonly [string, string] = estSombre
     ? ['rgba(27, 32, 48, 0.72)', 'rgba(20, 24, 36, 0.92)']
     : ['#FFFFFF', '#FBF8FF'];
-  const depthColors = reduceTransparency ? opaqueColors : glass.remplissage;
-
   // Fond uni inner, uniquement sans transparence
   const opaqueBg = estSombre ? MesuresCarteLumineuse.fond : '#FFFFFF';
+
+  // Sans verre, la carte garde sa couleur : pâle, ou pleine dans le Planning (fiche 066 b).
+  // Neutre reste uni, et une carte sans couleur reste une carte ordinaire.
+  const colored = reduceTransparency && !neutral && hasGlow;
+  const filled = colored && solidColor ? solidColor : null;
+  const flat = filled ?? (colored ? melangerHex(opaqueBg, accentHex, PART_FOND_PALE) : null);
+  const depthColors: readonly [string, string] = flat
+    ? [flat, flat]
+    : reduceTransparency ? opaqueColors : glass.remplissage;
   const innerBg = reduceTransparency ? opaqueBg : 'transparent';
 
   // Android affiche un simple voile sans BlurTargetView : on garde le verre translucide sans flou
@@ -284,7 +295,7 @@ function GlowCardInner({
           />
         )}
 
-        {hasGlow && (
+        {hasGlow && !colored && (
           <LinearGradient
             pointerEvents="none"
             colors={[
