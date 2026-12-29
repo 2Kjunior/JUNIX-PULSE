@@ -605,7 +605,7 @@ export default function SettingsScreen() {
       : t('settingsHub.notifOff'),
     mascot:
       settings.mascotPresence === 'off'
-        ? t('mascotSettings.presence.off')
+        ? t('mascotSettings.hidden')
         : t('settingsHub.mascotSummary', { morning: settings.morningBriefingHour, evening: settings.endOfDayHour }),
     security: [
       settings.appLockEnabled ? t('settingsHub.lockOn') : t('settingsHub.lockOff'),

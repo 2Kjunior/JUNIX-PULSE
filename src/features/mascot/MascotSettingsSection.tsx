@@ -1,8 +1,9 @@
 /**
  * "Pulse, ta mascotte" section of the settings screen.
  *
- * Four choices, nothing more: how present the mascot is, how it addresses the user (tu or vous),
- * how often it proposes things, and whether it gives the morning and evening summaries.
+ * First whether the mascot is shown, then, only when it is: its way of talking (warm or sober, tu
+ * or vous), how often it has ideas, and the morning and evening summaries (sheet 065 d). The
+ * stored presence keeps its three values: full is warm, discreet is sober, off is hidden.
  * A sample sentence in its own voice follows every change. Each choice applies at once and can
  * be undone at any time.
  */
@@ -39,11 +40,14 @@ interface Choice<T extends string> {
   labelKey: MessageKey;
 }
 
-const PRESENCE_CHOICES: readonly Choice<MascotPresence>[] = [
-  { value: 'full', labelKey: 'mascotSettings.presence.full' },
-  { value: 'discreet', labelKey: 'mascotSettings.presence.discreet' },
-  { value: 'off', labelKey: 'mascotSettings.presence.off' },
+/** La façon de parler, rangée dans la présence : chaleureuse (full) ou sobre (discreet). */
+const CHOIX_TON: readonly Choice<Exclude<MascotPresence, 'off'>>[] = [
+  { value: 'full', labelKey: 'mascotSettings.tone.warm' },
+  { value: 'discreet', labelKey: 'mascotSettings.tone.sober' },
 ];
+
+/** Le ton gardé pendant que la mascotte est masquée, pour le retrouver en la réaffichant. */
+const CLE_TON_MASQUE = 'tone-before-hiding';
 
 const ADDRESS_CHOICES: readonly Choice<MascotAddress>[] = [
   { value: 'tu', labelKey: 'mascotSettings.address.tu' },
@@ -55,12 +59,6 @@ const PROPOSALS_CHOICES: readonly Choice<MascotProposalsLevel>[] = [
   { value: 'rare', labelKey: 'mascotSettings.proposals.rare' },
   { value: 'off', labelKey: 'mascotSettings.proposals.off' },
 ];
-
-const PRESENCE_HINT: Record<MascotPresence, MessageKey> = {
-  full: 'mascotSettings.presenceHint.full',
-  discreet: 'mascotSettings.presenceHint.discreet',
-  off: 'mascotSettings.presenceHint.off',
-};
 
 const PROPOSALS_HINT: Record<MascotProposalsLevel, MessageKey> = {
   normal: 'mascotSettings.proposalsHint.normal',
@@ -139,7 +137,21 @@ export function MascotSettingsSection({ displayName, showTitle = true }: { displ
     afficherBandeau(t('mascotSettings.resetDone'));
   };
 
+  const afficher = async (visible: boolean) => {
+    if (!visible) {
+      await MascotStateRepository.set(CLE_TON_MASQUE, settings.presence).catch(() => {});
+      await change({ presence: 'off' });
+      return;
+    }
+    const ton = await MascotStateRepository.get(CLE_TON_MASQUE).catch(() => null);
+    await change({ presence: ton === 'discreet' ? 'discreet' : 'full' });
+  };
+
   const present = settings.presence !== 'off';
+  const couleurs = (actif: boolean) => ({
+    trackColor: { false: palette.contour.variante, true: palette.principal.conteneur },
+    thumbColor: actif ? palette.principal.defaut : palette.texte.desactive,
+  });
   const preferences = mascotPreferencesFromSettings(settings);
   const sample = resolveMascotMessage(
     'FORGOTTEN_CONTACT',
@@ -152,31 +164,43 @@ export function MascotSettingsSection({ displayName, showTitle = true }: { displ
     <View style={styles.section}>
       {showTitle && <Text style={styles.sectionLabel}>{t('mascotSettings.title')}</Text>}
 
-      <View style={styles.rowCol}>
-        <Text style={styles.rowLabel}>{t('mascotSettings.presence')}</Text>
-        <Pills
-          choices={PRESENCE_CHOICES}
-          value={settings.presence}
-          onSelect={presence => change({ presence })}
-          styles={styles}
+      <View style={styles.row}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.rowLabel}>{t('mascotSettings.show')}</Text>
+          <Text style={styles.rowSub}>{t(present ? 'mascotSettings.showHint' : 'mascotSettings.hiddenHint')}</Text>
+        </View>
+        <Switch
+          value={present}
+          onValueChange={visible => void afficher(visible)}
+          accessibilityLabel={t('mascotSettings.show')}
+          testID="mascot-show"
+          {...couleurs(present)}
         />
-        <Text style={styles.rowSub}>{t(PRESENCE_HINT[settings.presence])}</Text>
       </View>
 
-      {present && (
+      {settings.presence !== 'off' && (
         <>
-          {/* Tu and vous only exist in French: English has a single form */}
-          {language === 'fr' && (
-            <View style={styles.rowCol}>
-              <Text style={styles.rowLabel}>{t('mascotSettings.address')}</Text>
+          <View style={styles.rowCol}>
+            <Text style={styles.rowLabel}>{t('mascotSettings.tone')}</Text>
+            <Pills
+              choices={CHOIX_TON}
+              value={settings.presence}
+              onSelect={presence => change({ presence })}
+              styles={styles}
+            />
+            <Text style={styles.rowSub}>
+              {t(settings.presence === 'discreet' ? 'mascotSettings.toneHint.sober' : 'mascotSettings.toneHint.warm')}
+            </Text>
+            {/* Tu and vous only exist in French: English has a single form */}
+            {language === 'fr' && (
               <Pills
                 choices={ADDRESS_CHOICES}
                 value={settings.address}
                 onSelect={address => change({ address })}
                 styles={styles}
               />
-            </View>
-          )}
+            )}
+          </View>
 
           <View style={styles.rowCol}>
             <Text style={styles.rowLabel}>{t('mascotSettings.proposals')}</Text>
@@ -197,8 +221,7 @@ export function MascotSettingsSection({ displayName, showTitle = true }: { displ
             <Switch
               value={settings.briefings}
               onValueChange={briefings => change({ briefings })}
-              trackColor={{ false: palette.contour.variante, true: palette.principal.conteneur }}
-              thumbColor={settings.briefings ? palette.principal.defaut : palette.texte.desactive}
+              {...couleurs(settings.briefings)}
             />
           </View>
 
@@ -213,27 +236,31 @@ export function MascotSettingsSection({ displayName, showTitle = true }: { displ
       )}
 
       {present && (
+        <>
+          {/* L'aide : rarement utile, rangée à la fin */}
+          <Text style={styles.sectionLabel}>{t('mascotSettings.help')}</Text>
         <TouchableOpacity style={styles.row} onPress={replayTour} accessibilityRole="button">
           <View>
             <Text style={styles.rowLabel}>{t('mascotSettings.replay')}</Text>
             <Text style={styles.rowSub}>{t('mascotSettings.replayHint')}</Text>
           </View>
         </TouchableOpacity>
+
+        <TouchableOpacity style={styles.row} onPress={forgetTips} accessibilityRole="button">
+          <View>
+            <Text style={styles.rowLabel}>{t('mascotSettings.forget')}</Text>
+            <Text style={styles.rowSub}>{t('mascotSettings.forgetHint')}</Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.row} onPress={resetAll} accessibilityRole="button">
+          <View>
+            <Text style={styles.rowLabel}>{t('mascotSettings.reset')}</Text>
+            <Text style={styles.rowSub}>{t('mascotSettings.resetHint')}</Text>
+          </View>
+        </TouchableOpacity>
+        </>
       )}
-
-      <TouchableOpacity style={styles.row} onPress={forgetTips} accessibilityRole="button">
-        <View>
-          <Text style={styles.rowLabel}>{t('mascotSettings.forget')}</Text>
-          <Text style={styles.rowSub}>{t('mascotSettings.forgetHint')}</Text>
-        </View>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.row} onPress={resetAll} accessibilityRole="button">
-        <View>
-          <Text style={styles.rowLabel}>{t('mascotSettings.reset')}</Text>
-          <Text style={styles.rowSub}>{t('mascotSettings.resetHint')}</Text>
-        </View>
-      </TouchableOpacity>
     </View>
   );
 }
