@@ -42,6 +42,6 @@ Cartes restées blanches : vérifier que le thème n'est pas « Neutre ».
 - **Encre** : la couleur du texte.
 
 ## 11. Et après
-1. Accorder la couleur de la carte « moment » de l'Accueil (encore bleue) avec celle du Planning.
+1. Fait ensuite (066 c) : sur l'Accueil, les moments et les rappels prennent la même couleur que dans le Planning (`src/app/(tabs)/index.tsx`, `allurePlanning`). Les tâches sans couleur choisie restent des cartes ordinaires.
 2. L'heure d'une étape : la veille, 1 h avant, au début, pendant, autre.
 3. Les niveaux d'étapes.

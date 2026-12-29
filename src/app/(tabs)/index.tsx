@@ -57,6 +57,7 @@ import { useMascotTimeTrigger } from '@/features/mascot/use-mascot-time-trigger'
 import { useVisibleProposal } from '@/features/mascot/use-mascot-visible-proposal';
 import { suggestionDestination } from '@/domain/rules/mascot-suggestion-rules';
 import { NowCard } from '@/components/today/NowCard';
+import { allurePlanning } from '@/constants/allure-planning';
 import { DEFINITIONS_SORTES, couleurCarte, allureSorte } from '@/constants/familles';
 import { journeeChargee, fileMaintenant, tachesAAlleger } from '@/domain/rules/regles-maintenant';
 import { useNowActions } from '@/features/now/use-now-actions';
@@ -583,7 +584,16 @@ export default function TodayScreen() {
           )}
 
           {feedItems.length > 0 ? (
-            feedItems.map((item, idx) => (
+            feedItems.map((item, idx) => {
+              // La même couleur que dans le Planning, pour la carte et ses repères (fiche 066 c)
+              const teinte = item.type === 'task'
+                ? couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille)
+                : allurePlanning(palette, item.type, {
+                    sorteMoment: item.type === 'event' ? (item.raw as Evenement).momentKind : undefined,
+                    priorite: item.type === 'reminder' ? (item.raw as Rappel).priority : undefined,
+                    couleurChoisie: cardColorOf(item),
+                  }).couleur;
+              return (
               <GlowCard
                 key={item.id}
                 index={idx}
@@ -597,8 +607,8 @@ export default function TodayScreen() {
                     : 'neutral'
                 }
                 intensity="soft"
-                // The colour chosen for the card (sheet 043); an urgent one stays red
-                accentColor={item.priority !== 'URGENT' && cardColorOf(item) ? couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille) : undefined}
+                // Une tâche sans couleur choisie reste une carte ordinaire ; l'urgent reste rouge
+                accentColor={item.priority !== 'URGENT' && (item.type !== 'task' || cardColorOf(item)) ? teinte : undefined}
                 onPress={() => {
                   if (item.type === 'reminder') {
                     router.push({ pathname: '/reminders/[id]', params: { id: (item.raw as Rappel).id } });
@@ -612,7 +622,7 @@ export default function TodayScreen() {
               >
                 <View style={styles.timelineCard}>
                   <View style={styles.timelineTimeCol}>
-                    <Text style={[styles.timelineTimeText, { color: couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille) }]}>
+                    <Text style={[styles.timelineTimeText, { color: teinte }]}>
                       {item.time || t('home.timeline.today')}
                     </Text>
                     {/* La famille, reconnaissable partout : son icône, sa couleur et son nom, et la cloche si ça sonne */}
@@ -620,13 +630,13 @@ export default function TodayScreen() {
                       <Ionicons
                         name={allureSorte(item.type).icone}
                         size={10}
-                        color={couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille)}
+                        color={teinte}
                       />
-                      <Text style={[styles.timelineTypeTag, { color: couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille) }]}>
+                      <Text style={[styles.timelineTypeTag, { color: teinte }]}>
                         {t(allureSorte(item.type).cleLibelle)}
                       </Text>
                       {allureSorte(item.type).avecAlerte && (
-                        <Ionicons name="notifications" size={9} color={couleurCarte(palette, cardColorOf(item), DEFINITIONS_SORTES[item.type].famille)} />
+                        <Ionicons name="notifications" size={9} color={teinte} />
                       )}
                     </View>
                   </View>
@@ -671,7 +681,8 @@ export default function TodayScreen() {
                   )}
                 </View>
               </GlowCard>
-            ))
+            );
+            })
           ) : nowItem ? null : (
             <GlowCard tone="neutral">
               <View style={styles.emptyContent}>
