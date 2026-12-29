@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche 066 — Cartes, étapes et liens</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; background:#e8e4dd; color:#1f1b2e; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  h1 { font-size:23px; margin:0 0 4px; } h2 { font-size:18px; margin:34px 0 8px; }
+  p { font-size:14px; line-height:1.5; max-width:960px; color:#534d60; margin:0 0 12px; }
+  .reglages { position:sticky; top:0; z-index:5; background:#fff; border:2px solid #6d4fd8; border-radius:16px; padding:10px 14px; display:flex; flex-wrap:wrap; gap:8px 18px; margin:12px 0 18px; }
+  .groupe { display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; }
+  .groupe button { font:inherit; font-weight:500; border:1px solid #d9d3c8; background:#fff; border-radius:14px; padding:4px 10px; cursor:pointer; }
+  .groupe button.on { background:#efeafd; border-color:#6d4fd8; color:#4a32a6; font-weight:700; }
+  .rang { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+  .leg { font-size:13px; font-weight:700; margin:0 0 6px; max-width:300px; }
+  .tel { width:300px; min-height:420px; border-radius:28px; border:1px solid #0002; padding:16px 13px; background:var(--fond); color:var(--texte); position:relative; }
+  .ambiance .tel { background:radial-gradient(circle at 0% 0%, color-mix(in srgb,var(--p) 22%,transparent), transparent 55%), radial-gradient(circle at 100% 30%, color-mix(in srgb,var(--a) 20%,transparent), transparent 50%), radial-gradient(circle at 20% 100%, color-mix(in srgb,var(--m) 18%,transparent), transparent 55%), var(--fond); }
+  .titre { font-size:15px; font-weight:700; margin:0 0 10px; display:flex; align-items:center; gap:9px; }
+  .sous { font-size:11px; font-weight:700; color:var(--doux); text-transform:uppercase; letter-spacing:.04em; margin:10px 0 6px; }
+  .carte { --c:var(--p); border-radius:16px; padding:11px 12px; margin-bottom:8px; border:1px solid var(--bord); background:var(--carte); font-size:13px; }
+  .carte.moment { --c:var(--m); } .carte.afaire { --c:var(--a); } .carte.rappel { --c:var(--p); }
+  /* Verre : translucide, lueur de la couleur dans le coin */
+  .verre .carte { background:radial-gradient(circle at 100% 0%, color-mix(in srgb,var(--c) 28%,transparent), transparent 60%), var(--vitre); backdrop-filter:blur(10px); border-color:color-mix(in srgb,var(--c) 30%,var(--bord)); }
+  /* Sans verre, couleurs douces : le cadre entier prend une teinte de sa sorte */
+  .uni.pale .carte { background:color-mix(in srgb,var(--c) 14%,var(--carte)); border-color:color-mix(in srgb,var(--c) 45%,var(--carte)); }
+  /* Sans verre, couleurs pleines : comme la page 1 du PDF */
+  .uni.plein .carte { background:var(--c); border-color:var(--c); color:var(--surc); --texte:var(--surc); --doux:var(--surc); --trait:color-mix(in srgb,var(--surc) 30%,transparent); }
+  .ligne { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .nom { font-weight:700; font-size:13.5px; }
+  .info { font-size:11.5px; color:var(--doux); margin-top:2px; }
+  .puce { display:inline-block; font-size:10.5px; font-weight:700; border-radius:10px; padding:2px 8px; border:1px solid currentColor; margin:6px 5px 0 0; }
+  .etape { display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--trait); }
+  .etape .g { flex:1; }
+  .case { width:15px; height:15px; border-radius:8px; border:1.6px solid currentColor; flex:none; opacity:.75; }
+  .case.faite { background:currentColor; opacity:1; }
+  .faitxt { text-decoration:line-through; opacity:.65; }
+  .heure { font-size:11px; color:var(--doux); white-space:nowrap; }
+  .barre { height:5px; border-radius:3px; background:var(--trait); margin:7px 0 2px; } .barre i { display:block; height:5px; width:25%; border-radius:3px; background:currentColor; }
+  .dedans { border:1px solid var(--trait); border-radius:10px; padding:6px 8px; margin-top:7px; font-size:12px; }
+  .orbe { width:38px; height:38px; border-radius:19px; background:radial-gradient(circle at 35% 30%,#fff8,var(--p) 70%); flex:none; }
+  .bouton { width:38px; height:38px; border-radius:19px; border:1px solid var(--p); color:var(--p); display:flex; align-items:center; justify-content:center; flex:none; }
+  .champ { background:var(--carte); border:1px solid var(--bord); border-radius:12px; padding:9px 11px; font-size:13px; margin-bottom:8px; }
+  .choix { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; } .choix span { border:1px solid var(--trait); border-radius:12px; padding:3px 9px; font-size:11.5px; }
+  .choix span.on { background:var(--p); color:var(--surp); border-color:var(--p); }
+  .valider { background:var(--p); color:var(--surp); text-align:center; border-radius:14px; padding:10px; font-weight:700; font-size:13px; }
+  .heures { display:grid; grid-template-columns:36px 1fr; gap:0 6px; } .heures > b { font-size:10.5px; color:var(--doux); font-weight:500; padding-top:6px; }
+  table { border-collapse:collapse; font-size:13px; background:#fff; max-width:960px; width:100%; }
+  th,td { border:1px solid #ddd6ca; padding:8px 10px; text-align:left; vertical-align:top; line-height:1.45; } th { background:#f3efe8; }
+  .question { background:#fff; border:2px solid #6d4fd8; border-radius:14px; padding:12px 14px; font-size:13.5px; line-height:1.5; max-width:960px; margin-bottom:10px; }
+  svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+</style>
+</head>
+<body>
+<h1>Fiche 066 — Cartes, étapes et liens</h1>
+<p>Maquette à valider, sans code. Change les réglages ci-dessous : tous les écrans suivent. Les écrans sont des illustrations reconstituées et les teintes sont approchées.</p>
+<div class="reglages" id="reglages"></div>
+<div id="scene" class="rang"></div>
+
+<h2>Les liens : ce qui s'affiche, ce qui est gardé</h2>
+<table>
+  <tr><th>Lien</th><th>À l'écran</th><th>Dans les données</th></tr>
+  <tr><td><b>Étape sans heure</b></td><td>Une case dans la carte ouverte ; « 1 sur 4 » sur la carte fermée</td><td>Table <code>etapes</code> (existe)</td></tr>
+  <tr><td><b>Étape avec heure</b></td><td>Sonne, apparaît dans le Planning et À faire avec le nom de son parent</td><td>Un vrai rappel rattaché à son parent (colonnes prévues depuis la fiche 060)</td></tr>
+  <tr><td><b>Pendant le moment</b></td><td>Dessiné dans la carte du moment, pas à côté</td><td>Même chose : seule l'heure diffère</td></tr>
+  <tr><td><b>Habitude</b></td><td>Reste à part. Une étape ne devient une habitude que si tu le demandes</td><td>Aucun lien automatique</td></tr>
+  <tr><td><b>Objectif</b></td><td>Une pastille avec son nom sur la carte</td><td>Lien existant entre objectif, à faire et habitude</td></tr>
+  <tr><td><b>Personnes, étiquettes</b></td><td>Sur la carte du parent ; une étape ne les recopie pas</td><td>Inchangé</td></tr>
+  <tr><td><b>Supprimer ou déplacer le parent</b></td><td>L'app demande quoi faire des étapes, sans décider seule</td><td>Règles de l'étude 002, fiche 071</td></tr>
+</table>
+
+<h2>Tes décisions</h2>
+<div class="question"><b>1. Sans effet verre :</b> « Pâle » (conseillé : lisible partout) ou « Plein » comme ton PDF ? On peut aussi prendre Plein pour le Planning seulement et Pâle ailleurs (mon conseil).</div>
+<div class="question"><b>2. Choix d'heure d'une étape :</b> « la veille, 1 h avant, au début, pendant, autre » te conviennent-ils ?</div>
+<div class="question"><b>3. Cartes avec étapes :</b> fermées avec « 1 sur 4 », et les étapes visibles quand on ouvre (conseillé) ?</div>
+
+<script>
+const themes = { Junix:['#6B46C1','#0E7490','#B45309'], Rubis:['#9F1239','#1E3A5F','#92400E'], 'Océan':['#1D4ED8','#0E7490','#047857'] };
+const clairSombre = { '#6B46C1':'#C4AEFF','#0E7490':'#7DD3E8','#B45309':'#FBBF70','#9F1239':'#FDA4B4','#1E3A5F':'#A5C4F0','#92400E':'#EBB98A','#1D4ED8':'#A8C1FF','#047857':'#7DDCB0' };
+const etat = { Mode:'Clair', 'Effet verre':'Oui', 'Fond d’ambiance':'Oui', 'Thème':'Junix', 'Sans verre':'Pâle', 'Pulse':'Affichée' };
+const options = { Mode:['Clair','Sombre','Neutre'], 'Effet verre':['Oui','Non'], 'Fond d’ambiance':['Oui','Non'], 'Thème':Object.keys(themes), 'Sans verre':['Pâle','Plein'], 'Pulse':['Affichée','Masquée'] };
+
+const etape = (nom, heure='', faite=false) => `<div class="etape"><span class="case ${faite?'faite':''}"></span><span class="g ${faite?'faitxt':''}">${nom}</span><span class="heure">${heure}</span></div>`;
+const carte = (sorte, nom, info, plus='') => `<div class="carte ${sorte}"><div class="nom">${nom}</div><div class="info">${info}</div>${plus}</div>`;
+const barre = '<div class="barre"><i></i></div>';
+const tel = (legende, corps) => `<div><div class="leg">${legende}</div><div class="tel">${corps}</div></div>`;
+const pulse = () => etat.Pulse === 'Affichée' ? '<span class="orbe"></span>' : '<span class="bouton"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V4M18 20v-7"/></svg></span>';
+
+function ecrans() {
+  return [
+    tel('Accueil', `<div class="titre">${pulse()}Bonjour, Awa</div><div class="sous">Maintenant</div>
+      ${carte('moment','Anniversaire de Zoé','Moment, 19:00 à 23:00', barre+'<span class="puce">1 sur 4 préparés</span><span class="puce">1 sonne à 21:00</span>')}
+      ${carte('rappel','Aller à l’église','Rappel, dimanche 09:00','<span class="puce">0 sur 3</span>')}
+      ${carte('afaire','Ranger le bureau','À faire, sans heure','<span class="puce">Objectif : Maison en ordre</span>')}`),
+    tel('À faire', `<div class="titre">À faire</div>
+      ${carte('rappel','Acheter le gâteau','La veille, 17:00','<span class="puce">Anniversaire de Zoé</span>')}
+      ${carte('rappel','Commencer la déco','Aujourd’hui, 14:00','<span class="puce">Anniversaire de Zoé</span>')}
+      ${carte('rappel','Aller à l’église','Dimanche, 09:00','<span class="puce">0 sur 3</span>')}
+      ${carte('afaire','Ranger le bureau','Sans heure')}`),
+    tel('Page d’un moment', `<div class="titre">Anniversaire de Zoé</div>
+      ${carte('moment','Samedi, 19:00 à 23:00','Chez Awa')}
+      ${carte('moment','À préparer','1 sur 4', barre+etape('Inviter les amis','',true)+etape('Acheter le gâteau','la veille')+etape('Commencer la déco','14:00, sonne')+etape('Sortir le gâteau','pendant, 21:00')+'<div class="etape"><b>Ajouter une chose à préparer</b></div>')}`),
+    tel('Créer, avec les étapes dès le départ', `<div class="titre">Ajouter</div>
+      <div class="champ"><b>Anniversaire de Zoé</b></div>
+      <div class="champ">Quand : samedi, 19:00 à 23:00</div>
+      ${carte('moment','À préparer','Facultatif', etape('Inviter les amis')+etape('Acheter le gâteau','la veille')+'<div class="choix"><span class="on">la veille</span><span>1 h avant</span><span>au début</span><span>pendant</span><span>autre</span></div><div class="etape"><b>Ajouter une ligne</b></div>')}
+      <div class="valider">Ajouter</div>`),
+    tel('Planning, jour', `<div class="titre">Samedi</div><div class="heures">
+      <b>14h</b>${carte('rappel','Commencer la déco','Anniversaire de Zoé')}
+      <b>17h</b>${carte('afaire','Courses','À faire, 17:00')}
+      <b>19h</b>${carte('moment','Anniversaire de Zoé','19:00 à 23:00','<div class="dedans">21:00 · Sortir le gâteau</div><span class="puce">1 sur 4</span>')}</div>`),
+    tel('Habitudes et objectifs', `<div class="titre">Habitudes</div>
+      ${carte('afaire','Sport','3 fois par semaine','<span class="puce">Objectif : Rester en forme</span>')}
+      ${carte('rappel','Lire 20 minutes','Tous les soirs, sonne à 21:30')}
+      <div class="sous">Objectifs</div>
+      ${carte('afaire','Rester en forme','1 habitude, 2 à faire', barre)}`)
+  ].join('');
+}
+
+function dessiner() {
+  const sombre = etat.Mode === 'Sombre', neutre = etat.Mode === 'Neutre';
+  let [p,a,m] = themes[etat['Thème']];
+  if (sombre) [p,a,m] = [p,a,m].map(c => clairSombre[c]);
+  if (neutre) p = a = m = '#4b4b52';
+  const verre = etat['Effet verre'] === 'Oui' && !neutre;
+  const v = { '--p':p,'--a':a,'--m':m,
+    '--fond': sombre?'#14131a':neutre?'#f2f2f3':'#faf7f2', '--carte': sombre?'#23222c':'#ffffff',
+    '--vitre': sombre?'rgba(255,255,255,.07)':'rgba(255,255,255,.62)', '--texte': sombre?'#ece9f2':'#1f1b2e',
+    '--doux': sombre?'#b4aec2':'#66606f', '--bord': sombre?'#ffffff1f':'#e2dcd1', '--trait': sombre?'#ffffff26':'#1f1b2e1f',
+    '--surp': sombre?'#1f1b2e':'#ffffff', '--surc': sombre?'#1f1b2e':'#ffffff' };
+  const s = document.getElementById('scene');
+  Object.entries(v).forEach(([k,x]) => s.style.setProperty(k,x));
+  s.className = ['rang', verre?'verre':'uni', etat['Sans verre']==='Plein'?'plein':'pale', etat['Fond d’ambiance']==='Oui'&&!neutre?'ambiance':''].join(' ');
+  s.innerHTML = ecrans();
+  document.getElementById('reglages').innerHTML = Object.entries(options).map(([nom,choix]) =>
+    `<span class="groupe">${nom} ${choix.map(c => `<button data-n="${nom}" data-v="${c}" class="${etat[nom]===c?'on':''}">${c}</button>`).join('')}</span>`).join('');
+}
+document.getElementById('reglages').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  etat[b.dataset.n] = b.dataset.v; dessiner();
+});
+dessiner();
+</script>
+</body>
+</html>

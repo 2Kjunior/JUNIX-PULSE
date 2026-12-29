@@ -184,7 +184,6 @@ export type ChampPlusUnique =
   | 'confirm'
   | 'deadline'
   | 'duration'
-  | 'subtasks'
   | 'location'
   | 'availability'
   | 'tags'
@@ -195,10 +194,10 @@ export type ChampPlusUnique =
  * dit comment ça sonne) ; un rappel qui sonne y ajoute ce que tu feras, répéter et à confirmer ;
  * l'échéance et les sous-tâches restent aux tâches ; le lieu est visible pour un moment.
  */
-export function champsPlusUnique(quand: ReponseQuand, mePrevenir: boolean, modification = false): ChampPlusUnique[] {
+export function champsPlusUnique(quand: ReponseQuand, mePrevenir: boolean): ChampPlusUnique[] {
   const sorte = sorteDepuisQuand(quand, mePrevenir);
   // Les sous-tâches d'une tâche enregistrée se cochent et se changent sur sa page
-  if (sorte === 'task') return ['priority', 'deadline', 'duration', ...(modification ? [] : (['subtasks'] as const)), 'location', 'tags', 'color'];
+  if (sorte === 'task') return ['priority', 'deadline', 'duration', 'location', 'tags', 'color'];
   if (sorte === 'reminder') {
     const sonnerie: ChampPlusUnique[] = sonnera(quand, mePrevenir) ? ['action', 'repeat', 'confirm'] : [];
     return ['priority', ...sonnerie, 'duration', 'location', 'tags', 'color'];

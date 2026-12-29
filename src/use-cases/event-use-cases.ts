@@ -4,6 +4,7 @@
 
 import { randomUUID } from 'expo-crypto';
 import { TagRepository } from '../repositories/tag-repository';
+import { EtapeRepository } from '../repositories/etape-repository';
 import { EventRepository } from '../repositories/event-repository';
 import { NiveauChoisi, SorteEvenement, SorteMoment, PrioriteRappel } from '../domain/entities';
 import { t } from '../i18n';
@@ -16,6 +17,8 @@ import type { IdCouleur } from '@/constants/themes-couleurs';
 export interface CreateEventInput {
   title: string;
   notes?: string;
+  /** Les titres de ce qu'il faut préparer (fiche 066 a). */
+  steps?: string[];
   startAt: Date;
   endAt: Date;
   timezone?: string;
@@ -90,6 +93,8 @@ export const EventUseCases = {
       input.personIds
     );
     if (input.tagIds?.length) await TagRepository.setFor('event', eventId, input.tagIds);
+    // Ce qu'il faut préparer, saisi avec le moment (fiche 066 a)
+    for (const titre of input.steps ?? []) await EtapeRepository.ajouter('event', eventId, titre);
 
     emitMascotEvent({ type: 'ITEM_CREATED' });
     void syncItemNotifications();

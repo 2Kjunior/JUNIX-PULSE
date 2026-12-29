@@ -223,6 +223,7 @@ export function FormulaireUnique({
   const [duree, setDuree] = useState<number | undefined>(undefined);
   const [sousTaches, setSousTaches] = useState<string[]>([]);
   const [sousTacheSaisie, setSousTacheSaisie] = useState('');
+  const [saisieOuverte, setSaisieOuverte] = useState(false);
   const [personIds, setPersonIds] = useState<string[]>(() => (personId ? [personId] : []));
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [couleur, setCouleur] = useState<IdCouleur | null>(null);
@@ -522,6 +523,7 @@ export function FormulaireUnique({
       return;
     }
     const silencieux = estSansSonnerie(quand, mePrevenir);
+    const aFaire = [...sousTaches, sousTacheSaisie].map(ligne => ligne.trim()).filter(Boolean);
     setEnregistrement(true);
     try {
       if (modification && sorte !== modification.sorte) {
@@ -542,7 +544,7 @@ export function FormulaireUnique({
           dueDate: echeance,
           estimatedMinutes: duree,
           color: couleur ?? undefined,
-          subtasks: sousTaches,
+          subtasks: aFaire,
           location: place || undefined,
           personIds,
           tagIds,
@@ -551,6 +553,7 @@ export function FormulaireUnique({
       } else if (sorte === 'reminder') {
         await createReminder({
           title: titre.trim(),
+          checklistItems: aFaire.map((ligne, position) => ({ title: ligne, position })),
           notes: notes.trim() || undefined,
           scheduledAt: debut,
           timezone: fuseauHoraire,
@@ -573,6 +576,7 @@ export function FormulaireUnique({
       } else {
         await EventUseCases.createEvent({
           title: titre.trim(),
+          steps: aFaire,
           notes: notes.trim() || undefined,
           startAt: debut,
           endAt: fin,
@@ -843,45 +847,6 @@ export function FormulaireUnique({
             <DurationField value={duree} onChange={setDuree} accent={accent} hint={t('itemForm.durationHint')} />
           </View>
         );
-      case 'subtasks':
-        return (
-          <View key={champ} style={{ gap: Espacement.xs }}>
-            <FieldLabel label={t('taskNew.subtasksHeader', { count: sousTaches.length })} />
-            {sousTaches.map((sousTache, index) => (
-              <View key={index} style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 44 }}>
-                <Ionicons name="ellipse-outline" size={16} color={accent} />
-                <Text style={[formStyles.fieldLabel, { flex: 1 }]}>{sousTache}</Text>
-                <TouchableOpacity
-                  onPress={() => setSousTaches(avant => avant.filter((_, i) => i !== index))}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('a11y.removeSubtask', { title: sousTache })}
-                  style={{ padding: Espacement.sm }}
-                >
-                  <Ionicons name="close-circle" size={18} color={palette.erreur.defaut} />
-                </TouchableOpacity>
-              </View>
-            ))}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
-              <TextInput
-                style={[formStyles.inputBox, { flex: 1 }]}
-                value={sousTacheSaisie}
-                onChangeText={setSousTacheSaisie}
-                placeholder={t('taskNew.subtaskPlaceholder')}
-                placeholderTextColor={palette.texte.desactive}
-                onSubmitEditing={ajouterSousTache}
-                returnKeyType="done"
-              />
-              <TouchableOpacity
-                onPress={ajouterSousTache}
-                accessibilityRole="button"
-                accessibilityLabel={t('a11y.addSubtask')}
-                style={{ width: 44, height: 44, borderRadius: Rayon.md, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' }}
-              >
-                <Ionicons name="add" size={20} color={palette.mode === 'light' ? '#FFFFFF' : '#141317'} />
-              </TouchableOpacity>
-            </View>
-          </View>
-        );
       case 'location':
         return (
           <View key={champ} style={{ gap: Espacement.xs }}>
@@ -1095,6 +1060,62 @@ export function FormulaireUnique({
         ) : null}
       </FormSection>
 
+      {/* Les étapes dès la création, pour les trois sortes (fiche 066 a) : une ligne tant qu'on n'en veut pas */}
+      {!modification ? (
+        <FormSection icon="checkbox-outline" title={t(sorte === 'event' ? 'etapes.aPreparer' : 'etapes.titre')} accent={accent}>
+          <View style={{ gap: Espacement.xs }}>
+            {sousTaches.map((sousTache, index) => (
+              <View key={index} style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 44 }}>
+                <Ionicons name="ellipse-outline" size={16} color={accent} />
+                <Text style={[formStyles.fieldLabel, { flex: 1 }]}>{sousTache}</Text>
+                <TouchableOpacity
+                  onPress={() => setSousTaches(avant => avant.filter((_, i) => i !== index))}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('a11y.removeSubtask', { title: sousTache })}
+                  style={{ padding: Espacement.sm }}
+                >
+                  <Ionicons name="close-circle" size={18} color={palette.erreur.defaut} />
+                </TouchableOpacity>
+              </View>
+            ))}
+            {saisieOuverte ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
+                <TextInput
+                  style={[formStyles.inputBox, { flex: 1 }]}
+                  value={sousTacheSaisie}
+                  onChangeText={setSousTacheSaisie}
+                  placeholder={t('taskNew.subtaskPlaceholder')}
+                  placeholderTextColor={palette.texte.desactive}
+                  onSubmitEditing={ajouterSousTache}
+                  submitBehavior="submit"
+                  returnKeyType="done"
+                  autoFocus
+                  testID="unique-steps-field"
+                />
+                <TouchableOpacity
+                  onPress={ajouterSousTache}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('a11y.addSubtask')}
+                  style={{ width: 44, height: 44, borderRadius: Rayon.md, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Ionicons name="add" size={20} color={palette.mode === 'light' ? '#FFFFFF' : '#141317'} />
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <TouchableOpacity
+                onPress={() => setSaisieOuverte(true)}
+                accessibilityRole="button"
+                style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 44 }}
+                testID="unique-steps-add"
+              >
+                <Ionicons name="add" size={18} color={accent} />
+                <Text style={formStyles.fieldLabel}>{t(sorte === 'event' ? 'etapes.ajouterAPreparer' : 'etapes.ajouter')}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </FormSection>
+      ) : null}
+
       {quand === 'range' ? (
         <FormSection icon="pricetag-outline" title={t('itemForm.kind')} accent={accent}>
           <ChoiceChips
@@ -1141,7 +1162,7 @@ export function FormulaireUnique({
       <PersonField selectedIds={personIds} onChange={setPersonIds} multiple />
 
       <MoreOptions accent={accent}>
-        <View style={{ gap: Espacement.sm }}>{champsPlusUnique(quand, mePrevenir, Boolean(modification)).map(champPlus)}</View>
+        <View style={{ gap: Espacement.sm }}>{champsPlusUnique(quand, mePrevenir).map(champPlus)}</View>
       </MoreOptions>
 
       <DateTimePickerModal

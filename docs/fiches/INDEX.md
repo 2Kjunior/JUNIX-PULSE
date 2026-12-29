@@ -74,6 +74,8 @@ Chaque fiche décrit pas à pas une intervention sur le projet, assez en détail
 | [065 a](FICHE-065a-etapes-rappels-moments.md) | Des étapes sur les rappels et les moments ; le mot « Étapes » partout | 29 décembre 2026 | fait ; à essayer sur le téléphone |
 | [065 c](FICHE-065c-acces-page-pulse.md) | La page Pulse accessible même sans mascotte ; l’urgence et l’anniversaire en haut de la page | 29 décembre 2026 | fait ; à essayer sur le téléphone |
 | [065 d](FICHE-065d-reglages-mascotte.md) | Les réglages de la mascotte : « Afficher Pulse », puis « Chaleureuse » ou « Sobre » | 29 décembre 2026 | fait ; à essayer sur le téléphone |
+| [066](FICHE-066-cartes-et-liens.md) | L’étude avant le code : les cartes avec étapes, leurs liens, avec et sans effet verre (maquette interactive) | 29 décembre 2026 | validée |
+| [066 a](FICHE-066a-etapes-a-la-creation.md) | Les étapes dès la création, pour un à faire, un rappel et un moment | 29 décembre 2026 | fait |
 | [S01](FICHE-S01-maquette-site-vitrine.md) | Le site vitrine (1) : la maquette responsive de la page de téléchargement de l’APK, dans `docs/site-vitrine/maquette` | 15 décembre 2026 | remplacée par S02 |
 | [S02](FICHE-S02-maquette-site-vitrine-v2.md) | Le site vitrine (2) : captures nettes, vidéos, toutes les fonctions, icônes et aucun emoji, galerie qui s’agrandit, questions fréquentes | 15 décembre 2026 | maquette validée ; rien en ligne |
 | [S03](FICHE-S03-maquette-figma.md) | Le site vitrine (3) : la maquette validée reportée dans Figma, en trois largeurs | 15 décembre 2026 | fait ; rien en ligne |

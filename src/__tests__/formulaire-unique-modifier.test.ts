@@ -63,11 +63,6 @@ describe('fiche 064 — modifier garde la sorte (décision A)', () => {
     expect(mePrevenirVisible('range', 'event')).toBe(true);
     expect(mePrevenirVisible('none')).toBe(false);
   });
-
-  it('laisse les sous-tâches d\'une tâche enregistrée sur sa page', () => {
-    expect(champsPlusUnique('day', false, true)).not.toContain('subtasks');
-    expect(champsPlusUnique('day', false)).toContain('subtasks');
-  });
 });
 
 describe('fiche 064 — toutes les routes ouvrent le formulaire unique', () => {

@@ -88,10 +88,10 @@ describe('fiche 063 — comment le formulaire s\'ouvre', () => {
 });
 
 describe('fiche 063 — où va chaque brique (maquette, section 3)', () => {
-  it('une tâche garde échéance, temps, sous-tâches, lieu replié', () => {
-    expect(champsPlusUnique('day', true)).toEqual(['priority', 'deadline', 'duration', 'subtasks', 'location', 'tags', 'color']);
-    expect(champsPlusUnique('none', false)).toEqual(['priority', 'deadline', 'duration', 'subtasks', 'location', 'tags', 'color']);
-    expect(champsPlusUnique('day', false)).toEqual(['priority', 'deadline', 'duration', 'subtasks', 'location', 'tags', 'color']);
+  it('une tâche garde échéance, temps, lieu replié (les étapes ont leur section, fiche 066 a)', () => {
+    expect(champsPlusUnique('day', true)).toEqual(['priority', 'deadline', 'duration', 'location', 'tags', 'color']);
+    expect(champsPlusUnique('none', false)).toEqual(['priority', 'deadline', 'duration', 'location', 'tags', 'color']);
+    expect(champsPlusUnique('day', false)).toEqual(['priority', 'deadline', 'duration', 'location', 'tags', 'color']);
   });
 
   it('un rappel qui sonne range sa priorité et ses réglages sous « Plus d\'options » (fiche 064 b)', () => {
