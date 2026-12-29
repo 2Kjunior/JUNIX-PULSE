@@ -34,6 +34,7 @@ import {
   type TonLueur,
 } from '@/constants/theme';
 import { PaletteTheme } from '@/constants/palettes';
+import { CartesDuJour } from '@/features/pulse/CartesDuJour';
 import { HabitUseCases } from '@/use-cases/habit-use-cases';
 import { GoalUseCases } from '@/use-cases/goal-use-cases';
 import { SuggestionUseCases } from '@/use-cases/suggestion-use-cases';
@@ -278,6 +279,9 @@ export default function PulseScreen() {
           </Text>
         </View>
       </View>
+
+      {/* Le rappel urgent et l'anniversaire du jour (fiche 065 c) */}
+      <CartesDuJour />
 
       {/* ── Bande métriques 3 colonnes ── */}
       <View style={styles.statsRow}>

@@ -56,7 +56,6 @@ import { useMascotPreferences } from '@/features/mascot/use-mascot-preferences';
 import { useMascotTimeTrigger } from '@/features/mascot/use-mascot-time-trigger';
 import { useVisibleProposal } from '@/features/mascot/use-mascot-visible-proposal';
 import { suggestionDestination } from '@/domain/rules/mascot-suggestion-rules';
-import { useMascotDayMood } from '@/features/mascot/use-mascot-day-mood';
 import { NowCard } from '@/components/today/NowCard';
 import { DEFINITIONS_SORTES, couleurCarte, allureSorte } from '@/constants/familles';
 import { journeeChargee, fileMaintenant, tachesAAlleger } from '@/domain/rules/regles-maintenant';
@@ -90,7 +89,6 @@ export default function TodayScreen() {
   const { palette } = useTheme();
   const styles = useStylesDuTheme(makeTodayStyles);
   const { width: windowWidth } = useWindowDimensions();
-  const { urgentReminderId, birthdayPerson } = useMascotDayMood();
 
   // La fenêtre « Ajouter » (fiche 064 b)
   const [ajoutOuvert, setAjoutOuvert] = useState(false);
@@ -335,33 +333,33 @@ export default function TodayScreen() {
       <View style={styles.responsiveContainer}>
         {/* ─── 1. En-tête convivial & Statut immédiat ───────────────────────── */}
         <View style={styles.header}>
-          {/* Compagne : un appui ouvre ce qui compte, le rappel urgent, sinon la fiche de la
-              personne dont c'est l'anniversaire, sinon l'onglet Pulse.
-              Absente quand l'utilisateur a désactivé la mascotte. */}
-          {mascotPresent && (
-          <TourTarget id="mascot">
-          <TouchableOpacity
-            style={styles.mascotButton}
-            onPress={() =>
-              urgentReminderId
-                ? router.push(`/reminders/${urgentReminderId}` as never)
-                : birthdayPerson
-                  ? router.push({ pathname: '/people/[id]', params: { id: birthdayPerson.id } })
-                  : router.push('/(tabs)/pulse' as never)
-            }
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel={
-              urgentReminderId
-                ? t('home.a11y.openUrgent')
-                : birthdayPerson
-                  ? t('home.a11y.openBirthday', { name: birthdayPerson.name })
-                  : t('home.a11y.openPulse')
-            }
-          >
-            <CompanionAnchor screen="home" size={56} />
-          </TouchableOpacity>
-          </TourTarget>
+          {/* La page Pulse (habitudes, objectifs, bilan) s'ouvre toujours d'ici (fiche 065 c) : par
+              la mascotte, ou par un bouton à sa place quand elle est désactivée. */}
+          {mascotPresent ? (
+            <TourTarget id="mascot">
+              <TouchableOpacity
+                style={styles.mascotButton}
+                onPress={() => router.push('/(tabs)/pulse' as never)}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel={t('home.a11y.openPulse')}
+              >
+                <CompanionAnchor screen="home" size={56} />
+              </TouchableOpacity>
+            </TourTarget>
+          ) : (
+            <TouchableOpacity
+              style={styles.mascotButton}
+              onPress={() => router.push('/(tabs)/pulse' as never)}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={t('home.a11y.openPulse')}
+              testID="home-open-pulse"
+            >
+              <View style={[styles.waveIconCircle, { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: palette.principal.defaut, backgroundColor: palette.principal.conteneur }]}>
+                <Ionicons name="stats-chart" size={20} color={palette.principal.defaut} />
+              </View>
+            </TouchableOpacity>
           )}
           <View style={styles.headerInfo}>
             <Text style={styles.greeting}>

@@ -1005,7 +1005,6 @@ export const REST_FR = {
   'itemKind.event': "Événement",
   'itemKind.event.tagline': "Un moment qui a lieu : un début, une fin, souvent un lieu et des gens",
   'capture.dictation.unsupported': "Ce téléphone ne sait pas reconnaître la voix hors ligne, et Junix ne l’envoie jamais sur Internet. Le micro de votre clavier permet aussi de dicter.",
-  'home.a11y.openBirthday': "Ouvrir la fiche de {name} : c’est son anniversaire",
   'person.reached.title': "Vous avez pu joindre {name} ?",
   'person.reached.body': "Junix note l’échange d’aujourd’hui pour garder le fil.",
   'person.reached.yes': "Oui, noter",
@@ -1370,4 +1369,7 @@ export const REST_FR = {
   'etapes.valider': 'Ajouter',
   'etapes.supprimee': 'Étape supprimée',
   'etapes.supprimerA11y': 'Supprimer l’étape {title}',
+  // ─── La page Pulse : ce qui presse aujourd'hui (fiche 065 c) ───
+  'pulse.urgent': 'Rappel urgent',
+  'pulse.anniversaire': 'Anniversaire aujourd’hui',
 } as const;

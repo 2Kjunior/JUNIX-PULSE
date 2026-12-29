@@ -1007,7 +1007,6 @@ export const REST_EN: Record<keyof typeof REST_FR, string> = {
   'itemKind.event': "Event",
   'itemKind.event.tagline': "A moment that happens: a start, an end, often a place and people",
   'capture.dictation.unsupported': "This phone cannot recognise speech offline, and Junix never sends your voice online. The microphone of your keyboard can dictate too.",
-  'home.a11y.openBirthday': "Open {name}’s page: it is their birthday",
   'person.reached.title': "Did you reach {name}?",
   'person.reached.body': "Junix notes today’s exchange to keep track.",
   'person.reached.yes': "Yes, note it",
@@ -1372,4 +1371,7 @@ export const REST_EN: Record<keyof typeof REST_FR, string> = {
   'etapes.valider': 'Add',
   'etapes.supprimee': 'Step deleted',
   'etapes.supprimerA11y': 'Delete the step {title}',
+  // ─── La page Pulse : ce qui presse aujourd'hui (fiche 065 c) ───
+  'pulse.urgent': 'Urgent reminder',
+  'pulse.anniversaire': 'Birthday today',
 };
