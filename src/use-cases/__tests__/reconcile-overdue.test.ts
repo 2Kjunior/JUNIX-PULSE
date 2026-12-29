@@ -17,6 +17,7 @@ import { prochaineOccurrence } from '../../domain/rules/regles-rappels';
 // --- Mocks -------------------------------------------------------------------
 
 jest.mock('../../repositories/reminder-repository');
+jest.mock('../../repositories/etape-repository');
 jest.mock('../../domain/rules/regles-rappels', () => ({
   ...jest.requireActual('../../domain/rules/regles-rappels'),
   prochaineOccurrence: jest.fn(),

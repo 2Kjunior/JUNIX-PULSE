@@ -74,7 +74,6 @@ import {
 } from '@/domain/rules/regles-formulaire-unique';
 import {
   aChoisirDuChangement,
-  etapesCacheesPourLInstant,
   famillesEnModifiant,
   pertesDuChangement,
   quandDuChangement,
@@ -1015,7 +1014,6 @@ export function FormulaireUnique({
           ].filter(Boolean)}
           pertes={pertesDuChangement(modification.sorte, sorte, avait.current)}
           aChoisir={aChoisirDuChangement(modification.sorte, sorte)}
-          etapesCachees={etapesCacheesPourLInstant(sorte, etapes) ? etapes : 0}
         />
       ) : null}
 
@@ -1196,14 +1194,12 @@ function EncadreChangement({
   gardes,
   pertes,
   aChoisir,
-  etapesCachees,
 }: {
   depuis: SorteElement;
   vers: SorteElement;
   gardes: string[];
   pertes: Perte[];
   aChoisir: 'time' | 'times' | null;
-  etapesCachees: number;
 }) {
   const t = useT();
   const { palette } = useTheme();
@@ -1235,7 +1231,6 @@ function EncadreChangement({
         ? ligne('close', palette.erreur.defaut, `${t('unique.change.lost')} ${pertes.map(perte => t(LIBELLES_PERTES[perte])).join(', ')}`, 'unique-change-lost')
         : null}
       {aChoisir ? ligne('add', palette.texte.principal, t(`unique.change.pick.${aChoisir}`), 'unique-change-pick') : null}
-      {etapesCachees ? ligne('information-circle-outline', palette.texte.variante, t('unique.change.stepsLater', { count: etapesCachees }), 'unique-change-steps') : null}
     </View>
   );
 }

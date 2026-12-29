@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche 065 — Étapes, page Pulse et réglages</title>
+<style>
+  :root { --fond:#f6f3ee; --carte:#fff; --bord:#e6e0d6; --texte:#1f1b2e; --doux:#6b6478; --violet:#6d4fd8; --violet-clair:#efeafd; --ambre:#7a4b06; --ambre-clair:#fbf0dc; --vert:#1d9e75; --rouge:#c8433d; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:28px; background:#ebe7e0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texte); }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:19px; margin:40px 0 4px; }
+  p.sous { color:var(--doux); margin:0 0 16px; font-size:14px; max-width:920px; line-height:1.5; }
+  .rang { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; }
+  .leg { font-size:13px; font-weight:600; margin:0 0 8px; color:var(--doux); max-width:300px; }
+  .tel { width:300px; background:var(--fond); border-radius:28px; border:1px solid var(--bord); padding:16px 14px 18px; }
+  .tete { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .tete .nom { flex:1; font-weight:700; font-size:15px; line-height:1.3; }
+  .tete .nom small { display:block; font-weight:400; font-size:11.5px; color:var(--doux); }
+  .rond { width:34px; height:34px; border-radius:17px; border:1px solid var(--bord); background:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
+  .orbe { width:46px; height:46px; border-radius:23px; flex:none; background:radial-gradient(circle at 35% 30%,#b9a6ff,#6d4fd8 70%); position:relative; }
+  .orbe::before, .orbe::after { content:""; position:absolute; top:18px; width:6px; height:8px; border-radius:3px; background:#fff; }
+  .orbe::before { left:13px; } .orbe::after { right:13px; }
+  .bouton-suivi { width:46px; height:46px; border-radius:23px; flex:none; background:var(--violet-clair); color:var(--violet); display:flex; align-items:center; justify-content:center; }
+  .vise { outline:3px solid var(--violet); outline-offset:3px; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .grille div { background:#fff; border:1px solid var(--bord); border-radius:14px; padding:10px; font-size:12px; color:var(--doux); }
+  .grille b { display:block; font-size:20px; color:var(--texte); }
+  .bloc { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:12px; margin-top:10px; }
+  .bloc .titre { font-weight:700; font-size:13.5px; display:flex; justify-content:space-between; margin-bottom:6px; }
+  .bloc .titre span { font-weight:500; color:var(--doux); font-size:12px; }
+  .l { display:flex; align-items:center; gap:8px; font-size:13px; padding:7px 0; border-top:1px solid #f0ebe3; }
+  .l .g { flex:1; }
+  .l.n2 { padding-left:26px; font-size:12.5px; }
+  .case { width:17px; height:17px; border-radius:9px; border:1.6px solid #b8b1a6; flex:none; }
+  .case.faite { background:var(--vert); border-color:var(--vert); }
+  .faitxt { color:var(--doux); text-decoration:line-through; }
+  .ajout { color:var(--violet); font-weight:600; font-size:13px; padding-top:8px; border-top:1px solid #f0ebe3; }
+  .petit { font-size:11.5px; color:var(--doux); }
+  .lien { color:var(--violet); font-size:12px; font-weight:600; }
+  .fil { font-size:12px; color:var(--violet); margin-bottom:8px; }
+  .barre { height:6px; background:#e9e4dc; border-radius:3px; margin:2px 0 8px; }
+  .barre i { display:block; height:6px; border-radius:3px; background:var(--vert); }
+  .quand { background:var(--ambre-clair); color:var(--ambre); border-radius:10px; padding:6px 10px; font-size:12px; font-weight:600; display:inline-block; }
+  .pills { display:flex; gap:6px; flex-wrap:wrap; }
+  .pills span { border:1px solid var(--bord); border-radius:14px; padding:6px 11px; font-size:12.5px; background:#fff; }
+  .pills span.on { background:var(--violet-clair); border-color:#c9bbf5; color:#4a32a6; font-weight:600; }
+  .inter { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13.5px; font-weight:600; }
+  .inter small { display:block; color:var(--doux); font-size:11.5px; font-weight:400; }
+  .bascule { width:38px; height:22px; border-radius:11px; background:#d5d0c8; position:relative; flex:none; }
+  .bascule::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:8px; background:#fff; }
+  .bascule.on { background:var(--violet); } .bascule.on::after { left:19px; }
+  .note, .question { background:#fff; border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.55; max-width:920px; margin-bottom:12px; }
+  .note { border:1px solid var(--bord); }
+  .question { border:2px solid var(--violet); }
+  table { border-collapse:collapse; font-size:13px; background:#fff; max-width:920px; width:100%; margin-bottom:16px; }
+  th, td { text-align:left; padding:8px 10px; border:1px solid var(--bord); vertical-align:top; line-height:1.45; }
+  th { background:#f3efe8; }
+  svg.i { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="cadenas" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="loupe" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="roue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="suivi" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></symbol>
+  <symbol id="retour" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</svg>
+
+<h1>Fiche 065 — Étapes, page Pulse et réglages de la mascotte</h1>
+<p class="sous">Maquette à valider. Aucun code de l'application n'est modifié. Les dessins sont des illustrations reconstituées, pas des captures. Le cadre violet montre ce qui change.</p>
+
+<h2>1. La page Pulse (habitudes, objectifs, bilan, suggestions)</h2>
+<p class="sous">Aujourd'hui, le seul chemin vers cette page est un appui sur la mascotte de l'Accueil. Mascotte désactivée : plus aucun chemin. Même avec la mascotte, un rappel urgent ou un anniversaire détourne l'appui ailleurs.</p>
+<div class="rang">
+  <div>
+    <div class="leg">Aujourd'hui, mascotte désactivée : la page est introuvable</div>
+    <div class="tel">
+      <div class="tete"><div class="nom">Bonjour, Awa<small>Mardi 29 décembre</small></div>
+        <div class="rond"><svg class="i"><use href="#cadenas"/></svg></div><div class="rond"><svg class="i"><use href="#loupe"/></svg></div><div class="rond"><svg class="i"><use href="#roue"/></svg></div></div>
+      <div class="grille"><div><b>2</b>Rappels</div><div><b>4</b>Tâches</div><div><b>1</b>Planning</div><div><b>6</b>Proches</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="leg">Choix A (conseillé) : un bouton prend la place de la mascotte</div>
+    <div class="tel">
+      <div class="tete"><div class="bouton-suivi vise"><svg class="i"><use href="#suivi"/></svg></div><div class="nom">Bonjour, Awa<small>Mardi 29 décembre</small></div>
+        <div class="rond"><svg class="i"><use href="#cadenas"/></svg></div><div class="rond"><svg class="i"><use href="#loupe"/></svg></div><div class="rond"><svg class="i"><use href="#roue"/></svg></div></div>
+      <div class="grille"><div><b>2</b>Rappels</div><div><b>4</b>Tâches</div><div><b>1</b>Planning</div><div><b>6</b>Proches</div></div>
+      <p class="petit">Rien ne s'ajoute à l'écran : la place est la même.</p>
+    </div>
+  </div>
+  <div>
+    <div class="leg">Choix B : une ligne sous les quatre cartes, mascotte ou pas</div>
+    <div class="tel">
+      <div class="tete"><div class="nom">Bonjour, Awa<small>Mardi 29 décembre</small></div>
+        <div class="rond"><svg class="i"><use href="#cadenas"/></svg></div><div class="rond"><svg class="i"><use href="#loupe"/></svg></div><div class="rond"><svg class="i"><use href="#roue"/></svg></div></div>
+      <div class="grille"><div><b>2</b>Rappels</div><div><b>4</b>Tâches</div><div><b>1</b>Planning</div><div><b>6</b>Proches</div></div>
+      <div class="bloc vise"><div class="inter"><div>Habitudes et objectifs<small>3 habitudes, 1 objectif, 2 idées</small></div><span class="lien">Ouvrir</span></div></div>
+      <p class="petit">Toujours visible, mais l'Accueil s'allonge.</p>
+    </div>
+  </div>
+</div>
+
+<h2>2. Les réglages de la mascotte</h2>
+<p class="sous">« Discrète » veut dire aujourd'hui : ton sobre, et réactions aux seuls grands moments. Ce n'est pas un niveau de présence, c'est une façon de parler. La proposition sépare les deux questions : la voir ou non, puis comment elle parle.</p>
+<div class="rang">
+  <div>
+    <div class="leg">Aujourd'hui</div>
+    <div class="tel">
+      <div class="bloc"><div class="titre">Présence</div><div class="pills"><span class="on">Complète</span><span>Discrète</span><span>Désactivée</span></div></div>
+      <div class="bloc"><div class="titre">Elle te parle</div><div class="pills"><span class="on">Tu</span><span>Vous</span></div></div>
+      <div class="bloc"><div class="titre">Propositions</div><div class="pills"><span class="on">Normales</span><span>Rares</span><span>Aucune</span></div></div>
+      <div class="bloc"><div class="inter"><div>Résumé du matin et bilan du soir</div><div class="bascule on"></div></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="leg">Proposé, mascotte affichée</div>
+    <div class="tel">
+      <div class="bloc vise"><div class="inter"><div>Afficher Pulse<small>Ta mascotte sur les écrans</small></div><div class="bascule on"></div></div></div>
+      <div class="bloc vise"><div class="titre">Sa façon de parler</div><div class="pills"><span class="on">Chaleureuse</span><span>Sobre</span></div><p class="petit">Sobre : elle ne réagit qu'aux grands moments.</p><div class="pills"><span class="on">Tu</span><span>Vous</span></div></div>
+      <div class="bloc"><div class="titre">Ses idées</div><div class="pills"><span class="on">Souvent</span><span>Rarement</span><span>Jamais</span></div></div>
+      <div class="bloc"><div class="inter"><div>Résumé du matin et bilan du soir</div><div class="bascule on"></div></div></div>
+      <p class="petit">Visite guidée, astuces et remise à zéro : regroupées plus bas sous « Aide ».</p>
+    </div>
+  </div>
+  <div>
+    <div class="leg">Proposé, mascotte masquée</div>
+    <div class="tel">
+      <div class="bloc vise"><div class="inter"><div>Afficher Pulse<small>Masquée. Habitudes et objectifs restent accessibles depuis l'Accueil.</small></div><div class="bascule"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<h2>3. Les étapes : où elles servent le plus</h2>
+<table>
+  <tr><th>Élément</th><th>Aujourd'hui</th><th>Utilité</th><th>Proposition</th></tr>
+  <tr><td><b>Rappel</b> (aller à l'église)</td><td>Une « Liste de contrôle » peut s'afficher, mais aucun bouton ne permet d'en créer une</td><td><b>Forte</b></td><td>Ajouter des étapes</td></tr>
+  <tr><td><b>Moment</b> (anniversaire, culte)</td><td>Rien</td><td><b>Forte</b></td><td>Section « À préparer »</td></tr>
+  <tr><td><b>Tâche</b></td><td>« Sous-tâches », un seul niveau</td><td>Moyenne : existe déjà</td><td>Plusieurs niveaux, ensuite</td></tr>
+  <tr><td><b>Habitude</b></td><td>Rien</td><td>Faible pour l'instant</td><td>Pas maintenant</td></tr>
+</table>
+<p class="sous">Un seul mot partout : « Étapes » (« À préparer » pour un moment). Elles restent facultatives : sans étape, une seule ligne « Ajouter une étape ».</p>
+<div class="rang">
+  <div>
+    <div class="leg">Un rappel sans étape : rien ne s'impose</div>
+    <div class="tel">
+      <div class="tete"><div class="rond"><svg class="i"><use href="#retour"/></svg></div><div class="nom">Aller à l'église</div></div>
+      <span class="quand">Dimanche, 09:00 — Sonne</span>
+      <div class="bloc vise"><div class="lien">Ajouter une étape</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="leg">Le même rappel, avec des étapes</div>
+    <div class="tel">
+      <div class="tete"><div class="rond"><svg class="i"><use href="#retour"/></svg></div><div class="nom">Aller à l'église</div></div>
+      <span class="quand">Dimanche, 09:00 — Sonne</span>
+      <div class="bloc vise"><div class="titre">Étapes <span>1 sur 3</span></div><div class="barre"><i style="width:33%"></i></div>
+        <div class="l"><span class="case faite"></span><span class="g faitxt">Me laver</span></div>
+        <div class="l"><span class="case"></span><span class="g">Bien m'habiller</span></div>
+        <div class="l"><span class="case"></span><span class="g">Partir à pied</span></div>
+        <div class="ajout">Ajouter une étape</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="leg">Un moment</div>
+    <div class="tel">
+      <div class="tete"><div class="rond"><svg class="i"><use href="#retour"/></svg></div><div class="nom">Anniversaire de Zoé</div></div>
+      <span class="quand">Samedi, 15:00 à 18:00</span>
+      <div class="bloc vise"><div class="titre">À préparer <span>0 sur 2</span></div>
+        <div class="l"><span class="case"></span><span class="g">Acheter le gâteau</span></div>
+        <div class="l"><span class="case"></span><span class="g">Emballer le cadeau</span></div>
+        <div class="ajout">Ajouter une chose à préparer</div></div>
+    </div>
+  </div>
+</div>
+
+<h2>4. Plus tard dans la même fiche : les niveaux</h2>
+<div class="rang">
+  <div>
+    <div class="leg">Deux niveaux visibles, le reste derrière « 2 étapes »</div>
+    <div class="tel">
+      <div class="tete"><div class="rond"><svg class="i"><use href="#retour"/></svg></div><div class="nom">Coder l'appli</div></div>
+      <div class="bloc"><div class="titre">Étapes <span>1 sur 5</span></div>
+        <div class="l"><span class="case"></span><span class="g">Ouvrir VS Code</span></div>
+        <div class="l n2"><span class="case faite"></span><span class="g faitxt">Installer</span></div>
+        <div class="l n2"><span class="case"></span><span class="g">Configurer</span><span class="lien">2 étapes</span></div>
+        <div class="l"><span class="case"></span><span class="g">Aller au fichier</span></div></div>
+    </div>
+  </div>
+  <div>
+    <div class="leg">Après un appui sur « 2 étapes » : le chemin reste en haut</div>
+    <div class="tel">
+      <div class="tete"><div class="rond"><svg class="i"><use href="#retour"/></svg></div><div class="nom">Configurer</div></div>
+      <div class="fil">Coder l'appli / Ouvrir VS Code / Configurer</div>
+      <div class="bloc"><div class="titre">Étapes <span>0 sur 2</span></div>
+        <div class="l"><span class="case"></span><span class="g">Choisir le thème</span></div>
+        <div class="l"><span class="case"></span><span class="g">Ajouter les extensions</span></div>
+        <div class="ajout">Ajouter une étape</div></div>
+    </div>
+  </div>
+</div>
+
+<h2>Tes décisions</h2>
+<div class="question"><b>1. Page Pulse :</b> choix A (bouton à la place de la mascotte, conseillé) ou choix B (ligne sur l'Accueil) ? Avec A, l'appui sur la mascotte ouvrira toujours la page Pulse, et le rappel urgent ou l'anniversaire s'affichera en haut de cette page.</div>
+<div class="question"><b>2. Réglages :</b> d'accord pour « Afficher Pulse » puis « Chaleureuse ou Sobre » ? Personne ne perd son réglage : Complète devient Chaleureuse, Discrète devient Sobre, Désactivée devient masquée.</div>
+<div class="question"><b>3. Ordre :</b> d'abord les étapes sur les rappels et les moments (65 a), puis les niveaux (65 b) ? Conseillé.</div>
+<div class="note"><b>À savoir pour « Aller à l'église » :</b> la sonnerie est à 09:00, alors que « Me laver » se fait avant. Donner sa propre heure à une étape est prévu à la fiche 066. En attendant, on règle le rappel plus tôt.</div>
+</body>
+</html>

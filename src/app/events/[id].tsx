@@ -26,6 +26,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { GlowCard } from '@/components/ui/GlowCard';
+import { SectionEtapes } from '@/components/etapes/SectionEtapes';
 import { PersonPicker } from '@/components/people/PersonPicker';
 import { TagField } from '@/components/tags/TagField';
 import { TagRepository } from '@/repositories/tag-repository';
@@ -202,6 +203,7 @@ export default function EventDetailScreen() {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Espacement.xxxl }]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Carte principale */}
         <GlowCard tone="primary" size="hero">
@@ -315,6 +317,9 @@ export default function EventDetailScreen() {
           )}
         </View>
         </GlowCard>
+
+        {/* Les choses à préparer (fiche 065 a) */}
+        <SectionEtapes sorte="event" idElement={event.id} />
 
         {/* Personnes associées, modifiables ici */}
         <View style={styles.section}>

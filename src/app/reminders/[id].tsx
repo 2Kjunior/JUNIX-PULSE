@@ -28,8 +28,8 @@ import {
   deleteReminder,
   SnoozeInput,
 } from '@/use-cases/reminder-use-cases';
-import { Rappel, ElementListeRappel, Personne, type Etiquette } from '@/domain/entities';
-import { SORTES_AVEC_SOUS_TACHES } from '@/constants/familles';
+import { Rappel, Personne, type Etiquette } from '@/domain/entities';
+import { SectionEtapes } from '@/components/etapes/SectionEtapes';
 import { ShareItemCard } from '@/features/share/ShareItemCard';
 import { BlocChangerEn } from '@/components/create/BlocChangerEn';
 import { routeModifier } from '@/features/create/new-item-route';
@@ -86,7 +86,6 @@ export default function ReminderDetailScreen() {
   const [persons, setPersons] = useState<Personne[]>([]);
   const person = persons[0] ?? null;
   const [tags, setTags] = useState<Etiquette[]>([]);
-  const [checklist, setChecklist] = useState<ElementListeRappel[]>([]);
   const [error, setError] = useState('');
   const [showSnoozeSheet, setShowSnoozeSheet] = useState(false);
   const [snoozeSheet, setSnoozeSheet] = useState<SnoozeSheet>('hidden');
@@ -99,17 +98,13 @@ export default function ReminderDetailScreen() {
       return;
     }
     try {
-      const [rem, items] = await Promise.all([
-        ReminderRepository.findById(id),
-        ReminderRepository.findChecklistItems(id),
-      ]);
+      const rem = await ReminderRepository.findById(id);
       if (!rem) {
         setError(t('remDetail.notFound'));
         setState('error');
         return;
       }
       setReminder(rem);
-      setChecklist(items);
 
       const ids = await ReminderRepository.findPersonIds(rem.id);
       const found = await Promise.all(ids.map(personId => PersonRepository.findById(personId)));
@@ -177,13 +172,6 @@ export default function ReminderDetailScreen() {
     router.back();
   }
 
-  async function toggleChecklistItem(item: ElementListeRappel) {
-    await ReminderRepository.updateChecklistItem(item.id, !item.isCompleted);
-    setChecklist(prev =>
-      prev.map(i => (i.id === item.id ? { ...i, isCompleted: !i.isCompleted } : i))
-    );
-  }
-
   const handleExecuteAction = () => {
     if (!reminder || !person) return;
     if (reminder.actionType === 'CALL' && person.phone) {
@@ -234,6 +222,7 @@ export default function ReminderDetailScreen() {
         style={styles.scroll}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 120 }]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         {/* ─── En-tête du rappel (Carte principale R-06) ─────────────────────── */}
         <GlowCard tone="attention" size="hero" accessibilityLabel={reminder.title}>
@@ -370,39 +359,8 @@ export default function ReminderDetailScreen() {
           </GlowCard>
         ) : null}
 
-        {/* ─── Checklist / Sous-éléments ──────────────────────────────────────── */}
-        {SORTES_AVEC_SOUS_TACHES.includes('reminder') && checklist.length > 0 && (
-          <GlowCard tone="neutral">
-          <View style={styles.checklistCardInner}>
-            <View style={styles.notesHeader}>
-              <Ionicons name="checkbox-outline" size={16} color={theme.texte.variante} />
-              <Text style={styles.sectionTitle}>{t('remDetail.checklist')}</Text>
-            </View>
-            {checklist.map(item => (
-              <TouchableOpacity
-                key={item.id}
-                style={styles.checklistItemRow}
-                onPress={() => toggleChecklistItem(item)}
-                activeOpacity={0.7}
-              >
-                <Ionicons
-                  name={item.isCompleted ? 'checkmark-circle' : 'ellipse-outline'}
-                  size={20}
-                  color={item.isCompleted ? theme.succes.defaut : theme.texte.desactive}
-                />
-                <Text
-                  style={[
-                    styles.checklistItemText,
-                    item.isCompleted && styles.checklistItemDone,
-                  ]}
-                >
-                  {item.title}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          </GlowCard>
-        )}
+        {/* Les étapes (fiche 065 a) */}
+        <SectionEtapes sorte="reminder" idElement={reminder.id} />
 
         {/* Send it to someone, without an account (sheet 025) */}
         {/* Changer en… (fiche 064 c) */}

@@ -6,7 +6,6 @@
 
 import {
   aChoisirDuChangement,
-  etapesCacheesPourLInstant,
   famillesEnModifiant,
   pertesDuChangement,
   quandDuChangement,
@@ -109,11 +108,6 @@ describe('fiche 064 c — l\'encadré : ce qui se perd, ce qui reste à choisir'
     expect(pertesDuChangement('event', 'reminder', RIEN)).toEqual(['end', 'availability']);
   });
 
-  it('les étapes d\'un futur moment sont gardées, et l\'encadré le dit (question C)', () => {
-    expect(etapesCacheesPourLInstant('event', 3)).toBe(true);
-    expect(etapesCacheesPourLInstant('reminder', 3)).toBe(false);
-    expect(etapesCacheesPourLInstant('event', 0)).toBe(false);
-  });
 });
 
 describe('fiche 064 c — les routes', () => {

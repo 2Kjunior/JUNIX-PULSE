@@ -98,10 +98,3 @@ export function aChoisirDuChangement(depuis: SorteElement, vers: SorteElement): 
   return vers === 'event' ? 'times' : null;
 }
 
-/**
- * Les étapes d'une chose qui devient un moment sont gardées, mais la page d'un moment ne les
- * montre qu'avec la fiche 065 : l'encadré le dit (question C).
- */
-export function etapesCacheesPourLInstant(vers: SorteElement, etapes: number): boolean {
-  return vers === 'event' && etapes > 0;
-}

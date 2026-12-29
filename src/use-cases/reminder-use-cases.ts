@@ -12,6 +12,7 @@ import { TagRepository } from '../repositories/tag-repository';
 import { ReminderRepository } from '../repositories/reminder-repository';
 import { syncReminderNotifications } from '../services/reminder-notification-service';
 import { NotificationService } from '../services/notification-service';
+import { EtapeRepository } from '../repositories/etape-repository';
 import { prochaineOccurrence, reportJusqua, reportDemainMemeHeure, DELAI_ANNULER_SUPPRESSION_MS } from '../domain/rules/regles-rappels';
 import { NiveauChoisi, Rappel, RegleRecurrence } from '../domain/entities';
 import { emitMascotEvent } from '../services/mascot/mascot-event-bus';
@@ -186,7 +187,10 @@ export async function completeReminder(reminder: Rappel): Promise<void> {
     if (rule) {
       const nextDate = prochaineOccurrence(reminder.scheduledAt, rule, new Date());
       if (nextDate) {
+        // La prochaine fois repart avec les mêmes étapes, décochées (fiche 065 a)
+        const etapes = (await ReminderRepository.findChecklistItems(reminder.id)) ?? [];
         await createReminder({
+          checklistItems: etapes.map(({ title, position }) => ({ title, position })),
           title: reminder.title,
           notes: reminder.notes,
           scheduledAt: new Date(nextDate),
@@ -343,6 +347,8 @@ export async function reconcileOverdueRecurringReminders(): Promise<number> {
         snoozedUntil: undefined,
         updatedAt: nowIso,
       });
+      // La même ligne avance : sa liste recommence (fiche 065 a)
+      await EtapeRepository.decocherTout('reminder', reminder.id);
     } else {
       // 3b. Règle expirée → marquer comme complété
       await ReminderRepository.update({
