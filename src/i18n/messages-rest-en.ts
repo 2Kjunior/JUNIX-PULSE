@@ -1351,6 +1351,9 @@ export const REST_EN: Record<keyof typeof REST_FR, string> = {
   'backup.wrongPassword': 'Incorrect password, or the backup file was tampered with.',
   'timetable.snoozeA11y': 'Options and snooze for the reminder {title}',
   // ─── Les étapes d'un rappel ou d'un moment (fiche 065 a) ───
+  'todoTab.aPreparer': '{count} to prepare',
+  'todoTab.etapes': 'Steps: {done} of {total}',
+  'todoTab.replier': 'Collapse',
   'etapes.titre': 'Steps',
   'etapes.aPreparer': 'To prepare',
   'etapes.ajouter': 'Add a step',

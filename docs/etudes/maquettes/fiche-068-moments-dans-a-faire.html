@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche 068 — Les préparatifs dans « À faire »</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; background:#e8e4dd; color:#1f1b2e; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:17px; margin:30px 0 8px; }
+  p { font-size:14px; line-height:1.5; max-width:900px; color:#534d60; margin:0 0 12px; }
+  .barre-essai { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 16px; }
+  .barre-essai button { font:inherit; font-size:13px; border:1px solid #6d4fd8; background:#fff; border-radius:14px; padding:6px 14px; cursor:pointer; }
+  .tel { width:320px; max-width:100%; border-radius:28px; border:1px solid #0002; padding:16px 13px 20px; background:#faf7f2; }
+  .titre { font-size:19px; font-weight:700; margin:0; } .sous { font-size:12.5px; color:#66606f; margin:0 0 10px; }
+  .onglets { display:flex; background:#fff; border:1px solid #e2dcd1; border-radius:20px; padding:3px; margin-bottom:6px; }
+  .onglets button { flex:1; font:inherit; font-size:12px; border:0; background:none; border-radius:16px; padding:6px 0; cursor:pointer; color:#66606f; }
+  .onglets button.on { background:#efeafd; color:#4a32a6; font-weight:700; }
+  .section { font-size:13px; font-weight:700; margin:14px 2px 7px; display:flex; justify-content:space-between; }
+  .section.retard { color:#b91c1c; }
+  .carte { --c:#0e7490; border-radius:16px; padding:10px 12px; margin-bottom:8px; background:radial-gradient(circle at 100% 0%, color-mix(in srgb,var(--c) 22%,transparent), transparent 60%), #fff; border:1px solid color-mix(in srgb,var(--c) 30%,#e2dcd1); }
+  .uni .carte { background:color-mix(in srgb,var(--c) 14%,#fff); border-color:color-mix(in srgb,var(--c) 45%,#fff); }
+  .carte.moment { --c:#b45309; }
+  .ligne { display:flex; align-items:center; gap:10px; }
+  .texte { flex:1; min-width:0; }
+  .nom { font-size:14px; font-weight:700; } .info { font-size:11.5px; color:#66606f; margin-top:1px; }
+  .case { width:19px; height:19px; border-radius:10px; border:1.8px solid var(--c); flex:none; background:none; cursor:pointer; padding:0; }
+  .case.faite { background:var(--c); }
+  .icone { width:19px; height:19px; flex:none; color:var(--c); }
+  .deplier { border:0; background:none; cursor:pointer; font:inherit; font-size:11.5px; font-weight:700; color:var(--c); padding:6px 0 0 29px; }
+  .lignes { margin-top:6px; padding-left:29px; }
+  .prep { display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid #1f1b2e1a; font-size:13px; }
+  .prep .case { width:16px; height:16px; }
+  .prep.fait span { text-decoration:line-through; color:#66606f; }
+  .vide { font-size:12.5px; color:#66606f; text-align:center; padding:20px 0; }
+  .question { background:#fff; border:2px solid #6d4fd8; border-radius:14px; padding:12px 14px; font-size:13.5px; line-height:1.5; max-width:900px; margin-bottom:10px; }
+</style>
+</head>
+<body>
+<h1>Fiche 068 — Les préparatifs d'un moment dans « À faire »</h1>
+<p>Maquette à valider, sans code. C'est une illustration reconstituée de l'onglet « À faire ». Tu peux l'essayer : déplie un moment, coche des lignes, change de filtre. Un moment disparaît de la liste quand tout est coché, et reste dans le Planning.</p>
+<div class="barre-essai">
+  <button id="verre">Effet verre : oui</button>
+  <button id="reset">Recommencer l'essai</button>
+</div>
+<div class="tel" id="tel"></div>
+
+<h2>La règle</h2>
+<p>Un moment entre dans « À faire » seulement s'il lui reste des choses à préparer. Il se range à sa date (Demain, Plus tard). Il se distingue par une icône de calendrier à la place du rond : on ne coche pas un moment, on coche ses lignes. Un rappel ou une tâche avec des étapes se déplie de la même façon, mais garde son rond.</p>
+
+<h2>Tes décisions</h2>
+<div class="question"><b>1. Après le moment :</b> s'il reste des lignes non cochées, le moment quitte « À faire » (mon conseil : préparer après coup ne sert plus), ou il passe dans « En retard » ?</div>
+<div class="question"><b>2. Filtres :</b> visible dans « Tout » et « Sans heure », jamais dans « Rappels » (mon conseil). D'accord ?</div>
+<div class="question"><b>3. Au départ :</b> moment replié avec « 2 à préparer » (mon conseil), ou déjà déplié ?</div>
+
+<script>
+const depart = () => [
+  { id:'loyer', section:'Aujourd’hui', nom:'Payer le loyer', info:'À une heure, 18:00', sorte:'rappel', fait:false, lignes:[] },
+  { id:'reunion', section:'Demain', nom:'Réunion de projet', info:'Moment, 10:00 à 12:00', sorte:'moment', lignes:[['Imprimer le dossier',false],['Préparer la présentation',false]] },
+  { id:'zoe', section:'Plus tard', nom:'Anniversaire de Zoé', info:'Moment, samedi 19:00', sorte:'moment', lignes:[['Inviter les amis',true],['Acheter le gâteau',false],['Commencer la déco',false]] },
+  { id:'eglise', section:'Plus tard', nom:'Aller à l’église', info:'Rappel, dimanche 09:00', sorte:'rappel', fait:false, lignes:[['Repasser la chemise',false]] },
+  { id:'bureau', section:'Sans date', nom:'Ranger le bureau', info:'Sans heure', sorte:'tache', fait:false, lignes:[] },
+];
+let choses, ouverts, filtre, verre = true;
+const recommencer = () => { choses = depart(); ouverts = new Set(); filtre = 'Tout'; };
+const calendrier = '<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+
+function visible(c) {
+  if (c.sorte === 'moment') return c.lignes.some(l => !l[1]) && filtre !== 'Rappels';
+  if (c.fait) return false;
+  return filtre === 'Tout' || (filtre === 'Rappels' ? c.sorte === 'rappel' : c.sorte === 'tache');
+}
+function carte(c) {
+  const reste = c.lignes.filter(l => !l[1]).length;
+  const tete = c.sorte === 'moment' ? calendrier : `<button class="case" data-fait="${c.id}" aria-label="Fait"></button>`;
+  const resume = !c.lignes.length ? '' : `<button class="deplier" data-plier="${c.id}">${ouverts.has(c.id) ? 'Replier' : c.sorte === 'moment' ? reste + ' à préparer' : (c.lignes.length - reste) + ' sur ' + c.lignes.length + (c.lignes.length > 1 ? ' étapes' : ' étape')}</button>`;
+  const lignes = ouverts.has(c.id) ? `<div class="lignes">${c.lignes.map((l,i) => `<div class="prep ${l[1]?'fait':''}"><button class="case ${l[1]?'faite':''}" data-ligne="${c.id}:${i}" aria-label="${l[0]}"></button><span>${l[0]}</span></div>`).join('')}</div>` : '';
+  return `<div class="carte ${c.sorte === 'moment' ? 'moment' : ''}"><div class="ligne">${tete}<div class="texte"><div class="nom">${c.nom}</div><div class="info">${c.info}</div></div></div>${resume}${lignes}</div>`;
+}
+function dessiner() {
+  const vues = choses.filter(visible);
+  const sections = ['Aujourd’hui','Demain','Plus tard','Sans date'].map(s => {
+    const dedans = vues.filter(c => c.section === s);
+    return dedans.length ? `<div class="section"><span>${s}</span><span>${dedans.length}</span></div>${dedans.map(carte).join('')}` : '';
+  }).join('');
+  const tel = document.getElementById('tel');
+  tel.className = 'tel' + (verre ? '' : ' uni');
+  tel.innerHTML = `<p class="titre">À faire</p><p class="sous">${vues.length} en cours</p>
+    <div class="onglets">${['Tout','Rappels','Sans heure'].map(f => `<button data-filtre="${f}" class="${f===filtre?'on':''}">${f}</button>`).join('')}</div>
+    ${sections || '<div class="vide">Rien à faire pour l’instant</div>'}`;
+  document.getElementById('verre').textContent = 'Effet verre : ' + (verre ? 'oui' : 'non');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (b.id === 'verre') verre = !verre;
+  else if (b.id === 'reset') recommencer();
+  else if (d.filtre) filtre = d.filtre;
+  else if (d.plier) ouverts.has(d.plier) ? ouverts.delete(d.plier) : ouverts.add(d.plier);
+  else if (d.fait) choses.find(c => c.id === d.fait).fait = true;
+  else if (d.ligne) { const [id,i] = d.ligne.split(':'); const l = choses.find(c => c.id === id).lignes[+i]; l[1] = !l[1]; }
+  dessiner();
+});
+recommencer(); dessiner();
+</script>
+</body>
+</html>

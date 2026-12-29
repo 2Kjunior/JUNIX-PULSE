@@ -35,6 +35,23 @@ export const EtapeRepository = {
     }));
   },
 
+  /** Toutes les étapes d'un coup, rangées par « sorte:id » : pour une liste (fiche 068). */
+  async listerParElement(): Promise<Record<string, Pick<Etape, 'id' | 'titre' | 'faite'>[]>> {
+    const db = await getDatabase();
+    const lignes = await db.getAllAsync<Record<string, unknown>>(
+      `SELECT id, owner_kind, owner_id, title, is_completed FROM etapes WHERE parent_step_id IS NULL ORDER BY position ASC`
+    );
+    const groupes: Record<string, Pick<Etape, 'id' | 'titre' | 'faite'>[]> = {};
+    for (const ligne of lignes) {
+      (groupes[`${ligne.owner_kind}:${ligne.owner_id}`] ??= []).push({
+        id: ligne.id as string,
+        titre: ligne.title as string,
+        faite: (ligne.is_completed as number) === 1,
+      });
+    }
+    return groupes;
+  },
+
   /** Range la nouvelle étape après la dernière (et non au nombre d'étapes : on peut en retirer). */
   async ajouter(sorte: SorteElement, idElement: string, titre: string): Promise<Etape> {
     const existantes = await this.lister(sorte, idElement);

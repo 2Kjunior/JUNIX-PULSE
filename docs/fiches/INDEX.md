@@ -77,6 +77,7 @@ Chaque fiche décrit pas à pas une intervention sur le projet, assez en détail
 | [066](FICHE-066-cartes-et-liens.md) | L’étude avant le code : les cartes avec étapes, leurs liens, avec et sans effet verre (maquette interactive) | 29 décembre 2026 | validée |
 | [066 a](FICHE-066a-etapes-a-la-creation.md) | Les étapes dès la création, pour un à faire, un rappel et un moment | 29 décembre 2026 | fait |
 | [066 b](FICHE-066b-couleurs-sans-verre.md) | Sans effet verre, les cartes gardent leur couleur : pleines dans le Planning, pâles ailleurs | 29 décembre 2026 | fait |
+| [068](FICHE-068-moments-dans-a-faire.md) | « À faire » montre les moments à préparer ; les étapes s'y déplient et s'y cochent | 29 décembre 2026 | fait |
 | [S01](FICHE-S01-maquette-site-vitrine.md) | Le site vitrine (1) : la maquette responsive de la page de téléchargement de l’APK, dans `docs/site-vitrine/maquette` | 15 décembre 2026 | remplacée par S02 |
 | [S02](FICHE-S02-maquette-site-vitrine-v2.md) | Le site vitrine (2) : captures nettes, vidéos, toutes les fonctions, icônes et aucun emoji, galerie qui s’agrandit, questions fréquentes | 15 décembre 2026 | maquette validée ; rien en ligne |
 | [S03](FICHE-S03-maquette-figma.md) | Le site vitrine (3) : la maquette validée reportée dans Figma, en trois largeurs | 15 décembre 2026 | fait ; rien en ligne |

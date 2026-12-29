@@ -1349,6 +1349,9 @@ export const REST_FR = {
   'backup.wrongPassword': 'Mot de passe incorrect ou fichier de sauvegarde altéré.',
   'timetable.snoozeA11y': 'Options et report pour le rappel {title}',
   // ─── Les étapes d'un rappel ou d'un moment (fiche 065 a) ───
+  'todoTab.aPreparer': '{count} à préparer',
+  'todoTab.etapes': 'Étapes : {done} sur {total}',
+  'todoTab.replier': 'Replier',
   'etapes.titre': 'Étapes',
   'etapes.aPreparer': 'À préparer',
   'etapes.ajouter': 'Ajouter une étape',

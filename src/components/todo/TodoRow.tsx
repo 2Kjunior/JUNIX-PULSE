@@ -15,12 +15,16 @@ import { tourTargetIf } from '@/features/mascot/TourTarget';
 import { useDurationLabel } from '@/components/create/form/DurationField';
 import { openFocusForTask } from '@/features/focus/open-focus';
 import { useSwipeAccessibilityProps } from '@/components/ui/swipe-accessibility';
+import { allurePlanning } from '@/constants/allure-planning';
 import { couleurCarte } from '@/constants/familles';
 import { Rayon, Espacement, Typographie } from '@/constants/theme';
 import type { Etiquette } from '@/domain/entities';
-import type { EntreeAFaire } from '@/domain/rules/regles-a-faire';
+import type { EntreeAFaire, LigneAFaire } from '@/domain/rules/regles-a-faire';
 import { useTheme } from '@/hooks/use-theme';
+import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useDateLocale, useT } from '@/i18n';
+import { useEtatAppli } from '@/store/etat-appli';
+import { melangerHex, PART_FOND_PALE } from '@/utils/couleur';
 
 export function TodoRow({
   entry,
@@ -28,6 +32,9 @@ export function TodoRow({
   onPress,
   onToggle,
   menuTour = false,
+  deplie = false,
+  onPlier,
+  onCocherEtape,
 }: {
   entry: EntreeAFaire;
   tags: readonly Etiquette[];
@@ -35,12 +42,25 @@ export function TodoRow({
   onToggle: () => void;
   /** The first card: the tour of À faire points at its ⋯ (sheet 045). */
   menuTour?: boolean;
+  /** Ses étapes sont dépliées (fiche 068). */
+  deplie?: boolean;
+  onPlier?: () => void;
+  onCocherEtape?: (ligne: LigneAFaire) => void;
 }) {
   const t = useT();
   const locale = useDateLocale();
   const { palette } = useTheme();
   // The colour chosen for its card, or the colour of « À faire » (sheet 043)
-  const accent = couleurCarte(palette, entry.color, 'todo');
+  const moment = entry.sorte === 'event';
+  const accent = moment
+    ? allurePlanning(palette, 'event', { sorteMoment: entry.sorteMoment, couleurChoisie: entry.color }).couleur
+    : couleurCarte(palette, entry.color, 'todo');
+  // Sans effet verre, la carte est pâle, de sa couleur, comme les autres (fiche 066 b)
+  const sansVerre = useTransparenceReduite();
+  const neutre = useEtatAppli(state => state.modeTheme === 'neutral');
+  const fond = sansVerre && !neutre ? melangerHex(palette.surface.conteneur, accent, PART_FOND_PALE) : palette.surface.conteneur;
+  const etapes = entry.fait ? [] : entry.etapes ?? [];
+  const faites = etapes.filter(etape => etape.faite).length;
   // The actions of the swipe, also by a long press, "⋯" and the screen reader (sheet 024)
   const openMenu = useCardMenu(entry.title);
   const swipeAccessibility = useSwipeAccessibilityProps();
@@ -57,10 +77,19 @@ export function TodoRow({
       : isTomorrow(when)
         ? t('reminders.section.tomorrow')
         : format(when, 'EEE d MMM', { locale });
-  const whenLabel = rings && when ? (isToday(when) ? format(when, 'HH:mm') : `${dayLabel} · ${format(when, 'HH:mm')}`) : dayLabel;
+  const whenLabel = (rings || moment) && when ? (isToday(when) ? format(when, 'HH:mm') : `${dayLabel} · ${format(when, 'HH:mm')}`) : dayLabel;
   const dot = entry.priority === 'URGENT' ? palette.priorite.URGENT : entry.priority === 'HIGH' ? palette.priorite.HIGH : null;
 
   return (
+    <View
+      style={{
+        borderRadius: Rayon.lg,
+        borderWidth: 1,
+        borderColor: palette.contour.variante,
+        backgroundColor: fond,
+        opacity: entry.fait ? 0.6 : 1,
+      }}
+    >
     <Pressable
       onPress={onPress}
       onLongPress={openMenu}
@@ -75,13 +104,13 @@ export function TodoRow({
         minHeight: 60,
         paddingVertical: Espacement.sm,
         paddingHorizontal: Espacement.md,
-        borderRadius: Rayon.lg,
-        borderWidth: 1,
-        borderColor: palette.contour.variante,
-        backgroundColor: palette.surface.conteneur,
-        opacity: entry.fait ? 0.6 : 1,
       }}
     >
+      {moment ? (
+        <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="calendar" size={22} color={accent} />
+        </View>
+      ) : (
       <TouchableOpacity
         onPress={onToggle}
         disabled={!canToggle}
@@ -106,6 +135,7 @@ export function TodoRow({
           {entry.fait ? <Ionicons name="checkmark" size={16} color={palette.mode === 'light' ? '#FFFFFF' : '#141317'} /> : null}
         </View>
       </TouchableOpacity>
+      )}
 
       <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
         <Text
@@ -160,5 +190,43 @@ export function TodoRow({
       </View>
       {tourTargetIf(menuTour, 'todoMore', <CardMenuButton title={entry.title} testID={`todo-menu-${entry.id}`} />)}
     </Pressable>
+      {etapes.length > 0 ? (
+        <View style={{ paddingLeft: Espacement.md + 44 + Espacement.sm, paddingRight: Espacement.md, paddingBottom: Espacement.xs }}>
+          <TouchableOpacity
+            onPress={onPlier}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: deplie }}
+            testID={`todo-steps-${entry.id}`}
+            style={{ minHeight: 36, justifyContent: 'center' }}
+          >
+            <Text style={{ ...Typographie.etiquetteMoyenne, color: accent }}>
+              {deplie
+                ? t('todoTab.replier')
+                : moment
+                  ? t('todoTab.aPreparer', { count: etapes.length - faites })
+                  : t('todoTab.etapes', { done: faites, total: etapes.length })}
+            </Text>
+          </TouchableOpacity>
+          {deplie
+            ? etapes.map(etape => (
+                <TouchableOpacity
+                  key={etape.id}
+                  onPress={() => onCocherEtape?.(etape)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: etape.faite }}
+                  accessibilityLabel={etape.titre}
+                  testID={`todo-step-${etape.id}`}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 44, borderTopWidth: 1, borderTopColor: palette.contour.variante }}
+                >
+                  <Ionicons name={etape.faite ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={accent} />
+                  <Text style={{ flex: 1, ...Typographie.corpsPetit, color: etape.faite ? palette.texte.variante : palette.texte.principal, textDecorationLine: etape.faite ? 'line-through' : 'none' }}>
+                    {etape.titre}
+                  </Text>
+                </TouchableOpacity>
+              ))
+            : null}
+        </View>
+      ) : null}
+    </View>
   );
 }

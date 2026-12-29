@@ -4,7 +4,7 @@
  * Pur : une section ou un filtre ajouté demain, c'est une ligne ici et son test.
  */
 
-import type { Rappel, PrioriteRappel, Tache } from '../entities';
+import type { Evenement, Rappel, PrioriteRappel, SorteMoment, Tache } from '../entities';
 import { sansSonnerie, sonneCommeAlarme } from './regles-niveau-notif';
 import type { IdCouleur } from '../../constants/themes-couleurs';
 
@@ -19,8 +19,15 @@ export const MAX_FAITS_AFFICHES = 15;
 
 const POIDS_PRIORITE: Readonly<Record<PrioriteRappel, number>> = { URGENT: 0, HIGH: 1, NORMAL: 2, LOW: 3 };
 
+/** Une ligne à cocher sous une chose : une étape, ou quelque chose à préparer. */
+export interface LigneAFaire {
+  id: string;
+  titre: string;
+  faite: boolean;
+}
+
 export interface EntreeAFaire {
-  sorte: 'task' | 'reminder';
+  sorte: 'task' | 'reminder' | 'event';
   id: string;
   title: string;
   /** Un rappel : quand il sonne. Une tâche : son jour prévu, sinon son échéance (à midi). */
@@ -42,6 +49,10 @@ export interface EntreeAFaire {
   color?: IdCouleur;
   /** Un rappel qui se répète : il ne devient pas encore un moment (fiche 064 c). */
   repete?: boolean;
+  /** Ses étapes, à déplier sous sa carte (fiche 068). */
+  etapes?: readonly LigneAFaire[];
+  /** Un moment : sa sorte, pour sa couleur. */
+  sorteMoment?: SorteMoment;
 }
 
 export interface SectionAFaire {
@@ -97,6 +108,33 @@ export function entreeDeRappel(rappel: Rappel, idsEtiquettes: readonly string[] 
   };
 }
 
+/**
+ * Un moment n'entre dans « À faire » que s'il lui reste des choses à préparer, et il en sort quand
+ * il est passé (fiche 068) : préparer après coup ne sert plus.
+ */
+export function entreeDeMoment(
+  moment: Evenement,
+  etapes: readonly LigneAFaire[],
+  maintenant: Date,
+  idsEtiquettes: readonly string[] = []
+): EntreeAFaire | null {
+  const fin = new Date(moment.endAt);
+  if (!etapes.some(etape => !etape.faite) || !(fin > maintenant)) return null;
+  return {
+    sorte: 'event',
+    id: moment.id,
+    title: moment.title,
+    quand: new Date(moment.startAt),
+    jourSeul: false,
+    fait: false,
+    priority: moment.priority ?? 'NORMAL',
+    color: moment.color,
+    sorteMoment: moment.momentKind,
+    etapes,
+    idsEtiquettes,
+  };
+}
+
 function debutJour(date: Date, plusJours = 0): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + plusJours);
 }
@@ -108,6 +146,8 @@ function correspond(entree: EntreeAFaire, filtre: FiltreAFaire): boolean {
 function sectionDe(entree: EntreeAFaire, maintenant: Date): IdSectionAFaire {
   if (entree.fait) return 'done';
   if (!entree.quand) return 'noDate';
+  // Un moment commencé n'est pas « en retard » : il est en cours
+  if (entree.sorte === 'event' && entree.quand < maintenant) return 'today';
   const enRetard = entree.jourSeul ? entree.quand < debutJour(maintenant) : entree.quand < maintenant;
   if (enRetard) return 'overdue';
   if (entree.quand < debutJour(maintenant, 1)) return 'today';
@@ -147,6 +187,6 @@ export function comptesAFaire(entrees: readonly EntreeAFaire[]): Record<FiltreAF
   return {
     all: ouvertes.length,
     alert: ouvertes.filter(entree => entree.sorte === 'reminder').length,
-    noAlert: ouvertes.filter(entree => entree.sorte === 'task').length,
+    noAlert: ouvertes.filter(entree => entree.sorte !== 'reminder').length,
   };
 }

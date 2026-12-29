@@ -26,23 +26,27 @@ import { openFocusForTask } from '@/features/focus/open-focus';
 import { useGestureTip } from '@/features/mascot/GestureTip';
 import { couleurFamille } from '@/constants/familles';
 import { Espacement, HAUTEUR_BARRE_ONGLETS, Typographie } from '@/constants/theme';
-import type { Rappel, Etiquette, Tache } from '@/domain/entities';
+import type { Evenement, Rappel, Etiquette, Tache } from '@/domain/entities';
 import { GlassAlert } from '@/components/feedback/GlassAlert';
 import { sortesProposees } from '@/domain/rules/regles-changer-en';
 import { etiquettesDe } from '@/domain/rules/regles-etiquettes';
 import {
   entreeDeRappel,
   entreeDeTache,
+  entreeDeMoment,
   filtreDuParametre,
   comptesAFaire,
   sectionsAFaire,
   type EntreeAFaire,
   type FiltreAFaire,
   type IdSectionAFaire,
+  type LigneAFaire,
 } from '@/domain/rules/regles-a-faire';
 import { routeModifier } from '@/features/create/new-item-route';
 import { useTheme } from '@/hooks/use-theme';
 import { type MessageKey, useT } from '@/i18n';
+import { EtapeRepository } from '@/repositories/etape-repository';
+import { EventRepository } from '@/repositories/event-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TagRepository } from '@/repositories/tag-repository';
 import { TaskRepository } from '@/repositories/task-repository';
@@ -81,6 +85,11 @@ export function TodoTabScreen() {
   const [tags, setTags] = useState<Etiquette[]>([]);
   const [taskTags, setTaskTags] = useState<Record<string, string[]>>({});
   const [reminderTags, setReminderTags] = useState<Record<string, string[]>>({});
+  // Les moments à préparer et les étapes de chaque chose (fiche 068)
+  const [events, setEvents] = useState<Evenement[]>([]);
+  const [eventTags, setEventTags] = useState<Record<string, string[]>>({});
+  const [etapes, setEtapes] = useState<Record<string, LigneAFaire[]>>({});
+  const [deplies, setDeplies] = useState<readonly string[]>([]);
 
   // A link from the home screen asks for a filter ("Rappels" → With an alert)
   useEffect(() => {
@@ -89,14 +98,21 @@ export function TodoTabScreen() {
 
   const load = useCallback(async () => {
     try {
-      const [allTasks, allReminders, allTags, taskLinks, reminderLinks] = await Promise.all([
+      const [allTasks, allReminders, allTags, taskLinks, reminderLinks, allEvents, eventLinks, allSteps] = await Promise.all([
         TaskRepository.findAll(),
         ReminderRepository.findAll(),
         // The tags never keep the list from showing
         TagRepository.findAll().catch(() => [] as Etiquette[]),
         TagRepository.findLinks('task').catch(() => ({})),
         TagRepository.findLinks('reminder').catch(() => ({})),
+        // Ni les moments ni les étapes n'empêchent la liste de s'afficher
+        EventRepository.findAll().catch(() => [] as Evenement[]),
+        TagRepository.findLinks('event').catch(() => ({})),
+        EtapeRepository.listerParElement().catch(() => ({})),
       ]);
+      setEvents(allEvents);
+      setEventTags(eventLinks);
+      setEtapes(allSteps);
       setTasks(allTasks);
       setReminders(allReminders.filter(reminder => reminder.status !== 'DELETED' && !reminder.deletedAt));
       setTags(allTags);
@@ -118,8 +134,9 @@ export function TodoTabScreen() {
   );
 
   const entries: EntreeAFaire[] = [
-    ...tasks.map(task => entreeDeTache(task, taskTags[task.id] ?? [])),
-    ...reminders.map(reminder => entreeDeRappel(reminder, reminderTags[reminder.id] ?? [])),
+    ...tasks.map(task => ({ ...entreeDeTache(task, taskTags[task.id] ?? []), etapes: etapes[`task:${task.id}`] })),
+    ...reminders.map(reminder => ({ ...entreeDeRappel(reminder, reminderTags[reminder.id] ?? []), etapes: etapes[`reminder:${reminder.id}`] })),
+    ...events.flatMap(event => entreeDeMoment(event, etapes[`event:${event.id}`] ?? [], new Date(), eventTags[event.id] ?? []) ?? []),
   ];
   const sections = sectionsAFaire(entries, filter, new Date(), tagFilter);
   const counts = comptesAFaire(entries);
@@ -129,7 +146,19 @@ export function TodoTabScreen() {
   const firstShown = sections[0]?.entrees[0];
   const firstKey = firstShown ? `${firstShown.sorte}-${firstShown.id}` : null;
 
-  const openEntry = (entry: EntreeAFaire) => router.push(entry.sorte === 'task' ? `/tasks/${entry.id}` : `/reminders/${entry.id}`);
+  const openEntry = (entry: EntreeAFaire) =>
+    router.push(entry.sorte === 'event' ? `/events/${entry.id}` : entry.sorte === 'task' ? `/tasks/${entry.id}` : `/reminders/${entry.id}`);
+
+  const plier = (cle: string) => setDeplies(avant => (avant.includes(cle) ? avant.filter(une => une !== cle) : [...avant, cle]));
+
+  const cocherEtape = async (ligne: LigneAFaire) => {
+    try {
+      await EtapeRepository.cocher(ligne.id, !ligne.faite);
+    } catch (e) {
+      afficherBandeau(e instanceof Error ? e.message : t('common.error'));
+    }
+    void load();
+  };
 
   const toggle = async (entry: EntreeAFaire) => {
     try {
@@ -176,7 +205,7 @@ export function TodoTabScreen() {
     void load();
   };
 
-  const rightActionsOf = (entry: EntreeAFaire): SwipeAction[] => [
+  const rightActionsOf = (entry: EntreeAFaire): SwipeAction[] => entry.sorte === 'event' ? [] : [
     // A task not done: Focus, in its "⋯" and its swipe (sheet 033)
     ...(entry.sorte === 'task' && !entry.fait
       ? [{ key: 'focus', icon: 'timer-outline' as const, label: t('todoTab.focus'), color: palette.principal.defaut, onPress: () => openFocusForTask(entry) }]
@@ -195,6 +224,7 @@ export function TodoTabScreen() {
 
   // « Changer en… » dans le menu « ⋯ » seulement (fiche 064 c) : une petite fenêtre, les deux autres sortes
   const menuActionsOf = (entry: EntreeAFaire): SwipeAction[] => {
+    if (entry.sorte === 'event') return [];
     const choix = sortesProposees(entry.sorte, { fait: entry.fait, repete: Boolean(entry.repete) }).filter(un => un.permise);
     if (choix.length === 0) return [];
     return [
@@ -304,7 +334,7 @@ export function TodoTabScreen() {
                   rightActions={rightActionsOf(entry)}
                   menuActions={menuActionsOf(entry)}
                   leftActions={
-                    entry.fait
+                    entry.fait || entry.sorte === 'event'
                       ? []
                       : [{ key: 'done', icon: 'checkmark', label: t('todoTab.done'), color: accent, onPress: () => void toggle(entry) }]
                   }
@@ -314,6 +344,9 @@ export function TodoTabScreen() {
                     tags={etiquettesDe(entry.idsEtiquettes, tags)}
                     onPress={() => openEntry(entry)}
                     onToggle={() => void toggle(entry)}
+                    deplie={deplies.includes(`${entry.sorte}-${entry.id}`)}
+                    onPlier={() => plier(`${entry.sorte}-${entry.id}`)}
+                    onCocherEtape={ligne => void cocherEtape(ligne)}
                     menuTour={`${entry.sorte}-${entry.id}` === firstKey}
                   />
                 </SwipeableItem>
