@@ -168,6 +168,15 @@ export function heureParDefaut(jour: string | undefined, maintenant: Date): { ho
   return { hour: 9, minute: 0 };
 }
 
+/**
+ * Le jour proposé au départ : aujourd'hui, sauf pour une chose à une heure ou un moment ouvert
+ * après 23 h, dont l'heure suivante est minuit : c'est alors demain (fiche 068 a).
+ */
+export function jourPropose(quand: ReponseQuand, maintenant: Date): string {
+  const aUneHeure = quand === 'time' || quand === 'range';
+  return format(aUneHeure && maintenant.getHours() === 23 ? addDays(maintenant, 1) : maintenant, 'yyyy-MM-dd');
+}
+
 /** Les jours des puces : aujourd'hui, demain, lundi prochain. */
 export function joursRapides(maintenant: Date): { aujourdhui: string; demain: string; lundiProchain: string } {
   return {

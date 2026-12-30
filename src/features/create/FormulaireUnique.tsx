@@ -58,6 +58,7 @@ import {
   estSansSonnerie,
   familleDepuisQuand,
   heureParDefaut,
+  jourPropose,
   joursRapides,
   mePrevenirAuDepart,
   mePrevenirVisible,
@@ -190,7 +191,11 @@ export function FormulaireUnique({
   const [quand, setQuand] = useState<ReponseQuand>(ouverture.quand);
   const [mePrevenir, setMePrevenir] = useState(ouverture.mePrevenir);
   // Le jour pour « Un jour » et « À une heure », et le jour du début d'un moment
-  const [jour, setJour] = useState(jourParam ?? aujourdhui);
+  const [jour, setJour] = useState(() =>
+    heureParam === undefined && (jourParam ?? aujourdhui) === aujourdhui ? jourPropose(ouverture.quand, maintenant) : (jourParam ?? aujourdhui)
+  );
+  // Tant que le jour n'est pas choisi, il suit la réponse à « Quand ? » (le soir après 23 h)
+  const jourTouche = useRef(jourParam !== undefined);
   // L'heure : de l'alerte, de « À une heure », ou du début d'un moment. Elle suit le jour tant
   // qu'on ne l'a pas choisie (l'heure suivante aujourd'hui, 9:00 un autre jour)
   const [heure, setHeure] = useState(() =>
@@ -393,7 +398,17 @@ export function FormulaireUnique({
     // Avec une heure, ça sonne au départ ; un jour garde ce qui était choisi
     if (mePrevenirAuDepart(reponse)) setMePrevenir(true);
     // Un moment dure une heure au départ, ou garde sa fin si elle vient après le début
-    if (reponse === 'range' && fin <= debut) setFin(addHours(debut, 1));
+    if (!source && !jourTouche.current && !heureChoisie) {
+      const maintenantReel = new Date();
+      const propose = jourPropose(reponse, maintenantReel);
+      if (propose !== jour) {
+        // Demain, c'est minuit ; en revenant à aujourd'hui, l'heure suivante
+        const nouvelleHeure = propose === aujourdhui ? heureParDefaut(propose, maintenantReel) : { hour: 0, minute: 0 };
+        setJour(propose);
+        setHeure(nouvelleHeure);
+        if (reponse === 'range') setFin(addHours(momentAlerte(propose, nouvelleHeure, maintenantReel), 1));
+      } else if (reponse === 'range' && fin <= debut) setFin(addHours(debut, 1));
+    } else if (reponse === 'range' && fin <= debut) setFin(addHours(debut, 1));
     setQuand(reponse);
   };
 
@@ -408,6 +423,7 @@ export function FormulaireUnique({
   };
 
   const changerJour = (valeur: string) => {
+    jourTouche.current = true;
     setJour(valeur);
     if (!heureChoisie) setHeure(heureParDefaut(valeur, new Date()));
     // La fin d'un moment suit son jour
@@ -431,6 +447,7 @@ export function FormulaireUnique({
       }
       setTitre(rempli.title);
       if (rempli.title) setErreurTitre('');
+      jourTouche.current = true;
       setJour(format(rempli.debut, 'yyyy-MM-dd'));
       setHeure({ hour: rempli.debut.getHours(), minute: rempli.debut.getMinutes() });
       setHeureChoisie(true);
@@ -458,7 +475,10 @@ export function FormulaireUnique({
     const reponseAFaire = reponsePermise(reponse === 'day' && rempli.alerte ? 'time' : reponse);
     setTitre(rempli.title);
     if (rempli.title) setErreurTitre('');
-    if (rempli.jour) setJour(rempli.jour);
+    if (rempli.jour) {
+      jourTouche.current = true;
+      setJour(rempli.jour);
+    }
     if (reponseAFaire === 'time' || rempli.alerte) {
       setHeure(rempli.horaire);
       setHeureChoisie(true);
@@ -1176,6 +1196,7 @@ export function FormulaireUnique({
             setHeureChoisie(true);
           } else if (selecteur === 'debut') {
             const duree = fin.getTime() - debut.getTime();
+            jourTouche.current = true;
             setJour(format(choisi, 'yyyy-MM-dd'));
             setHeure({ hour: choisi.getHours(), minute: choisi.getMinutes() });
             setHeureChoisie(true);

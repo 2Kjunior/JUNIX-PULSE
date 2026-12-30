@@ -11,6 +11,7 @@ import {
   estSansSonnerie,
   familleDepuisQuand,
   heureParDefaut,
+  jourPropose,
   mePrevenirAuDepart,
   mePrevenirPropose,
   ouvertureFormulaire,
@@ -187,5 +188,19 @@ describe('fiche 063 — le niveau « Sans sonnerie » (décision A)', () => {
     expect(data.reminders[0].alert_level).toBe('silent');
     expect(data.events[0].alert_level).toBe('silent');
     expect(() => parseBackup(sauvegarde('mute'))).toThrow();
+  });
+});
+
+describe('fiche 068 a — le soir après 23 h', () => {
+  const soir = new Date(2026, 11, 29, 23, 20);
+
+  it('une chose à une heure ou un moment est proposé le lendemain', () => {
+    expect(jourPropose('time', soir)).toBe('2026-12-30');
+    expect(jourPropose('range', soir)).toBe('2026-12-30');
+  });
+
+  it('une chose sans heure reste aujourd\'hui, comme avant 23 h', () => {
+    expect(jourPropose('day', soir)).toBe('2026-12-29');
+    expect(jourPropose('time', new Date(2026, 11, 29, 22, 59))).toBe('2026-12-29');
   });
 });

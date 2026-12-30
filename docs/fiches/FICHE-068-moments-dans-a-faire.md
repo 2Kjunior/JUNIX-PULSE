@@ -43,6 +43,6 @@ Le moment n'apparaît pas : il est passé, ou toutes ses lignes sont cochées.
 - **Replié** : les lignes sont cachées sous un résumé.
 
 ## 11. Et après
-1. Proposer une heure de début future quand on crée un moment après 23 h (aujourd'hui : 00:00 du même jour, donc passé).
+1. Fait ensuite (068 a) : après 23 h, une chose à une heure ou un moment est proposé à 00:00 le lendemain (`jourPropose`).
 2. L'heure d'une étape.
 3. Les niveaux d'étapes.
