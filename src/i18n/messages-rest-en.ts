@@ -1360,6 +1360,8 @@ export const REST_EN: Record<keyof typeof REST_FR, string> = {
   'etapes.heure.heureAvant': '1 h before',
   'etapes.heure.debut': 'At start',
   'etapes.heure.choisie': 'Pick…',
+  'etapes.heure.aLHeure': 'On time',
+  'etapes.tropTardRappel': 'Too late: the reminder rings at {time}',
   'etapes.heureChamp': 'Time',
   'etapes.validerHeure': 'Confirm the time',
   'etapes.jusqua': '{day}, until {time}',

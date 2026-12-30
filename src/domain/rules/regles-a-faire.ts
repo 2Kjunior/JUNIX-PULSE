@@ -56,7 +56,7 @@ export interface EntreeAFaire {
   etapes?: readonly LigneAFaire[];
   /** Un moment : sa sorte, pour sa couleur. */
   sorteMoment?: SorteMoment;
-  /** Un moment : son début et sa fin, pour l'heure de ses étapes (fiche 069). */
+  /** Un moment ou un rappel : son début et sa fin, pour l'heure de ses étapes (fiche 069). */
   bornes?: BornesMoment;
 }
 
@@ -103,6 +103,7 @@ export function entreeDeRappel(rappel: Rappel, idsEtiquettes: readonly string[] 
     quand: Number.isNaN(quand.getTime()) ? null : quand,
     jourSeul: false,
     fait: rappel.status === 'COMPLETED',
+    bornes: { startAt: rappel.scheduledAt, endAt: rappel.scheduledAt },
     faitLe: rappel.completedAt,
     priority: rappel.priority,
     alarme: sonneCommeAlarme(rappel),

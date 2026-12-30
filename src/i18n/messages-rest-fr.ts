@@ -1358,6 +1358,8 @@ export const REST_FR = {
   'etapes.heure.heureAvant': '1 h avant',
   'etapes.heure.debut': 'Au début',
   'etapes.heure.choisie': 'Choisir…',
+  'etapes.heure.aLHeure': 'À l’heure',
+  'etapes.tropTardRappel': 'Trop tard : le rappel sonne à {time}',
   'etapes.heureChamp': 'Heure',
   'etapes.validerHeure': 'Valider l’heure',
   'etapes.jusqua': 'Le {day}, jusqu’à {time}',

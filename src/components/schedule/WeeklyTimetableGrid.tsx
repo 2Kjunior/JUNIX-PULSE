@@ -761,11 +761,11 @@ export function WeeklyTimetableGrid({
                       {displayedDays.map(d => {
                         const dayBlocks = blocks.filter(b => b.dayOfWeek === d.num);
                         const backgroundBlocks = dayBlocks.filter(
-                          b => b.scheduleId !== 'event' && b.scheduleId !== 'reminder' && b.scheduleId !== 'task'
+                          b => b.scheduleId !== 'event' && b.scheduleId !== 'reminder' && b.scheduleId !== 'task' && b.scheduleId !== 'step'
                         );
                         // Moments and reminders together, side by side when they meet (sheet 028)
                         const foregroundBlocks = dayBlocks.filter(
-                          b => b.scheduleId === 'event' || b.scheduleId === 'task' || b.scheduleId === 'reminder'
+                          b => b.scheduleId === 'event' || b.scheduleId === 'task' || b.scheduleId === 'reminder' || b.scheduleId === 'step'
                         );
                         const positionedForeground = layoutForegroundBlocks(foregroundBlocks, largeurJour, startHour, hauteurHeure);
 
@@ -845,7 +845,7 @@ export function WeeklyTimetableGrid({
                                   <PlanningCard
                                     look={look}
                                     title={block.label}
-                                    time={isReminder && !block.fillsTime ? block.startTime : `${block.startTime} – ${block.endTime}`}
+                                    time={(isReminder || block.scheduleId === 'step') && !block.fillsTime ? block.startTime : `${block.startTime} – ${block.endTime}`}
                                     height={item.heightPx}
                                     narrow
                                     tiny={item.widthPx < TINY_CARD_WIDTH}

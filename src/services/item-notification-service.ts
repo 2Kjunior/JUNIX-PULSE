@@ -9,6 +9,7 @@ import { sonTelephonePour, sonPour } from '@/domain/rules/regles-sons';
 import { niveauDe, heuresCalmesDe } from '@/domain/rules/regles-niveau-notif';
 import { EtapeRepository } from '@/repositories/etape-repository';
 import { EventRepository } from '@/repositories/event-repository';
+import { ReminderRepository } from '@/repositories/reminder-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { TaskRepository } from '@/repositories/task-repository';
 import { NotificationService } from '@/services/notification-service';
@@ -27,6 +28,7 @@ async function sync(force: boolean): Promise<void> {
           taches: await TaskRepository.findAllActive(),
           evenements: await EventRepository.findAll(),
           etapes: await EtapeRepository.listerAvecHeure(),
+          rappels: await ReminderRepository.findAll(),
           maintenant: new Date(),
           language: useEtatAppli.getState().langue,
           heuresCalmes: heuresCalmesDe(settings),
@@ -57,7 +59,7 @@ async function sync(force: boolean): Promise<void> {
       split.alarmes.map(item =>
         item.itemType === 'TASK'
           ? alarmeDe(item, soundOf(item), `/tasks/${item.itemId}`, language, 'task', deviceUri, item.itemId)
-          : alarmeDe(item, soundOf(item), `/events/${item.itemId}`, language, 'moment', deviceUri)
+          : alarmeDe(item, soundOf(item), `/${item.itemType === 'EVENT' ? 'events' : 'reminders'}/${item.itemId}`, language, 'moment', deviceUri)
       )
     );
     const planned = handed ? split.notifications : allPlanned;

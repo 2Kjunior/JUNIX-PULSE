@@ -43,6 +43,10 @@ export interface MonthItem {
   event?: Evenement;
   reminder?: Rappel;
   task?: Tache;
+  /** Une étape à heure (fiche 069) : la page de sa chose. Elle ne se déplace pas seule. */
+  route?: string;
+  /** Sous le titre : pour une étape, le nom de sa chose. */
+  note?: string;
 }
 
 export interface MonthViewProps {
@@ -271,7 +275,7 @@ export const MonthView = memo(function MonthView({
           {ofSelected.map((item, index) => (
             <DraggableBlock
               key={item.key}
-              movable={item.kind !== 'device'}
+              movable={item.kind !== 'device' && !item.route}
               onLift={value => onLift(value, item)}
               onDragMove={onDragMove}
               accessibilityLabel={t('planning.cardA11y', { title: item.title, time: item.time ?? t('planning.noTime') })}
@@ -287,6 +291,7 @@ export const MonthView = memo(function MonthView({
                 title={item.title}
                 time={item.time ?? t('planning.noTime')}
                 place={item.place}
+                note={item.note}
                 done={item.done}
                 index={index}
                 alarm={item.reminder ? sonneCommeAlarme(item.reminder) : item.event ? sonneCommeAlarme(item.event) : false}

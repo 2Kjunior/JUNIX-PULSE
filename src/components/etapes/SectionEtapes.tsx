@@ -1,8 +1,8 @@
 /**
  * Les étapes sur la page d'un rappel ou d'un moment (fiche 065 a). Rien ne s'impose : sans étape,
  * une seule ligne « Ajouter une étape ». Un moment les nomme « À préparer » et dit « Prêt »
- * quand tout est coché, puisqu'un moment ne se coche pas lui-même. Sur un moment, chaque étape peut
- * aussi recevoir une heure (fiche 069).
+ * quand tout est coché, puisqu'un moment ne se coche pas lui-même. Sur les étapes d'un moment
+ * ou d'un rappel, chaque étape peut aussi recevoir une heure (fiche 069).
  */
 
 import { useCallback, useState } from 'react';
@@ -28,7 +28,7 @@ import { heureCourte } from '@/utils/heure-etape';
 interface Props {
   sorte: Extract<SorteElement, 'reminder' | 'event'>;
   idElement: string;
-  /** Le moment, pour donner une heure à ses étapes (fiche 069). */
+  /** Le début et la fin de la chose (pour un rappel, deux fois son heure) : ses étapes peuvent sonner (fiche 069). */
   moment?: BornesMoment;
 }
 
@@ -71,7 +71,7 @@ export function SectionEtapes({ sorte, idElement, moment: bornesMoment }: Props)
     }
     await relire();
     // Une étape ajoutée, cochée ou retirée change ce qui doit sonner
-    if (sorte === 'event') void syncItemNotifications();
+    void syncItemNotifications();
   };
 
   const definirHeure = (etape: Etape, heure: HeureEtape | null) => ecrire(() => EtapeRepository.definirHeure(etape.id, heure));
@@ -158,6 +158,7 @@ export function SectionEtapes({ sorte, idElement, moment: bornesMoment }: Props)
                   titre={etape.titre}
                   heure={etape.heure}
                   moment={bornesMoment}
+                  rappel={sorte === 'reminder'}
                   surChoix={heure => void definirHeure(etape, heure)}
                 />
               )}

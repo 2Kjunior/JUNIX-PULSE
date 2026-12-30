@@ -5,12 +5,13 @@
  * - une tâche avec une échéance : la veille à 18:00 et le jour même à 9:00 ;
  * - un moment : 15 minutes avant son début, et l'heure de partir quand il a un lieu et un temps de
  *   trajet (le « Partir … min avant » du formulaire) ;
- * - une étape d'un moment à qui on a donné une heure : à cette heure (fiche 069).
+ * - une étape d'un moment ou d'un rappel à qui on a donné une heure : à cette heure (fiche 069).
  */
 
-import { Evenement, Tache } from '../entities';
+import { Evenement, Rappel, Tache } from '../entities';
+import { cleParent, parentsDEtapes, type EtapeAHeure } from './regles-etapes-du-jour';
 import { translate } from '../../i18n/translate';
-import { instantEtape, type HeureEtape } from './regles-heure-etape';
+import { instantEtape } from './regles-heure-etape';
 import type { LangueAppli } from './regles-langue';
 import { TONS_SORTES_MOMENTS, sorteMomentDe, type TonMoment } from './regles-sortes-moments';
 import {
@@ -35,7 +36,8 @@ export const MAX_ELEMENTS_PREVUS = 40;
 /** Les moments plus lointains sont prévus par une synchro suivante. */
 export const HORIZON_MOMENTS_JOURS = 30;
 
-export type TypeNotifElement = 'TASK' | 'EVENT';
+/** REMINDER : seulement l'étape d'un rappel (fiche 069) ; le rappel lui-même a sa propre règle. */
+export type TypeNotifElement = 'TASK' | 'EVENT' | 'REMINDER';
 
 export interface NotifElementPrevue {
   identifier: string;
@@ -60,7 +62,9 @@ export interface EntreePlanElements {
   taches: readonly Tache[];
   evenements: readonly Evenement[];
   /** Les étapes pas encore faites qui ont une heure (fiche 069). */
-  etapes?: readonly { id: string; titre: string; idMoment: string; heure: HeureEtape }[];
+  etapes?: readonly EtapeAHeure[];
+  /** Les rappels, pour leurs étapes seulement. */
+  rappels?: readonly Rappel[];
   maintenant: Date;
   language?: LangueAppli;
   heuresCalmes?: HeuresCalmes;
@@ -85,6 +89,7 @@ export function prevoirNotifsElements({
   taches,
   evenements,
   etapes = [],
+  rappels = [],
   maintenant,
   language = 'fr',
   heuresCalmes = HEURES_CALMES_DEFAUT,
@@ -154,23 +159,28 @@ export function prevoirNotifsElements({
     }
   }
 
+  const parents = parentsDEtapes(evenements, rappels);
   const momentsParId = new Map(evenements.map(evenement => [evenement.id, evenement]));
+  const rappelsParId = new Map(rappels.map(rappel => [rappel.id, rappel]));
   for (const etape of etapes) {
-    const evenement = momentsParId.get(etape.idMoment);
-    if (!evenement || evenement.deletedAt) continue;
-    const instant = instantEtape(etape.heure, evenement);
+    const parent = parents.get(cleParent(etape.sorte, etape.idParent));
+    if (!parent) continue;
+    const instant = instantEtape(etape.heure, parent.bornes);
     if (!instant || instant.getTime() > horizon) continue;
-    // Une heure donnée à une étape sonne même si son moment est « Sans sonnerie » : on l'a demandée
+    const moment = parent.sorte === 'event' ? momentsParId.get(parent.id) : undefined;
+    const rappel = parent.sorte === 'reminder' ? rappelsParId.get(parent.id) : undefined;
+    const porteur = moment ?? rappel!;
+    // Une heure donnée à une étape sonne même si la chose est « Sans sonnerie » : on l'a demandée
     ajouter({
-      itemType: 'EVENT',
-      itemId: evenement.id,
+      itemType: moment ? 'EVENT' : 'REMINDER',
+      itemId: parent.id,
       stepId: etape.id,
       moment: 'momentStep',
       scheduledAt: instant,
       title: etape.titre,
-      body: evenement.title,
-      ...(evenement.color ? { color: evenement.color } : {}),
-    }, evenement.priority, { momentKind: evenement.momentKind, alertLevel: sansSonnerie(evenement) ? undefined : evenement.alertLevel });
+      body: parent.titre,
+      ...(porteur.color ? { color: porteur.color } : {}),
+    }, porteur.priority, { momentKind: moment?.momentKind, alertLevel: sansSonnerie(porteur) ? undefined : porteur.alertLevel });
   }
 
   return prevues.sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime()).slice(0, MAX_ELEMENTS_PREVUS);

@@ -31,6 +31,7 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useT } from '@/i18n';
+import type { EtapeDuJour } from '@/domain/rules/regles-etapes-du-jour';
 import { sansSonnerie, sonneCommeAlarme } from '@/domain/rules/regles-niveau-notif';
 
 import { DraggableBlock } from './DraggableBlock';
@@ -47,6 +48,9 @@ export interface DayTimeGridProps {
   reminders: Rappel[];
   tasks: Tache[];
   deviceEvents: EvenementTelephone[];
+  /** Les étapes à heure du jour (fiche 069) : hors de l'heure de leur chose, une carte ; sinon, sa note. */
+  steps?: EtapeDuJour[];
+  onOpenStep?: (step: EtapeDuJour) => void;
   onOpenEvent: (event: Evenement) => void;
   onOpenReminder: (reminder: Rappel) => void;
   onOpenTask: (task: Tache) => void;
@@ -61,6 +65,7 @@ export interface DayTimeGridProps {
 type DayCard =
   | { key: string; kind: 'event'; event: Evenement; startMin: number; endMin: number }
   | { key: string; kind: 'reminder'; reminder: Rappel; startMin: number; endMin: number }
+  | { key: string; kind: 'step'; step: EtapeDuJour; startMin: number; endMin: number }
   | { key: string; kind: 'device'; device: EvenementTelephone; startMin: number; endMin: number };
 
 /** Minutes since the start of the day shown, kept inside the day for a card that starts or ends on another. */
@@ -83,6 +88,8 @@ export const DayTimeGrid = memo(function DayTimeGrid({
   reminders,
   tasks,
   deviceEvents,
+  steps = [],
+  onOpenStep,
   onOpenEvent,
   onOpenReminder,
   onOpenTask,
@@ -123,8 +130,14 @@ export const DayTimeGrid = memo(function DayTimeGrid({
         endMin: minutesWithin(device.endAt, date),
       });
     }
+    for (const step of steps) {
+      // À l'heure d'une chose présente, elle se lit dans sa carte
+      if (step.pendant && [...events, ...reminders].some(chose => chose.id === step.parent.id)) continue;
+      const startMin = minutesDuJour(step.instant);
+      list.push({ key: `s-${step.id}`, kind: 'step', step, startMin, endMin: startMin });
+    }
     return list;
-  }, [events, reminders, deviceEvents, date]);
+  }, [events, reminders, deviceEvents, steps, date]);
 
   const { premier, dernier } = heuresJour(cards);
   const hours = Array.from({ length: dernier - premier }, (_, i) => premier + i);
@@ -257,14 +270,23 @@ export const DayTimeGrid = memo(function DayTimeGrid({
                   ? allurePlanning(theme, 'event', { sorteMoment: card.event.momentKind, couleurChoisie: card.event.color })
                   : card.kind === 'reminder'
                     ? allurePlanning(theme, 'reminder', { priorite: card.reminder.priority, couleurChoisie: card.reminder.color })
-                    : allurePlanning(theme, 'device');
-              const title = card.kind === 'event' ? card.event.title : card.kind === 'reminder' ? card.reminder.title : card.device.title;
+                    : card.kind === 'step'
+                      ? allurePlanning(theme, card.step.parent.sorte, { sorteMoment: card.step.parent.sorteMoment, couleurChoisie: card.step.parent.couleur })
+                      : allurePlanning(theme, 'device');
+              const title = card.kind === 'event' ? card.event.title : card.kind === 'reminder' ? card.reminder.title : card.kind === 'step' ? card.step.titre : card.device.title;
               const time =
                 card.kind === 'event'
                   ? `${format(new Date(card.event.startAt), 'HH:mm')} – ${format(new Date(card.event.endAt), 'HH:mm')}`
                   : card.kind === 'reminder'
                     ? reminderTime(card.reminder)
-                    : `${format(card.device.startAt, 'HH:mm')} – ${format(card.device.endAt, 'HH:mm')}`;
+                    : card.kind === 'step'
+                      ? format(card.step.instant, 'HH:mm')
+                      : `${format(card.device.startAt, 'HH:mm')} – ${format(card.device.endAt, 'HH:mm')}`;
+              const chose = card.kind === 'event' ? card.event.id : card.kind === 'reminder' ? card.reminder.id : null;
+              const sesEtapes = steps
+                .filter(step => step.pendant && step.parent.id === chose)
+                .map(step => `${format(step.instant, 'HH:mm')} · ${step.titre}`)
+                .join('\n');
               return (
                 <DraggableBlock
                   key={card.key}
@@ -273,12 +295,13 @@ export const DayTimeGrid = memo(function DayTimeGrid({
                     { top: box.top + 1, height: box.height, left: box.colonne * columnWidth, width: columnWidth - 4 },
                   ]}
                   stepY={quarter}
-                  movable={card.kind !== 'device'}
+                  movable={card.kind === 'event' || card.kind === 'reminder'}
                   onLift={setLifted}
                   accessibilityLabel={t('planning.cardA11y', { title, time })}
                   onPress={() => {
                     if (card.kind === 'event') onOpenEvent(card.event);
                     else if (card.kind === 'reminder') onOpenReminder(card.reminder);
+                    else if (card.kind === 'step') onOpenStep?.(card.step);
                     else onDeviceTouched(card.device.title);
                   }}
                   onDrop={drop => {
@@ -301,7 +324,7 @@ export const DayTimeGrid = memo(function DayTimeGrid({
                     index={index}
                     height={box.height}
                     place={card.kind === 'event' ? card.event.location : card.kind === 'device' ? card.device.location : null}
-                    note={card.kind === 'reminder' ? card.reminder.notes : null}
+                    note={sesEtapes || (card.kind === 'reminder' ? card.reminder.notes : card.kind === 'step' ? card.step.parent.titre : null)}
                     showOptions={card.kind === 'reminder' && box.colonnes <= 2}
                     narrow={columnWidth < NARROW_CARD_WIDTH}
                     alarm={card.kind === 'reminder' ? sonneCommeAlarme(card.reminder) : card.kind === 'event' ? sonneCommeAlarme(card.event) : false}

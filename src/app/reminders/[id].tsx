@@ -360,7 +360,7 @@ export default function ReminderDetailScreen() {
         ) : null}
 
         {/* Les étapes (fiche 065 a) */}
-        <SectionEtapes sorte="reminder" idElement={reminder.id} />
+        <SectionEtapes sorte="reminder" idElement={reminder.id} moment={{ startAt: reminder.scheduledAt, endAt: reminder.scheduledAt }} />
 
         {/* Send it to someone, without an account (sheet 025) */}
         {/* Changer en… (fiche 064 c) */}

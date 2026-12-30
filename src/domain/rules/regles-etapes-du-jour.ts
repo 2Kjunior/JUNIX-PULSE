@@ -1,30 +1,72 @@
-/** Les étapes à heure d'un jour du Planning (fiche 069), de la plus tôt à la plus tardive. Pur. */
+/**
+ * Les étapes qui ont une heure (fiche 069) avec la chose qui les porte, et celles d'un jour du
+ * Planning. Un rappel n'a qu'une heure : elle est à la fois son début et sa fin. Pur.
+ */
 import { isSameDay } from 'date-fns';
 
-import type { Evenement } from '../entities';
-import { instantEtape, pendantLeMoment, type HeureEtape } from './regles-heure-etape';
+import type { Evenement, Rappel, SorteMoment } from '../entities';
+import type { IdCouleur } from '../../constants/themes-couleurs';
+import { instantEtape, pendantLeMoment, type BornesMoment, type HeureEtape } from './regles-heure-etape';
+
+export interface EtapeAHeure {
+  id: string;
+  titre: string;
+  sorte: 'reminder' | 'event';
+  idParent: string;
+  heure: HeureEtape;
+}
+
+/** Ce qu'il faut savoir de la chose qui porte l'étape. */
+export interface ParentDEtape {
+  sorte: 'reminder' | 'event';
+  id: string;
+  titre: string;
+  bornes: BornesMoment;
+  couleur?: IdCouleur;
+  sorteMoment?: SorteMoment;
+}
 
 export interface EtapeDuJour {
   id: string;
   titre: string;
-  idMoment: string;
-  moment: Evenement;
+  parent: ParentDEtape;
   instant: Date;
+  /** À l'heure de la chose (entre son début et sa fin) : elle reste dans sa carte. */
   pendant: boolean;
 }
 
+export const cleParent = (sorte: string, id: string) => `${sorte}:${id}`;
+
+/** Les choses qui peuvent porter une étape à heure : ni retirées, ni (pour un rappel) faites. */
+export function parentsDEtapes(evenements: readonly Evenement[], rappels: readonly Rappel[]): Map<string, ParentDEtape> {
+  const parents = new Map<string, ParentDEtape>();
+  for (const e of evenements) {
+    if (e.deletedAt) continue;
+    parents.set(cleParent('event', e.id), {
+      sorte: 'event', id: e.id, titre: e.title, bornes: { startAt: e.startAt, endAt: e.endAt }, couleur: e.color, sorteMoment: e.momentKind,
+    });
+  }
+  for (const r of rappels) {
+    if (r.status === 'COMPLETED' || r.status === 'DELETED') continue;
+    parents.set(cleParent('reminder', r.id), {
+      sorte: 'reminder', id: r.id, titre: r.title, bornes: { startAt: r.scheduledAt, endAt: r.scheduledAt }, couleur: r.color,
+    });
+  }
+  return parents;
+}
+
 export function etapesDuJourChoisi(
-  etapes: readonly { id: string; titre: string; idMoment: string; heure: HeureEtape }[],
-  moments: ReadonlyMap<string, Evenement>,
+  etapes: readonly EtapeAHeure[],
+  parents: ReadonlyMap<string, ParentDEtape>,
   jour: Date
 ): EtapeDuJour[] {
   return etapes
     .flatMap(etape => {
-      const moment = moments.get(etape.idMoment);
-      if (!moment || moment.deletedAt) return [];
-      const instant = instantEtape(etape.heure, moment);
+      const parent = parents.get(cleParent(etape.sorte, etape.idParent));
+      if (!parent) return [];
+      const instant = instantEtape(etape.heure, parent.bornes);
       if (!instant || !isSameDay(instant, jour)) return [];
-      return [{ id: etape.id, titre: etape.titre, idMoment: etape.idMoment, moment, instant, pendant: pendantLeMoment(instant, moment) }];
+      return [{ id: etape.id, titre: etape.titre, parent, instant, pendant: pendantLeMoment(instant, parent.bornes) }];
     })
     .sort((a, b) => a.instant.getTime() - b.instant.getTime());
 }

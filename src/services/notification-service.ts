@@ -120,7 +120,7 @@ export interface ScheduleItemParams {
   identifier: string;
   /** The colour chosen for its card (sheet 043). */
   color?: IdCouleur;
-  itemType: "TASK" | "EVENT";
+  itemType: "TASK" | "EVENT" | "REMINDER";
   itemId: string;
   /** A step of a moment (sheet 069): its notification gets the "Fait" button. */
   stepId?: string;
@@ -414,7 +414,8 @@ export const NotificationService = {
           body: params.body,
           data: {
             type: params.itemType,
-            [params.itemType === "TASK" ? "taskId" : "eventId"]: params.itemId,
+            // Not "reminderId": that key means the reminder itself is ringing
+            [params.itemType === "TASK" ? "taskId" : params.itemType === "EVENT" ? "eventId" : "stepReminderId"]: params.itemId,
             level: params.level,
             ...(params.stepId ? { stepId: params.stepId } : {}),
             ...(params.sound ? { sound: params.sound } : {}),

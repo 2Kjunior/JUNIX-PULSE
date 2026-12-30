@@ -14,14 +14,14 @@ import {
 } from 'react-native';
 import { GlassAlert } from '@/components/feedback/GlassAlert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SettingsButton } from '@/components/ui/HeaderIconButton';
 import { TourInfoButton } from '@/features/mascot/TourInfoButton';
 import { TourTarget, tourTargetIf } from '@/features/mascot/TourTarget';
 import {
   format,
-  addDays,
+  addDays, eachDayOfInterval,
   subDays,
   addMinutes,
   addMonths,
@@ -61,7 +61,7 @@ import { makeCalendarStyles } from '@/styles/tabs/calendar-styles';
 import { couleurMoment } from '@/constants/sortes-moments';
 import { couleurCarte } from '@/constants/familles';
 import { allurePlanning, couleursPlanning } from '@/constants/allure-planning';
-import { etapesDuJourChoisi, type EtapeDuJour } from '@/domain/rules/regles-etapes-du-jour';
+import { etapesDuJourChoisi, parentsDEtapes, type EtapeDuJour } from '@/domain/rules/regles-etapes-du-jour';
 import { EtapeRepository } from '@/repositories/etape-repository';
 import { avecOpacite } from '@/utils/couleur';
 import { useDateLocale, useT } from '@/i18n';
@@ -137,8 +137,26 @@ export default function CalendarScreen() {
 
       setEvents(evts);
       const avecHeure = await EtapeRepository.listerAvecHeure();
-      const moments = avecHeure.length > 0 ? new Map((await EventRepository.findAll()).map(e => [e.id, e])) : new Map<string, Evenement>();
-      setEtapesDuJour(etapesDuJourChoisi(avecHeure, moments, selectedDate));
+      const parents = avecHeure.length > 0
+        ? parentsDEtapes(await EventRepository.findAll(), await ReminderRepository.findAll())
+        : parentsDEtapes([], []);
+      // Semaine : seules celles hors de l'heure de leur chose ont leur case
+      const stepBlocks: BlocPlanning[] = weekDays
+        .flatMap(day => etapesDuJourChoisi(avecHeure, parents, day))
+        .filter(etape => !etape.pendant)
+        .map(etape => ({
+          id: `step:${etape.parent.sorte}:${etape.parent.id}:${etape.id}`,
+          scheduleId: 'step',
+          label: etape.titre,
+          type: 'OTHER',
+          dayOfWeek: etape.instant.getDay(),
+          startTime: format(etape.instant, 'HH:mm'),
+          endTime: format(addMinutes(etape.instant, 30), 'HH:mm'),
+          color: allurePlanning(theme, etape.parent.sorte, { sorteMoment: etape.parent.sorteMoment, couleurChoisie: etape.parent.couleur }).couleur,
+          createdAt: etape.instant.toISOString(),
+          updatedAt: etape.instant.toISOString(),
+        }));
+      setEtapesDuJour(etapesDuJourChoisi(avecHeure, parents, selectedDate));
       setWeekEventsById(new Map(weekEvts.flat().map(e => [e.id, e])));
       setWeekRemindersById(new Map(weekRems.flat().map(r => [r.id, r])));
       setDeviceEvents(evenementsTelephoneDuJour(weekDeviceEvts, selectedDate));
@@ -219,7 +237,7 @@ export default function CalendarScreen() {
       setTasksCountByDay(taskCounts);
 
       // 100% vraies données : uniquement les événements réels et rappels de la semaine
-      setAllWeeklyBlocks([...eventBlocks, ...reminderBlocks, ...deviceBlocks]);
+      setAllWeeklyBlocks([...eventBlocks, ...reminderBlocks, ...stepBlocks, ...deviceBlocks]);
 
       // The month, only when it is shown: its moments, reminders and tasks (sheets 026 and 027)
       if (viewMode === 'month') {
@@ -278,6 +296,20 @@ export default function CalendarScreen() {
           });
         }
         items.sort((a, b) => a.day.localeCompare(b.day) || (a.time ?? '').localeCompare(b.time ?? ''));
+        for (const day of eachDayOfInterval({ start: from, end: subDays(to, 1) })) {
+          for (const etape of etapesDuJourChoisi(avecHeure, parents, day)) {
+            items.push({
+              key: `s-${etape.id}`,
+              kind: etape.parent.sorte,
+              title: etape.titre,
+              time: format(etape.instant, 'HH:mm'),
+              look: allurePlanning(theme, etape.parent.sorte, { sorteMoment: etape.parent.sorteMoment, couleurChoisie: etape.parent.couleur }),
+              note: etape.parent.titre,
+              day: cleJour(etape.instant),
+              route: `/${etape.parent.sorte === 'event' ? 'events' : 'reminders'}/${etape.parent.id}`,
+            });
+          }
+        }
         setMonthItems(items);
       }
       setScreenState('content');
@@ -339,19 +371,25 @@ export default function CalendarScreen() {
 
   // Moving a card (sheet 026): saved at once, "Annuler" in the banner
   const { moveEventBy, moveReminderBy, moveTaskTo } = usePlanningMove(load, prefs.dragStep);
-  const movableCount = viewMode === 'timetable' ? events.length + reminders.length : viewMode === 'week' ? weekEventsById.size + weekRemindersById.size : viewMode === 'month' ? monthItems.filter(i => i.kind !== 'device').length : 0;
+  const movableCount = viewMode === 'timetable' ? events.length + reminders.length : viewMode === 'week' ? weekEventsById.size + weekRemindersById.size : viewMode === 'month' ? monthItems.filter(i => i.kind !== 'device' && !i.route).length : 0;
   const dragTip = useGestureTip('planDrag', movableCount);
   // The Week view draws its moments and reminders as the Day view does (sheet 028)
   const weekLooks = useMemo(() => {
     const looks: Record<string, ReturnType<typeof allurePlanning>> = {};
     weekEventsById.forEach((e, id) => (looks[id] = allurePlanning(theme, 'event', { sorteMoment: e.momentKind, couleurChoisie: e.color })));
     weekRemindersById.forEach((r, id) => (looks[id] = allurePlanning(theme, 'reminder', { priorite: r.priority, couleurChoisie: r.color })));
+    // Une étape prend la couleur de sa chose (fiche 069)
+    for (const bloc of allWeeklyBlocks) {
+      const [prefixe, sorte, idParent] = bloc.id.split(':');
+      if (prefixe === 'step') looks[bloc.id] = looks[idParent] ?? allurePlanning(theme, sorte === 'event' ? 'event' : 'reminder');
+    }
     return looks;
-  }, [weekEventsById, weekRemindersById, theme]);
+  }, [weekEventsById, weekRemindersById, allWeeklyBlocks, theme]);
   // The Month view has its own tip, the first time it shows something to move (sheet 028)
   const monthTip = useGestureTip('monthDrag', viewMode === 'month' ? movableCount : 0);
 
   const openMonthItem = (item: MonthItem) => {
+    if (item.route) return router.push(item.route as Href);
     const id = item.key.slice(2);
     if (item.kind === 'event') router.push({ pathname: '/events/[id]', params: { id } });
     else if (item.kind === 'reminder') router.push({ pathname: '/reminders/[id]', params: { id } });
@@ -387,7 +425,7 @@ export default function CalendarScreen() {
   // "Aujourd'hui" is useful when the day, or in the Month view the month, is not the current one
   const atToday = isToday(selectedDate) && (viewMode !== 'month' || isSameMonth(shownMonth, new Date()));
   // Avant le moment, une étape a sa propre carte ; pendant, elle reste dans celle du moment
-  const etapesAvant = etapesDuJour.filter(etape => !etape.pendant || !events.some(e => e.id === etape.idMoment));
+  const etapesAvant = etapesDuJour.filter(etape => !etape.pendant || ![...events, ...reminders].some(chose => chose.id === etape.parent.id));
   const hasItems = etapesDuJour.length > 0 || events.length > 0 || reminders.length > 0 || tasks.length > 0 || deviceEvents.length > 0;
   const weekEnd = addDays(weekStart, 6);
   const weekLabel = t('calendar.weekLabel', {
@@ -569,6 +607,9 @@ export default function CalendarScreen() {
                 router.push({ pathname: '/events/[id]', params: { id: block.id } });
               } else if (block.scheduleId === 'reminder') {
                 router.push({ pathname: '/reminders/[id]', params: { id: block.id } });
+              } else if (block.scheduleId === 'step') {
+                const [, sorte, idParent] = block.id.split(':');
+                router.push(`/${sorte === 'event' ? 'events' : 'reminders'}/${idParent}` as Href);
               } else if (block.scheduleId === 'task') {
                 router.push({ pathname: '/tasks/[id]', params: { id: block.id } });
               } else {
@@ -604,6 +645,8 @@ export default function CalendarScreen() {
           reminders={reminders}
           tasks={tasks}
           deviceEvents={deviceEvents}
+          steps={etapesDuJour}
+          onOpenStep={step => router.push(`/${step.parent.sorte === 'event' ? 'events' : 'reminders'}/${step.parent.id}` as Href)}
           onOpenEvent={e => router.push({ pathname: '/events/[id]', params: { id: e.id } })}
           onOpenReminder={r => router.push({ pathname: '/reminders/[id]', params: { id: r.id } })}
           onOpenTask={task => router.push({ pathname: '/tasks/[id]', params: { id: task.id } })}
@@ -677,7 +720,7 @@ export default function CalendarScreen() {
                           </Text>
                         </View>
                       )}
-                      {etapesDuJour.filter(etape => etape.pendant && etape.idMoment === e.id).map(etape => (
+                      {etapesDuJour.filter(etape => etape.pendant && etape.parent.id === e.id).map(etape => (
                         <View key={etape.id} style={styles.metaRow} testID={`planning-step-${etape.id}`}>
                           <Ionicons name="ellipse-outline" size={13} color={theme.texte.variante} />
                           <Text style={styles.eventLocation} numberOfLines={1}>
@@ -715,9 +758,9 @@ export default function CalendarScreen() {
                     key={`agenda-step-${etape.id}`}
                     index={idx}
                     tone="primary"
-                    accentColor={allurePlanning(theme, 'event', { sorteMoment: etape.moment.momentKind, couleurChoisie: etape.moment.color }).couleur}
+                    accentColor={allurePlanning(theme, etape.parent.sorte, { sorteMoment: etape.parent.sorteMoment, couleurChoisie: etape.parent.couleur }).couleur}
                     intensity="soft"
-                    onPress={() => router.push({ pathname: '/events/[id]', params: { id: etape.idMoment } })}
+                    onPress={() => router.push(etape.parent.sorte === 'event' ? `/events/${etape.parent.id}` : `/reminders/${etape.parent.id}`)}
                     accessibilityLabel={etape.titre}
                   >
                     <View style={styles.itemRow} testID={`planning-step-${etape.id}`}>
@@ -726,7 +769,7 @@ export default function CalendarScreen() {
                       </View>
                       <View style={styles.eventBody}>
                         <Text style={styles.eventTitle}>{etape.titre}</Text>
-                        <Text style={styles.eventLocation} numberOfLines={1}>{etape.moment.title}</Text>
+                        <Text style={styles.eventLocation} numberOfLines={1}>{etape.parent.titre}</Text>
                       </View>
                     </View>
                   </GlowCard>
@@ -807,6 +850,11 @@ export default function CalendarScreen() {
                       <Text style={styles.itemTime}>
                         {format(new Date(r.scheduledAt), 'HH:mm')}
                       </Text>
+                      {etapesDuJour.filter(etape => etape.pendant && etape.parent.id === r.id).map(etape => (
+                        <Text key={etape.id} style={styles.eventLocation} numberOfLines={1} testID={`planning-step-${etape.id}`}>
+                          {format(etape.instant, 'HH:mm')} · {etape.titre}
+                        </Text>
+                      ))}
                     </View>
                     <Ionicons name="chevron-forward" size={16} color={theme.texte.desactive} />
                   </View>

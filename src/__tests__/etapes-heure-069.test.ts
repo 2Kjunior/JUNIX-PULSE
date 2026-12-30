@@ -1,5 +1,5 @@
-import type { Evenement } from '@/domain/entities';
-import { etapesDuJourChoisi } from '@/domain/rules/regles-etapes-du-jour';
+import type { Evenement, Rappel } from '@/domain/entities';
+import { etapesDuJourChoisi, parentsDEtapes } from '@/domain/rules/regles-etapes-du-jour';
 import { prevoirNotifsElements } from '@/domain/rules/regles-notif-elements';
 
 const moment = {
@@ -9,10 +9,10 @@ const moment = {
 } as unknown as Evenement;
 
 const etapes = [
-  { id: 'e1', titre: 'Le gâteau', idMoment: 'm1', heure: { mode: 'veille' as const } },
-  { id: 'e2', titre: 'La déco', idMoment: 'm1', heure: { mode: 'debut' as const } },
-  { id: 'e3', titre: 'La musique', idMoment: 'm1', heure: { mode: 'debut' as const } },
-  { id: 'e4', titre: 'Orpheline', idMoment: 'absent', heure: { mode: 'debut' as const } },
+  { id: 'e1', titre: 'Le gâteau', sorte: 'event' as const, idParent: 'm1', heure: { mode: 'veille' as const } },
+  { id: 'e2', titre: 'La déco', sorte: 'event' as const, idParent: 'm1', heure: { mode: 'debut' as const } },
+  { id: 'e3', titre: 'La musique', sorte: 'event' as const, idParent: 'm1', heure: { mode: 'debut' as const } },
+  { id: 'e4', titre: 'Orpheline', sorte: 'event' as const, idParent: 'absent', heure: { mode: 'debut' as const } },
 ];
 
 describe('les étapes à heure (fiche 069)', () => {
@@ -25,8 +25,20 @@ describe('les étapes à heure (fiche 069)', () => {
   });
 
   it('se rangent au jour du Planning, avant ou pendant', () => {
-    const moments = new Map([[moment.id, moment]]);
+    const moments = parentsDEtapes([moment], []);
     expect(etapesDuJourChoisi(etapes, moments, new Date(2027, 0, 8)).map(e => [e.id, e.pendant])).toEqual([['e1', false]]);
     expect(etapesDuJourChoisi(etapes, moments, new Date(2027, 0, 9)).map(e => [e.id, e.pendant])).toEqual([['e2', true], ['e3', true]]);
+  });
+
+  it('suivent aussi un rappel : avant ou à son heure, et mènent à lui', () => {
+    const rappel = { id: 'r1', title: 'Appeler', status: 'PENDING', priority: 'NORMAL', scheduledAt: new Date(2027, 0, 9, 10, 0).toISOString() } as unknown as Rappel;
+    const lignes = [
+      { id: 'a', titre: 'Le numéro', sorte: 'reminder' as const, idParent: 'r1', heure: { mode: 'heureAvant' as const } },
+      { id: 'b', titre: 'Les notes', sorte: 'reminder' as const, idParent: 'r1', heure: { mode: 'choisie' as const, ecart: 90 } },
+    ];
+    const prevues = prevoirNotifsElements({ taches: [], evenements: [], rappels: [rappel], etapes: lignes, maintenant: new Date(2027, 0, 1) });
+    expect(prevues.map(p => [p.itemType, p.stepId, p.scheduledAt.getHours()])).toEqual([['REMINDER', 'a', 9], ['REMINDER', 'b', 10]]);
+    const fait = { ...rappel, status: 'COMPLETED' } as Rappel;
+    expect(parentsDEtapes([], [fait]).size).toBe(0);
   });
 });

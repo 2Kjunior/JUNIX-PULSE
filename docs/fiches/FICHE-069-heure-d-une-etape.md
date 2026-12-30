@@ -4,8 +4,8 @@ Projet : Junix Pulse · Date : 30 décembre 2026 · Suite de : fiche 068
 
 ## 1. Objectif
 
-Sur la page d'un moment, chaque chose « À préparer » peut recevoir une heure. Elle sonne, se voit
-dans « À faire » et dans l'Agenda du Planning, et suit le moment quand on le déplace.
+Sur la page d'un moment ou d'un rappel, chaque étape peut recevoir une heure. Elle sonne, se voit
+dans « À faire » et dans le Planning, et suit sa chose quand on la déplace.
 
 Maquette validée : [fiche-069-heure-d-une-etape.html](../etudes/maquettes/fiche-069-heure-d-une-etape.html).
 
@@ -51,8 +51,18 @@ Sur le téléphone (avec un nouvel APK) : créer un moment dans quelques minutes
 « Au début » à l'une, attendre la notification, toucher « Fait » application fermée, rouvrir : la ligne
 est cochée.
 
-## 5. Ce qui n'est pas encore fait
+## 5. Suite 069 a : les rappels et les autres vues
 
-- Les rappels et les « à faire » n'ont pas d'heure d'étape (suite : 069 a).
-- L'Agenda montre les étapes ; les vues Journée, Semaine et Mois pas encore.
+- Les étapes d'un **rappel** ont aussi une heure : la veille, 1 h avant, à l'heure, choisir (jamais après
+  l'heure du rappel). La notification mène au rappel et a son bouton « Fait ». « Changer en… » garde
+  l'heure entre rappel et moment, et la retire vers « À faire ».
+- **Journée** et **Semaine** : une étape hors de l'heure de sa chose a sa carte, qu'on ne déplace pas.
+  **Mois** : chaque étape à heure est une ligne sous le jour.
+
+## 6. Ce qui n'est pas encore fait
+
+- Les « à faire » (sans heure) n'ont pas d'heure d'étape : leur page utilise encore l'ancienne liste de
+  sous-tâches.
+- En Semaine et en Mois, une étape **pendant** son moment ne se lit pas dans la carte de ce moment (en
+  Semaine elle n'apparaît pas).
 - La notification n'a que « Fait », pas « Plus tard ».

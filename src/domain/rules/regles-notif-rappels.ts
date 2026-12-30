@@ -187,6 +187,8 @@ export function routeNotif(data: Record<string, unknown> | null | undefined): st
   // Une échéance ou un moment (fiche 011) : son propre écran
   if (data?.type === 'TASK' && typeof data.taskId === 'string') return `/tasks/${data.taskId}`;
   if (data?.type === 'EVENT' && typeof data.eventId === 'string') return `/events/${data.eventId}`;
+  // L'étape d'un rappel (fiche 069) : la page de ce rappel
+  if (typeof data?.stepReminderId === 'string') return `/reminders/${data.stepReminderId}`;
   if (data?.type === 'HABIT' && typeof data.habitId === 'string') return `/habits/${data.habitId}`;
   // Le bilan du jour ouvre la revue du jour, où il reste toujours à lire
   if (data?.type === 'DAILY_RECAP') return '/review?period=day';

@@ -17,7 +17,7 @@ export interface Etape {
   position: number;
   creeLe: string;
   faiteLe: string | null;
-  /** Quand elle sonne (fiche 069), seulement sur un moment ; absent, c'est une simple case. */
+  /** Quand elle sonne (fiche 069), sur un moment ou un rappel ; absent, c'est une simple case. */
   heure?: HeureEtape;
 }
 
@@ -98,16 +98,17 @@ export const EtapeRepository = {
   },
 
   /** Les étapes pas encore faites qui ont une heure : pour les notifications (fiche 069). */
-  async listerAvecHeure(): Promise<(EtapeDeListe & { heure: HeureEtape; idMoment: string })[]> {
+  async listerAvecHeure(): Promise<(EtapeDeListe & { heure: HeureEtape; sorte: 'reminder' | 'event'; idParent: string })[]> {
     const db = await getDatabase();
     const lignes = await db.getAllAsync<Record<string, unknown>>(
-      `SELECT id, owner_id, title, rappel_mode, rappel_ecart FROM etapes WHERE owner_kind = 'event' AND is_completed = 0 AND rappel_mode IS NOT NULL`
+      `SELECT id, owner_kind, owner_id, title, rappel_mode, rappel_ecart FROM etapes WHERE owner_kind IN ('reminder', 'event') AND is_completed = 0 AND rappel_mode IS NOT NULL`
     );
     return lignes.map(ligne => ({
       id: ligne.id as string,
       titre: ligne.title as string,
       faite: false,
-      idMoment: ligne.owner_id as string,
+      sorte: ligne.owner_kind as 'reminder' | 'event',
+      idParent: ligne.owner_id as string,
       heure: heureDe(ligne).heure!,
     }));
   },

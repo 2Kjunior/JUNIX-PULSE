@@ -27,10 +27,12 @@ interface Props {
   titre: string;
   heure?: HeureEtape;
   moment: BornesMoment;
+  /** Sur un rappel : « À l'heure », et la fin est son heure. */
+  rappel?: boolean;
   surChoix: (heure: HeureEtape | null) => void;
 }
 
-export function HeureDeLEtape({ titre, heure, moment, surChoix }: Props) {
+export function HeureDeLEtape({ titre, heure, moment, rappel = false, surChoix }: Props) {
   const t = useT();
   const { theme } = useTheme();
   const locale = useDateLocale();
@@ -65,7 +67,7 @@ export function HeureDeLEtape({ titre, heure, moment, surChoix }: Props) {
 
   const texte = saisie ?? (instant ? format(instant, 'HH:mm') : '');
   const aide = erreur
-    ? t(erreur === 'tropTard' ? 'etapes.tropTard' : 'etapes.illisible', { time: format(fin, 'HH:mm') })
+    ? t(erreur === 'illisible' ? 'etapes.illisible' : rappel ? 'etapes.tropTardRappel' : 'etapes.tropTard', { time: format(fin, 'HH:mm') })
     : t('etapes.jusqua', { day: format(jour ?? fin, 'EEEE', { locale }), time: format(fin, 'HH:mm') });
 
   return (
@@ -73,6 +75,7 @@ export function HeureDeLEtape({ titre, heure, moment, surChoix }: Props) {
       <View style={styles.choix}>
         {MODES_HEURE_ETAPE.map(mode => {
           const actif = heure?.mode === mode;
+          const libelle = t(rappel && mode === 'debut' ? 'etapes.heure.aLHeure' : `etapes.heure.${mode}`);
           return (
             <TouchableOpacity
               key={mode}
@@ -80,10 +83,10 @@ export function HeureDeLEtape({ titre, heure, moment, surChoix }: Props) {
               onPress={() => choisirMode(mode)}
               accessibilityRole="button"
               accessibilityState={{ selected: actif }}
-              accessibilityLabel={`${t(`etapes.heure.${mode}`)} : ${titre}`}
+              accessibilityLabel={`${libelle} : ${titre}`}
               testID={`etape-heure-${mode}`}
             >
-              <Text style={[styles.puceTexte, actif && styles.puceTexteActif]}>{t(`etapes.heure.${mode}`)}</Text>
+              <Text style={[styles.puceTexte, actif && styles.puceTexteActif]}>{libelle}</Text>
             </TouchableOpacity>
           );
         })}
