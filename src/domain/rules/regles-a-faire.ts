@@ -5,6 +5,7 @@
  */
 
 import type { Evenement, Rappel, PrioriteRappel, SorteMoment, Tache } from '../entities';
+import type { BornesMoment, HeureEtape } from './regles-heure-etape';
 import { sansSonnerie, sonneCommeAlarme } from './regles-niveau-notif';
 import type { IdCouleur } from '../../constants/themes-couleurs';
 
@@ -24,6 +25,8 @@ export interface LigneAFaire {
   id: string;
   titre: string;
   faite: boolean;
+  /** Sur un moment : quand elle sonne (fiche 069). */
+  heure?: HeureEtape;
 }
 
 export interface EntreeAFaire {
@@ -53,6 +56,8 @@ export interface EntreeAFaire {
   etapes?: readonly LigneAFaire[];
   /** Un moment : sa sorte, pour sa couleur. */
   sorteMoment?: SorteMoment;
+  /** Un moment : son début et sa fin, pour l'heure de ses étapes (fiche 069). */
+  bornes?: BornesMoment;
 }
 
 export interface SectionAFaire {
@@ -130,6 +135,7 @@ export function entreeDeMoment(
     priority: moment.priority ?? 'NORMAL',
     color: moment.color,
     sorteMoment: moment.momentKind,
+    bornes: { startAt: moment.startAt, endAt: moment.endAt },
     etapes,
     idsEtiquettes,
   };

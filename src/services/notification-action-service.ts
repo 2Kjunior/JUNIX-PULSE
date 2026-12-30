@@ -12,9 +12,11 @@ import {
   TACHE_ACTIONS_RAPPEL,
 } from '@/domain/rules/regles-notif-rappels';
 import { format } from 'date-fns';
+import { EtapeRepository } from '@/repositories/etape-repository';
 import { HabitRepository } from '@/repositories/habit-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { HabitUseCases } from '@/use-cases/habit-use-cases';
+import { syncItemNotifications } from '@/services/item-notification-service';
 import { NotificationService } from '@/services/notification-service';
 import { completeReminder, snoozeReminder } from '@/use-cases/reminder-use-cases';
 import { journal } from '@/utils/journal';
@@ -148,8 +150,42 @@ export function parseBackgroundHabit(data: unknown): HabitActionRequest | null {
   };
 }
 
+export interface StepActionRequest {
+  actionIdentifier: string;
+  notificationIdentifier: string;
+  stepId: string;
+}
+
+/** "Fait" on the notification of a step (sheet 069): ticks it; a second tap changes nothing. */
+export async function runStepAction(request: StepActionRequest): Promise<'completed' | 'skipped'> {
+  if (actionNotifPour(request.actionIdentifier) !== 'stepDone') return 'skipped';
+  await NotificationService.dismiss(request.notificationIdentifier);
+  await EtapeRepository.cocher(request.stepId, true);
+  await syncItemNotifications();
+  return 'completed';
+}
+
+/** What the background task receives for "Fait" on a step, or null for anything else. */
+export function parseBackgroundStep(data: unknown): StepActionRequest | null {
+  const response = record(data);
+  const request = record(record(response?.notification)?.request);
+  if (typeof response?.actionIdentifier !== 'string' || typeof request?.identifier !== 'string') return null;
+  const stepId = dataField(request.content, 'stepId');
+  if (!stepId) return null;
+  return { actionIdentifier: response.actionIdentifier, notificationIdentifier: request.identifier, stepId };
+}
+
 /** Body of the background task: never throws, the system would only retry. */
 export async function handleBackgroundResponse(data: unknown): Promise<void> {
+  const step = parseBackgroundStep(data);
+  if (step) {
+    try {
+      await runStepAction(step);
+    } catch (error) {
+      journal.erreur('[NotificationAction] Action de l etape impossible', error);
+    }
+    return;
+  }
   const habit = parseBackgroundHabit(data);
   if (habit) {
     try {

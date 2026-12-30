@@ -319,7 +319,7 @@ export default function EventDetailScreen() {
         </GlowCard>
 
         {/* Les choses à préparer (fiche 065 a) */}
-        <SectionEtapes sorte="event" idElement={event.id} />
+        <SectionEtapes sorte="event" idElement={event.id} moment={event} />
 
         {/* Personnes associées, modifiables ici */}
         <View style={styles.section}>

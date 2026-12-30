@@ -17,7 +17,7 @@ import {
   ACTION_RAPPEL_FAIT,
   ACTION_RAPPEL_REPORT,
   TACHE_ACTIONS_RAPPEL,
-  ID_CATEGORIE_RAPPEL,
+  ACTION_ETAPE_FAITE, ID_CATEGORIE_ETAPE, ID_CATEGORIE_RAPPEL,
 } from "@/domain/rules/regles-notif-rappels";
 import { Platform } from "react-native";
 import { NOTIFICATION_CHANNEL_ID, NOTIFICATION_SOUND_WAV_FILENAME } from "@/services/sound/notification-sound-constants";
@@ -122,6 +122,8 @@ export interface ScheduleItemParams {
   color?: IdCouleur;
   itemType: "TASK" | "EVENT";
   itemId: string;
+  /** A step of a moment (sheet 069): its notification gets the "Fait" button. */
+  stepId?: string;
   title: string;
   body: string;
   scheduledAt: Date;
@@ -302,6 +304,14 @@ export const NotificationService = {
             options: { opensAppToForeground: opensApp },
           },
         ]);
+        // A step of a moment that rings (sheet 069): "Fait" ticks it
+        await Notifications.setNotificationCategoryAsync(ID_CATEGORIE_ETAPE, [
+          {
+            identifier: ACTION_ETAPE_FAITE,
+            buttonTitle: t('notifAction.habitDone'),
+            options: { opensAppToForeground: opensApp },
+          },
+        ]);
         // A habit that rings (sheet 019): one button, "Fait", which ticks the habit of the day
         await Notifications.setNotificationCategoryAsync(ID_CATEGORIE_HABITUDE, [
           {
@@ -406,10 +416,12 @@ export const NotificationService = {
             type: params.itemType,
             [params.itemType === "TASK" ? "taskId" : "eventId"]: params.itemId,
             level: params.level,
+            ...(params.stepId ? { stepId: params.stepId } : {}),
             ...(params.sound ? { sound: params.sound } : {}),
             ...(params.insists ? { insists: true } : {}),
             ...phoneData(params.phone),
           },
+          ...(params.stepId ? { categoryIdentifier: ID_CATEGORIE_ETAPE } : {}),
           sound: params.sound
             ? soundFileOf(params.sound)
             : params.soundOn && params.level !== "discreet" ? NOTIFICATION_SOUND_WAV_FILENAME : false,

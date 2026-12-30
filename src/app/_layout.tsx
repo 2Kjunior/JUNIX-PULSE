@@ -50,7 +50,7 @@ import { getMascotPresence, setMascotSettings, subscribeMascotSettings } from "@
 import { mascotSettingsFrom } from "@/services/mascot/mascot-settings-service";
 import { syncDailyRecapNotifications } from "@/services/daily-recap-service";
 import { actionNotifPour, routeNotif } from "@/domain/rules/regles-notif-rappels";
-import { runHabitAction, runReminderAction } from "@/services/notification-action-service";
+import { runHabitAction, runStepAction, runReminderAction } from "@/services/notification-action-service";
 import { setHapticsEnabled, startActionHaptics } from "@/services/haptic-service";
 import { subscribeMascotEvents } from "@/services/mascot/mascot-event-bus";
 import { refreshTodayWidget } from "@/widget/widget-task-handler";
@@ -128,6 +128,16 @@ async function openNotification(response: NotificationResponse, atLaunch = false
   if (action !== "open") {
     // On Android a button tap with the app closed went to the background task, already done
     if (atLaunch && Platform.OS === "android") return;
+    // "Fait" on a step of a moment (sheet 069)
+    if (action === "stepDone") {
+      if (typeof data?.stepId !== "string") return;
+      await runStepAction({
+        actionIdentifier: response.actionIdentifier,
+        notificationIdentifier: response.notification.request.identifier,
+        stepId: data.stepId,
+      });
+      return;
+    }
     // "Fait" on a habit that rang (sheet 019)
     if (action === "habitDone") {
       if (typeof data?.habitId !== "string") return;

@@ -1,7 +1,8 @@
 /**
  * Les étapes sur la page d'un rappel ou d'un moment (fiche 065 a). Rien ne s'impose : sans étape,
  * une seule ligne « Ajouter une étape ». Un moment les nomme « À préparer » et dit « Prêt »
- * quand tout est coché, puisqu'un moment ne se coche pas lui-même.
+ * quand tout est coché, puisqu'un moment ne se coche pas lui-même. Sur un moment, chaque étape peut
+ * aussi recevoir une heure (fiche 069).
  */
 
 import { useCallback, useState } from 'react';
@@ -9,24 +10,33 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
+import { HeureDeLEtape } from '@/components/etapes/HeureDeLEtape';
 import { GlowCard } from '@/components/ui/GlowCard';
 import type { PaletteTheme } from '@/constants/palettes';
 import { Espacement, Rayon, Typographie } from '@/constants/theme';
 import type { SorteElement } from '@/domain/entities';
+import type { BornesMoment, HeureEtape } from '@/domain/rules/regles-heure-etape';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useT } from '@/i18n';
+import { useDateLocale, useT } from '@/i18n';
 import { EtapeRepository, type Etape } from '@/repositories/etape-repository';
+import { syncItemNotifications } from '@/services/item-notification-service';
 import { emitMascotEvent } from '@/services/mascot/mascot-event-bus';
 import { useEtatAppli } from '@/store/etat-appli';
+import { heureCourte } from '@/utils/heure-etape';
 
 interface Props {
   sorte: Extract<SorteElement, 'reminder' | 'event'>;
   idElement: string;
+  /** Le moment, pour donner une heure à ses étapes (fiche 069). */
+  moment?: BornesMoment;
 }
 
-export function SectionEtapes({ sorte, idElement }: Props) {
+export function SectionEtapes({ sorte, idElement, moment: bornesMoment }: Props) {
   const t = useT();
+  const locale = useDateLocale();
+  // L'étape dont les choix d'heure sont dépliés
+  const [ouverte, setOuverte] = useState<string | null>(null);
   const { theme } = useTheme();
   const styles = useStylesDuTheme(creerStyles);
   const { afficherBandeau } = useEtatAppli();
@@ -60,7 +70,11 @@ export function SectionEtapes({ sorte, idElement }: Props) {
       afficherBandeau(t('common.genericError'));
     }
     await relire();
+    // Une étape ajoutée, cochée ou retirée change ce qui doit sonner
+    if (sorte === 'event') void syncItemNotifications();
   };
+
+  const definirHeure = (etape: Etape, heure: HeureEtape | null) => ecrire(() => EtapeRepository.definirHeure(etape.id, heure));
 
   const ajouter = async () => {
     const titre = saisie.trim();
@@ -100,7 +114,8 @@ export function SectionEtapes({ sorte, idElement }: Props) {
               <View style={[styles.barreFaite, { width: `${(faites / etapes.length) * 100}%` }]} />
             </View>
             {etapes.map(etape => (
-              <View key={etape.id} style={styles.ligne}>
+              <View key={etape.id}>
+              <View style={styles.ligne}>
                 <TouchableOpacity
                   style={styles.cocher}
                   onPress={() => void cocher(etape)}
@@ -115,6 +130,20 @@ export function SectionEtapes({ sorte, idElement }: Props) {
                   />
                   <Text style={[styles.texte, etape.faite && styles.texteFait]}>{etape.titre}</Text>
                 </TouchableOpacity>
+                {bornesMoment && !etape.faite && (
+                  <TouchableOpacity
+                    style={styles.quand}
+                    onPress={() => setOuverte(ouverte === etape.id ? null : etape.id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: ouverte === etape.id }}
+                    accessibilityLabel={t('etapes.quandA11y', { title: etape.titre })}
+                    testID={`etape-quand-${etape.id}`}
+                  >
+                    <Text style={styles.quandTexte}>
+                      {(etape.heure && heureCourte(etape.heure, bornesMoment, locale)) || t('etapes.quand')}
+                    </Text>
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity
                   style={styles.retirer}
                   onPress={() => void retirer(etape)}
@@ -123,6 +152,15 @@ export function SectionEtapes({ sorte, idElement }: Props) {
                 >
                   <Ionicons name="close" size={18} color={theme.texte.desactive} />
                 </TouchableOpacity>
+              </View>
+              {bornesMoment && !etape.faite && ouverte === etape.id && (
+                <HeureDeLEtape
+                  titre={etape.titre}
+                  heure={etape.heure}
+                  moment={bornesMoment}
+                  surChoix={heure => void definirHeure(etape, heure)}
+                />
+              )}
               </View>
             ))}
           </>
@@ -181,6 +219,15 @@ const creerStyles = (theme: PaletteTheme) =>
     texte: { ...Typographie.corpsMoyen, flex: 1, color: theme.texte.principal },
     texteFait: { color: theme.texte.variante, textDecorationLine: 'line-through' },
     retirer: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+    quand: {
+      minHeight: 36,
+      justifyContent: 'center',
+      paddingHorizontal: Espacement.sm,
+      borderRadius: Rayon.plein,
+      borderWidth: 1,
+      borderColor: theme.contour.variante,
+    },
+    quandTexte: { ...Typographie.corpsPetit, fontWeight: '700', color: theme.principal.defaut },
     champ: { ...Typographie.corpsMoyen, flex: 1, minHeight: 44, color: theme.texte.principal },
     ajout: { flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 44 },
     ajoutTexte: { ...Typographie.corpsMoyen, fontWeight: '600', color: theme.principal.defaut },

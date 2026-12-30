@@ -811,5 +811,14 @@ export const MIGRATIONS: Migration[] = [
       ${RECOPIE_VERS_ETAPES_SQL}
     `,
   },
+  {
+    version: 48,
+    name: 'add_step_time',
+    sql: `
+      -- L heure d une etape d un moment (fiche 069) : le choix, et pour « choisie » l ecart en minutes avec le debut
+      ALTER TABLE etapes ADD COLUMN rappel_mode TEXT;
+      ALTER TABLE etapes ADD COLUMN rappel_ecart INTEGER;
+    `,
+  },
 ];
 

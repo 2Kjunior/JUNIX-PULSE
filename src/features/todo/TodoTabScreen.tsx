@@ -46,6 +46,7 @@ import { routeModifier } from '@/features/create/new-item-route';
 import { useTheme } from '@/hooks/use-theme';
 import { type MessageKey, useT } from '@/i18n';
 import { EtapeRepository } from '@/repositories/etape-repository';
+import { syncItemNotifications } from '@/services/item-notification-service';
 import { EventRepository } from '@/repositories/event-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { TagRepository } from '@/repositories/tag-repository';
@@ -154,6 +155,8 @@ export function TodoTabScreen() {
   const cocherEtape = async (ligne: LigneAFaire) => {
     try {
       await EtapeRepository.cocher(ligne.id, !ligne.faite);
+      // Cochée, elle ne doit plus sonner (fiche 069)
+      void syncItemNotifications();
     } catch (e) {
       afficherBandeau(e instanceof Error ? e.message : t('common.error'));
     }

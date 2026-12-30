@@ -20,7 +20,7 @@ export type NiveauNotif = NiveauAlerte;
 export const NIVEAUX_NOTIF: readonly NiveauNotif[] = NIVEAUX_ALERTE;
 
 /** Ce qui sonne : un rappel, une échéance (la veille, le jour même), un moment (avant lui, l'heure de partir). */
-export type MomentNotif = 'reminder' | 'taskEve' | 'taskDay' | 'momentBefore' | 'momentLeave' | 'habit';
+export type MomentNotif = 'reminder' | 'taskEve' | 'taskDay' | 'momentBefore' | 'momentLeave' | 'momentStep' | 'habit';
 
 /** Le niveau de chaque moment avant les critères, avec les réglages par défaut. La veille d'une échéance informe seulement. */
 export const NIVEAUX_DE_BASE: Readonly<Record<MomentNotif, NiveauNotif>> = {
@@ -29,6 +29,7 @@ export const NIVEAUX_DE_BASE: Readonly<Record<MomentNotif, NiveauNotif>> = {
   taskDay: 'normal',
   momentBefore: 'normal',
   momentLeave: 'normal',
+  momentStep: 'normal',
   habit: 'normal',
 };
 
@@ -48,6 +49,7 @@ export function familleAlerteDe(moment: MomentNotif): FamilleAlerte {
       return 'deadline';
     case 'momentBefore':
     case 'momentLeave':
+    case 'momentStep':
       return 'moment';
     default:
       return moment;

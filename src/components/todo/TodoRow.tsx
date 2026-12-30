@@ -23,6 +23,7 @@ import type { EntreeAFaire, LigneAFaire } from '@/domain/rules/regles-a-faire';
 import { useTheme } from '@/hooks/use-theme';
 import { useTransparenceReduite } from '@/hooks/use-transparence-reduite';
 import { useDateLocale, useT } from '@/i18n';
+import { heureCourte } from '@/utils/heure-etape';
 import { useEtatAppli } from '@/store/etat-appli';
 import { melangerHex, PART_FOND_PALE } from '@/utils/couleur';
 
@@ -222,6 +223,11 @@ export function TodoRow({
                   <Text style={{ flex: 1, ...Typographie.corpsPetit, color: etape.faite ? palette.texte.variante : palette.texte.principal, textDecorationLine: etape.faite ? 'line-through' : 'none' }}>
                     {etape.titre}
                   </Text>
+                  {etape.heure && entry.bornes && !etape.faite ? (
+                    <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>
+                      {heureCourte(etape.heure, entry.bornes, locale)}
+                    </Text>
+                  ) : null}
                 </TouchableOpacity>
               ))
             : null}

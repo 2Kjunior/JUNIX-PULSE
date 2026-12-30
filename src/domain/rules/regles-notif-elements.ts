@@ -4,11 +4,13 @@
  * (reminder-notification-rules).
  * - une tâche avec une échéance : la veille à 18:00 et le jour même à 9:00 ;
  * - un moment : 15 minutes avant son début, et l'heure de partir quand il a un lieu et un temps de
- *   trajet (le « Partir … min avant » du formulaire).
+ *   trajet (le « Partir … min avant » du formulaire) ;
+ * - une étape d'un moment à qui on a donné une heure : à cette heure (fiche 069).
  */
 
 import { Evenement, Tache } from '../entities';
 import { translate } from '../../i18n/translate';
+import { instantEtape, type HeureEtape } from './regles-heure-etape';
 import type { LangueAppli } from './regles-langue';
 import { TONS_SORTES_MOMENTS, sorteMomentDe, type TonMoment } from './regles-sortes-moments';
 import {
@@ -39,6 +41,8 @@ export interface NotifElementPrevue {
   identifier: string;
   itemType: TypeNotifElement;
   itemId: string;
+  /** L'étape qui sonne (fiche 069) : son bouton « Fait » la coche. */
+  stepId?: string;
   moment: MomentNotif;
   title: string;
   body: string;
@@ -55,6 +59,8 @@ export interface NotifElementPrevue {
 export interface EntreePlanElements {
   taches: readonly Tache[];
   evenements: readonly Evenement[];
+  /** Les étapes pas encore faites qui ont une heure (fiche 069). */
+  etapes?: readonly { id: string; titre: string; idMoment: string; heure: HeureEtape }[];
   maintenant: Date;
   language?: LangueAppli;
   heuresCalmes?: HeuresCalmes;
@@ -78,6 +84,7 @@ function horloge(date: Date): string {
 export function prevoirNotifsElements({
   taches,
   evenements,
+  etapes = [],
   maintenant,
   language = 'fr',
   heuresCalmes = HEURES_CALMES_DEFAUT,
@@ -103,7 +110,7 @@ export function prevoirNotifsElements({
     prevues.push({
       ...element,
       // L'heure est dans l'identifiant : une nouvelle date donne une nouvelle notification, et l'ancienne est annulée
-      identifier: `${PREFIXE_ID_ELEMENT}${element.itemType.toLowerCase()}-${element.itemId}-${element.moment}-${element.scheduledAt.getTime()}`,
+      identifier: `${PREFIXE_ID_ELEMENT}${element.itemType.toLowerCase()}-${element.stepId ?? element.itemId}-${element.moment}-${element.scheduledAt.getTime()}`,
       level,
       ...(element.itemType === 'EVENT' ? { tone: TONS_SORTES_MOMENTS[sorteMomentDe(moment?.momentKind)] } : {}),
       ...(insiste(priority, level) ? { insists: true } : {}),
@@ -145,6 +152,25 @@ export function prevoirNotifsElements({
         body: translate(language, 'itemNotif.momentBefore', { time: horloge(debut) }),
       }, evenement.priority, evenement);
     }
+  }
+
+  const momentsParId = new Map(evenements.map(evenement => [evenement.id, evenement]));
+  for (const etape of etapes) {
+    const evenement = momentsParId.get(etape.idMoment);
+    if (!evenement || evenement.deletedAt) continue;
+    const instant = instantEtape(etape.heure, evenement);
+    if (!instant || instant.getTime() > horizon) continue;
+    // Une heure donnée à une étape sonne même si son moment est « Sans sonnerie » : on l'a demandée
+    ajouter({
+      itemType: 'EVENT',
+      itemId: evenement.id,
+      stepId: etape.id,
+      moment: 'momentStep',
+      scheduledAt: instant,
+      title: etape.titre,
+      body: evenement.title,
+      ...(evenement.color ? { color: evenement.color } : {}),
+    }, evenement.priority, { momentKind: evenement.momentKind, alertLevel: sansSonnerie(evenement) ? undefined : evenement.alertLevel });
   }
 
   return prevues.sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime()).slice(0, MAX_ELEMENTS_PREVUS);

@@ -7,6 +7,7 @@
 import { PREFIXE_ID_ELEMENT, prevoirNotifsElements, type NotifElementPrevue } from '@/domain/rules/regles-notif-elements';
 import { sonTelephonePour, sonPour } from '@/domain/rules/regles-sons';
 import { niveauDe, heuresCalmesDe } from '@/domain/rules/regles-niveau-notif';
+import { EtapeRepository } from '@/repositories/etape-repository';
 import { EventRepository } from '@/repositories/event-repository';
 import { SettingsRepository } from '@/repositories/settings-repository';
 import { TaskRepository } from '@/repositories/task-repository';
@@ -25,6 +26,7 @@ async function sync(force: boolean): Promise<void> {
       ? prevoirNotifsElements({
           taches: await TaskRepository.findAllActive(),
           evenements: await EventRepository.findAll(),
+          etapes: await EtapeRepository.listerAvecHeure(),
           maintenant: new Date(),
           language: useEtatAppli.getState().langue,
           heuresCalmes: heuresCalmesDe(settings),
@@ -94,6 +96,7 @@ async function sync(force: boolean): Promise<void> {
         identifier: item.identifier,
         itemType: item.itemType,
         itemId: item.itemId,
+        stepId: item.stepId,
         title: item.title,
         body: item.body,
         scheduledAt: item.scheduledAt,

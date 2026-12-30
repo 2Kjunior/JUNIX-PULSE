@@ -61,6 +61,8 @@ import { makeCalendarStyles } from '@/styles/tabs/calendar-styles';
 import { couleurMoment } from '@/constants/sortes-moments';
 import { couleurCarte } from '@/constants/familles';
 import { allurePlanning, couleursPlanning } from '@/constants/allure-planning';
+import { etapesDuJourChoisi, type EtapeDuJour } from '@/domain/rules/regles-etapes-du-jour';
+import { EtapeRepository } from '@/repositories/etape-repository';
 import { avecOpacite } from '@/utils/couleur';
 import { useDateLocale, useT } from '@/i18n';
 
@@ -87,6 +89,8 @@ export default function CalendarScreen() {
   // La fenêtre « Ajouter » du bouton flottant (fiche 064 b) ; un créneau ouvre directement un Moment
   const [ajoutOuvert, setAjoutOuvert] = useState(false);
   const [events, setEvents] = useState<Evenement[]>([]);
+  // Les étapes qui ont une heure le jour choisi (fiche 069)
+  const [etapesDuJour, setEtapesDuJour] = useState<EtapeDuJour[]>([]);
   const [deviceEvents, setDeviceEvents] = useState<EvenementTelephone[]>([]);
   const [reminders, setReminders] = useState<Rappel[]>([]);
   const [tasks, setTasks] = useState<Tache[]>([]);
@@ -132,6 +136,9 @@ export default function CalendarScreen() {
       ]);
 
       setEvents(evts);
+      const avecHeure = await EtapeRepository.listerAvecHeure();
+      const moments = avecHeure.length > 0 ? new Map((await EventRepository.findAll()).map(e => [e.id, e])) : new Map<string, Evenement>();
+      setEtapesDuJour(etapesDuJourChoisi(avecHeure, moments, selectedDate));
       setWeekEventsById(new Map(weekEvts.flat().map(e => [e.id, e])));
       setWeekRemindersById(new Map(weekRems.flat().map(r => [r.id, r])));
       setDeviceEvents(evenementsTelephoneDuJour(weekDeviceEvts, selectedDate));
@@ -379,7 +386,9 @@ export default function CalendarScreen() {
 
   // "Aujourd'hui" is useful when the day, or in the Month view the month, is not the current one
   const atToday = isToday(selectedDate) && (viewMode !== 'month' || isSameMonth(shownMonth, new Date()));
-  const hasItems = events.length > 0 || reminders.length > 0 || tasks.length > 0 || deviceEvents.length > 0;
+  // Avant le moment, une étape a sa propre carte ; pendant, elle reste dans celle du moment
+  const etapesAvant = etapesDuJour.filter(etape => !etape.pendant || !events.some(e => e.id === etape.idMoment));
+  const hasItems = etapesDuJour.length > 0 || events.length > 0 || reminders.length > 0 || tasks.length > 0 || deviceEvents.length > 0;
   const weekEnd = addDays(weekStart, 6);
   const weekLabel = t('calendar.weekLabel', {
     from: format(weekStart, 'd MMM', { locale: dateLocale }),
@@ -668,6 +677,14 @@ export default function CalendarScreen() {
                           </Text>
                         </View>
                       )}
+                      {etapesDuJour.filter(etape => etape.pendant && etape.idMoment === e.id).map(etape => (
+                        <View key={etape.id} style={styles.metaRow} testID={`planning-step-${etape.id}`}>
+                          <Ionicons name="ellipse-outline" size={13} color={theme.texte.variante} />
+                          <Text style={styles.eventLocation} numberOfLines={1}>
+                            {format(etape.instant, 'HH:mm')} · {etape.titre}
+                          </Text>
+                        </View>
+                      ))}
                     </View>
 
                     <View
@@ -683,6 +700,37 @@ export default function CalendarScreen() {
                   </View>
                   </GlowCard>
                 )))}
+              </View>
+            )}
+
+            {/* Les étapes à préparer à leur heure (fiche 069) */}
+            {etapesAvant.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Ionicons name="checkbox-outline" size={16} color={couleursPlanning(theme).moment} />
+                  <Text style={styles.sectionTitle}>{t('etapes.aPreparer')}</Text>
+                </View>
+                {etapesAvant.map((etape, idx) => (
+                  <GlowCard
+                    key={`agenda-step-${etape.id}`}
+                    index={idx}
+                    tone="primary"
+                    accentColor={allurePlanning(theme, 'event', { sorteMoment: etape.moment.momentKind, couleurChoisie: etape.moment.color }).couleur}
+                    intensity="soft"
+                    onPress={() => router.push({ pathname: '/events/[id]', params: { id: etape.idMoment } })}
+                    accessibilityLabel={etape.titre}
+                  >
+                    <View style={styles.itemRow} testID={`planning-step-${etape.id}`}>
+                      <View style={styles.eventTimeCol}>
+                        <Text style={styles.eventTimeText}>{format(etape.instant, 'HH:mm')}</Text>
+                      </View>
+                      <View style={styles.eventBody}>
+                        <Text style={styles.eventTitle}>{etape.titre}</Text>
+                        <Text style={styles.eventLocation} numberOfLines={1}>{etape.moment.title}</Text>
+                      </View>
+                    </View>
+                  </GlowCard>
+                ))}
               </View>
             )}
 
