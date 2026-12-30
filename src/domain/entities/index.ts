@@ -311,6 +311,8 @@ export interface BlocPlanning {
   color?: string;
   /** Un rappel avec une durée : la carte montre son début et sa fin (fiche 033). */
   fillsTime?: boolean;
+  /** Sous le titre, si la carte est assez haute : les étapes à leur heure (fiche 069). */
+  note?: string;
   createdAt: string;
   updatedAt: string;
 }

@@ -50,8 +50,8 @@ export const ChangementSorteRepository = {
    */
   async deplacerLiens(depuis: SorteElement, vers: SorteElement, id: string): Promise<void> {
     const db = await getDatabase();
-    // Une chose « à faire » n'a pas d'heure d'étape (fiche 069) ; un moment et un rappel la gardent
-    if (vers === 'task') await db.runAsync('UPDATE etapes SET rappel_mode = NULL, rappel_ecart = NULL WHERE owner_kind = ? AND owner_id = ?', depuis, id);
+    // Une chose « à faire » n'a pas d'heure (fiche 069) : seules les heures données avec leur date y restent
+    if (vers === 'task') await db.runAsync("UPDATE etapes SET rappel_mode = NULL, rappel_ecart = NULL WHERE owner_kind = ? AND owner_id = ? AND rappel_mode <> 'date'", depuis, id);
     await db.runAsync('UPDATE etapes SET owner_kind = ? WHERE owner_kind = ? AND owner_id = ?', vers, depuis, id);
     await db.runAsync('UPDATE item_invites SET item_type = ? WHERE item_type = ? AND item_id = ?', vers, depuis, id);
     await db.runAsync(

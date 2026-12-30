@@ -16,7 +16,7 @@ import { EtapeRepository } from '@/repositories/etape-repository';
 import { HabitRepository } from '@/repositories/habit-repository';
 import { ReminderRepository } from '@/repositories/reminder-repository';
 import { HabitUseCases } from '@/use-cases/habit-use-cases';
-import { syncItemNotifications } from '@/services/item-notification-service';
+import { postponeStep, syncItemNotifications } from '@/services/item-notification-service';
 import { NotificationService } from '@/services/notification-service';
 import { completeReminder, snoozeReminder } from '@/use-cases/reminder-use-cases';
 import { journal } from '@/utils/journal';
@@ -156,10 +156,16 @@ export interface StepActionRequest {
   stepId: string;
 }
 
-/** "Fait" on the notification of a step (sheet 069): ticks it; a second tap changes nothing. */
-export async function runStepAction(request: StepActionRequest): Promise<'completed' | 'skipped'> {
-  if (actionNotifPour(request.actionIdentifier) !== 'stepDone') return 'skipped';
+/** "Fait" or "Dans 1 h" on the notification of a step (sheet 069); a second tap changes nothing. */
+export async function runStepAction(request: StepActionRequest): Promise<'completed' | 'snoozed' | 'skipped'> {
+  const action = actionNotifPour(request.actionIdentifier);
+  if (action !== 'stepDone' && action !== 'stepLater') return 'skipped';
   await NotificationService.dismiss(request.notificationIdentifier);
+  if (action === 'stepLater') {
+    // One postponed notification per step: a second tap replaces it
+    await postponeStep(request.stepId, ACTION_RAPPEL_REPORT_MINUTES);
+    return 'snoozed';
+  }
   await EtapeRepository.cocher(request.stepId, true);
   await syncItemNotifications();
   return 'completed';

@@ -1,11 +1,11 @@
 /**
- * The page of a task: its status, Focus, what it says and its subtasks, ticked here.
+ * The page of a task: its status, Focus, what it says and its steps (SectionEtapes).
  * Changing the task opens the "To do" form that created it (sheet 022, /tasks/edit/[id]); the
  * page reads the task again when it comes back to the front.
  */
 
 import { useCallback, useMemo, useState } from 'react';
-import { View, Text, TextInput, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { openFocusForTask } from '@/features/focus/open-focus';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,13 +14,14 @@ import { format } from 'date-fns';
 
 import { TaskRepository } from '@/repositories/task-repository';
 import { TaskUseCases } from '@/use-cases/task-use-cases';
-import { Tache, SousTache, StatutTache } from '@/domain/entities';
+import { Tache, StatutTache } from '@/domain/entities';
 import { useEtatAppli } from '@/store/etat-appli';
 import { Espacement, Rayon, Typographie } from '@/constants/theme';
 import { BoutonRefaire } from '@/components/create/BoutonRefaire';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
+import { SectionEtapes } from '@/components/etapes/SectionEtapes';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { makeTaskDetailStyles } from '@/styles/tasks/task-detail-styles';
@@ -49,9 +50,7 @@ export default function TaskDetailScreen() {
 
   const [screenState, setScreenState] = useState<ScreenState>('loading');
   const [task, setTask] = useState<Tache | null>(null);
-  const [subtasks, setSubtasks] = useState<SousTache[]>([]);
   const [error, setError] = useState('');
-  const [newSubtaskInput, setNewSubtaskInput] = useState('');
 
   const statusLabels: Record<StatutTache, { label: string; color: string; icon: keyof typeof Ionicons.glyphMap }> = useMemo(() => ({
     INBOX: { label: t('taskDetail.status.INBOX'), color: theme.texte.variante, icon: 'file-tray-outline' },
@@ -68,14 +67,13 @@ export default function TaskDetailScreen() {
       return;
     }
     try {
-      const [loaded, subs] = await Promise.all([TaskRepository.findById(id), TaskRepository.findSubtasks(id)]);
+      const loaded = await TaskRepository.findById(id);
       if (!loaded) {
         setError(t('taskDetail.notFound'));
         setScreenState('error');
         return;
       }
       setTask(loaded);
-      setSubtasks(subs);
       setScreenState('content');
     } catch (e) {
       setError(e instanceof Error ? e.message : t('taskDetail.loadError'));
@@ -89,37 +87,6 @@ export default function TaskDetailScreen() {
       void load();
     }, [load])
   );
-
-  // ─── Subtasks ──────────────────────────────────────────────────────────────
-
-  async function handleToggleSubtask(subtaskId: string, currentCompleted: boolean) {
-    if (!id) return;
-    const nextCompleted = !currentCompleted;
-    setSubtasks(prev => prev.map(s => (s.id === subtaskId ? { ...s, isCompleted: nextCompleted } : s)));
-    await TaskUseCases.toggleSubtask(subtaskId, nextCompleted);
-  }
-
-  async function handleAddSubtask() {
-    if (!id || !newSubtaskInput.trim()) return;
-    const added = await TaskUseCases.addSubtask(id, newSubtaskInput);
-    setSubtasks(prev => [...prev, added]);
-    setNewSubtaskInput('');
-  }
-
-  async function handleDeleteSubtask(subtaskId: string) {
-    const deleted = subtasks.find(s => s.id === subtaskId);
-    setSubtasks(prev => prev.filter(s => s.id !== subtaskId));
-    await TaskUseCases.deleteSubtask(subtaskId);
-    afficherBandeau(t('taskDetail.subtaskDeleted'), {
-      libelleAction: t('taskDetail.undo'),
-      surAction: async () => {
-        if (deleted && id) {
-          await TaskUseCases.addSubtask(id, deleted.title);
-          load();
-        }
-      },
-    });
-  }
 
   // ─── Task ──────────────────────────────────────────────────────────────────
 
@@ -157,7 +124,6 @@ export default function TaskDetailScreen() {
   if (screenState === 'error' || !task) return <ErrorState message={error} onRetry={load} />;
 
   const statusConfig = statusLabels[task.status];
-  const completedSubtasksCount = subtasks.filter(s => s.isCompleted).length;
   const longDay = (ymd: string) => format(new Date(`${ymd}T12:00:00`), t('form.dateFormat'), { locale: dateLocale });
   // What the task says, one line each: only what was given
   const facts: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [
@@ -263,71 +229,8 @@ export default function TaskDetailScreen() {
           ))}
         </TouchableOpacity>
 
-        <View style={styles.field}>
-          <View style={styles.subtasksHeader}>
-            <Text style={styles.label}>{t('taskDetail.subtasks')}</Text>
-            {subtasks.length > 0 && (
-              <Text style={styles.subtaskCounter}>
-                {t('taskDetail.subtasksDone', { done: completedSubtasksCount, total: subtasks.length })}
-              </Text>
-            )}
-          </View>
-
-          {subtasks.map(s => (
-            <View key={s.id} style={styles.subtaskWrapper}>
-              <GlowCard tone="neutral">
-                <View style={styles.subtaskRowInner}>
-                  <TouchableOpacity
-                    onPress={() => handleToggleSubtask(s.id, s.isCompleted)}
-                    style={styles.subtaskCheck}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: s.isCompleted }}
-                    accessibilityLabel={
-                      s.isCompleted
-                        ? t('taskDetail.markSubtaskUndone', { title: s.title })
-                        : t('taskDetail.markSubtaskDone', { title: s.title })
-                    }
-                  >
-                    <Ionicons
-                      name={s.isCompleted ? 'checkmark-circle' : 'ellipse-outline'}
-                      size={20}
-                      color={s.isCompleted ? theme.succes.defaut : theme.texte.desactive}
-                    />
-                  </TouchableOpacity>
-                  <Text style={[styles.subtaskTitle, s.isCompleted && styles.subtaskTitleCompleted]}>{s.title}</Text>
-                  <TouchableOpacity
-                    onPress={() => handleDeleteSubtask(s.id)}
-                    style={styles.subtaskDelete}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('taskDetail.deleteSubtaskA11y', { title: s.title })}
-                  >
-                    <Ionicons name="close" size={18} color={theme.texte.desactive} />
-                  </TouchableOpacity>
-                </View>
-              </GlowCard>
-            </View>
-          ))}
-
-          <View style={styles.addSubtaskContainer}>
-            <TextInput
-              style={styles.subtaskInput}
-              value={newSubtaskInput}
-              onChangeText={setNewSubtaskInput}
-              placeholder={t('taskDetail.addSubtaskPlaceholder')}
-              placeholderTextColor={theme.texte.desactive}
-              onSubmitEditing={handleAddSubtask}
-              returnKeyType="done"
-            />
-            <TouchableOpacity
-              style={styles.subtaskAddBtn}
-              onPress={handleAddSubtask}
-              accessibilityRole="button"
-              accessibilityLabel={t('taskDetail.addSubtaskA11y')}
-            >
-              <Ionicons name="add" size={20} color={theme.principal.texteSur} />
-            </TouchableOpacity>
-          </View>
-        </View>
+        {/* The same steps card as the reminders and moments, with their times (sheet 069) */}
+        <SectionEtapes sorte="task" idElement={task.id} />
 
         {/* Send it to someone, without an account (sheet 025) */}
         {/* Changer en… (fiche 064 c) */}

@@ -59,10 +59,12 @@ est cochée.
 - **Journée** et **Semaine** : une étape hors de l'heure de sa chose a sa carte, qu'on ne déplace pas.
   **Mois** : chaque étape à heure est une ligne sous le jour.
 
-## 6. Ce qui n'est pas encore fait
+## 6. Suite 069 b : les « à faire », la Semaine, « Dans 1 h »
 
-- Les « à faire » (sans heure) n'ont pas d'heure d'étape : leur page utilise encore l'ancienne liste de
-  sous-tâches.
-- En Semaine et en Mois, une étape **pendant** son moment ne se lit pas dans la carte de ce moment (en
-  Semaine elle n'apparaît pas).
-- La notification n'a que « Fait », pas « Plus tard ».
+- La page d'un « à faire » montre la même carte d'étapes que les rappels et les moments. Comme il n'a pas
+  d'heure, « Choisir… » demande le jour et l'heure (migration 49, `rappel_le`).
+- En **Semaine**, une étape pendant son moment se lit sous son titre, si la carte est assez haute.
+- La notification a deux boutons : « Fait » et « Dans 1 h ». « Dans 1 h » ne change pas l'heure choisie.
+
+À vérifier sur le téléphone : le choix du jour et de l'heure sur un « à faire », et les deux boutons,
+application fermée.

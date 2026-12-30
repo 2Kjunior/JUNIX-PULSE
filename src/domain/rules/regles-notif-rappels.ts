@@ -167,10 +167,11 @@ export const ACTION_RAPPEL_REPORT_MINUTES = 60;
 /** Le bouton « Fait » d'une étape qui sonne (fiche 069). */
 export const ID_CATEGORIE_ETAPE = 'step_actions';
 export const ACTION_ETAPE_FAITE = 'step_done';
+export const ACTION_ETAPE_PLUS_TARD = 'step_later';
 /** La tâche de fond qui reçoit les touches sur les boutons sous Android, même l'appli fermée. */
 export const TACHE_ACTIONS_RAPPEL = 'junix-pulse-reminder-action';
 
-export type ActionNotifRappel = 'complete' | 'snooze' | 'habitDone' | 'stepDone' | 'open';
+export type ActionNotifRappel = 'complete' | 'snooze' | 'habitDone' | 'stepDone' | 'stepLater' | 'open';
 
 /** Ce que demande une réponse : un bouton de la notification, ou une simple touche qui ouvre l'appli. */
 export function actionNotifPour(idAction: string): ActionNotifRappel {
@@ -178,6 +179,7 @@ export function actionNotifPour(idAction: string): ActionNotifRappel {
   if (idAction === ACTION_RAPPEL_REPORT) return 'snooze';
   if (idAction === ACTION_HABITUDE_FAITE) return 'habitDone';
   if (idAction === ACTION_ETAPE_FAITE) return 'stepDone';
+  if (idAction === ACTION_ETAPE_PLUS_TARD) return 'stepLater';
   return 'open';
 }
 

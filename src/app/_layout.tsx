@@ -129,7 +129,7 @@ async function openNotification(response: NotificationResponse, atLaunch = false
     // On Android a button tap with the app closed went to the background task, already done
     if (atLaunch && Platform.OS === "android") return;
     // "Fait" on a step of a moment (sheet 069)
-    if (action === "stepDone") {
+    if (action === "stepDone" || action === "stepLater") {
       if (typeof data?.stepId !== "string") return;
       await runStepAction({
         actionIdentifier: response.actionIdentifier,

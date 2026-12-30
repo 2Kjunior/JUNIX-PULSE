@@ -1,4 +1,4 @@
-import type { Evenement, Rappel } from '@/domain/entities';
+import type { Evenement, Rappel, Tache } from '@/domain/entities';
 import { etapesDuJourChoisi, parentsDEtapes } from '@/domain/rules/regles-etapes-du-jour';
 import { prevoirNotifsElements } from '@/domain/rules/regles-notif-elements';
 
@@ -40,5 +40,18 @@ describe('les étapes à heure (fiche 069)', () => {
     expect(prevues.map(p => [p.itemType, p.stepId, p.scheduledAt.getHours()])).toEqual([['REMINDER', 'a', 9], ['REMINDER', 'b', 10]]);
     const fait = { ...rappel, status: 'COMPLETED' } as Rappel;
     expect(parentsDEtapes([], [fait]).size).toBe(0);
+  });
+});
+
+describe('les étapes d’un « à faire » (fiche 069 b)', () => {
+  const tache = { id: 't1', title: 'Le dossier', status: 'PENDING', priority: 'NORMAL' } as unknown as Tache;
+  const le = new Date(2027, 0, 9, 14, 30).toISOString();
+  const lignes = [{ id: 'a', titre: 'La photo', sorte: 'task' as const, idParent: 't1', heure: { mode: 'date' as const, le } }];
+
+  it('sonnent à leur date et se rangent ce jour-là, hors de toute carte', () => {
+    const [prevue] = prevoirNotifsElements({ taches: [tache], evenements: [], etapes: lignes, maintenant: new Date(2027, 0, 1) });
+    expect([prevue.itemType, prevue.itemId, prevue.stepId, prevue.scheduledAt.toISOString()]).toEqual(['TASK', 't1', 'a', le]);
+    const jour = etapesDuJourChoisi(lignes, parentsDEtapes([], [], [tache]), new Date(2027, 0, 9));
+    expect(jour.map(e => [e.id, e.pendant])).toEqual([['a', false]]);
   });
 });

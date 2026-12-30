@@ -820,5 +820,13 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE etapes ADD COLUMN rappel_ecart INTEGER;
     `,
   },
+  {
+    version: 49,
+    name: 'add_step_date',
+    sql: `
+      -- Le jour et l heure d une etape d un « a faire », qui n a pas d heure (fiche 069 b)
+      ALTER TABLE etapes ADD COLUMN rappel_le TEXT;
+    `,
+  },
 ];
 

@@ -5,7 +5,7 @@
  * - une tâche avec une échéance : la veille à 18:00 et le jour même à 9:00 ;
  * - un moment : 15 minutes avant son début, et l'heure de partir quand il a un lieu et un temps de
  *   trajet (le « Partir … min avant » du formulaire) ;
- * - une étape d'un moment ou d'un rappel à qui on a donné une heure : à cette heure (fiche 069).
+ * - une étape (d'un moment, d'un rappel ou d'un « à faire ») à qui on a donné une heure (fiche 069).
  */
 
 import { Evenement, Rappel, Tache } from '../entities';
@@ -159,7 +159,8 @@ export function prevoirNotifsElements({
     }
   }
 
-  const parents = parentsDEtapes(evenements, rappels);
+  const parents = parentsDEtapes(evenements, rappels, taches);
+  const tachesParId = new Map(taches.map(tache => [tache.id, tache]));
   const momentsParId = new Map(evenements.map(evenement => [evenement.id, evenement]));
   const rappelsParId = new Map(rappels.map(rappel => [rappel.id, rappel]));
   for (const etape of etapes) {
@@ -169,10 +170,12 @@ export function prevoirNotifsElements({
     if (!instant || instant.getTime() > horizon) continue;
     const moment = parent.sorte === 'event' ? momentsParId.get(parent.id) : undefined;
     const rappel = parent.sorte === 'reminder' ? rappelsParId.get(parent.id) : undefined;
-    const porteur = moment ?? rappel!;
+    const tache = parent.sorte === 'task' ? tachesParId.get(parent.id) : undefined;
+    const porteur = moment ?? rappel ?? tache!;
+    const sonnerie = moment ?? rappel;
     // Une heure donnée à une étape sonne même si la chose est « Sans sonnerie » : on l'a demandée
     ajouter({
-      itemType: moment ? 'EVENT' : 'REMINDER',
+      itemType: moment ? 'EVENT' : rappel ? 'REMINDER' : 'TASK',
       itemId: parent.id,
       stepId: etape.id,
       moment: 'momentStep',
@@ -180,7 +183,7 @@ export function prevoirNotifsElements({
       title: etape.titre,
       body: parent.titre,
       ...(porteur.color ? { color: porteur.color } : {}),
-    }, porteur.priority, { momentKind: moment?.momentKind, alertLevel: sansSonnerie(porteur) ? undefined : porteur.alertLevel });
+    }, porteur.priority, { momentKind: moment?.momentKind, alertLevel: !sonnerie || sansSonnerie(sonnerie) ? undefined : sonnerie.alertLevel });
   }
 
   return prevues.sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime()).slice(0, MAX_ELEMENTS_PREVUS);

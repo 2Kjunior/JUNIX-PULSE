@@ -2,7 +2,8 @@
  * Les étapes sur la page d'un rappel ou d'un moment (fiche 065 a). Rien ne s'impose : sans étape,
  * une seule ligne « Ajouter une étape ». Un moment les nomme « À préparer » et dit « Prêt »
  * quand tout est coché, puisqu'un moment ne se coche pas lui-même. Sur les étapes d'un moment
- * ou d'un rappel, chaque étape peut aussi recevoir une heure (fiche 069).
+ * ou d'un rappel, chaque étape peut aussi recevoir une heure (fiche 069) ; sur un « à faire », un jour
+ * et une heure.
  */
 
 import { useCallback, useState } from 'react';
@@ -26,7 +27,7 @@ import { useEtatAppli } from '@/store/etat-appli';
 import { heureCourte } from '@/utils/heure-etape';
 
 interface Props {
-  sorte: Extract<SorteElement, 'reminder' | 'event'>;
+  sorte: SorteElement;
   idElement: string;
   /** Le début et la fin de la chose (pour un rappel, deux fois son heure) : ses étapes peuvent sonner (fiche 069). */
   moment?: BornesMoment;
@@ -45,6 +46,7 @@ export function SectionEtapes({ sorte, idElement, moment: bornesMoment }: Props)
   const [enSaisie, setEnSaisie] = useState(false);
 
   const moment = sorte === 'event';
+  const peutSonner = sorte === 'task' || bornesMoment !== undefined;
   const libelleAjouter = t(moment ? 'etapes.ajouterAPreparer' : 'etapes.ajouter');
   const faites = etapes.filter(etape => etape.faite).length;
 
@@ -130,7 +132,7 @@ export function SectionEtapes({ sorte, idElement, moment: bornesMoment }: Props)
                   />
                   <Text style={[styles.texte, etape.faite && styles.texteFait]}>{etape.titre}</Text>
                 </TouchableOpacity>
-                {bornesMoment && !etape.faite && (
+                {peutSonner && !etape.faite && (
                   <TouchableOpacity
                     style={styles.quand}
                     onPress={() => setOuverte(ouverte === etape.id ? null : etape.id)}
@@ -153,7 +155,7 @@ export function SectionEtapes({ sorte, idElement, moment: bornesMoment }: Props)
                   <Ionicons name="close" size={18} color={theme.texte.desactive} />
                 </TouchableOpacity>
               </View>
-              {bornesMoment && !etape.faite && ouverte === etape.id && (
+              {peutSonner && !etape.faite && ouverte === etape.id && (
                 <HeureDeLEtape
                   titre={etape.titre}
                   heure={etape.heure}

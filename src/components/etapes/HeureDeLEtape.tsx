@@ -1,12 +1,14 @@
 /**
  * Quand une étape d'un moment sonne (fiche 069) : quatre choix au plus. « Choisir… » ne demande
  * que l'heure (et le jour si le moment en dure plusieurs), et rien après la fin du moment.
+ * Sur un « à faire », qui n'a pas d'heure, on choisit seulement un jour et une heure.
  */
 
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { format, isSameDay } from 'date-fns';
 import { Ionicons } from '@expo/vector-icons';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
 import type { PaletteTheme } from '@/constants/palettes';
 import { Espacement, Rayon, Typographie } from '@/constants/theme';
@@ -26,7 +28,8 @@ import { useDateLocale, useT } from '@/i18n';
 interface Props {
   titre: string;
   heure?: HeureEtape;
-  moment: BornesMoment;
+  /** Absent pour un « à faire ». */
+  moment?: BornesMoment;
   /** Sur un rappel : « À l'heure », et la fin est son heure. */
   rappel?: boolean;
   surChoix: (heure: HeureEtape | null) => void;
@@ -38,12 +41,13 @@ export function HeureDeLEtape({ titre, heure, moment, rappel = false, surChoix }
   const locale = useDateLocale();
   const styles = useStylesDuTheme(creerStyles);
   const instant = heure ? instantEtape(heure, moment) : null;
-  const jours = joursDuMoment(moment);
+  const jours = moment ? joursDuMoment(moment) : [];
+  const [choixDate, setChoixDate] = useState(false);
   const [saisie, setSaisie] = useState<string | null>(null);
   const [erreur, setErreur] = useState<'illisible' | 'tropTard' | null>(null);
   const [jourVoulu, setJourVoulu] = useState<Date | null>(null);
   const jour = jourVoulu ?? jours.find(j => instant && isSameDay(j, instant)) ?? jours[0];
-  const fin = new Date(moment.endAt);
+  const fin = new Date(moment?.endAt ?? '');
 
   const choisirMode = (mode: ModeHeureEtape) => {
     setSaisie(null);
@@ -53,6 +57,7 @@ export function HeureDeLEtape({ titre, heure, moment, rappel = false, surChoix }
   };
 
   const valider = (jourDuChoix: Date, texte: string) => {
+    if (!moment) return;
     const choix = ecartChoisi(texte, jourDuChoix, moment);
     if ('erreur' in choix) {
       // La saisie reste dans la case, pour la corriger ; l'ancienne heure est gardée
@@ -66,6 +71,42 @@ export function HeureDeLEtape({ titre, heure, moment, rappel = false, surChoix }
   };
 
   const texte = saisie ?? (instant ? format(instant, 'HH:mm') : '');
+  if (!moment) {
+    return (
+      <View style={styles.bloc}>
+        <View style={styles.choix}>
+          <TouchableOpacity
+            style={[styles.puce, heure && styles.puceActive]}
+            onPress={() => setChoixDate(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('etapes.heure.choisie')} : ${titre}`}
+            testID="etape-heure-date"
+          >
+            <Text style={[styles.puceTexte, heure && styles.puceTexteActif]}>
+              {instant ? format(instant, 'EEEE d MMMM, HH:mm', { locale }) : t('etapes.heure.choisie')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <DateTimePickerModal
+          isVisible={choixDate}
+          mode="datetime"
+          date={instant ?? new Date()}
+          onConfirm={date => {
+            setChoixDate(false);
+            surChoix({ mode: 'date', le: date.toISOString() });
+          }}
+          onCancel={() => setChoixDate(false)}
+        />
+        {instant && instant <= new Date() && <Text style={styles.aide}>{t('etapes.passee')}</Text>}
+        {heure && (
+          <TouchableOpacity onPress={() => surChoix(null)} accessibilityRole="button" style={styles.retirerHeure}>
+            <Text style={styles.retirerTexte}>{t('etapes.retirerHeure')}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
+  }
+
   const aide = erreur
     ? t(erreur === 'illisible' ? 'etapes.illisible' : rappel ? 'etapes.tropTardRappel' : 'etapes.tropTard', { time: format(fin, 'HH:mm') })
     : t('etapes.jusqua', { day: format(jour ?? fin, 'EEEE', { locale }), time: format(fin, 'HH:mm') });

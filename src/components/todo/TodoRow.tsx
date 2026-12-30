@@ -223,7 +223,7 @@ export function TodoRow({
                   <Text style={{ flex: 1, ...Typographie.corpsPetit, color: etape.faite ? palette.texte.variante : palette.texte.principal, textDecorationLine: etape.faite ? 'line-through' : 'none' }}>
                     {etape.titre}
                   </Text>
-                  {etape.heure && entry.bornes && !etape.faite ? (
+                  {etape.heure && !etape.faite ? (
                     <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>
                       {heureCourte(etape.heure, entry.bornes, locale)}
                     </Text>

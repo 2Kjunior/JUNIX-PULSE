@@ -848,6 +848,7 @@ export function WeeklyTimetableGrid({
                                     time={(isReminder || block.scheduleId === 'step') && !block.fillsTime ? block.startTime : `${block.startTime} – ${block.endTime}`}
                                     height={item.heightPx}
                                     narrow
+                                    note={block.note}
                                     tiny={item.widthPx < TINY_CARD_WIDTH}
                                     index={itemIdx}
                                   />

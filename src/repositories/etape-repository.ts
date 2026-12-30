@@ -26,8 +26,15 @@ export type EtapeDeListe = Pick<Etape, 'id' | 'titre' | 'faite' | 'heure'>;
 
 function heureDe(ligne: Record<string, unknown>): { heure?: HeureEtape } {
   if (!ligne.rappel_mode) return {};
-  const ecart = ligne.rappel_ecart as number | null;
-  return { heure: { mode: ligne.rappel_mode as ModeHeureEtape, ...(ecart === null || ecart === undefined ? {} : { ecart }) } };
+  const ecart = ligne.rappel_ecart as number | null | undefined;
+  const le = ligne.rappel_le as string | null | undefined;
+  return {
+    heure: {
+      mode: ligne.rappel_mode as ModeHeureEtape,
+      ...(ecart === null || ecart === undefined ? {} : { ecart }),
+      ...(le ? { le } : {}),
+    },
+  };
 }
 
 export const EtapeRepository = {
@@ -52,7 +59,7 @@ export const EtapeRepository = {
   async listerParElement(): Promise<Record<string, EtapeDeListe[]>> {
     const db = await getDatabase();
     const lignes = await db.getAllAsync<Record<string, unknown>>(
-      `SELECT id, owner_kind, owner_id, title, is_completed, rappel_mode, rappel_ecart FROM etapes WHERE parent_step_id IS NULL ORDER BY position ASC`
+      `SELECT id, owner_kind, owner_id, title, is_completed, rappel_mode, rappel_ecart, rappel_le FROM etapes WHERE parent_step_id IS NULL ORDER BY position ASC`
     );
     const groupes: Record<string, EtapeDeListe[]> = {};
     for (const ligne of lignes) {
@@ -85,29 +92,30 @@ export const EtapeRepository = {
   async remettre(sorte: SorteElement, idElement: string, etape: Etape): Promise<void> {
     const db = await getDatabase();
     await db.runAsync(
-      `INSERT INTO etapes (id, owner_kind, owner_id, parent_step_id, title, is_completed, position, created_at, completed_at, rappel_mode, rappel_ecart)
-       VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO etapes (id, owner_kind, owner_id, parent_step_id, title, is_completed, position, created_at, completed_at, rappel_mode, rappel_ecart, rappel_le)
+       VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
       etape.id, sorte, idElement, etape.titre, etape.faite ? 1 : 0, etape.position, etape.creeLe, etape.faiteLe,
-      etape.heure?.mode ?? null, etape.heure?.ecart ?? null
+      etape.heure?.mode ?? null, etape.heure?.ecart ?? null, etape.heure?.le ?? null
     );
   },
 
   async definirHeure(id: string, heure: HeureEtape | null): Promise<void> {
     const db = await getDatabase();
-    await db.runAsync(`UPDATE etapes SET rappel_mode = ?, rappel_ecart = ? WHERE id = ?`, heure?.mode ?? null, heure?.ecart ?? null, id);
+    await db.runAsync(`UPDATE etapes SET rappel_mode = ?, rappel_ecart = ?, rappel_le = ?
+      WHERE id = ?`, heure?.mode ?? null, heure?.ecart ?? null, heure?.le ?? null, id);
   },
 
   /** Les étapes pas encore faites qui ont une heure : pour les notifications (fiche 069). */
-  async listerAvecHeure(): Promise<(EtapeDeListe & { heure: HeureEtape; sorte: 'reminder' | 'event'; idParent: string })[]> {
+  async listerAvecHeure(): Promise<(EtapeDeListe & { heure: HeureEtape; sorte: SorteElement; idParent: string })[]> {
     const db = await getDatabase();
     const lignes = await db.getAllAsync<Record<string, unknown>>(
-      `SELECT id, owner_kind, owner_id, title, rappel_mode, rappel_ecart FROM etapes WHERE owner_kind IN ('reminder', 'event') AND is_completed = 0 AND rappel_mode IS NOT NULL`
+      `SELECT id, owner_kind, owner_id, title, rappel_mode, rappel_ecart, rappel_le FROM etapes WHERE is_completed = 0 AND rappel_mode IS NOT NULL`
     );
     return lignes.map(ligne => ({
       id: ligne.id as string,
       titre: ligne.title as string,
       faite: false,
-      sorte: ligne.owner_kind as 'reminder' | 'event',
+      sorte: ligne.owner_kind as SorteElement,
       idParent: ligne.owner_id as string,
       heure: heureDe(ligne).heure!,
     }));

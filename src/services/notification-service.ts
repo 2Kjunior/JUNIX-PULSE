@@ -17,7 +17,7 @@ import {
   ACTION_RAPPEL_FAIT,
   ACTION_RAPPEL_REPORT,
   TACHE_ACTIONS_RAPPEL,
-  ACTION_ETAPE_FAITE, ID_CATEGORIE_ETAPE, ID_CATEGORIE_RAPPEL,
+  ACTION_ETAPE_FAITE, ACTION_ETAPE_PLUS_TARD, ID_CATEGORIE_ETAPE, ID_CATEGORIE_RAPPEL,
 } from "@/domain/rules/regles-notif-rappels";
 import { Platform } from "react-native";
 import { NOTIFICATION_CHANNEL_ID, NOTIFICATION_SOUND_WAV_FILENAME } from "@/services/sound/notification-sound-constants";
@@ -309,6 +309,11 @@ export const NotificationService = {
           {
             identifier: ACTION_ETAPE_FAITE,
             buttonTitle: t('notifAction.habitDone'),
+            options: { opensAppToForeground: opensApp },
+          },
+          {
+            identifier: ACTION_ETAPE_PLUS_TARD,
+            buttonTitle: t('notifAction.snooze'),
             options: { opensAppToForeground: opensApp },
           },
         ]);

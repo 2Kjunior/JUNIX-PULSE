@@ -57,16 +57,24 @@ async function sync(force: boolean): Promise<void> {
     const handed = await handOverAlarms(
       'item',
       split.alarmes.map(item =>
-        item.itemType === 'TASK'
+        // "Terminer" on the alarm of a step must not complete the whole thing (sheet 069)
+        item.itemType === 'TASK' && !item.stepId
           ? alarmeDe(item, soundOf(item), `/tasks/${item.itemId}`, language, 'task', deviceUri, item.itemId)
-          : alarmeDe(item, soundOf(item), `/${item.itemType === 'EVENT' ? 'events' : 'reminders'}/${item.itemId}`, language, 'moment', deviceUri)
+          : alarmeDe(item, soundOf(item), `/${item.itemType === 'EVENT' ? 'events' : item.itemType === 'TASK' ? 'tasks' : 'reminders'}/${item.itemId}`, language, 'moment', deviceUri)
       )
     );
     const planned = handed ? split.notifications : allPlanned;
 
-    const held = (await NotificationService.getAllScheduled()).filter(request =>
-      request.identifier.startsWith(PREFIXE_ID_ELEMENT)
-    );
+    const scheduled = await NotificationService.getAllScheduled();
+    // A postponed step that was ticked or removed in the meantime must not ring (sheet 069)
+    const later = scheduled.filter(request => request.identifier.startsWith(PREFIX_STEP_LATER));
+    if (later.length > 0) {
+      const open = new Set(settings.notificationsEnabled ? (await EtapeRepository.listerAvecHeure()).map(step => `${PREFIX_STEP_LATER}${step.id}`) : []);
+      for (const request of later) {
+        if (!open.has(request.identifier)) await NotificationService.cancelReminder(request.identifier);
+      }
+    }
+    const held = scheduled.filter(request => request.identifier.startsWith(PREFIXE_ID_ELEMENT));
     const plannedById = new Map(planned.map(item => [item.identifier, item]));
     const upToDate = new Set<string>();
 
@@ -113,6 +121,33 @@ async function sync(force: boolean): Promise<void> {
   } catch {
     journal.erreur('[ItemNotificationService] Erreur lors de la synchronisation');
   }
+}
+
+/** The postponed notification of a step: outside the planned ones, so a sync does not cancel it. */
+export const PREFIX_STEP_LATER = 'step-later-';
+
+/** "Dans 1 h" on the notification of a step (sheet 069): it rings again, its chosen time stays. */
+export async function postponeStep(stepId: string, minutes: number): Promise<void> {
+  const step = (await EtapeRepository.listerAvecHeure()).find(one => one.id === stepId);
+  if (!step) return;
+  const parent =
+    step.sorte === 'event' ? await EventRepository.findById(step.idParent)
+    : step.sorte === 'task' ? await TaskRepository.findById(step.idParent)
+    : await ReminderRepository.findById(step.idParent);
+  if (!parent) return;
+  const settings = await SettingsRepository.get();
+  await NotificationService.scheduleItem({
+    identifier: `${PREFIX_STEP_LATER}${stepId}`,
+    itemType: step.sorte === 'event' ? 'EVENT' : step.sorte === 'task' ? 'TASK' : 'REMINDER',
+    itemId: step.idParent,
+    stepId,
+    title: step.titre,
+    body: parent.title,
+    scheduledAt: new Date(Date.now() + minutes * 60 * 1000),
+    level: 'normal',
+    soundOn: settings.notificationSoundEnabled,
+    color: parent.color,
+  });
 }
 
 /** Runs one sync at a time, so that two quick changes end on the latest data. */

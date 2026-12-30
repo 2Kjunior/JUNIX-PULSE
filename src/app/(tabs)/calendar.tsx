@@ -61,7 +61,7 @@ import { makeCalendarStyles } from '@/styles/tabs/calendar-styles';
 import { couleurMoment } from '@/constants/sortes-moments';
 import { couleurCarte } from '@/constants/familles';
 import { allurePlanning, couleursPlanning } from '@/constants/allure-planning';
-import { etapesDuJourChoisi, parentsDEtapes, type EtapeDuJour } from '@/domain/rules/regles-etapes-du-jour';
+import { etapesDuJourChoisi, parentsDEtapes, routeDeChose, type EtapeDuJour } from '@/domain/rules/regles-etapes-du-jour';
 import { EtapeRepository } from '@/repositories/etape-repository';
 import { avecOpacite } from '@/utils/couleur';
 import { useDateLocale, useT } from '@/i18n';
@@ -138,24 +138,8 @@ export default function CalendarScreen() {
       setEvents(evts);
       const avecHeure = await EtapeRepository.listerAvecHeure();
       const parents = avecHeure.length > 0
-        ? parentsDEtapes(await EventRepository.findAll(), await ReminderRepository.findAll())
+        ? parentsDEtapes(await EventRepository.findAll(), await ReminderRepository.findAll(), await TaskRepository.findAllActive())
         : parentsDEtapes([], []);
-      // Semaine : seules celles hors de l'heure de leur chose ont leur case
-      const stepBlocks: BlocPlanning[] = weekDays
-        .flatMap(day => etapesDuJourChoisi(avecHeure, parents, day))
-        .filter(etape => !etape.pendant)
-        .map(etape => ({
-          id: `step:${etape.parent.sorte}:${etape.parent.id}:${etape.id}`,
-          scheduleId: 'step',
-          label: etape.titre,
-          type: 'OTHER',
-          dayOfWeek: etape.instant.getDay(),
-          startTime: format(etape.instant, 'HH:mm'),
-          endTime: format(addMinutes(etape.instant, 30), 'HH:mm'),
-          color: allurePlanning(theme, etape.parent.sorte, { sorteMoment: etape.parent.sorteMoment, couleurChoisie: etape.parent.couleur }).couleur,
-          createdAt: etape.instant.toISOString(),
-          updatedAt: etape.instant.toISOString(),
-        }));
       setEtapesDuJour(etapesDuJourChoisi(avecHeure, parents, selectedDate));
       setWeekEventsById(new Map(weekEvts.flat().map(e => [e.id, e])));
       setWeekRemindersById(new Map(weekRems.flat().map(r => [r.id, r])));
@@ -236,6 +220,27 @@ export default function CalendarScreen() {
       });
       setTasksCountByDay(taskCounts);
 
+      // Semaine : hors de l'heure de leur chose, une étape a sa case ; pendant, elle se lit dans celle de la chose
+      const weekSteps = weekDays.flatMap(day => etapesDuJourChoisi(avecHeure, parents, day));
+      for (const bloc of [...eventBlocks, ...reminderBlocks]) {
+        const lignes = weekSteps.filter(etape => etape.pendant && etape.parent.id === bloc.id);
+        if (lignes.length > 0) bloc.note = lignes.map(etape => `${format(etape.instant, 'HH:mm')} · ${etape.titre}`).join('\n');
+      }
+      const stepBlocks: BlocPlanning[] = weekSteps
+        .filter(etape => !etape.pendant)
+        .map(etape => ({
+          id: `step:${etape.parent.sorte}:${etape.parent.id}:${etape.id}`,
+          scheduleId: 'step',
+          label: etape.titre,
+          type: 'OTHER',
+          dayOfWeek: etape.instant.getDay(),
+          startTime: format(etape.instant, 'HH:mm'),
+          endTime: format(addMinutes(etape.instant, 30), 'HH:mm'),
+          color: allurePlanning(theme, etape.parent.sorte, { sorteMoment: etape.parent.sorteMoment, couleurChoisie: etape.parent.couleur }).couleur,
+          createdAt: etape.instant.toISOString(),
+          updatedAt: etape.instant.toISOString(),
+        }));
+
       // 100% vraies données : uniquement les événements réels et rappels de la semaine
       setAllWeeklyBlocks([...eventBlocks, ...reminderBlocks, ...stepBlocks, ...deviceBlocks]);
 
@@ -306,7 +311,7 @@ export default function CalendarScreen() {
               look: allurePlanning(theme, etape.parent.sorte, { sorteMoment: etape.parent.sorteMoment, couleurChoisie: etape.parent.couleur }),
               note: etape.parent.titre,
               day: cleJour(etape.instant),
-              route: `/${etape.parent.sorte === 'event' ? 'events' : 'reminders'}/${etape.parent.id}`,
+              route: routeDeChose(etape.parent.sorte, etape.parent.id),
             });
           }
         }
@@ -381,7 +386,7 @@ export default function CalendarScreen() {
     // Une étape prend la couleur de sa chose (fiche 069)
     for (const bloc of allWeeklyBlocks) {
       const [prefixe, sorte, idParent] = bloc.id.split(':');
-      if (prefixe === 'step') looks[bloc.id] = looks[idParent] ?? allurePlanning(theme, sorte === 'event' ? 'event' : 'reminder');
+      if (prefixe === 'step') looks[bloc.id] = looks[idParent] ?? allurePlanning(theme, sorte === 'event' ? 'event' : sorte === 'task' ? 'task' : 'reminder');
     }
     return looks;
   }, [weekEventsById, weekRemindersById, allWeeklyBlocks, theme]);
@@ -609,7 +614,7 @@ export default function CalendarScreen() {
                 router.push({ pathname: '/reminders/[id]', params: { id: block.id } });
               } else if (block.scheduleId === 'step') {
                 const [, sorte, idParent] = block.id.split(':');
-                router.push(`/${sorte === 'event' ? 'events' : 'reminders'}/${idParent}` as Href);
+                router.push(routeDeChose(sorte, idParent) as Href);
               } else if (block.scheduleId === 'task') {
                 router.push({ pathname: '/tasks/[id]', params: { id: block.id } });
               } else {
@@ -646,7 +651,7 @@ export default function CalendarScreen() {
           tasks={tasks}
           deviceEvents={deviceEvents}
           steps={etapesDuJour}
-          onOpenStep={step => router.push(`/${step.parent.sorte === 'event' ? 'events' : 'reminders'}/${step.parent.id}` as Href)}
+          onOpenStep={step => router.push(routeDeChose(step.parent.sorte, step.parent.id) as Href)}
           onOpenEvent={e => router.push({ pathname: '/events/[id]', params: { id: e.id } })}
           onOpenReminder={r => router.push({ pathname: '/reminders/[id]', params: { id: r.id } })}
           onOpenTask={task => router.push({ pathname: '/tasks/[id]', params: { id: task.id } })}
@@ -760,7 +765,7 @@ export default function CalendarScreen() {
                     tone="primary"
                     accentColor={allurePlanning(theme, etape.parent.sorte, { sorteMoment: etape.parent.sorteMoment, couleurChoisie: etape.parent.couleur }).couleur}
                     intensity="soft"
-                    onPress={() => router.push(etape.parent.sorte === 'event' ? `/events/${etape.parent.id}` : `/reminders/${etape.parent.id}`)}
+                    onPress={() => router.push(routeDeChose(etape.parent.sorte, etape.parent.id) as Href)}
                     accessibilityLabel={etape.titre}
                   >
                     <View style={styles.itemRow} testID={`planning-step-${etape.id}`}>
