@@ -27,6 +27,8 @@ export interface LigneAFaire {
   faite: boolean;
   /** Sur un moment : quand elle sonne (fiche 069). */
   heure?: HeureEtape;
+  /** Ce qu'elle contient, quand elle a des sous-étapes (fiche 065 b). */
+  sous?: { faites: number; total: number };
 }
 
 export interface EntreeAFaire {
