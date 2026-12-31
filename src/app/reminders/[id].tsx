@@ -40,6 +40,7 @@ import { useEtatAppli } from '@/store/etat-appli';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { PaletteTheme } from '@/constants/palettes';
+import { ChoseDisparue } from '@/components/feedback/ChoseDisparue';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { ReminderBottomBar } from '@/components/reminders/ReminderBottomBar';
 import { GlowCard } from '@/components/ui/GlowCard';
@@ -184,6 +185,7 @@ export default function ReminderDetailScreen() {
   };
 
   if (state === 'loading') return <LoadingState />;
+  if (error === t('remDetail.notFound')) return <ChoseDisparue />;
   if (state === 'error' || !reminder) return <ErrorState message={error} onRetry={load} />;
 
   const scheduledDate = new Date(reminder.scheduledAt);

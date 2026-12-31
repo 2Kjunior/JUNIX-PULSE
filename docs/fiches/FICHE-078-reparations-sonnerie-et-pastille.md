@@ -18,6 +18,8 @@ Projet : **Junix Pulse** · Date : 31 décembre 2026 · Suite de : [FICHE 069](F
 - La liste des étapes à heure (`listerAvecHeure`) ne regarde pas si la chose existe encore. Les notifications prévues filtraient les choses retirées ; la sonnerie reportée, non.
 - Android coupe parfois le dernier mot d'un texte en gras (cause **probable** : à confirmer sur le prochain APK).
 
+**Ajout du même jour.** La sonnerie de l'essai a sonné à 17 h 15 ; la toucher ouvrait « Une erreur est survenue · Introuvable · Réessayer », sans aucune sortie. La page d'un à faire, d'un rappel ou d'un moment disparu dit maintenant « Cette chose n'existe plus », avec « Retour à l'accueil » (`src/components/feedback/ChoseDisparue.tsx`, textes `gone.*`, test `chose-disparue-078.test.tsx`).
+
 ## 4. Fichiers
 
 | Fichier | Changement |

@@ -24,6 +24,7 @@ import { useEtatAppli } from '@/store/etat-appli';
 import { Espacement } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
+import { ChoseDisparue } from '@/components/feedback/ChoseDisparue';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { GlowCard } from '@/components/ui/GlowCard';
 import { SectionEtapes } from '@/components/etapes/SectionEtapes';
@@ -149,6 +150,7 @@ export default function EventDetailScreen() {
   }
 
   if (screenState === 'loading') return <LoadingState />;
+  if (error === t('eventDetail.notFound')) return <ChoseDisparue />;
   if (screenState === 'error' || !event)
     return <ErrorState message={error} onRetry={load} />;
 

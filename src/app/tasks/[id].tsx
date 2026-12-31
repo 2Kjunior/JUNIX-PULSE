@@ -23,6 +23,7 @@ import { useStylesDuTheme } from '@/hooks/use-styles-du-theme';
 import { Button } from '@/components/ui/Button';
 import { SectionEtapes } from '@/components/etapes/SectionEtapes';
 import { GlowCard } from '@/components/ui/GlowCard';
+import { ChoseDisparue } from '@/components/feedback/ChoseDisparue';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { makeTaskDetailStyles } from '@/styles/tasks/task-detail-styles';
 import { ShareItemCard } from '@/features/share/ShareItemCard';
@@ -121,6 +122,7 @@ export default function TaskDetailScreen() {
   }
 
   if (screenState === 'loading') return <LoadingState />;
+  if (error === t('taskDetail.notFound')) return <ChoseDisparue />;
   if (screenState === 'error' || !task) return <ErrorState message={error} onRetry={load} />;
 
   const statusConfig = statusLabels[task.status];
