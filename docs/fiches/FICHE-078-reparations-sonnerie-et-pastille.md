@@ -66,3 +66,5 @@ Attendu : toutes les suites passent. Puis, sur le téléphone avec un nouvel APK
 ## 9. Et après
 
 Fiche 079 : accessibilité (titres pour le lecteur d'écran, texte d'au moins 12, boutons d'au moins 48, contrastes d'au moins 4,5). Voir l'étude 004, sections 4.1 et 5.
+
+**Essai sur le téléphone, 31 décembre, APK 1.2.4 : tout est réussi.** La pastille montre « 19:20 » ; la sonnerie sonne application fermée ; « Dans 1 h » la reporte d’une heure ; supprimer la chose retire la sonnerie reportée ; la page « Cette chose n’existe plus » ramène à l’accueil (ouverte par un lien vers une chose absente) ; la petite carte de la Semaine montre « 20:00 · Cahier ».
