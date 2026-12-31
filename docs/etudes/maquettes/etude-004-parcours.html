@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude 004 — Le parcours pour tous</title>
+<style>
+  :root { --fond:#efebe4; --ecran:#faf8f4; --carte:#fff; --texte:#1d1a17; --doux:#544f49; --bord:#d9d4cc;
+          --violet:#5b34b0; --violet-pale:#ece4fc; --vert:#0b6b47; --vert-pale:#def2e8; --ambre:#8a4300; --ambre-pale:#fdefdd; --rouge:#a81b1b; --t:1; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 16px 60px; background:var(--fond); color:var(--texte); font-family:system-ui, "Segoe UI", sans-serif; line-height:1.45; }
+  h1 { margin:0 0 4px; font-size:26px; }
+  h2 { margin:40px 0 4px; font-size:20px; }
+  p.note { margin:0 0 16px; color:var(--doux); max-width:760px; }
+  .commandes { position:sticky; top:0; z-index:2; background:var(--fond); padding:10px 0; display:flex; gap:8px; flex-wrap:wrap; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  .choix { min-height:48px; padding:0 18px; border-radius:24px; border:1px solid var(--bord); background:var(--carte); }
+  .choix[aria-pressed=true] { background:var(--violet); border-color:var(--violet); color:#fff; }
+  .rangee { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  figure { margin:0; width:340px; max-width:100%; }
+  figcaption { margin-bottom:8px; font-weight:600; }
+  .tel { background:var(--ecran); border:8px solid #1d1a17; border-radius:36px; min-height:640px; padding:18px 14px 12px; display:flex; flex-direction:column; gap:10px; font-size:calc(15px * var(--t)); }
+  .tel h3 { margin:0; font-size:1.35em; }
+  .tel h4 { margin:8px 0 0; font-size:1em; }
+  .petit { font-size:max(12px, .85em); color:var(--doux); }
+  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:12px; }
+  .ligne { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .btn { min-height:48px; border-radius:24px; border:1px solid var(--bord); background:var(--carte); padding:0 16px; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+  .plein { background:var(--violet); border-color:var(--violet); color:#fff; font-weight:600; }
+  .fait { background:var(--vert-pale); border-color:var(--vert); color:var(--vert); font-weight:600; }
+  .large { width:100%; }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .retard { color:var(--ambre); font-weight:600; }
+  .pret { background:var(--vert-pale); color:var(--vert); }
+  .regler { background:var(--ambre-pale); color:var(--ambre); }
+  .etat { padding:4px 10px; border-radius:12px; font-size:max(12px, .85em); font-weight:600; white-space:nowrap; }
+  .barre { margin-top:auto; display:flex; background:var(--carte); border:1px solid var(--bord); border-radius:30px; padding:4px; }
+  .barre div { flex:1; min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:max(12px, .8em); border-radius:26px; }
+  .barre .ici { background:var(--violet-pale); color:var(--violet); font-weight:700; }
+  svg { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .choisi { border:2px solid var(--violet); background:var(--violet-pale); }
+  button.carte { text-align:left; width:100%; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="coche" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+  <symbol id="heure" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="maison" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></symbol>
+  <symbol id="liste" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="agenda" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+  <symbol id="gens" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3 19c1-4 11-4 12 0M16 7a3 3 0 010 6M18 16c2 0 3 1 3 3"/></symbol>
+  <symbol id="roue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></symbol>
+  <symbol id="retour" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="poubelle" viewBox="0 0 24 24"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/></symbol>
+</svg>
+
+<h1>Étude 004 · Le parcours pour tous</h1>
+<p class="note">Maquette à toucher : rien n'est codé. Les exemples sont inventés. Essaie « Texte grand » pour voir les écrans tenir avec un texte agrandi.</p>
+<div class="commandes" role="group" aria-label="Taille du texte">
+  <button class="choix" aria-pressed="true" data-t="1">Texte normal</button>
+  <button class="choix" aria-pressed="false" data-t="1.35">Texte grand</button>
+</div>
+
+<h2>P1 · Simple ou Complet</h2>
+<p class="note">Demandé à l'accueil, modifiable dans les Paramètres. Les personnes qui ont déjà l'application restent en Complet.</p>
+<div class="rangee">
+  <figure>
+    <figcaption>1 · La question, à l'accueil</figcaption>
+    <div class="tel">
+      <h3>Comment veux-tu commencer ?</h3>
+      <div class="petit">Tu pourras changer quand tu veux.</div>
+      <button class="carte choisi" aria-pressed="true" data-mode><strong>Simple</strong><br><span class="petit">Ajouter, voir aujourd'hui, cocher. Trois onglets.</span></button>
+      <button class="carte" aria-pressed="false" data-mode><strong>Complet</strong><br><span class="petit">En plus : proches, habitudes, objectifs, Focus, coffre privé.</span></button>
+      <button class="btn plein large" style="margin-top:auto">Continuer</button>
+    </div>
+  </figure>
+  <figure>
+    <figcaption>2 · Accueil « Simple »</figcaption>
+    <div class="tel">
+      <div class="ligne"><h3>Bonjour, Awa</h3><button class="btn" aria-label="Paramètres"><svg><use href="#roue"/></svg></button></div>
+      <button class="btn plein large" style="min-height:64px"><svg><use href="#plus"/></svg>Ajouter</button>
+      <h4>Aujourd'hui</h4>
+      <div class="carte">
+        <strong>Acheter du pain</strong>
+        <div class="retard petit" style="color:var(--ambre)">En retard depuis hier</div>
+        <div class="duo"><button class="btn fait"><svg><use href="#coche"/></svg>Fait</button><button class="btn"><svg><use href="#heure"/></svg>Plus tard</button></div>
+      </div>
+      <div class="carte ligne"><div><strong>Cours de chant</strong><div class="petit">à 18:00</div></div><svg><use href="#agenda"/></svg></div>
+      <div class="barre">
+        <div class="ici"><svg><use href="#maison"/></svg>Accueil</div>
+        <div><svg><use href="#liste"/></svg>À faire</div>
+        <div><svg><use href="#agenda"/></svg>Planning</div>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption>3 · Accueil « Complet » (mots et tailles revus)</figcaption>
+    <div class="tel">
+      <div class="ligne"><h3>Bonjour, Awa</h3><button class="btn" aria-label="Paramètres"><svg><use href="#roue"/></svg></button></div>
+      <div class="duo" style="margin:0">
+        <div class="carte"><strong>1</strong><br>Rappels<div class="petit">pour aujourd'hui</div></div>
+        <div class="carte"><strong>2</strong><br>À faire<div class="petit">sans heure</div></div>
+        <div class="carte"><strong>1</strong><br>Planning<div class="petit">à 18:00</div></div>
+        <div class="carte"><strong>Proches</strong><div class="petit">Penser à eux</div></div>
+      </div>
+      <button class="btn plein large"><svg><use href="#plus"/></svg>Ajouter</button>
+      <h4>Aujourd'hui</h4>
+      <div class="carte"><strong>Acheter du pain</strong><div class="petit" style="color:var(--ambre)">En retard depuis hier</div></div>
+      <div class="barre">
+        <div class="ici"><svg><use href="#maison"/></svg>Accueil</div>
+        <div><svg><use href="#liste"/></svg>À faire</div>
+        <div><svg><use href="#agenda"/></svg>Planning</div>
+        <div><svg><use href="#gens"/></svg>Proches</div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<h2>P3 et P4 · Ne rien perdre, être vraiment prévenu</h2>
+<p class="note">La corbeille et la page des sonneries se trouvent dans les Paramètres.</p>
+<div class="rangee">
+  <figure>
+    <figcaption>4 · La corbeille</figcaption>
+    <div class="tel">
+      <div class="ligne" style="justify-content:flex-start"><button class="btn" aria-label="Retour"><svg><use href="#retour"/></svg></button><h3>Corbeille</h3></div>
+      <div class="petit">Ce que tu supprimes reste ici 30 jours, puis s'efface pour de bon.</div>
+      <div class="carte" data-corbeille><strong>Acheter du pain</strong><div class="petit">À faire · supprimé aujourd'hui</div>
+        <div class="duo"><button class="btn plein" data-remettre>Remettre</button><button class="btn" style="color:var(--rouge)"><svg><use href="#poubelle"/></svg>Effacer</button></div></div>
+      <div class="carte"><strong>Anniversaire de Zoé</strong><div class="petit">Moment · il reste 26 jours · 3 étapes</div>
+        <div class="duo"><button class="btn plein" data-remettre>Remettre</button><button class="btn" style="color:var(--rouge)"><svg><use href="#poubelle"/></svg>Effacer</button></div></div>
+      <div class="petit" role="status" data-annonce></div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption>5 · « Ça sonnera bien ? »</figcaption>
+    <div class="tel">
+      <div class="ligne" style="justify-content:flex-start"><button class="btn" aria-label="Retour"><svg><use href="#retour"/></svg></button><h3>Ça sonnera bien ?</h3></div>
+      <div class="carte ligne"><div>Notifications</div><span class="etat pret">Prêt</span></div>
+      <div class="carte ligne"><div>Heure exacte</div><span class="etat pret">Prêt</span></div>
+      <div class="carte"><div class="ligne"><div>Économie de batterie</div><span class="etat regler">À régler</span></div><button class="btn large" style="margin-top:8px">Ouvrir le réglage</button></div>
+      <div class="carte"><div class="ligne"><div>Démarrage automatique</div><span class="etat regler">À vérifier par toi</span></div><div class="petit">Sans lui, les boutons « Fait » et « Dans 1 h » attendent que tu ouvres l'application.</div><button class="btn large" style="margin-top:8px">Ouvrir le réglage</button></div>
+      <button class="btn plein large">Faire sonner dans 1 minute</button>
+    </div>
+  </figure>
+  <figure>
+    <figcaption>6 · La page d'un à faire, et l'heure d'une étape</figcaption>
+    <div class="tel">
+      <div class="ligne"><button class="btn" aria-label="Retour"><svg><use href="#retour"/></svg></button><h3>À faire</h3>
+        <span><button class="btn">Copier</button> <button class="btn" aria-label="Supprimer" style="color:var(--rouge)"><svg><use href="#poubelle"/></svg></button></span></div>
+      <div class="carte"><h4 style="margin:0">Préparer le sac</h4><div class="petit">Aujourd'hui</div><button class="btn large" style="margin-top:8px">Modifier</button></div>
+      <h4>Étapes</h4>
+      <div class="carte ligne"><div class="ligne"><button class="btn" aria-label="Cocher : chargeur"><svg><use href="#coche"/></svg></button>Chargeur</div><button class="btn" style="color:var(--violet);font-weight:700">17:15</button></div>
+      <div class="carte ligne"><div class="ligne"><button class="btn" aria-label="Cocher : cahier"><svg><use href="#coche"/></svg></button>Cahier</div><button class="btn">Quand ?</button></div>
+      <button class="btn large"><svg><use href="#plus"/></svg>Ajouter une étape</button>
+      <div class="petit">Le bouton « Quand ? » existe aussi dans le formulaire de création.</div>
+    </div>
+  </figure>
+</div>
+
+<script>
+  const unSeul = (bouton, groupe, classe) => groupe.forEach(b => { b.setAttribute('aria-pressed', b === bouton); if (classe) b.classList.toggle(classe, b === bouton); });
+  const tailles = [...document.querySelectorAll('[data-t]')];
+  tailles.forEach(b => b.onclick = () => { unSeul(b, tailles); document.documentElement.style.setProperty('--t', b.dataset.t); });
+  const modes = [...document.querySelectorAll('[data-mode]')];
+  modes.forEach(b => b.onclick = () => unSeul(b, modes, 'choisi'));
+  document.querySelectorAll('[data-remettre]').forEach(b => b.onclick = () => {
+    const carte = b.closest('.carte');
+    document.querySelector('[data-annonce]').textContent = '« ' + carte.querySelector('strong').textContent + ' » est remis à sa place.';
+    carte.remove();
+  });
+</script>
+</body>
+</html>
