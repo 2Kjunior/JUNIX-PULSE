@@ -119,7 +119,7 @@ export function TodoRow({
         accessibilityState={{ checked: entry.fait, disabled: !canToggle }}
         accessibilityLabel={t(entry.fait ? 'todoTab.reopenA11y' : 'todoTab.doneA11y', { title: entry.title })}
         testID={`todo-toggle-${entry.id}`}
-        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+        style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
       >
         <View
           style={{
@@ -172,6 +172,7 @@ export function TodoRow({
               accessibilityLabel={t('todoTab.focusFor', { title: entry.title })}
               testID={`todo-focus-${entry.id}`}
               style={{
+                minHeight: 48, justifyContent: 'center',
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 4,
@@ -182,7 +183,7 @@ export function TodoRow({
               }}
             >
               <Ionicons name="play" size={11} color={accent} />
-              <Text style={{ ...Typographie.etiquetteMoyenne, color: accent }}>
+              <Text style={{ ...Typographie.etiquetteMoyenne, color: palette.texte.principal }}>
                 {t('todoTab.focus')} · {durationLabel(entry.estimatedMinutes)}
               </Text>
             </TouchableOpacity>
@@ -198,9 +199,9 @@ export function TodoRow({
             accessibilityRole="button"
             accessibilityState={{ expanded: deplie }}
             testID={`todo-steps-${entry.id}`}
-            style={{ minHeight: 36, justifyContent: 'center' }}
+            style={{ minHeight: 48, justifyContent: 'center' }}
           >
-            <Text style={{ ...Typographie.etiquetteMoyenne, color: accent }}>
+            <Text style={{ ...Typographie.etiquetteMoyenne, color: palette.texte.principal }}>
               {deplie
                 ? t('todoTab.replier')
                 : moment
@@ -217,7 +218,7 @@ export function TodoRow({
                   accessibilityState={{ checked: etape.faite }}
                   accessibilityLabel={etape.titre}
                   testID={`todo-step-${etape.id}`}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 44, borderTopWidth: 1, borderTopColor: palette.contour.variante }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 48, borderTopWidth: 1, borderTopColor: palette.contour.variante }}
                 >
                   <Ionicons name={etape.faite ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={accent} />
                   <Text style={{ flex: 1, ...Typographie.corpsPetit, color: etape.faite ? palette.texte.variante : palette.texte.principal, textDecorationLine: etape.faite ? 'line-through' : 'none' }}>

@@ -24,6 +24,7 @@ export function BoutonRefaire({ sorte, id, testID }: { sorte: SorteElement; id: 
       accessibilityLabel={`${t('unique.redo')}. ${t('unique.redoHint')}`}
       testID={testID}
       style={{
+        minHeight: 48, justifyContent: 'center',
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,

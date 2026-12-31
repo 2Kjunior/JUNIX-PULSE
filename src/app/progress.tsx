@@ -33,7 +33,7 @@ export default function ProgressScreen() {
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
-          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
         >
           <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>

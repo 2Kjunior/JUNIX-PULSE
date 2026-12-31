@@ -39,7 +39,7 @@ export function HabitReminderField({ value, onChange }: { value?: string; onChan
           accessibilityRole="button"
           accessibilityLabel={t('habitReminder.at', { time: value })}
           testID="habit-reminder-time"
-          style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}
+          style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}
         >
           <Ionicons name="time-outline" size={18} color={palette.principal.defaut} />
           <Text style={{ ...Typographie.corpsGrand, color: palette.texte.principal }}>{t('habitReminder.at', { time: value })}</Text>

@@ -1013,7 +1013,7 @@ export default function SanctumScreen() {
               onPress={() => handleDeleteNote(editingNote)}
               accessibilityRole="button"
               accessibilityLabel={t('sanctum.deleteA11y')}
-              style={{ padding: 4 }}
+              style={{ minHeight: 48, justifyContent: 'center', padding: 4 }}
             >
               <Ionicons name="trash-outline" size={20} color={theme.erreur.defaut} />
             </TouchableOpacity>

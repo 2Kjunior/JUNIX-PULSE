@@ -59,6 +59,16 @@ function zonesTropPetites(racine) {
           const d = candidats.find((c) => c.f === f) || candidats.find((c) => c.f.includes('/styles/')) || candidats[0];
           if (d) { Object.assign(props, d.props); definitions.push({ nom, ...d }); }
         }
+        // Les styles écrits directement dans la balise comptent aussi
+        const attribut = o.attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText() === 'style');
+        if (attribut?.initializer) {
+          (function lireObjets(x) {
+            if (ts.isObjectLiteralExpression(x)) {
+              for (const p of x.properties) if (ts.isPropertyAssignment(p)) props[p.name.getText()] = p.initializer.getText();
+            }
+            ts.forEachChild(x, lireObjets);
+          })(attribut.initializer);
+        }
         const h = nombre(props.height) ?? nombre(props.minHeight);
         const l = nombre(props.width) ?? nombre(props.minWidth);
         const marge = nombre(props.paddingVertical) ?? nombre(props.padding);

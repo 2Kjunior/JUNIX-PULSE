@@ -78,7 +78,7 @@ export default function InviteScreen() {
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)' as never))}
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
-          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
         >
           <Ionicons name="chevron-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>

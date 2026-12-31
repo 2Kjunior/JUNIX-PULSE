@@ -1,6 +1,6 @@
 # FICHE OPÉRATOIRE N° 079 — L'accessibilité : titres, tailles, zones, contrastes
 
-Projet : **Junix Pulse** · Date : 31 décembre 2026 · Suite de : [FICHE 078](FICHE-078-reparations-sonnerie-et-pastille.md) et [ÉTUDE 004](../etudes/ETUDE-004-parcours-pour-tous.md), point P5 · État : **validée ; lots A et B faits**
+Projet : **Junix Pulse** · Date : 31 décembre 2026 · Suite de : [FICHE 078](FICHE-078-reparations-sonnerie-et-pastille.md) et [ÉTUDE 004](../etudes/ETUDE-004-parcours-pour-tous.md), point P5 · État : **validée ; lots A, B et C faits**
 
 ## 1. Objectif
 
@@ -72,6 +72,10 @@ expect(rapportContraste(encre, fond)).toBeGreaterThanOrEqual(4.5);
 - Contrôle : téléphone à 200 % (Paramètres > Affichage > Taille de la police), parcourir les 4 onglets, les formulaires et le détail.
 
 **Lot B fait.** 113 styles passent à 48 de haut au moins, plus les boutons sans style, les boutons d'en-tête et le « i ». `scripts/zones-a-toucher.js` les vérifie (test `zones-079.test.ts`). Exceptions, trop serrées pour 48 : les pastilles de la grille de la semaine et les cases du mois.
+
+**Lot C fait.** En clair : « Fait », « En retard », « Urgent », les erreurs et le texte grisé sont foncés (test `contrastes-079.test.ts`) ; le compteur d’étapes de « À faire » passe en texte normal. Le lot C a aussi révélé 23 boutons manqués au lot B (styles écrits dans les balises) : corrigés, et le test les voit maintenant.
+
+**Reste :** une couleur de thème écrite sur sa propre teinte pâle (cyan, vert, ambre, corail, rose surtout) reste sous 4,5 à certains endroits.
 
 ## 5. À décider avant de coder
 

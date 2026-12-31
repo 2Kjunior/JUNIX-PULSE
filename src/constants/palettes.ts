@@ -337,7 +337,7 @@ export function neutreDe(claire: PaletteTheme): PaletteTheme {
       principal: '#26303B', // 12,0:1 sur #EEF1F5
       variante: '#5A6573', // 5,2:1 sur #EEF1F5
       inactif: '#5A6573',
-      desactive: '#636D7B', // 4,6:1 sur #EEF1F5
+      desactive: '#616B79', // 4,5:1 sur la page et sur les cartes
     },
     contour: {
       defaut: '#636D7B',
@@ -383,7 +383,7 @@ export const paletteClaire: PaletteTheme = {
     principal: '#1C1917',   // contraste 15.8:1 sur #FBF7F2
     variante: '#57534E',   // contraste 6.0:1 sur #FBF7F2
     inactif: '#57534E',  // contraste 6.5:1 sur #F2EDE8 (onglets disponibles)
-    desactive: '#736D68',  // contraste 4.6:1 sur #FBF7F2 (conforme WCAG 2.2 AA strict ≥ 4.5:1)
+    desactive: '#6E6964',  // 4,5:1 sur la crème et sur les cartes (fiche 079)
   },
 
   contour: {
@@ -411,21 +411,21 @@ export const paletteClaire: PaletteTheme = {
   },
 
   erreur: {
-    defaut: '#DC2626',     // contraste 4.6:1 sur #FBF7F2
+    defaut: '#B21F1F', // 4,5:1 sur les fonds clairs et sur sa teinte (fiche 079)
     conteneur: '#FFDAD6',
     texteSur: '#FFFFFF',
     texteSurConteneur: '#93000A',
   },
 
   succes: {
-    defaut: '#059669',     // contraste 4.5:1 sur #FBF7F2
+    defaut: '#046B4B', // idem
     conteneur: '#C8FAD6',
     texteSurConteneur: '#0A3818',
   },
 
   priorite: {
-    URGENT: '#DC2626',
-    HIGH: '#D97706',
+    URGENT: '#B21F1F',
+    HIGH: '#8D4D04',
     NORMAL: '#0E7490',
     LOW: '#57534E',
   },

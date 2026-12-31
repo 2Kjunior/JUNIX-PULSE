@@ -71,7 +71,7 @@ export function GoalHabitsSection({
           accessibilityRole="button"
           accessibilityLabel={t('goalHabits.link')}
           testID="goal-habits-link"
-          style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}
+          style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 4 }}
         >
           <Ionicons name={picking ? 'close' : 'add'} size={18} color={palette.principal.defaut} />
           <Text style={{ ...Typographie.etiquetteGrande, color: palette.principal.defaut }}>{t('goalHabits.link')}</Text>
@@ -119,7 +119,7 @@ export function GoalHabitsSection({
             onPress={() => void unlink(link.habit)}
             accessibilityRole="button"
             accessibilityLabel={t('goalHabits.unlinkA11y', { title: link.habit.title })}
-            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
           >
             <Ionicons name="close-circle" size={20} color={palette.texte.variante} />
           </TouchableOpacity>

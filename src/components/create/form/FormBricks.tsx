@@ -329,7 +329,7 @@ export function ChoiceChips<T>({
             key={index}
             style={[
               formStyles.chip,
-              { minHeight: 44 },
+              { minHeight: 48 },
               selected && { backgroundColor: `${accent}22`, borderColor: accent },
               inactive && { opacity: 0.4, borderStyle: 'dashed' },
             ]}
@@ -468,8 +468,8 @@ export function LignePhrase({
             accessibilityLabel={t(dictation.listening ? 'capture.dictation.stop' : 'itemForm.dictateAll')}
             testID="form-dictate-all"
             style={{
-              width: 44,
-              height: 44,
+              width: 48,
+              height: 48,
               borderRadius: Rayon.plein,
               alignItems: 'center',
               justifyContent: 'center',
@@ -495,7 +495,7 @@ export function LignePhrase({
           accessibilityRole="button"
           accessibilityLabel={t('unique.sentenceFill')}
           testID="form-sentence-fill"
-          style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: Espacement.sm }}
+          style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: Espacement.sm }}
         >
           <Text style={[formStyles.fieldLabel, { color: accent, fontWeight: '700' }]}>{t('unique.sentenceFill')}</Text>
         </TouchableOpacity>
@@ -524,7 +524,7 @@ export function MoreOptions({ accent, children }: { accent: string; children: Re
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         testID="form-more"
-        style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.xs, minHeight: 44, marginTop: Espacement.sm }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.xs, minHeight: 48, marginTop: Espacement.sm }}
       >
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={accent} />
         <Text style={[formStyles.fieldLabel, { color: accent }]}>{t(open ? 'itemForm.less' : 'itemForm.more')}</Text>

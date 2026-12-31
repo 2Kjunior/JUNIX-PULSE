@@ -123,7 +123,7 @@ export function ShareItemCard({
                 accessibilityLabel={t('share.statusA11y', { name: entry.person.displayName, status: label })}
                 accessibilityState={{ disabled: entry.status === null }}
                 testID={`share-status-${entry.person.id}`}
-                style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: Espacement.sm }}
+                style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: Espacement.sm }}
               >
                 <Text style={{ ...Typographie.etiquetteMoyenne, color }}>{label}</Text>
               </TouchableOpacity>

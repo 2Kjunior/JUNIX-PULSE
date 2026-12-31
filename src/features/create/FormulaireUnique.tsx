@@ -759,7 +759,7 @@ export function FormulaireUnique({
       accessibilityRole="button"
       accessibilityLabel={`${libelle} ${valeur}`.trim()}
       testID={testID}
-      style={[formStyles.selectorRow, { minHeight: 44 }]}
+      style={[formStyles.selectorRow, { minHeight: 48 }]}
     >
       <View style={formStyles.selectorLeft}>
         <Ionicons name={icone} size={18} color={accent} />
@@ -960,7 +960,7 @@ export function FormulaireUnique({
               style={[
                 {
                   flex: 1,
-                  minHeight: 44,
+                  minHeight: 48,
                   borderRadius: Rayon.md,
                   flexDirection: 'row',
                   alignItems: 'center',
@@ -1092,7 +1092,7 @@ export function FormulaireUnique({
                   onPress={() => setSousTaches(avant => avant.filter((_, i) => i !== index))}
                   accessibilityRole="button"
                   accessibilityLabel={t('a11y.removeSubtask', { title: sousTache })}
-                  style={{ padding: Espacement.sm }}
+                  style={{ minHeight: 48, justifyContent: 'center', padding: Espacement.sm }}
                 >
                   <Ionicons name="close-circle" size={18} color={palette.erreur.defaut} />
                 </TouchableOpacity>
@@ -1116,7 +1116,7 @@ export function FormulaireUnique({
                   onPress={ajouterSousTache}
                   accessibilityRole="button"
                   accessibilityLabel={t('a11y.addSubtask')}
-                  style={{ width: 44, height: 44, borderRadius: Rayon.md, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' }}
+                  style={{ width: 48, height: 48, borderRadius: Rayon.md, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' }}
                 >
                   <Ionicons name="add" size={20} color={palette.mode === 'light' ? '#FFFFFF' : '#141317'} />
                 </TouchableOpacity>
@@ -1125,7 +1125,7 @@ export function FormulaireUnique({
               <TouchableOpacity
                 onPress={() => setSaisieOuverte(true)}
                 accessibilityRole="button"
-                style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 44 }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm, minHeight: 48 }}
                 testID="unique-steps-add"
               >
                 <Ionicons name="add" size={18} color={accent} />

@@ -182,6 +182,7 @@ export default function TaskDetailScreen() {
         {task.status !== 'COMPLETED' && (
           <TouchableOpacity
             style={{
+              minHeight: 48, 
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',

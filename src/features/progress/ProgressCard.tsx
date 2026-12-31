@@ -71,6 +71,7 @@ export function ProgressCard() {
       accessibilityLabel={`${t('progressCard.title')}. ${empty ? t('progressCard.empty') : `${habitsLine}. ${goalsLine}`}`}
       testID="progress-card"
       style={{
+        minHeight: 48, justifyContent: 'center',
         borderRadius: Rayon.xl,
         borderWidth: 1,
         borderColor: palette.contour.variante,
