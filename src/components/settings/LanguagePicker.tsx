@@ -73,7 +73,7 @@ const makeLanguagePickerStyles = (theme: PaletteTheme) =>
     pill: {
       paddingHorizontal: Espacement.lg,
       paddingVertical: Espacement.sm,
-      minHeight: 40,
+      minHeight: 48,
       borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',

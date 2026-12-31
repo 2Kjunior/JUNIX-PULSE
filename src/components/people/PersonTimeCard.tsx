@@ -132,7 +132,7 @@ export function PersonTimeCard({ person, userTimezone, onSaved, onError }: Perso
             <Text style={styles.clock}>{state.heureLocale}</Text>
             <Text style={styles.day}>{weekdayName(t, state.jourSemaine)}</Text>
           </View>
-          <TouchableOpacity
+          <TouchableOpacity style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
             onPress={startEditing}
             accessibilityRole="button"
             accessibilityLabel={t('personTime.editA11y')}

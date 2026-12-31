@@ -402,7 +402,7 @@ export default function QuickCaptureScreen() {
                       t('capture.callOutside', { time: advice.heureLocale, name: targetPerson.displayName })}
                   </Text>
                   {advice.sorte === 'outside' && advice.suggestion && (
-                    <TouchableOpacity
+                    <TouchableOpacity style={{ minHeight: 48, justifyContent: 'center' }}
                       onPress={() => advice.suggestion && applySuggestedSlot(advice.suggestion.instant)}
                       accessibilityRole="button"
                       testID="capture-use-suggested-slot"
@@ -467,6 +467,8 @@ const makeQuickCaptureStyles = (theme: PaletteTheme) =>
     },
     closeBtn: {
       padding: Espacement.xs,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     headerTitle: {
       ...Typographie.titreGrand,
@@ -496,8 +498,8 @@ const makeQuickCaptureStyles = (theme: PaletteTheme) =>
     },
     micButton: {
       alignSelf: 'flex-end',
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
@@ -559,6 +561,7 @@ const makeQuickCaptureStyles = (theme: PaletteTheme) =>
       borderWidth: 1,
       borderColor: theme.contour.variante,
       gap: 6,
+      minHeight: 48,
     },
     chipActiveAction: {
       borderColor: theme.principal.defaut,

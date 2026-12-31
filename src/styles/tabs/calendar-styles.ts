@@ -62,6 +62,8 @@ export function makeCalendarStyles(theme: PaletteTheme) {
       borderWidth: 1,
       borderColor: isLight ? theme.principal.defaut + '55' : theme.principal.defaut + '66',
       marginRight: 4,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     todayBtnDisabled: {
       backgroundColor: isLight ? theme.surface.conteneur : theme.surface.conteneur,
@@ -78,8 +80,8 @@ export function makeCalendarStyles(theme: PaletteTheme) {
       color: theme.texte.desactive,
     },
     navArrowBtn: {
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       borderRadius: Rayon.plein,
       backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,

@@ -309,7 +309,7 @@ export default function GoalDetailScreen() {
                   >
                     {task.title}
                   </Text>
-                  <TouchableOpacity
+                  <TouchableOpacity style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
                     onPress={() => handleUnlinkTask(task.id, task.title)}
                     accessibilityRole="button"
                     accessibilityLabel={t('goalDetail.unlinkA11y', { title: task.title })}
@@ -343,7 +343,7 @@ const makeGoalDetailStyles = (theme: PaletteTheme) =>
       borderBottomWidth: 1,
       borderBottomColor: theme.contour.variante,
     },
-    backBtn: { padding: Espacement.xs },
+    backBtn: { padding: Espacement.xs, minHeight: 48, justifyContent: 'center' },
     headerTitle: {
       ...Typographie.titreGrand,
       color: theme.texte.principal,
@@ -351,7 +351,7 @@ const makeGoalDetailStyles = (theme: PaletteTheme) =>
       textAlign: 'center',
       marginHorizontal: Espacement.sm,
     },
-    deleteBtn: { padding: Espacement.xs, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    deleteBtn: { padding: Espacement.xs, minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
     content: { padding: Espacement.lg, paddingBottom: 60 },
     topCardSpacing: {
       marginBottom: Espacement.lg,
@@ -393,6 +393,7 @@ const makeGoalDetailStyles = (theme: PaletteTheme) =>
       paddingVertical: Espacement.sm,
       borderBottomWidth: 1,
       borderBottomColor: theme.contour.variante,
+      minHeight: 48,
     },
     pickerItemText: { ...Typographie.corpsMoyen, color: theme.texte.principal },
     emptyText: { ...Typographie.corpsPetit, color: theme.texte.variante, fontStyle: 'italic' },
@@ -406,6 +407,8 @@ const makeGoalDetailStyles = (theme: PaletteTheme) =>
     },
     taskCheckBtn: {
       padding: 2,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     taskTitle: { flex: 1, ...Typographie.corpsMoyen, color: theme.texte.principal },
     completedBadge: {

@@ -29,8 +29,8 @@ export function makeRemindersStyles(theme: PaletteTheme) {
       gap: Espacement.sm,
     },
     backBtn: {
-      width: 40,
-      height: 40,
+      width: 48,
+      height: 48,
       borderRadius: Rayon.plein,
       backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
@@ -69,8 +69,8 @@ export function makeRemindersStyles(theme: PaletteTheme) {
       marginTop: 2,
     },
     actionIconBtn: {
-      width: 40,
-      height: 40,
+      width: 48,
+      height: 48,
       borderRadius: Rayon.plein,
       backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
@@ -92,6 +92,8 @@ export function makeRemindersStyles(theme: PaletteTheme) {
       paddingVertical: Espacement.xs,
       borderWidth: 1,
       borderColor: theme.verre.controle.borderColor,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     filterChipActive: {
       backgroundColor: theme.verre.controleActif,
@@ -188,6 +190,8 @@ export function makeRemindersStyles(theme: PaletteTheme) {
       paddingVertical: 3,
       borderWidth: 1,
       borderColor: theme.tertiaire.defaut + '66',
+      minHeight: 48,
+      justifyContent: 'center',
     },
     quickSnoozeText: {
       ...Typographie.etiquettePetite,

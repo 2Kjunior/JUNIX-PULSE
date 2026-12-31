@@ -16,7 +16,7 @@ export function TourInfoButton({ tour }: { tour: TourId }) {
   return (
     <TouchableOpacity
       onPress={() => replayTour(tour)}
-      hitSlop={14}
+      hitSlop={16}
       accessibilityRole="button"
       accessibilityLabel={t('tour.replayA11y')}
       testID={`tour-info-${tour}`}

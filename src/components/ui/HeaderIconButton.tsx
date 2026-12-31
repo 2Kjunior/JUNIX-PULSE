@@ -33,8 +33,8 @@ export function HeaderIconButton({
       accessibilityLabel={label}
       testID={testID}
       style={{
-        width: 44,
-        height: 44,
+        width: 48,
+        height: 48,
         borderRadius: Rayon.plein,
         alignItems: 'center',
         justifyContent: 'center',

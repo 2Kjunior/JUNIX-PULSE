@@ -926,7 +926,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      minHeight: 36,
+      minHeight: 48,
       paddingHorizontal: Espacement.sm,
       borderRadius: 18,
       backgroundColor: theme.verre.controle.backgroundColor,
@@ -961,7 +961,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
     },
     bandChip: {
       maxWidth: 150,
-      minHeight: 44,
+      minHeight: 48,
       justifyContent: 'center',
       paddingHorizontal: Espacement.sm,
       paddingVertical: 4,
@@ -1068,6 +1068,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       paddingVertical: 7,
       borderRightWidth: 1,
       borderRightColor: line,
+      minHeight: 48,
     },
     dayHeaderCellActive: {
       backgroundColor: theme.verre.controleActif,

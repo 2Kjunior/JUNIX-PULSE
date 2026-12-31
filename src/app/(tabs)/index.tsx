@@ -687,7 +687,7 @@ export default function TodayScreen() {
             <GlowCard tone="neutral">
               <View style={styles.emptyContent}>
                 <Text style={styles.emptyText}>{t('home.timeline.empty')}</Text>
-                <TouchableOpacity onPress={() => setAjoutOuvert(true)}>
+                <TouchableOpacity style={{ minHeight: 48, justifyContent: 'center' }} onPress={() => setAjoutOuvert(true)}>
                   <Text style={styles.emptyAction}>{t('home.timeline.plan')}</Text>
                 </TouchableOpacity>
               </View>
@@ -705,7 +705,7 @@ export default function TodayScreen() {
           <View style={styles.sectionBlock}>
             <View style={styles.subHeader}>
               <Text style={styles.subTitle} accessibilityRole="header">{t('home.habits.title', { count: habits.length })}</Text>
-              <TouchableOpacity onPress={() => router.push('/progress' as never)}>
+              <TouchableOpacity style={{ minHeight: 48, justifyContent: 'center' }} onPress={() => router.push('/progress' as never)}>
                 <Text style={styles.subAction}>{t('home.habits.seeAll')}</Text>
               </TouchableOpacity>
             </View>

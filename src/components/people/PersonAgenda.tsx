@@ -173,7 +173,7 @@ const makePersonAgendaStyles = (theme: PaletteTheme) =>
     },
     more: {
       alignSelf: 'flex-start',
-      minHeight: 44,
+      minHeight: 48,
       justifyContent: 'center',
     },
     moreText: {
@@ -190,7 +190,7 @@ const makePersonAgendaStyles = (theme: PaletteTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      minHeight: 36,
+      minHeight: 48,
       paddingHorizontal: Espacement.md,
       borderRadius: Rayon.plein,
       borderWidth: 1,

@@ -275,8 +275,8 @@ function makeStyles(theme: PaletteTheme) {
       paddingBottom: Espacement.sm,
     },
     swatchTouch: {
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       alignItems: 'center',
       justifyContent: 'center',
     },

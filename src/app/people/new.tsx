@@ -248,7 +248,7 @@ export default function NewPersonScreen() {
           <Ionicons name="close" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} accessibilityRole="header">{t(editingId ? 'personEdit.title' : 'personNew.title')}</Text>
-        <TouchableOpacity
+        <TouchableOpacity style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
           onPress={handleSave}
           disabled={saving}
           accessibilityLabel={t('personNew.saveA11y')}
@@ -376,7 +376,7 @@ export default function NewPersonScreen() {
                 : t('personNew.birthdayPlaceholder')}
             </Text>
             {birthDate && (
-              <TouchableOpacity
+              <TouchableOpacity style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
                 onPress={() => setBirthDate(undefined)}
                 accessibilityRole="button"
                 accessibilityLabel={t('a11y.clearBirthday')}
@@ -477,6 +477,8 @@ function makeNewPersonStyles(theme: PaletteTheme) {
     },
     closeBtn: {
       padding: Espacement.xs,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     headerTitle: {
       ...Typographie.titreMoyen,
@@ -548,6 +550,7 @@ function makeNewPersonStyles(theme: PaletteTheme) {
       gap: Espacement.sm,
       borderWidth: 1,
       borderColor: isDark ? 'transparent' : theme.contour.variante,
+      minHeight: 48,
     },
     inputSelectText: {
       flex: 1,
@@ -566,6 +569,8 @@ function makeNewPersonStyles(theme: PaletteTheme) {
       backgroundColor: theme.surface.conteneur,
       borderWidth: 1,
       borderColor: theme.contour.variante,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     chipActive: {
       backgroundColor: theme.principal.conteneur,
@@ -591,6 +596,7 @@ function makeNewPersonStyles(theme: PaletteTheme) {
       borderRadius: Rayon.lg,
       padding: Espacement.md,
       gap: Espacement.sm,
+      minHeight: 48,
     },
     importBtnActive: {
       backgroundColor: isDark ? 'rgba(16, 185, 129, 0.08)' : 'rgba(5, 150, 105, 0.10)',

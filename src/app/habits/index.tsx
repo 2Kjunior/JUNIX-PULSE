@@ -350,6 +350,8 @@ const makeHabitsStyles = (theme: PaletteTheme) =>
     },
     backBtn: {
       padding: Espacement.xs,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     headerTitle: {
       ...Typographie.titreGrand,
@@ -418,8 +420,8 @@ const makeHabitsStyles = (theme: PaletteTheme) =>
       gap: Espacement.md,
     },
     checkCircle: {
-      width: 32,
-      height: 32,
+      width: 48,
+      height: 48,
       borderRadius: Rayon.plein,
       borderWidth: 2,
       alignItems: 'center',
@@ -477,6 +479,7 @@ const makeHabitsStyles = (theme: PaletteTheme) =>
       paddingVertical: Espacement.sm,
       borderRadius: Rayon.md,
       gap: 4,
+      minHeight: 48,
     },
     resumeText: {
       ...Typographie.etiquetteMoyenne,

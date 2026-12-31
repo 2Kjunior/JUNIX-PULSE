@@ -143,6 +143,8 @@ export function makeFormStyles(theme: PaletteTheme) {
             : `0 4px 14px -2px ${avecOpacite(theme.principal.defaut, 0.08)}`,
         },
       }),
+      minHeight: 48,
+      justifyContent: 'center',
     },
     titleInput: {
       ...Typographie.enteteMoyen,
@@ -197,6 +199,7 @@ export function makeFormStyles(theme: PaletteTheme) {
       padding: Espacement.md,
       borderWidth: 1,
       borderColor: isDark ? avecOpacite(theme.principal.defaut, 0.18) : theme.contour.variante,
+      minHeight: 48,
     },
     selectorLeft: {
       flexDirection: 'row',
@@ -238,6 +241,7 @@ export function makeFormStyles(theme: PaletteTheme) {
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.10)' : theme.contour.variante,
       gap: 6,
+      minHeight: 48,
     },
     chipActive: {
       backgroundColor: isDark ? avecOpacite(theme.principal.defaut, 0.18) : avecOpacite(theme.principal.defaut, 0.15),

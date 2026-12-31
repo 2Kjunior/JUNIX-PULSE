@@ -94,7 +94,7 @@ export function PriorityField({
             {sound === 'none' ? t('priorityField.silent') : t('priorityField.rings', { sound: soundName })}
           </Text>
           {sound !== 'none' && (
-            <TouchableOpacity
+            <TouchableOpacity style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
               onPress={() => (phone ? previewPhoneSound(phone.uri) : void NotificationSoundService.preview(sound, 6000))}
               hitSlop={10}
               accessibilityRole="button"

@@ -92,6 +92,7 @@ export function makeSanctumStyles(theme: PaletteTheme) {
       gap: 6,
       padding: Espacement.sm,
       marginTop: Espacement.xs,
+      minHeight: 48,
     },
     altAuthText: {
       ...Typographie.etiquetteMoyenne,
@@ -116,6 +117,8 @@ export function makeSanctumStyles(theme: PaletteTheme) {
     backLink: {
       padding: Espacement.sm,
       marginTop: Espacement.xs,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     backLinkText: {
       ...Typographie.etiquetteMoyenne,
@@ -325,6 +328,7 @@ export function makeSanctumStyles(theme: PaletteTheme) {
       borderWidth: 1,
       borderColor: isLight ? theme.contour.variante : avecOpacite(theme.principal.defaut, 0.18),
       marginTop: Espacement.xs,
+      minHeight: 48,
     },
     folderBadgeSmall: {
       width: 28,
@@ -361,6 +365,7 @@ export function makeSanctumStyles(theme: PaletteTheme) {
       paddingVertical: Espacement.sm + 2,
       borderBottomWidth: 1,
       borderBottomColor: isLight ? theme.contour.variante : 'rgba(255, 255, 255, 0.06)',
+      minHeight: 48,
     },
     folderPickerItemActive: {
       backgroundColor: isLight ? theme.principal.conteneur : avecOpacite(theme.principal.defaut, 0.16),

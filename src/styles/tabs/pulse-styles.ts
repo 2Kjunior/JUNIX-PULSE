@@ -252,7 +252,7 @@ export function makePulseStyles(theme: PaletteTheme) {
       backgroundColor: isLight ? theme.surface.haut : theme.verre.carte.backgroundColor,
       alignItems: 'center',
       justifyContent: 'center',
-      minHeight: 38,
+      minHeight: 48,
     },
     refuseText: {
       ...Typographie.etiquetteMoyenne,
@@ -270,7 +270,7 @@ export function makePulseStyles(theme: PaletteTheme) {
       backgroundColor: isLight ? theme.principal.conteneur : 'rgba(168, 129, 243, 0.22)',
       borderWidth: 1,
       borderColor: isLight ? theme.principal.defaut + '55' : 'rgba(168, 129, 243, 0.60)',
-      minHeight: 38,
+      minHeight: 48,
     },
     acceptText: {
       ...Typographie.etiquetteMoyenne,
@@ -338,6 +338,7 @@ export function makePulseStyles(theme: PaletteTheme) {
           shadowRadius: 6,
         },
       }),
+      minHeight: 48,
     },
     moduleIcon: {
       width: 42,

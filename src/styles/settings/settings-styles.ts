@@ -135,6 +135,7 @@ export const makeSettingsStyles = (t: PaletteTheme) => {
         },
         default: {},
       }),
+      minHeight: 48,
     },
     hapticHeader: {
       flexDirection: 'row',
@@ -147,6 +148,7 @@ export const makeSettingsStyles = (t: PaletteTheme) => {
       alignItems: 'center',
       gap: Espacement.md,
       padding: Espacement.xs,
+      minHeight: 48,
     },
     avatar: {
       width: 48,
@@ -212,7 +214,7 @@ export const makeSettingsStyles = (t: PaletteTheme) => {
       alignItems: 'center',
       alignSelf: 'flex-start',
       gap: Espacement.xs,
-      minHeight: 44,
+      minHeight: 48,
       paddingHorizontal: Espacement.md,
       marginTop: -Espacement.xs,
     },
@@ -283,6 +285,8 @@ export const makeSettingsStyles = (t: PaletteTheme) => {
       borderWidth: 1,
       borderColor: hourPillBorder,
       alignItems: 'center',
+      minHeight: 48,
+      justifyContent: 'center',
     },
     hourPillActive: {
       backgroundColor: hourPillActiveBg,
@@ -372,7 +376,7 @@ export const makeSettingsStyles = (t: PaletteTheme) => {
       alignItems: 'center',
       justifyContent: 'center',
       paddingVertical: Espacement.sm,
-      minHeight: 44,
+      minHeight: 48,
       borderRadius: Rayon.sm,
       backgroundColor: 'transparent',
     },

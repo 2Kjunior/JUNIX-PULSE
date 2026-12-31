@@ -214,7 +214,7 @@ const makeReviewStyles = (theme: PaletteTheme) =>
       paddingHorizontal: Espacement.lg,
       paddingBottom: Espacement.md,
     },
-    backBtn: { padding: Espacement.xs, minWidth: 44, minHeight: 44, justifyContent: 'center' },
+    backBtn: { padding: Espacement.xs, minWidth: 48, minHeight: 48, justifyContent: 'center' },
     headerTitle: {
       ...Typographie.titreGrand,
       color: theme.texte.principal,
@@ -232,7 +232,7 @@ const makeReviewStyles = (theme: PaletteTheme) =>
     },
     segmentBtn: {
       flex: 1,
-      minHeight: 44,
+      minHeight: 48,
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: Rayon.sm,

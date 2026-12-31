@@ -27,8 +27,8 @@ export function makeSearchStyles(theme: PaletteTheme) {
       gap: Espacement.sm,
     },
     backButton: {
-      width: 40,
-      height: 40,
+      width: 48,
+      height: 48,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -58,6 +58,8 @@ export function makeSearchStyles(theme: PaletteTheme) {
     },
     clearButton: {
       padding: Espacement.xs,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     filtersContainer: {
       borderBottomWidth: 1,
@@ -129,6 +131,7 @@ export function makeSearchStyles(theme: PaletteTheme) {
       backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
       borderColor: theme.verre.controle.borderColor,
+      minHeight: 48,
     },
     recentChipText: {
       ...Typographie.corpsMoyen,

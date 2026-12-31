@@ -146,6 +146,8 @@ const makeSnackbarStyles = (theme: PaletteTheme) =>
       marginLeft: Espacement.md,
       paddingVertical: Espacement.xs,
       paddingHorizontal: Espacement.sm,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     actionLabel: {
       ...Typographie.etiquetteGrande,

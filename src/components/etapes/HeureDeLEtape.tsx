@@ -202,7 +202,7 @@ const creerStyles = (theme: PaletteTheme) =>
     bloc: { gap: Espacement.xs, paddingBottom: Espacement.sm },
     choix: { flexDirection: 'row', flexWrap: 'wrap', gap: Espacement.xs },
     puce: {
-      minHeight: 36,
+      minHeight: 48,
       justifyContent: 'center',
       paddingHorizontal: Espacement.sm,
       borderRadius: Rayon.plein,
@@ -226,9 +226,9 @@ const creerStyles = (theme: PaletteTheme) =>
       color: theme.texte.principal,
     },
     champFaux: { borderColor: theme.erreur.defaut },
-    valider: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+    valider: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
     aide: { ...Typographie.corpsPetit, color: theme.texte.variante },
     aideFausse: { color: theme.erreur.defaut, fontWeight: '700' },
-    retirerHeure: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' },
+    retirerHeure: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
     retirerTexte: { ...Typographie.corpsPetit, color: theme.texte.variante, textDecorationLine: 'underline' },
   });

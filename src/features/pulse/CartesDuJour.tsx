@@ -78,7 +78,7 @@ export function CartesDuJour() {
 const creerStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     liste: { gap: Espacement.sm, marginBottom: Espacement.md },
-    carte: { flexDirection: 'row', alignItems: 'center', gap: Espacement.md, padding: Espacement.md },
+    carte: { flexDirection: 'row', alignItems: 'center', gap: Espacement.md, padding: Espacement.md, minHeight: 48 },
     textes: { flex: 1 },
     surtitre: { ...Typographie.corpsPetit, color: theme.texte.variante },
     titre: { ...Typographie.corpsMoyen, fontWeight: '700', color: theme.texte.principal },

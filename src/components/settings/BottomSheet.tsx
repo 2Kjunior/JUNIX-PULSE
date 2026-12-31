@@ -99,8 +99,8 @@ function makeStyles(theme: PaletteTheme) {
       flex: 1,
     },
     close: {
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       alignItems: 'center',
       justifyContent: 'center',
       marginRight: -Espacement.sm,

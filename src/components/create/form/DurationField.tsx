@@ -134,9 +134,9 @@ function makeStyles(theme: PaletteTheme) {
     stepperLabel: { ...Typographie.corpsMoyen, color: theme.texte.variante },
     stepperRow: { flexDirection: 'row', alignItems: 'center', gap: Espacement.sm },
     stepButton: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
+      width: 48,
+      height: 48,
+      borderRadius: 24,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,

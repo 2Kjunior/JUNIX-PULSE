@@ -121,7 +121,7 @@ function makeOnboardingFrameStyles(theme: PaletteTheme) {
       backgroundColor: theme.principal.defaut,
     },
     skip: {
-      minHeight: 44,
+      minHeight: 48,
       justifyContent: 'center',
       paddingLeft: Espacement.sm,
     },

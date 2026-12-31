@@ -29,8 +29,8 @@ export function makeReminderDetailStyles(theme: PaletteTheme) {
       borderBottomColor: theme.contour.variante,
     },
     navBtn: {
-      width: 40,
-      height: 40,
+      width: 48,
+      height: 48,
       borderRadius: Rayon.plein,
       backgroundColor: theme.verre.controle.backgroundColor,
       borderWidth: 1,
@@ -46,6 +46,8 @@ export function makeReminderDetailStyles(theme: PaletteTheme) {
     editBtn: {
       paddingVertical: Espacement.xs,
       paddingHorizontal: Espacement.sm,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     editLabel: {
       ...Typographie.etiquetteGrande,
@@ -164,6 +166,7 @@ export function makeReminderDetailStyles(theme: PaletteTheme) {
       paddingHorizontal: Espacement.md,
       paddingVertical: Espacement.xs,
       gap: 4,
+      minHeight: 48,
     },
     actionExecuteText: {
       ...Typographie.etiquettePetite,
@@ -289,6 +292,7 @@ export function makeReminderDetailStyles(theme: PaletteTheme) {
       borderWidth: 1,
       borderColor: theme.verre.controle.borderColor,
       gap: 4,
+      minHeight: 48,
     },
     snoozeTileText: {
       ...Typographie.etiquetteMoyenne,
@@ -307,6 +311,7 @@ export function makeReminderDetailStyles(theme: PaletteTheme) {
       padding: Espacement.md,
       borderWidth: 1,
       borderColor: theme.verre.controle.borderColor,
+      minHeight: 48,
     },
     snoozeOptionLeft: {
       flexDirection: 'row',

@@ -144,6 +144,7 @@ export function makePersonDetailStyles(theme: PaletteTheme) {
       borderWidth: 1,
       borderColor: theme.verre.controle.borderColor,
       gap: 6,
+      minHeight: 48,
     },
     quickActionText: {
       ...Typographie.etiquetteMoyenne,
@@ -187,7 +188,7 @@ export function makePersonDetailStyles(theme: PaletteTheme) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      minHeight: 44,
+      minHeight: 48,
       paddingHorizontal: Espacement.xs,
     },
     historyActionText: {
@@ -220,6 +221,7 @@ export function makePersonDetailStyles(theme: PaletteTheme) {
       borderWidth: 1,
       borderColor: theme.contour.variante,
       gap: 6,
+      minHeight: 48,
     },
     typeChipActive: {
       backgroundColor: isLight ? theme.principal.conteneur : theme.principal.conteneur,
@@ -300,6 +302,8 @@ export function makePersonDetailStyles(theme: PaletteTheme) {
     },
     timelineDelete: {
       padding: 4,
+      minHeight: 48,
+      justifyContent: 'center',
     },
   });
 }

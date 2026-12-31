@@ -332,6 +332,8 @@ function makeStyles(theme: PaletteTheme) {
       borderRadius: 999,
       borderWidth: 1,
       borderColor: theme.contour.variante,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     chipSelected: { backgroundColor: theme.principal.conteneur, borderColor: theme.principal.defaut },
     chipLabel: { ...Typographie.etiquetteMoyenne, color: theme.texte.variante },

@@ -35,7 +35,7 @@ export function makeTodayStyles(theme: PaletteTheme) {
     // Compagne à côté de « Bonjour » : 60 dp de large, les bras débordent dans les marges
     mascotButton: {
       width: 60,
-      marginRight: Espacement.lg,
+      marginRight: Espacement.sm,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -554,6 +554,8 @@ export function makeTodayStyles(theme: PaletteTheme) {
           shadowRadius: 6,
         },
       }),
+      minHeight: 48,
+      justifyContent: 'center',
     },
     waveCardHeader: {
       flexDirection: 'row',
@@ -594,6 +596,7 @@ export function makeTodayStyles(theme: PaletteTheme) {
       paddingVertical: Espacement.sm + 2,
       borderWidth: 1,
       borderColor: theme.principal.defaut + '40',
+      minHeight: 48,
     },
     quickAddLeft: {
       flexDirection: 'row',
@@ -653,6 +656,8 @@ export function makeTodayStyles(theme: PaletteTheme) {
     },
     timelineActionBtn: {
       padding: Espacement.xs,
+      minHeight: 48,
+      justifyContent: 'center',
     },
   });
 }

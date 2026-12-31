@@ -70,6 +70,7 @@ const makeTagFilterStyles = (theme: PaletteTheme) =>
   StyleSheet.create({
     scroll: {
       flexGrow: 0,
+      flexShrink: 0,
       marginTop: Espacement.sm,
     },
     row: {
@@ -80,7 +81,7 @@ const makeTagFilterStyles = (theme: PaletteTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      minHeight: 36,
+      minHeight: 48,
       paddingHorizontal: Espacement.md,
       borderRadius: Rayon.plein,
       backgroundColor: theme.verre.controle.backgroundColor,

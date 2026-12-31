@@ -311,9 +311,9 @@ const makeTagPickerStyles = (theme: PaletteTheme) =>
       justifyContent: 'space-between',
     },
     colorRing: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
+      width: 48,
+      height: 48,
+      borderRadius: 24,
       borderWidth: 2,
       borderColor: 'transparent',
       alignItems: 'center',
@@ -359,8 +359,8 @@ const makeTagPickerStyles = (theme: PaletteTheme) =>
       color: theme.texte.principal,
     },
     editBtn: {
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -380,7 +380,7 @@ const makeTagPickerStyles = (theme: PaletteTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: Espacement.xs,
-      minHeight: 44,
+      minHeight: 48,
       paddingHorizontal: Espacement.sm,
     },
     deleteText: {

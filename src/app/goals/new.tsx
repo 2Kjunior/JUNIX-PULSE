@@ -165,7 +165,7 @@ export default function NewGoalScreen() {
               </View>
             </View>
             {deadline ? (
-              <TouchableOpacity
+              <TouchableOpacity style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
                 onPress={() => setDeadline(null)}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityRole="button"

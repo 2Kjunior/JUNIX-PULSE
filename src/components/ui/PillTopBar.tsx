@@ -139,6 +139,7 @@ const makePillTopBarStyles = (theme: PaletteTheme) =>
       gap: 6,
       borderWidth: 1,
       borderColor: 'transparent',
+      minHeight: 48,
     },
     tabItemActive: {
       backgroundColor: theme.principal.conteneur,

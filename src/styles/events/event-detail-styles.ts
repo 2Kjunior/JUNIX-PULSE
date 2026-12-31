@@ -30,6 +30,8 @@ export function makeEventDetailStyles(theme: PaletteTheme) {
     },
     headerBtn: {
       padding: Espacement.xs,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     headerTitle: {
       ...Typographie.titreMoyen,
@@ -78,6 +80,7 @@ export function makeEventDetailStyles(theme: PaletteTheme) {
       borderRadius: Rayon.md,
       borderWidth: isLight ? 1 : 0,
       borderColor: isLight ? theme.contour.variante : 'transparent',
+      minHeight: 48,
     },
     infoTitle: {
       ...Typographie.corpsMoyen,
@@ -125,7 +128,7 @@ export function makeEventDetailStyles(theme: PaletteTheme) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      minHeight: 44,
+      minHeight: 48,
       paddingHorizontal: Espacement.xs,
     },
     sectionActionText: {
@@ -143,6 +146,7 @@ export function makeEventDetailStyles(theme: PaletteTheme) {
       marginBottom: Espacement.xs,
       borderWidth: isLight ? 1 : 0,
       borderColor: isLight ? theme.contour.variante : 'transparent',
+      minHeight: 48,
     },
     personAvatar: {
       width: 40,

@@ -360,7 +360,7 @@ export default function SearchScreen() {
             <View style={styles.recentSection}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle} accessibilityRole="header">{t('search.recent')}</Text>
-                <TouchableOpacity onPress={handleClearRecent}>
+                <TouchableOpacity style={{ minHeight: 48, justifyContent: 'center' }} onPress={handleClearRecent}>
                   <Text style={styles.clearText}>{t('search.clear')}</Text>
                 </TouchableOpacity>
               </View>

@@ -320,6 +320,8 @@ const makeGoalsStyles = (theme: PaletteTheme) =>
     },
     backBtn: {
       padding: Espacement.xs,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     headerTitle: {
       ...Typographie.titreGrand,

@@ -307,6 +307,8 @@ function makeNewHabitStyles(theme: PaletteTheme) {
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : theme.contour.variante,
       alignItems: 'center',
+      minHeight: 48,
+      justifyContent: 'center',
     },
     dayPillActive: {
       backgroundColor: isDark ? avecOpacite(theme.principal.defaut, 0.20) : avecOpacite(theme.principal.defaut, 0.15),
@@ -327,8 +329,8 @@ function makeNewHabitStyles(theme: PaletteTheme) {
       paddingVertical: 4,
     },
     colorCircle: {
-      width: 42,
-      height: 42,
+      width: 48,
+      height: 48,
       borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',

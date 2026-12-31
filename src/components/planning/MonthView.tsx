@@ -313,7 +313,7 @@ function makeMonthStyles(theme: PaletteTheme) {
     strip: { gap: Espacement.xs, paddingBottom: Espacement.sm },
     monthPill: {
       minWidth: 76,
-      minHeight: 44,
+      minHeight: 48,
       paddingHorizontal: Espacement.sm,
       alignItems: 'center',
       justifyContent: 'center',
@@ -367,7 +367,7 @@ function makeMonthStyles(theme: PaletteTheme) {
     edgeActive: { borderColor: theme.principal.defaut, backgroundColor: theme.verre.controleActif },
     dayHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Espacement.md, gap: Espacement.sm },
     dayTitle: { ...Typographie.titreMoyen, color: theme.texte.principal, fontWeight: '700', flexShrink: 1 },
-    openDay: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, paddingHorizontal: Espacement.xs },
+    openDay: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 48, paddingHorizontal: Espacement.xs },
     openDayText: { ...Typographie.etiquetteMoyenne, color: theme.principal.defaut, fontWeight: '700' },
     empty: { ...Typographie.corpsPetit, color: theme.texte.variante, marginTop: Espacement.sm },
     list: { gap: Espacement.sm, marginTop: Espacement.xs },

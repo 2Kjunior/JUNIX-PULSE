@@ -297,7 +297,7 @@ const makeHabitDetailStyles = (theme: PaletteTheme) =>
       borderBottomWidth: 1,
       borderBottomColor: theme.contour.variante,
     },
-    backBtn: { padding: Espacement.xs },
+    backBtn: { padding: Espacement.xs, minHeight: 48, justifyContent: 'center' },
     headerTitle: {
       ...Typographie.titreGrand,
       color: theme.texte.principal,
@@ -305,7 +305,7 @@ const makeHabitDetailStyles = (theme: PaletteTheme) =>
       textAlign: 'center',
       marginHorizontal: Espacement.sm,
     },
-    deleteBtn: { padding: Espacement.xs, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    deleteBtn: { padding: Espacement.xs, minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
     content: { padding: Espacement.lg, paddingBottom: 60 },
     topCardSpacing: {
       marginBottom: Espacement.lg,

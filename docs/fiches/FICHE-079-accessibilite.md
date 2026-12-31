@@ -1,6 +1,6 @@
 # FICHE OPÉRATOIRE N° 079 — L'accessibilité : titres, tailles, zones, contrastes
 
-Projet : **Junix Pulse** · Date : 31 décembre 2026 · Suite de : [FICHE 078](FICHE-078-reparations-sonnerie-et-pastille.md) et [ÉTUDE 004](../etudes/ETUDE-004-parcours-pour-tous.md), point P5 · État : **à valider, rien n'est codé**
+Projet : **Junix Pulse** · Date : 31 décembre 2026 · Suite de : [FICHE 078](FICHE-078-reparations-sonnerie-et-pastille.md) et [ÉTUDE 004](../etudes/ETUDE-004-parcours-pour-tous.md), point P5 · État : **validée ; lots A et B faits**
 
 ## 1. Objectif
 
@@ -70,6 +70,8 @@ expect(rapportContraste(encre, fond)).toBeGreaterThanOrEqual(4.5);
 - Le texte suit la taille du téléphone. La barre du bas reste limitée (`maxFontSizeMultiplier={1.2}` aujourd'hui) : à essayer à 1,5.
 - C'est le lot le plus risqué pour la mise en page : il passe en dernier.
 - Contrôle : téléphone à 200 % (Paramètres > Affichage > Taille de la police), parcourir les 4 onglets, les formulaires et le détail.
+
+**Lot B fait.** 113 styles passent à 48 de haut au moins, plus les boutons sans style, les boutons d'en-tête et le « i ». `scripts/zones-a-toucher.js` les vérifie (test `zones-079.test.ts`). Exceptions, trop serrées pour 48 : les pastilles de la grille de la semaine et les cases du mois.
 
 ## 5. À décider avant de coder
 

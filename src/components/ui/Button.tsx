@@ -131,7 +131,7 @@ export function makeButtonStyles(theme: PaletteTheme) {
       borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
-      minHeight: 46, // Accessibilité : zone tactile minimale
+      minHeight: 48, // Accessibilité : zone tactile minimale
       overflow: 'hidden',
     },
 
@@ -176,7 +176,7 @@ export function makeButtonStyles(theme: PaletteTheme) {
     size_sm: {
       paddingHorizontal: Espacement.md + 2,
       paddingVertical: Espacement.xs + 2,
-      minHeight: 38,
+      minHeight: 48,
     },
     size_md: {
       paddingHorizontal: Espacement.xl,

@@ -155,7 +155,7 @@ export function SoundSetting({
                       <Text style={[styles.choiceLabel, on && { color: palette.principal.defaut }]}>{nameOf(sound)}</Text>
                     </TouchableOpacity>
                     {sound !== 'none' && (
-                      <TouchableOpacity
+                      <TouchableOpacity style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
                         onPress={() => onPreview(sound)}
                         hitSlop={10}
                         accessibilityRole="button"
@@ -194,7 +194,7 @@ export function SoundSetting({
                           {phoneName(draftDevice)}
                         </Text>
                       </TouchableOpacity>
-                      <TouchableOpacity
+                      <TouchableOpacity style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
                         onPress={() => onPreviewPhone?.(draftDevice.uri)}
                         hitSlop={10}
                         accessibilityRole="button"

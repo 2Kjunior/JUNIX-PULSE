@@ -496,7 +496,7 @@ function makeColorThemePickerStyles(theme: PaletteTheme) {
     },
     tab: {
       flex: 1,
-      minHeight: 40,
+      minHeight: 48,
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: Rayon.md,
@@ -527,8 +527,8 @@ function makeColorThemePickerStyles(theme: PaletteTheme) {
       flexWrap: 'wrap',
     },
     swatchTouch: {
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -559,7 +559,7 @@ function makeColorThemePickerStyles(theme: PaletteTheme) {
       alignItems: 'center',
       justifyContent: 'center',
       gap: 6,
-      minHeight: 44,
+      minHeight: 48,
       borderRadius: Rayon.md,
       borderWidth: 1,
       borderColor: line,
@@ -578,7 +578,7 @@ function makeColorThemePickerStyles(theme: PaletteTheme) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      minHeight: 44,
+      minHeight: 48,
       marginTop: Espacement.xs,
     },
     resetText: {

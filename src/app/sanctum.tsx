@@ -879,7 +879,7 @@ export default function SanctumScreen() {
             placeholderTextColor={theme.texte.desactive}
           />
           {!!searchQuery && (
-            <TouchableOpacity
+            <TouchableOpacity style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
               onPress={() => setSearchQuery('')}
               accessibilityRole="button"
               accessibilityLabel={t('sanctum.clearSearch')}

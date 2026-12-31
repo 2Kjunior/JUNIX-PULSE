@@ -97,7 +97,7 @@ function makeOnboardingWelcomeStyles(theme: PaletteTheme) {
       textAlign: 'center',
     },
     restore: {
-      minHeight: 44,
+      minHeight: 48,
       justifyContent: 'center',
     },
     restoreText: {

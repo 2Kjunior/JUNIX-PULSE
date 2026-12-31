@@ -268,7 +268,7 @@ const makeAutoBackupCardStyles = (theme: PaletteTheme) =>
       marginTop: Espacement.md,
     },
     disable: {
-      minHeight: 44,
+      minHeight: 48,
       justifyContent: 'center',
       paddingHorizontal: Espacement.sm,
     },

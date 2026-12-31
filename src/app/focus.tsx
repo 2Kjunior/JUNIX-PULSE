@@ -466,8 +466,8 @@ function makeFocusStyles(palette: PaletteTheme) {
       paddingVertical: Espacement.md,
     },
     backButton: {
-      width: 40,
-      height: 40,
+      width: 48,
+      height: 48,
       borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
@@ -480,8 +480,8 @@ function makeFocusStyles(palette: PaletteTheme) {
       fontFamily: PoliceTitres?.bold,
     },
     headerRightButton: {
-      width: 40,
-      height: 40,
+      width: 48,
+      height: 48,
       borderRadius: Rayon.plein,
       alignItems: 'center',
       justifyContent: 'center',
@@ -588,6 +588,7 @@ function makeFocusStyles(palette: PaletteTheme) {
       justifyContent: 'center',
       borderColor: palette.contour.variante,
       borderWidth: 1,
+      minHeight: 48,
     },
     presetButtonActive: {
       backgroundColor: palette.principal.defaut,
@@ -623,6 +624,8 @@ function makeFocusStyles(palette: PaletteTheme) {
       backgroundColor: palette.surface.base,
       borderColor: palette.contour.variante,
       borderWidth: 1,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     adjustBtnText: {
       fontSize: Typographie.etiquettePetite.fontSize,
@@ -651,6 +654,8 @@ function makeFocusStyles(palette: PaletteTheme) {
     stopButton: {
       paddingVertical: Espacement.sm,
       paddingHorizontal: Espacement.lg,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     stopButtonText: {
       fontSize: Typographie.etiquetteGrande.fontSize,
