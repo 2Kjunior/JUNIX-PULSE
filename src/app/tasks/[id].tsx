@@ -141,7 +141,7 @@ export default function TaskDetailScreen() {
         <TouchableOpacity style={styles.headerBtn} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('common.back')}>
           <Ionicons name="chevron-back" size={24} color={theme.texte.principal} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('taskDetail.title')}</Text>
+        <Text style={styles.headerTitle} accessibilityRole="header">{t('taskDetail.title')}</Text>
         <View style={{ flexDirection: 'row' }}>
           <BoutonRefaire sorte="task" id={task.id} testID="task-redo" />
           <TouchableOpacity

@@ -231,7 +231,7 @@ export default function PulseScreen() {
       {/* ─── En-tête R-09 (Modèle Personnes) ─────────────────────────────────── */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>Pulse</Text>
+          <Text style={styles.title} accessibilityRole="header">Pulse</Text>
           <Text style={styles.subtitle}>{t('pulse.subtitle')}</Text>
         </View>
 
@@ -297,7 +297,7 @@ export default function PulseScreen() {
       <View style={styles.sectionRow}>
         <View style={styles.sectionTitleRow}>
           <Ionicons name="sparkles" size={16} color={theme.principal.defaut} />
-          <Text style={styles.sectionTitle}>{t('pulse.suggestions')}</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">{t('pulse.suggestions')}</Text>
           {suggestions.length > 0 && (
             <Text style={styles.suggCount}>{suggestions.length}</Text>
           )}
@@ -375,7 +375,7 @@ export default function PulseScreen() {
       <View style={styles.modulesSection}>
         <View style={[styles.sectionTitleRow, { marginBottom: Espacement.md }]}>
           <Ionicons name="grid-outline" size={16} color={theme.texte.variante} />
-          <Text style={[styles.sectionTitle, { color: theme.texte.variante }]}>{t('pulse.modules')}</Text>
+          <Text style={[styles.sectionTitle, { color: theme.texte.variante }]} accessibilityRole="header">{t('pulse.modules')}</Text>
         </View>
 
         {MODULES.map(m => (

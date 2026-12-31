@@ -72,14 +72,14 @@ export function PersonField({ selectedIds, onChange, multiple = false, look = 'f
       {look === 'bare' ? null : look === 'reminder' ? (
         <View style={reminderStyles.sectionHeaderRow}>
           <Ionicons name="people-outline" size={16} color={palette.texte.variante} />
-          <Text style={reminderStyles.sectionHeaderTitle}>{t('personField.header')}</Text>
+          <Text style={reminderStyles.sectionHeaderTitle} accessibilityRole="header">{t('personField.header')}</Text>
         </View>
       ) : (
         <View style={formStyles.sectionHeaderRow}>
           <View style={formStyles.sectionHeaderIconBadge}>
             <Ionicons name="people-outline" size={14} color={palette.principal.defaut} />
           </View>
-          <Text style={formStyles.sectionHeaderTitle}>{t('personField.header')}</Text>
+          <Text style={formStyles.sectionHeaderTitle} accessibilityRole="header">{t('personField.header')}</Text>
         </View>
       )}
 

@@ -270,7 +270,7 @@ export function SectionEtapes({ sorte, idElement, moment: bornesMoment }: Props)
         {etapes.length > 0 && (
           <>
             <View style={styles.entete}>
-              <Text style={[styles.titre, styles.texte]}>{ouvert?.titre ?? titreRacine}</Text>
+              <Text style={[styles.titre, styles.texte]} accessibilityRole="header">{ouvert?.titre ?? titreRacine}</Text>
               {niveau.length > 0 && (
                 <Text style={styles.compteur}>
                   {moment && !ouvert && faites === niveau.length

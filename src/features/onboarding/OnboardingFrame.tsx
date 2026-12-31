@@ -71,7 +71,7 @@ export function OnboardingFrame({ step, onSkip, skipLabel, title, subtitle, chil
         showsVerticalScrollIndicator={false}
       >
         {guideRoom > 0 ? <View style={{ height: guideRoom }} /> : null}
-        {title ? <Text style={[styles.title, centered && styles.textCentered]}>{title}</Text> : null}
+        {title ? <Text style={[styles.title, centered && styles.textCentered]} accessibilityRole="header">{title}</Text> : null}
         {subtitle ? <Text style={[styles.subtitle, centered && styles.textCentered]}>{subtitle}</Text> : null}
         {children}
       </ScrollView>

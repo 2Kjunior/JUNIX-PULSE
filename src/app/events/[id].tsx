@@ -177,7 +177,7 @@ export default function EventDetailScreen() {
         >
           <Ionicons name="chevron-back" size={24} color={theme.texte.principal} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>
+        <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
           {event.title}
         </Text>
         <View style={{ flexDirection: 'row' }}>
@@ -313,7 +313,7 @@ export default function EventDetailScreen() {
           {/* Notes */}
           {!!event.notes && (
             <View style={styles.notesBox}>
-              <Text style={styles.notesTitle}>{t('eventDetail.notes')}</Text>
+              <Text style={styles.notesTitle} accessibilityRole="header">{t('eventDetail.notes')}</Text>
               <Text style={styles.notesText}>{event.notes}</Text>
             </View>
           )}
@@ -326,7 +326,7 @@ export default function EventDetailScreen() {
         {/* Personnes associées, modifiables ici */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
               {associatedPersons.length > 0
                 ? t('eventDetail.people', { count: associatedPersons.length })
                 : t('personField.header')}
@@ -382,7 +382,7 @@ export default function EventDetailScreen() {
         {/* Étiquettes, modifiables ici */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t('tagField.header')}</Text>
+            <Text style={styles.sectionTitle} accessibilityRole="header">{t('tagField.header')}</Text>
           </View>
           <TagField selectedIds={tagIds} onChange={changeTags} look="bare" />
         </View>

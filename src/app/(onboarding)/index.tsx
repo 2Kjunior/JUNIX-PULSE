@@ -69,7 +69,7 @@ export default function OnboardingWelcome() {
             <PulseLogo size={88} mode="idle" />
           </View>
         )}
-        <Text style={styles.title}>{t('onb.hello.title')}</Text>
+        <Text style={styles.title} accessibilityRole="header">{t('onb.hello.title')}</Text>
         <Text style={styles.subtitle}>{t('onb.hello.subtitle')}</Text>
       </OnboardingFrame>
     </>

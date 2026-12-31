@@ -83,7 +83,7 @@ export function BackupPasswordModal({
   return (
     // The window of the app (sheet 030): touching outside cancels, except while it works
     <GlassDialog visible={visible} onDismiss={onCancel} busy={busy}>
-          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.title} accessibilityRole="header">{title}</Text>
           <Text style={styles.description}>{t('backupPassword.notice')}</Text>
 
           <PasswordField

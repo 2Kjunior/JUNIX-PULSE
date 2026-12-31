@@ -226,7 +226,7 @@ export default function FocusScreen() {
           <Ionicons name="chevron-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>{t('pulse.focusTitle')}</Text>
+        <Text style={styles.headerTitle} accessibilityRole="header">{t('pulse.focusTitle')}</Text>
 
         <TouchableOpacity
           style={styles.headerRightButton}

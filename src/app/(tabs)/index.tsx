@@ -363,7 +363,7 @@ export default function TodayScreen() {
             </TouchableOpacity>
           )}
           <View style={styles.headerInfo}>
-            <Text style={styles.greeting}>
+            <Text style={styles.greeting} accessibilityRole="header">
               {greeting}{displayName ? `, ${displayName}` : ''}
             </Text>
             {/* ⓘ next to the subtitle: the tour of this tab again (sheet 045) */}
@@ -561,7 +561,7 @@ export default function TodayScreen() {
           <TourTarget id="timeline">
           <View style={styles.blockTitleRow}>
             <Ionicons name="time-outline" size={16} color={palette.texte.variante} />
-            <Text style={styles.blockTitle}>{t('home.timeline.title', { count: timelineItems.length })}</Text>
+            <Text style={styles.blockTitle} accessibilityRole="header">{t('home.timeline.title', { count: timelineItems.length })}</Text>
           </View>
           </TourTarget>
 
@@ -704,7 +704,7 @@ export default function TodayScreen() {
         {habits.length > 0 && (
           <View style={styles.sectionBlock}>
             <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>{t('home.habits.title', { count: habits.length })}</Text>
+              <Text style={styles.subTitle} accessibilityRole="header">{t('home.habits.title', { count: habits.length })}</Text>
               <TouchableOpacity onPress={() => router.push('/progress' as never)}>
                 <Text style={styles.subAction}>{t('home.habits.seeAll')}</Text>
               </TouchableOpacity>

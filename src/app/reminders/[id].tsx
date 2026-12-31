@@ -206,7 +206,7 @@ export default function ReminderDetailScreen() {
           <Ionicons name="chevron-back" size={22} color={theme.texte.principal} />
         </TouchableOpacity>
 
-        <Text style={styles.navTitle}>{t('remDetail.title')}</Text>
+        <Text style={styles.navTitle} accessibilityRole="header">{t('remDetail.title')}</Text>
 
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <BoutonRefaire sorte="reminder" id={reminder.id} testID="reminder-redo" />
@@ -354,7 +354,7 @@ export default function ReminderDetailScreen() {
           <View style={styles.notesCardInner}>
             <View style={styles.notesHeader}>
               <Ionicons name="document-text-outline" size={16} color={theme.texte.variante} />
-              <Text style={styles.sectionTitle}>{t('remDetail.notes')}</Text>
+              <Text style={styles.sectionTitle} accessibilityRole="header">{t('remDetail.notes')}</Text>
             </View>
             <Text style={styles.notesText}>{reminder.notes}</Text>
           </View>

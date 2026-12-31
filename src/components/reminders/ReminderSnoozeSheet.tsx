@@ -55,7 +55,7 @@ export function ReminderSnoozeSheet({
       />
       <View style={[styles.snoozeSheet, { paddingBottom: insetsBottom + Espacement.lg }]}>
         <View style={styles.sheetHandle} />
-        <Text style={styles.snoozeTitle}>{t('snooze.title')}</Text>
+        <Text style={styles.snoozeTitle} accessibilityRole="header">{t('snooze.title')}</Text>
 
         {/* 4 durées rapides en grille de chips (R-06) */}
         <Text style={styles.snoozeSubtitle}>{t('snooze.shortcuts')}</Text>

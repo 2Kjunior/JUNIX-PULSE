@@ -257,7 +257,7 @@ export function TodoTabScreen() {
     <View style={{ flex: 1, paddingTop: insets.top }} testID="todo-tab">
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: Espacement.lg, paddingVertical: Espacement.md, gap: Espacement.sm }}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ ...Typographie.enteteMoyen, color: palette.texte.principal }} numberOfLines={1}>
+          <Text style={{ ...Typographie.enteteMoyen, color: palette.texte.principal }} numberOfLines={1} accessibilityRole="header">
             {t('tab.todo')}
           </Text>
           {/* ⓘ next to the subtitle: the tour of this tab again (sheet 045) */}
@@ -327,7 +327,7 @@ export function TodoTabScreen() {
                   size={16}
                   color={section.id === 'overdue' ? palette.erreur.defaut : accent}
                 />
-                <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal }}>{t(SECTION_LOOK[section.id].labelKey)}</Text>
+                <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal }} accessibilityRole="header">{t(SECTION_LOOK[section.id].labelKey)}</Text>
                 <Text style={{ ...Typographie.etiquetteMoyenne, color: palette.texte.variante }}>{section.entrees.length}</Text>
               </View>
               {section.entrees.map(entry => tourTargetIf(`${entry.sorte}-${entry.id}` === firstKey, 'todoCard', (

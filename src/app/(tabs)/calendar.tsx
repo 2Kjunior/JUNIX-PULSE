@@ -443,7 +443,7 @@ export default function CalendarScreen() {
       {/* En-tête avec navigation de date */}
       <View style={styles.header}>
         <View style={styles.headerTitleCol}>
-          <Text style={styles.title}>{t('tab.calendar')}</Text>
+          <Text style={styles.title} accessibilityRole="header">{t('tab.calendar')}</Text>
           {/* ⓘ next to the subtitle: the tour of this tab again (sheet 045) */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Text style={[styles.subtitle, { flexShrink: 1 }]} numberOfLines={2}>
@@ -684,7 +684,7 @@ export default function CalendarScreen() {
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                   <Ionicons name="calendar-outline" size={16} color={couleursPlanning(theme).moment} />
-                  <Text style={styles.sectionTitle}>{t('calendar.events', { count: events.length })}</Text>
+                  <Text style={styles.sectionTitle} accessibilityRole="header">{t('calendar.events', { count: events.length })}</Text>
                 </View>
                 {events.map((e, idx) => tourTargetIf(idx === 0, 'planList', (
                   <GlowCard
@@ -756,7 +756,7 @@ export default function CalendarScreen() {
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                   <Ionicons name="checkbox-outline" size={16} color={couleursPlanning(theme).moment} />
-                  <Text style={styles.sectionTitle}>{t('etapes.aPreparer')}</Text>
+                  <Text style={styles.sectionTitle} accessibilityRole="header">{t('etapes.aPreparer')}</Text>
                 </View>
                 {etapesAvant.map((etape, idx) => (
                   <GlowCard
@@ -787,7 +787,7 @@ export default function CalendarScreen() {
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                   <Ionicons name="phone-portrait-outline" size={16} color={theme.succes.defaut} />
-                  <Text style={styles.sectionTitle}>{t('deviceCalendar.section', { count: deviceEvents.length })}</Text>
+                  <Text style={styles.sectionTitle} accessibilityRole="header">{t('deviceCalendar.section', { count: deviceEvents.length })}</Text>
                 </View>
                 {deviceEvents.map((e, idx) => (
                   <GlowCard
@@ -828,7 +828,7 @@ export default function CalendarScreen() {
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                   <Ionicons name="notifications-outline" size={16} color={couleursPlanning(theme).sonne} />
-                  <Text style={styles.sectionTitle}>{t('calendar.reminders', { count: reminders.length })}</Text>
+                  <Text style={styles.sectionTitle} accessibilityRole="header">{t('calendar.reminders', { count: reminders.length })}</Text>
                 </View>
                 {reminders.map((r, idx) => tourTargetIf(idx === 0 && events.length === 0, 'planList', (
                   <GlowCard
@@ -873,7 +873,7 @@ export default function CalendarScreen() {
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                   <Ionicons name="checkbox-outline" size={16} color={theme.tertiaire.defaut} />
-                  <Text style={styles.sectionTitle}>{t('calendar.tasks', { count: tasks.length })}</Text>
+                  <Text style={styles.sectionTitle} accessibilityRole="header">{t('calendar.tasks', { count: tasks.length })}</Text>
                 </View>
                 {tasks.map((task, idx) => (
                   <GlowCard

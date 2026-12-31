@@ -36,7 +36,7 @@ export function BlocChangerEn({ sorte, id, etat }: { sorte: SorteElement; id: st
       <View style={{ gap: Espacement.sm }} testID="change-to">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.xs }}>
           <Ionicons name="swap-horizontal-outline" size={18} color={palette.texte.principal} />
-          <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal }}>{t('changeTo.title')}</Text>
+          <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal }} accessibilityRole="header">{t('changeTo.title')}</Text>
         </View>
         <Text style={{ ...Typographie.corpsPetit, color: palette.texte.variante }}>{t('changeTo.hint')}</Text>
         <View style={{ flexDirection: 'row', gap: Espacement.sm }}>

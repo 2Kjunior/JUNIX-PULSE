@@ -172,7 +172,7 @@ export function GlassAlertHost({ paused = false }: { paused?: boolean }) {
         />
         <Animated.View style={[styles.dialogBox, dialogMotion]} accessibilityViewIsModal accessibilityRole="alert">
           <GlowCard tone="primary" size="hero" disableEntranceAnimation style={styles.backing} contentStyle={styles.dialogContent}>
-            <Text style={styles.title}>{shown.title}</Text>
+            <Text style={styles.title} accessibilityRole="header">{shown.title}</Text>
             {!!shown.message && (
               <ScrollView style={styles.messageScroll}>
                 <Text style={styles.message}>{shown.message}</Text>

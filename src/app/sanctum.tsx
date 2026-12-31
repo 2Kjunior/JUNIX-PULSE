@@ -482,7 +482,7 @@ export default function SanctumScreen() {
       <View style={[styles.container, styles.centered, { paddingTop: insets.top }]}>
         <View style={styles.glassLockCard}>
           <PulseLogo size={76} mode="idle" />
-          <Text style={styles.lockTitle}>{t('sanctum.title')}</Text>
+          <Text style={styles.lockTitle} accessibilityRole="header">{t('sanctum.title')}</Text>
           <Text style={styles.lockSubtitle}>
             {t('sanctum.lockSubtitle')}
           </Text>
@@ -650,7 +650,7 @@ export default function SanctumScreen() {
           <View style={styles.pinIconBadge}>
             <Ionicons name="key-outline" size={32} color={theme.principal.defaut} />
           </View>
-          <Text style={styles.lockTitle}>{t('sanctum.changePin')}</Text>
+          <Text style={styles.lockTitle} accessibilityRole="header">{t('sanctum.changePin')}</Text>
           <Text style={styles.lockSubtitle}>
             {t('sanctum.changeSubtitle')}
           </Text>
@@ -742,7 +742,7 @@ export default function SanctumScreen() {
           <View style={styles.pinIconBadge}>
             <Ionicons name="keypad-outline" size={32} color={theme.principal.defaut} />
           </View>
-          <Text style={styles.lockTitle}>{t('sanctum.pinTitle')}</Text>
+          <Text style={styles.lockTitle} accessibilityRole="header">{t('sanctum.pinTitle')}</Text>
           <Text style={styles.lockSubtitle}>
             {t('sanctum.pinSubtitle')}
           </Text>
@@ -827,7 +827,7 @@ export default function SanctumScreen() {
             <Ionicons name="arrow-back" size={24} color={theme.texte.principal} />
           </TouchableOpacity>
           <View style={formStyles.toolbarCenter}>
-            <Text style={formStyles.toolbarTitle}>{t('sanctum.title')}</Text>
+            <Text style={formStyles.toolbarTitle} accessibilityRole="header">{t('sanctum.title')}</Text>
             <Text style={formStyles.toolbarSubtitle}>{t('sanctum.secureSpace')}</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.xs }}>

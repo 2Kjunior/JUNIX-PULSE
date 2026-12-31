@@ -162,7 +162,7 @@ export function MascotSettingsSection({ displayName, showTitle = true }: { displ
 
   return (
     <View style={styles.section}>
-      {showTitle && <Text style={styles.sectionLabel}>{t('mascotSettings.title')}</Text>}
+      {showTitle && <Text style={styles.sectionLabel} accessibilityRole="header">{t('mascotSettings.title')}</Text>}
 
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
@@ -238,7 +238,7 @@ export function MascotSettingsSection({ displayName, showTitle = true }: { displ
       {present && (
         <>
           {/* L'aide : rarement utile, rangée à la fin */}
-          <Text style={styles.sectionLabel}>{t('mascotSettings.help')}</Text>
+          <Text style={styles.sectionLabel} accessibilityRole="header">{t('mascotSettings.help')}</Text>
         <TouchableOpacity style={styles.row} onPress={replayTour} accessibilityRole="button">
           <View>
             <Text style={styles.rowLabel}>{t('mascotSettings.replay')}</Text>

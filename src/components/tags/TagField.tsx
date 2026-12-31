@@ -57,14 +57,14 @@ export function TagField({ selectedIds, onChange, look = 'form' }: TagFieldProps
       {look === 'bare' ? null : look === 'reminder' ? (
         <View style={reminderStyles.sectionHeaderRow}>
           <Ionicons name="pricetag-outline" size={16} color={palette.texte.variante} />
-          <Text style={reminderStyles.sectionHeaderTitle}>{t('tagField.header')}</Text>
+          <Text style={reminderStyles.sectionHeaderTitle} accessibilityRole="header">{t('tagField.header')}</Text>
         </View>
       ) : (
         <View style={formStyles.sectionHeaderRow}>
           <View style={formStyles.sectionHeaderIconBadge}>
             <Ionicons name="pricetag-outline" size={14} color={palette.principal.defaut} />
           </View>
-          <Text style={formStyles.sectionHeaderTitle}>{t('tagField.header')}</Text>
+          <Text style={formStyles.sectionHeaderTitle} accessibilityRole="header">{t('tagField.header')}</Text>
         </View>
       )}
 

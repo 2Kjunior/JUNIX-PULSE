@@ -247,7 +247,7 @@ export default function NewPersonScreen() {
         >
           <Ionicons name="close" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t(editingId ? 'personEdit.title' : 'personNew.title')}</Text>
+        <Text style={styles.headerTitle} accessibilityRole="header">{t(editingId ? 'personEdit.title' : 'personNew.title')}</Text>
         <TouchableOpacity
           onPress={handleSave}
           disabled={saving}

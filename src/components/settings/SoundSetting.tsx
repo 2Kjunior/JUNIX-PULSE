@@ -131,7 +131,7 @@ export function SoundSetting({
       <GlassDialog visible={picking !== null} onDismiss={() => setPicking(null)} testID="sound-picker">
         {picking ? (
           <>
-            <Text style={styles.title}>{t(PICKER_TITLES[picking])}</Text>
+            <Text style={styles.title} accessibilityRole="header">{t(PICKER_TITLES[picking])}</Text>
             <View style={styles.list} accessibilityRole="radiogroup">
               {CHOIX_SONS[picking].map((sound, index) => {
                 const on = sound === ticked;

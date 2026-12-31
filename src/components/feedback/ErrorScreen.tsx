@@ -30,7 +30,7 @@ export function ErrorScreen({ title, body, detail, onRetry }: ErrorScreenProps) 
       <View style={styles.iconCircle}>
         <Ionicons name="alert-circle-outline" size={40} color={palette.erreur.defaut} />
       </View>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title} accessibilityRole="header">{title}</Text>
       <Text style={styles.body}>{body}</Text>
       {__DEV__ && !!detail && <Text style={styles.detail}>{detail}</Text>}
       <Button label={t('error.retry')} onPress={onRetry} variant="primary" size="md" testID="error-retry" />

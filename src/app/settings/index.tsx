@@ -682,7 +682,7 @@ export default function SettingsScreen() {
 
   const renderAppearance = () => (
     <View style={[styles.hubGroup, styles.appearanceGroup]}>
-      <Text style={styles.sectionLabel}>{t('settingsScreen.appearance')}</Text>
+      <Text style={styles.sectionLabel} accessibilityRole="header">{t('settingsScreen.appearance')}</Text>
       <View
         style={styles.segmentedControl}
         accessibilityRole="radiogroup"
@@ -943,7 +943,7 @@ export default function SettingsScreen() {
       <MascotSettingsSection displayName={settings.displayName} showTitle={false} />
       {/* Les heures du point du matin et du bilan du soir, que Pulse annonce */}
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>{t('settingsScreen.briefings')}</Text>
+        <Text style={styles.sectionLabel} accessibilityRole="header">{t('settingsScreen.briefings')}</Text>
         <View style={styles.rowCol}>
           <Text style={styles.rowLabel}>{t('settingsScreen.morningHour')}</Text>
           {renderHourPills([6, 7, 8, 9], settings.morningBriefingHour, handleUpdateBriefingHour)}
@@ -997,7 +997,7 @@ export default function SettingsScreen() {
         )}
       </View>
 
-      <Text style={styles.sectionLabel}>{t('settingsHub.sanctumGroup')}</Text>
+      <Text style={styles.sectionLabel} accessibilityRole="header">{t('settingsHub.sanctumGroup')}</Text>
       <TouchableOpacity style={styles.row} onPress={() => router.push('/sanctum')} accessibilityRole="button">
         <View style={styles.rowTextFill}>
           <Text style={styles.rowLabel}>{t('settingsScreen.sanctum')}</Text>
@@ -1027,7 +1027,7 @@ export default function SettingsScreen() {
   // of the week follows the language, and the Planning opens on the view used last: no choice here
   const renderPlanning = () => (
     <View style={[styles.hubGroup, styles.appearanceGroup]}>
-      <Text style={styles.sectionLabel}>{t('tab.calendar')}</Text>
+      <Text style={styles.sectionLabel} accessibilityRole="header">{t('tab.calendar')}</Text>
       <PlanningSetting value={planningPrefs} onChange={handleUpdatePlanning} />
       {/* Set apart from the chips of the step by a line, as in the Appearance group (sheet 031) */}
       {Platform.OS !== 'web' && (
@@ -1061,7 +1061,7 @@ export default function SettingsScreen() {
       />
 
       {/* Puis la sauvegarde à la main, quand on veut un fichier tout de suite */}
-      <Text style={[styles.sectionLabel, styles.manualLabel]}>{t('autoBackup.manualLabel')}</Text>
+      <Text style={[styles.sectionLabel, styles.manualLabel]} accessibilityRole="header">{t('autoBackup.manualLabel')}</Text>
 
       <TouchableOpacity style={styles.row} onPress={handleExportData} accessibilityRole="button">
         <View style={styles.rowTextFill}>
@@ -1079,7 +1079,7 @@ export default function SettingsScreen() {
       </TouchableOpacity>
 
       {/* Zone sensible : tout en bas, et en rouge pour ce qui efface */}
-      <Text style={[styles.sectionLabel, styles.dangerLabel]}>{t('settingsHub.dangerZone')}</Text>
+      <Text style={[styles.sectionLabel, styles.dangerLabel]} accessibilityRole="header">{t('settingsHub.dangerZone')}</Text>
       <TouchableOpacity style={styles.row} onPress={handleResetApp} accessibilityRole="button">
         <View style={styles.rowTextFill}>
           <Text style={styles.rowLabel}>{t('settingsScreen.restartRow')}</Text>

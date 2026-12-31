@@ -230,7 +230,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
 
         <View style={styles.titleCol}>
           <View style={styles.titleRow}>
-            <Text style={styles.title}>{t('tab.reminders')}</Text>
+            <Text style={styles.title} accessibilityRole="header">{t('tab.reminders')}</Text>
             <View style={styles.countBadge}>
               <Text style={styles.countBadgeText}>{t('reminders.active', { count: counts.all })}</Text>
             </View>
@@ -307,7 +307,7 @@ export default function RemindersListScreen({ hideBackButton = false }: { hideBa
             <View style={styles.sectionHeaderRow}>
               <View style={styles.sectionHeaderLeft}>
                 <Ionicons name={section.icon} size={16} color={section.iconColor} />
-                <Text style={styles.sectionHeaderTitle}>{section.title}</Text>
+                <Text style={styles.sectionHeaderTitle} accessibilityRole="header">{section.title}</Text>
               </View>
               {section.subtitle ? (
                 <Text style={styles.sectionHeaderSubtitle}>{section.subtitle}</Text>

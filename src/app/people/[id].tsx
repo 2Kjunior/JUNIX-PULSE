@@ -207,7 +207,7 @@ export default function PersonDetailScreen() {
         >
           <Ionicons name="chevron-back" size={24} color={theme.texte.principal} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>
+        <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
           {person.displayName}
         </Text>
         {/* Modifier (sheet 040): the same form as for a new person, already filled */}
@@ -350,7 +350,7 @@ export default function PersonDetailScreen() {
 
           {!!person.notes && (
             <View style={styles.notesBox}>
-              <Text style={styles.notesTitle}>{t('person.notes')}</Text>
+              <Text style={styles.notesTitle} accessibilityRole="header">{t('person.notes')}</Text>
               <Text style={styles.notesText}>{person.notes}</Text>
             </View>
           )}
@@ -375,7 +375,7 @@ export default function PersonDetailScreen() {
         {/* Section : Historique / Timeline */}
         <View style={styles.section}>
           <View style={styles.historyHeader}>
-            <Text style={styles.sectionTitle}>{t('person.history', { count: interactions.length })}</Text>
+            <Text style={styles.sectionTitle} accessibilityRole="header">{t('person.history', { count: interactions.length })}</Text>
             {/* Le formulaire occupait toute une section : un bouton l'ouvre maintenant */}
             <TouchableOpacity
               style={styles.historyAction}

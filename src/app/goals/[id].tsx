@@ -145,7 +145,7 @@ export default function GoalDetailScreen() {
         >
           <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>
+        <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
           {goal.title}
         </Text>
         <TouchableOpacity
@@ -197,7 +197,7 @@ export default function GoalDetailScreen() {
         <View style={styles.progressCardSpacing}>
         <GlowCard tone={progress === 100 ? 'success' : 'neutral'}>
           <View style={styles.progressHeader}>
-            <Text style={styles.progressTitle}>{t('goalDetail.progress')}</Text>
+            <Text style={styles.progressTitle} accessibilityRole="header">{t('goalDetail.progress')}</Text>
             <Text style={styles.progressPercent}>
               {progress !== null ? `${progress}%` : '—'}
             </Text>
@@ -233,7 +233,7 @@ export default function GoalDetailScreen() {
         {/* Section Tâches Associées */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
               {t('goalDetail.tasksLinked', { count: associatedTasks.length })}
             </Text>
             <TouchableOpacity

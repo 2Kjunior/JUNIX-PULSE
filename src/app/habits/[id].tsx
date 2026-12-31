@@ -158,7 +158,7 @@ export default function HabitDetailScreen() {
         >
           <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>
+        <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
           {stats.habit.title}
         </Text>
         <TouchableOpacity
@@ -214,7 +214,7 @@ export default function HabitDetailScreen() {
 
         {/* Historique 14 derniers jours */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('habitDetail.history')}</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">{t('habitDetail.history')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.historyRow}>
             {last14Days.map(d => (
               <TouchableOpacity
@@ -256,7 +256,7 @@ export default function HabitDetailScreen() {
 
         {/* Actions (Pause / Reprise) */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('habitDetail.manage')}</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">{t('habitDetail.manage')}</Text>
           {stats.habit.status === 'PAUSED' ? (
             <GlowCard tone="neutral" onPress={handleResume}>
               <View style={styles.actionRowInner}>

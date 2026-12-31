@@ -65,7 +65,7 @@ export function GoalHabitsSection({
     <View style={{ marginTop: Espacement.lg, gap: Espacement.sm }} testID="goal-habits">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
         <Ionicons name="repeat-outline" size={18} color={palette.principal.defaut} />
-        <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal, flex: 1 }}>{t('goalHabits.title')}</Text>
+        <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal, flex: 1 }} accessibilityRole="header">{t('goalHabits.title')}</Text>
         <TouchableOpacity
           onPress={() => void togglePicker()}
           accessibilityRole="button"

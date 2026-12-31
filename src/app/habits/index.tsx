@@ -163,7 +163,7 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
           >
             <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{t('habits.title')}</Text>
+          <Text style={styles.headerTitle} accessibilityRole="header">{t('habits.title')}</Text>
           <View style={{ width: 40 }} />
         </View>
       )}
@@ -205,7 +205,7 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
         </View>
 
         {/* Section Habitudes Actives */}
-        <Text style={styles.sectionTitle}>
+        <Text style={styles.sectionTitle} accessibilityRole="header">
           {t('habits.active', { count: activeHabits.length })}
         </Text>
 
@@ -293,7 +293,7 @@ export default function HabitsListScreen({ embedded = false }: { embedded?: bool
         {/* Section Habitudes en Pause */}
         {pausedHabits.length > 0 && (
           <>
-            <Text style={[styles.sectionTitle, { marginTop: Espacement.xl }]}>
+            <Text style={[styles.sectionTitle, { marginTop: Espacement.xl }]} accessibilityRole="header">
               {t('habits.pausedCount', { count: pausedHabits.length })}
             </Text>
             {pausedHabits.map(item => (

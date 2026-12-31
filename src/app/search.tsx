@@ -359,7 +359,7 @@ export default function SearchScreen() {
           {recentSearches.length > 0 ? (
             <View style={styles.recentSection}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>{t('search.recent')}</Text>
+                <Text style={styles.sectionTitle} accessibilityRole="header">{t('search.recent')}</Text>
                 <TouchableOpacity onPress={handleClearRecent}>
                   <Text style={styles.clearText}>{t('search.clear')}</Text>
                 </TouchableOpacity>

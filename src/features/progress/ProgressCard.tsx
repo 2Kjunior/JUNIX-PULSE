@@ -81,7 +81,7 @@ export function ProgressCard() {
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Espacement.sm }}>
         <Ionicons name="trending-up-outline" size={20} color={palette.principal.defaut} />
-        <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal, flex: 1 }}>{t('progressCard.title')}</Text>
+        <Text style={{ ...Typographie.titreMoyen, color: palette.texte.principal, flex: 1 }} accessibilityRole="header">{t('progressCard.title')}</Text>
         <Ionicons name="chevron-forward" size={18} color={palette.texte.variante} />
       </View>
       {empty ? (

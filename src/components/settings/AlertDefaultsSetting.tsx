@@ -82,7 +82,7 @@ export function AlertDefaultsSetting({
       <GlassDialog visible={picking !== null} onDismiss={() => setPicking(null)} testID="alert-default-picker">
         {picking ? (
           <>
-            <Text style={styles.title}>{t(FAMILIES[picking].labelKey)}</Text>
+            <Text style={styles.title} accessibilityRole="header">{t(FAMILIES[picking].labelKey)}</Text>
             <View style={styles.list} accessibilityRole="radiogroup">
               {LEVELS.map((level, index) => {
                 const on = level.value === ticked;

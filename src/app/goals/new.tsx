@@ -86,7 +86,7 @@ export default function NewGoalScreen() {
           <Text style={formStyles.toolbarCancel}>{t('form.cancel')}</Text>
         </TouchableOpacity>
         <View style={formStyles.toolbarCenter}>
-          <Text style={formStyles.toolbarTitle}>{t('goalNew.title')}</Text>
+          <Text style={formStyles.toolbarTitle} accessibilityRole="header">{t('goalNew.title')}</Text>
           <Text style={formStyles.toolbarSubtitle}>{t('goalNew.subtitle')}</Text>
         </View>
         <TouchableOpacity
@@ -143,7 +143,7 @@ export default function NewGoalScreen() {
           <View style={formStyles.sectionHeaderIconBadge}>
             <Ionicons name="calendar-outline" size={14} color={palette.principal.defaut} />
           </View>
-          <Text style={formStyles.sectionHeaderTitle}>{t('goalNew.deadlineHeader')}</Text>
+          <Text style={formStyles.sectionHeaderTitle} accessibilityRole="header">{t('goalNew.deadlineHeader')}</Text>
         </View>
 
         <View style={formStyles.cardGroup}>

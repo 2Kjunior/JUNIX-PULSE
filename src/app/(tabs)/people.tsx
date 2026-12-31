@@ -94,7 +94,7 @@ export default function PeopleScreen() {
       {/* ─── En-tête R-09 ──────────────────────────────────────────────────────── */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>{t('people.title')}</Text>
+          <Text style={styles.title} accessibilityRole="header">{t('people.title')}</Text>
           {/* ⓘ next to the subtitle: the tour of this tab again (sheet 045) */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Text style={styles.subtitle}>{t('people.subtitle')}</Text>

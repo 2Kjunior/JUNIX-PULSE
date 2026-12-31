@@ -100,7 +100,7 @@ export default function NewHabitScreen() {
           <Text style={formStyles.toolbarCancel}>{t('form.cancel')}</Text>
         </TouchableOpacity>
         <View style={formStyles.toolbarCenter}>
-          <Text style={formStyles.toolbarTitle}>{t('habitNew.title')}</Text>
+          <Text style={formStyles.toolbarTitle} accessibilityRole="header">{t('habitNew.title')}</Text>
           <Text style={formStyles.toolbarSubtitle}>{t('habitNew.subtitle')}</Text>
         </View>
         <TouchableOpacity
@@ -157,7 +157,7 @@ export default function NewHabitScreen() {
           <View style={formStyles.sectionHeaderIconBadge}>
             <Ionicons name="repeat-outline" size={14} color={palette.principal.defaut} />
           </View>
-          <Text style={formStyles.sectionHeaderTitle}>{t('habitNew.rhythmHeader')}</Text>
+          <Text style={formStyles.sectionHeaderTitle} accessibilityRole="header">{t('habitNew.rhythmHeader')}</Text>
         </View>
 
         <View style={formStyles.cardGroup}>
@@ -243,7 +243,7 @@ export default function NewHabitScreen() {
           <View style={formStyles.sectionHeaderIconBadge}>
             <Ionicons name="color-palette-outline" size={14} color={palette.principal.defaut} />
           </View>
-          <Text style={formStyles.sectionHeaderTitle}>{t('habitNew.colorHeader')}</Text>
+          <Text style={formStyles.sectionHeaderTitle} accessibilityRole="header">{t('habitNew.colorHeader')}</Text>
         </View>
 
         <View style={formStyles.cardGroup}>

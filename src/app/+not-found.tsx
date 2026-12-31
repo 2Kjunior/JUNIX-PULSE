@@ -24,7 +24,7 @@ export default function NotFoundScreen() {
       <View style={styles.iconCircle}>
         <Ionicons name="compass-outline" size={44} color={palette.texte.desactive} />
       </View>
-      <Text style={styles.title}>{t('notFound.title')}</Text>
+      <Text style={styles.title} accessibilityRole="header">{t('notFound.title')}</Text>
       <Text style={styles.subtitle}>
         {t('notFound.text')}
       </Text>

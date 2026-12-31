@@ -102,7 +102,7 @@ export function DurationField({
         testIDPrefix={testIDPrefix}
       />
       <GlassDialog visible={open} onDismiss={() => setOpen(false)} testID={`${testIDPrefix}-other`}>
-        <Text style={styles.title}>{t('taskNew.durationHeader')}</Text>
+        <Text style={styles.title} accessibilityRole="header">{t('taskNew.durationHeader')}</Text>
         <View style={styles.steppers}>
           {stepper('hours', String(parts.heures))}
           {stepper('minutes', String(parts.minutes).padStart(2, '0'))}

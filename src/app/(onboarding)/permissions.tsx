@@ -93,7 +93,7 @@ export default function OnboardingPermissions() {
           color={answer === 'granted' ? palette.succes.defaut : palette.principal.defaut}
         />
       </View>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title} accessibilityRole="header">{title}</Text>
       <Text style={styles.subtitle}>{subtitle}</Text>
     </OnboardingFrame>
   );

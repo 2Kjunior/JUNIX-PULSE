@@ -52,7 +52,7 @@ export function EmptyState({
           <Ionicons name="sparkles-outline" size={36} color={palette.texte.desactive} />
         )}
       </View>
-      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={styles.emptyTitle} accessibilityRole="header">{title}</Text>
       {description && (
         <Text style={styles.emptyDescription}>{description}</Text>
       )}
@@ -118,7 +118,7 @@ export function ErrorState({
       <View style={styles.errorIconContainer}>
         <Ionicons name="alert-circle-outline" size={28} color={palette.erreur.defaut} />
       </View>
-      <Text style={styles.errorTitle}>{title ?? t('common.genericError')}</Text>
+      <Text style={styles.errorTitle} accessibilityRole="header">{title ?? t('common.genericError')}</Text>
       <Text style={styles.errorMessage}>{message}</Text>
       {onRetry && (
         <View style={styles.emptyAction}>

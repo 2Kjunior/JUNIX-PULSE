@@ -124,7 +124,7 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
           >
             <Ionicons name="arrow-back" size={24} color={palette.texte.principal} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{t('goals.title')}</Text>
+          <Text style={styles.headerTitle} accessibilityRole="header">{t('goals.title')}</Text>
           <View style={{ width: 40 }} />
         </View>
       )}
@@ -162,7 +162,7 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
         </View>
 
         {/* Section En Cours */}
-        <Text style={styles.sectionTitle}>{t('goals.inProgress', { count: activeGoals.length })}</Text>
+        <Text style={styles.sectionTitle} accessibilityRole="header">{t('goals.inProgress', { count: activeGoals.length })}</Text>
 
         {activeGoals.length === 0 ? (
           <GlowCard tone="neutral">
@@ -257,7 +257,7 @@ export default function GoalsListScreen({ embedded = false }: { embedded?: boole
         {/* Section Objectifs Atteints */}
         {completedGoals.length > 0 && (
           <>
-            <Text style={[styles.sectionTitle, { marginTop: Espacement.xl }]}>
+            <Text style={[styles.sectionTitle, { marginTop: Espacement.xl }]} accessibilityRole="header">
               {t('goals.reachedCount', { count: completedGoals.length })}
             </Text>
             {completedGoals.map(item => (

@@ -98,7 +98,7 @@ export function FormShell({
         <View style={formStyles.toolbarCenter}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' }}>
             <Ionicons name={icon ?? DEFINITIONS_FAMILLES[family].icone} size={18} color={accent} />
-            <Text style={[formStyles.toolbarTitle, { color: accent, flexShrink: 1 }]} numberOfLines={1}>
+            <Text style={[formStyles.toolbarTitle, { color: accent, flexShrink: 1 }]} numberOfLines={1} accessibilityRole="header">
               {title}
             </Text>
           </View>
@@ -176,7 +176,7 @@ export function FormSection({
         <View style={[formStyles.sectionHeaderIconBadge, { backgroundColor: `${accent}22` }]}>
           <Ionicons name={icon} size={14} color={accent} />
         </View>
-        <Text style={formStyles.sectionHeaderTitle}>{title}</Text>
+        <Text style={formStyles.sectionHeaderTitle} accessibilityRole="header">{title}</Text>
       </View>
       <View style={formStyles.cardGroup}>{children}</View>
     </View>
