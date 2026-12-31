@@ -196,7 +196,7 @@ export function SectionEtapes({ sorte, idElement, moment: bornesMoment }: Props)
             accessibilityLabel={t('etapes.quandA11y', { title: etape.titre })}
             testID={`etape-quand-${etape.id}`}
           >
-            <Text style={styles.quandTexte}>
+            <Text style={styles.quandTexte} textBreakStrategy="simple">
               {(etape.heure && heureCourte(etape.heure, bornesMoment, locale)) || t('etapes.quand')}
             </Text>
           </TouchableOpacity>

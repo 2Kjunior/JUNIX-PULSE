@@ -5,6 +5,7 @@
  */
 
 import { PREFIXE_ID_ELEMENT, prevoirNotifsElements, type NotifElementPrevue } from '@/domain/rules/regles-notif-elements';
+import { cleParent, parentsDEtapes } from '@/domain/rules/regles-etapes-du-jour';
 import { sonTelephonePour, sonPour } from '@/domain/rules/regles-sons';
 import { niveauDe, heuresCalmesDe } from '@/domain/rules/regles-niveau-notif';
 import { EtapeRepository } from '@/repositories/etape-repository';
@@ -19,6 +20,16 @@ import { alarmeDe, separerAlarmes } from '@/domain/rules/regles-relais-alarme';
 import { handOverAlarms, nativeAlarmsOn, phoneSoundOf, syncPhoneChannels } from '@/services/alarm-bridge';
 
 let queue: Promise<unknown> = Promise.resolve();
+
+/** The timed steps that may still ring: their thing is neither removed nor done (sheet 078). */
+async function liveSteps() {
+  const steps = await EtapeRepository.listerAvecHeure();
+  const parents = parentsDEtapes(await EventRepository.findAll(), await ReminderRepository.findAll(), await TaskRepository.findAllActive());
+  return steps.flatMap(step => {
+    const parent = parents.get(cleParent(step.sorte, step.idParent));
+    return parent ? [{ ...step, parent }] : [];
+  });
+}
 
 async function sync(force: boolean): Promise<void> {
   try {
@@ -69,7 +80,7 @@ async function sync(force: boolean): Promise<void> {
     // A postponed step that was ticked or removed in the meantime must not ring (sheet 069)
     const later = scheduled.filter(request => request.identifier.startsWith(PREFIX_STEP_LATER));
     if (later.length > 0) {
-      const open = new Set(settings.notificationsEnabled ? (await EtapeRepository.listerAvecHeure()).map(step => `${PREFIX_STEP_LATER}${step.id}`) : []);
+      const open = new Set(settings.notificationsEnabled ? (await liveSteps()).map(step => `${PREFIX_STEP_LATER}${step.id}`) : []);
       for (const request of later) {
         if (!open.has(request.identifier)) await NotificationService.cancelReminder(request.identifier);
       }
@@ -128,25 +139,23 @@ export const PREFIX_STEP_LATER = 'step-later-';
 
 /** "Dans 1 h" on the notification of a step (sheet 069): it rings again, its chosen time stays. */
 export async function postponeStep(stepId: string, minutes: number): Promise<void> {
-  const step = (await EtapeRepository.listerAvecHeure()).find(one => one.id === stepId);
+  // The same tap can arrive twice (background task, then the app): the first one counts
+  const identifier = `${PREFIX_STEP_LATER}${stepId}`;
+  if ((await NotificationService.getAllScheduled()).some(request => request.identifier === identifier)) return;
+  const step = (await liveSteps()).find(one => one.id === stepId);
   if (!step) return;
-  const parent =
-    step.sorte === 'event' ? await EventRepository.findById(step.idParent)
-    : step.sorte === 'task' ? await TaskRepository.findById(step.idParent)
-    : await ReminderRepository.findById(step.idParent);
-  if (!parent) return;
   const settings = await SettingsRepository.get();
   await NotificationService.scheduleItem({
-    identifier: `${PREFIX_STEP_LATER}${stepId}`,
+    identifier,
     itemType: step.sorte === 'event' ? 'EVENT' : step.sorte === 'task' ? 'TASK' : 'REMINDER',
     itemId: step.idParent,
     stepId,
     title: step.titre,
-    body: parent.title,
+    body: step.parent.titre,
     scheduledAt: new Date(Date.now() + minutes * 60 * 1000),
     level: 'normal',
     soundOn: settings.notificationSoundEnabled,
-    color: parent.color,
+    color: step.parent.couleur,
   });
 }
 

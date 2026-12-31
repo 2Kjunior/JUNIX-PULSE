@@ -112,6 +112,10 @@ export const PlanningCard = memo(function PlanningCard({
           <Text style={[styles.tinyTitle, texte, done && styles.done]} numberOfLines={!sized ? 2 : height > 80 ? 4 : height < ONE_LINE_HEIGHT ? 1 : 2}>
             {title}
           </Text>
+          {/* The times of its steps (sheet 069): the week columns of a phone are this narrow */}
+          {!!note && (!sized || height >= ONE_LINE_HEIGHT) && (
+            <Text style={[styles.tinyNote, texte]} numberOfLines={3} ellipsizeMode="clip">{note}</Text>
+          )}
         </View>
       ) : oneLine ? (
         <View style={styles.row}>
@@ -162,6 +166,7 @@ function makePlanningCardStyles(theme: PaletteTheme) {
     row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     tiny: { paddingHorizontal: 5, paddingVertical: 5, flex: 1 },
     tinyContent: { gap: 2 },
+    tinyNote: { ...Typographie.etiquettePetite, fontSize: 9, lineHeight: 11, color: theme.texte.variante, fontVariant: ['tabular-nums'] },
     tinyTitle: { ...Typographie.etiquettePetite, fontSize: 10, lineHeight: 12, color: theme.texte.principal, fontWeight: '700' },
     head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 3 },
     badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Rayon.sm, paddingHorizontal: 6, paddingVertical: 2, flexShrink: 1 },

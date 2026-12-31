@@ -127,15 +127,18 @@ async function openNotification(response: NotificationResponse, atLaunch = false
   // A button of the notification: complete or snooze, without going through the reminder screen
   if (action !== "open") {
     // On Android a button tap with the app closed went to the background task, already done
-    if (atLaunch && Platform.OS === "android") return;
+    // A step is the exception: when the task did not run, opening the app applies the tap (sheet 069)
+    const onStep = action === "stepDone" || action === "stepLater";
+    if (atLaunch && Platform.OS === "android" && !onStep) return;
     // "Fait" on a step of a moment (sheet 069)
     if (action === "stepDone" || action === "stepLater") {
       if (typeof data?.stepId !== "string") return;
-      await runStepAction({
+      const outcome = await runStepAction({
         actionIdentifier: response.actionIdentifier,
         notificationIdentifier: response.notification.request.identifier,
         stepId: data.stepId,
       });
+      if (outcome === "snoozed") useEtatAppli.getState().afficherBandeau(tNow("notifAction.snoozed"));
       return;
     }
     // "Fait" on a habit that rang (sheet 019)

@@ -7,6 +7,8 @@ export function heureCourte(heure: HeureEtape, moment: BornesMoment | undefined,
   const instant = instantEtape(heure, moment);
   if (!instant) return null;
   // Sans chose à heure (un « à faire »), le jour se dit toujours
-  const motif = !moment ? 'EEE d, HH:mm' : isSameDay(instant, new Date(moment.startAt)) ? 'HH:mm' : 'EEE HH:mm';
+  // L'heure d'abord (fiche 078) : le jour ne se dit que s'il n'est pas celui de la chose, ou aujourd'hui
+  const jourAttendu = moment ? new Date(moment.startAt) : new Date();
+  const motif = isSameDay(instant, jourAttendu) ? 'HH:mm' : moment ? 'HH:mm · EEE' : 'HH:mm · EEE d';
   return format(instant, motif, { locale });
 }

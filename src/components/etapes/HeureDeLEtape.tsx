@@ -82,8 +82,8 @@ export function HeureDeLEtape({ titre, heure, moment, rappel = false, surChoix }
             accessibilityLabel={`${t('etapes.heure.choisie')} : ${titre}`}
             testID="etape-heure-date"
           >
-            <Text style={[styles.puceTexte, heure && styles.puceTexteActif]}>
-              {instant ? format(instant, 'EEEE d MMMM, HH:mm', { locale }) : t('etapes.heure.choisie')}
+            <Text style={[styles.puceTexte, heure && styles.puceTexteActif]} textBreakStrategy="simple">
+              {instant ? format(instant, 'HH:mm · EEEE d MMMM', { locale }) : t('etapes.heure.choisie')}
             </Text>
           </TouchableOpacity>
         </View>

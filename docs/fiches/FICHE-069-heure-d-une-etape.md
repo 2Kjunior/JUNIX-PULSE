@@ -68,3 +68,10 @@ est cochée.
 
 À vérifier sur le téléphone : le choix du jour et de l'heure sur un « à faire », et les deux boutons,
 application fermée.
+
+## 7. Essai de l'APK 1.2.3 (30 décembre 2026)
+
+- « Dans 1 h », application fermée : rien sur le moment. Corrigé en partie : à la réouverture, le bouton
+  touché est maintenant appliqué. **À éclaircir** : pourquoi il n'agit pas application fermée.
+- Semaine : le texte des étapes ne s'affichait pas sur les colonnes étroites d'un téléphone. Corrigé,
+  à revoir sur le téléphone.
