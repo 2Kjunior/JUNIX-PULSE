@@ -1,6 +1,6 @@
 # FICHE OPÉRATOIRE N° 079 — L'accessibilité : titres, tailles, zones, contrastes
 
-Projet : **Junix Pulse** · Date : 31 décembre 2026 · Suite de : [FICHE 078](FICHE-078-reparations-sonnerie-et-pastille.md) et [ÉTUDE 004](../etudes/ETUDE-004-parcours-pour-tous.md), point P5 · État : **validée ; lots A, B, C et D faits, à essayer sur le téléphone**
+Projet : **Junix Pulse** · Date : 31 décembre 2026 · Suite de : [FICHE 078](FICHE-078-reparations-sonnerie-et-pastille.md) et [ÉTUDE 004](../etudes/ETUDE-004-parcours-pour-tous.md), point P5 · État : **validée ; lots A, B, C et D faits ; APK 1.2.5 essayé sur le téléphone le 1er janvier 2027, tout correct**
 
 ## 1. Objectif
 
