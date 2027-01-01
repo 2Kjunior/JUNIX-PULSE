@@ -65,7 +65,7 @@ export function makeFormStyles(theme: PaletteTheme) {
       color: theme.texte.variante,
       textTransform: 'uppercase',
       letterSpacing: 0.8,
-      fontSize: 9,
+      fontSize: 12,
       fontFamily: Police?.medium,
     },
     toolbarCancel: {
@@ -119,7 +119,7 @@ export function makeFormStyles(theme: PaletteTheme) {
       color: theme.texte.variante,
       textTransform: 'uppercase',
       letterSpacing: 0.8,
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: '600',
       fontFamily: Police?.medium,
     },
@@ -218,7 +218,7 @@ export function makeFormStyles(theme: PaletteTheme) {
     selectorLabel: {
       ...Typographie.etiquettePetite,
       color: theme.texte.variante,
-      fontSize: 10,
+      fontSize: 12,
     },
     selectorValue: {
       ...Typographie.corpsMoyen,

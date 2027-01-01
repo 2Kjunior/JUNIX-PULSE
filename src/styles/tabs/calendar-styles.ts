@@ -161,7 +161,7 @@ export function makeCalendarStyles(theme: PaletteTheme) {
     dayName: {
       ...Typographie.etiquettePetite,
       color: theme.texte.variante,
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '600',
       fontFamily: Police?.medium,
     },
@@ -218,7 +218,7 @@ export function makeCalendarStyles(theme: PaletteTheme) {
     eventDurationText: {
       ...Typographie.etiquettePetite,
       color: theme.texte.variante,
-      fontSize: 11,
+      fontSize: 12,
     },
     eventBody: {
       flex: 1,
@@ -241,7 +241,7 @@ export function makeCalendarStyles(theme: PaletteTheme) {
     eventBufferText: {
       ...Typographie.etiquettePetite,
       color: theme.tertiaire.defaut,
-      fontSize: 11,
+      fontSize: 12,
     },
     typeBadge: {
       paddingHorizontal: Espacement.sm,
@@ -260,7 +260,7 @@ export function makeCalendarStyles(theme: PaletteTheme) {
     typeBadgeText: {
       ...Typographie.etiquettePetite,
       color: theme.principal.defaut,
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '600',
     },
     reminderIconCircle: {

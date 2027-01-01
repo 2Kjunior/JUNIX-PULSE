@@ -220,7 +220,7 @@ export function makePulseStyles(theme: PaletteTheme) {
       borderRadius: Rayon.plein,
     },
     typePillText: {
-      fontSize: 9,
+      fontSize: 12,
       fontWeight: '700',
       fontFamily: Police?.bold,
       textTransform: 'uppercase',

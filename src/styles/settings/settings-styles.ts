@@ -114,7 +114,7 @@ export const makeSettingsStyles = (t: PaletteTheme) => {
       textTransform: 'uppercase',
       letterSpacing: 0.8,
       fontWeight: '600',
-      fontSize: 11,
+      fontSize: 12,
     },
     row: {
       flexDirection: 'row',

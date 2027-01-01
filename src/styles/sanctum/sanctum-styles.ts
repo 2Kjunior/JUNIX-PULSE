@@ -271,7 +271,7 @@ export function makeSanctumStyles(theme: PaletteTheme) {
       ...Typographie.etiquettePetite,
       color: theme.texte.desactive,
       marginTop: Espacement.xs,
-      fontSize: 11,
+      fontSize: 12,
     },
     folderTag: {
       flexDirection: 'row',
@@ -341,7 +341,7 @@ export function makeSanctumStyles(theme: PaletteTheme) {
     folderLabelSmall: {
       ...Typographie.etiquettePetite,
       color: theme.texte.variante,
-      fontSize: 9,
+      fontSize: 12,
       letterSpacing: 0.5,
     },
     folderSelectorText: {

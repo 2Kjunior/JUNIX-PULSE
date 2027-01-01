@@ -122,7 +122,7 @@ export function makeTasksStyles(theme: PaletteTheme) {
     metaPillText: {
       ...Typographie.etiquettePetite,
       color: theme.texte.variante,
-      fontSize: 11,
+      fontSize: 12,
     },
     metaPillTextOverdue: {
       color: theme.erreur.defaut,

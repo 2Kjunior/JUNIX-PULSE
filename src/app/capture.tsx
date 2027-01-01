@@ -594,7 +594,7 @@ const makeQuickCaptureStyles = (theme: PaletteTheme) =>
     hint: {
       ...Typographie.etiquettePetite,
       color: theme.texte.desactive,
-      fontSize: 11,
+      fontSize: 12,
     },
     actionBlock: {
       marginTop: Espacement.md,

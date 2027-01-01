@@ -136,7 +136,7 @@ export function TodayWidget({ texts, theme, mood, progress, colorChoice }: Today
             <FlexWidget style={{ flex: 1 }}>
               <TextWidget text={texts.brand} style={{ fontSize: 12, fontWeight: '700', color: c.brand }} />
             </FlexWidget>
-            <TextWidget text={texts.date} style={{ fontSize: 11, color: c.muted }} />
+            <TextWidget text={texts.date} style={{ fontSize: 12, color: c.muted }} />
           </FlexWidget>
           <TextWidget
             text={texts.message}
@@ -164,7 +164,7 @@ export function TodayWidget({ texts, theme, mood, progress, colorChoice }: Today
         }}
       >
         <FlexWidget style={{ flex: 1, flexDirection: 'column' }}>
-          <TextWidget text={texts.nextLabel} style={{ fontSize: 10, fontWeight: '700', color: c.accent }} />
+          <TextWidget text={texts.nextLabel} style={{ fontSize: 12, fontWeight: '700', color: c.accent }} />
           <TextWidget
             text={texts.nextTitle}
             maxLines={1}
@@ -184,7 +184,7 @@ export function TodayWidget({ texts, theme, mood, progress, colorChoice }: Today
       {/* Avancement des tâches du jour, et la capture rapide */}
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', width: 'match_parent' }}>
         <FlexWidget style={{ flex: 1, flexDirection: 'column', marginRight: 10 }}>
-          <TextWidget text={texts.progress} style={{ fontSize: 11, color: c.muted }} />
+          <TextWidget text={texts.progress} style={{ fontSize: 12, color: c.muted }} />
           <FlexWidget
             style={{ flexDirection: 'row', width: 'match_parent', height: 6, marginTop: 4, borderRadius: 3, backgroundColor: c.track }}
           >

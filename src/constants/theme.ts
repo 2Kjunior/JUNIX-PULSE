@@ -103,7 +103,7 @@ export const Typographie = {
   corpsPetit: { fontSize: 12, fontWeight: '400' as const, lineHeight: 16 },
   etiquetteGrande: { fontSize: 14, fontWeight: '500' as const, lineHeight: 20 },
   etiquetteMoyenne: { fontSize: 12, fontWeight: '500' as const, lineHeight: 16 },
-  etiquettePetite: { fontSize: 10, fontWeight: '500' as const, lineHeight: 14 },
+  etiquettePetite: { fontSize: 12, fontWeight: '500' as const, lineHeight: 16 },
 } as const;
 
 // ─── Fonte ───────────────────────────────────────────────────────────────────

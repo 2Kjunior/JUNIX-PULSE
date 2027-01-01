@@ -976,7 +976,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       gap: 4,
     },
     bandWhen: {
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '600',
       color: theme.texte.variante,
     },
@@ -1074,7 +1074,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       backgroundColor: theme.verre.controleActif,
     },
     dayHeaderName: {
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '700',
       color: theme.texte.variante,
       letterSpacing: 0.5,
@@ -1099,7 +1099,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       gap: 3,
     },
     allDayGutterText: {
-      fontSize: 9,
+      fontSize: 12,
       fontWeight: '600',
       color: theme.texte.variante,
     },
@@ -1119,7 +1119,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       alignItems: 'center',
     },
     allDayTaskPillText: {
-      fontSize: 8.5,
+      fontSize: 10,
       fontWeight: '700',
       color: isDark ? theme.tertiaire.defaut : theme.tertiaire.texteSurConteneur,
     },
@@ -1139,7 +1139,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       borderBottomColor: faintLine,
     },
     timeLabel: {
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '500',
       color: theme.texte.variante,
       fontVariant: ['tabular-nums'],
@@ -1176,7 +1176,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       gap: 3,
     },
     backgroundBlockTitle: {
-      fontSize: 9,
+      fontSize: 10,
       fontWeight: '600',
       opacity: 0.9,
       flex: 1,
@@ -1210,7 +1210,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       zIndex: 6,
     },
     reminderPillText: {
-      fontSize: 8.5,
+      fontSize: 10,
       fontWeight: '700',
       color: isDark ? '#FBBF24' : '#B45309',
       flex: 1,
@@ -1255,7 +1255,7 @@ const makeTimetableStyles = (theme: PaletteTheme) => {
       marginTop: 2,
     },
     timeBadgeText: {
-      fontSize: 8,
+      fontSize: 10,
       fontWeight: '700',
       fontVariant: ['tabular-nums'],
     },

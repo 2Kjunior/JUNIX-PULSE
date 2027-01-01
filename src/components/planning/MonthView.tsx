@@ -348,7 +348,7 @@ function makeMonthStyles(theme: PaletteTheme) {
     dots: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 4, height: 10 },
     dot: { width: 6, height: 6, borderRadius: 3 },
     dotOutside: { opacity: 0.4 },
-    more: { fontSize: 8, fontWeight: '700', color: theme.texte.variante },
+    more: { fontSize: 12, fontWeight: '700', color: theme.texte.variante },
     edge: {
       position: 'absolute',
       top: 0,

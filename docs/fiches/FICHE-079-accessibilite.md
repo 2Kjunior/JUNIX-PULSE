@@ -1,6 +1,6 @@
 # FICHE OPÉRATOIRE N° 079 — L'accessibilité : titres, tailles, zones, contrastes
 
-Projet : **Junix Pulse** · Date : 31 décembre 2026 · Suite de : [FICHE 078](FICHE-078-reparations-sonnerie-et-pastille.md) et [ÉTUDE 004](../etudes/ETUDE-004-parcours-pour-tous.md), point P5 · État : **validée ; lots A, B et C faits**
+Projet : **Junix Pulse** · Date : 31 décembre 2026 · Suite de : [FICHE 078](FICHE-078-reparations-sonnerie-et-pastille.md) et [ÉTUDE 004](../etudes/ETUDE-004-parcours-pour-tous.md), point P5 · État : **validée ; lots A, B, C et D faits, à essayer sur le téléphone**
 
 ## 1. Objectif
 
@@ -76,6 +76,10 @@ expect(rapportContraste(encre, fond)).toBeGreaterThanOrEqual(4.5);
 **Lot C fait.** En clair : « Fait », « En retard », « Urgent », les erreurs et le texte grisé sont foncés (test `contrastes-079.test.ts`) ; le compteur d’étapes de « À faire » passe en texte normal. Le lot C a aussi révélé 23 boutons manqués au lot B (styles écrits dans les balises) : corrigés, et le test les voit maintenant.
 
 **Reste :** une couleur de thème écrite sur sa propre teinte pâle (cyan, vert, ambre, corail, rose surtout) reste sous 4,5 à certains endroits.
+
+**Lot D fait.** 49 tailles passent à 12 (10 sur les petites cartes de la Semaine), la barre du bas grossit jusqu’à 1,5. Test : `tailles-079.test.ts`. Le widget est à 12 au moins.
+
+**À faire sur le téléphone, avec le prochain APK :** police à 200 % (4 onglets, formulaires, détail) et parcours TalkBack (créer, cocher, repousser, supprimer, annuler).
 
 ## 5. À décider avant de coder
 

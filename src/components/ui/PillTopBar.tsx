@@ -174,7 +174,7 @@ const makePillTopBarStyles = (theme: PaletteTheme) =>
     },
     badgeText: {
       ...Typographie.etiquettePetite,
-      fontSize: 10,
+      fontSize: 12,
       color: theme.texte.variante,
       fontFamily: Police?.medium,
     },

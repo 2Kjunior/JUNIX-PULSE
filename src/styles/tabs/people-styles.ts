@@ -105,7 +105,7 @@ export function makePeopleStyles(theme: PaletteTheme) {
     relationshipText: {
       ...Typographie.etiquettePetite,
       color: theme.texte.variante,
-      fontSize: 10,
+      fontSize: 12,
     },
     lastContactText: {
       ...Typographie.corpsPetit,

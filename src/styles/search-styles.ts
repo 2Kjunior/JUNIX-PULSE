@@ -178,7 +178,7 @@ export function makeSearchStyles(theme: PaletteTheme) {
       marginBottom: 2,
     },
     typeBadge: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: '600',
       textTransform: 'uppercase',
     },

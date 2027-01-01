@@ -45,7 +45,7 @@ export function makeNewReminderStyles(theme: PaletteTheme) {
       color: theme.texte.variante,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
-      fontSize: 9,
+      fontSize: 12,
     },
     toolbarCancel: {
       ...Typographie.corpsMoyen,
@@ -290,7 +290,7 @@ export function makeNewReminderStyles(theme: PaletteTheme) {
     footerNote: {
       ...Typographie.corpsPetit,
       color: theme.texte.desactive,
-      fontSize: 11,
+      fontSize: 12,
     },
   });
 }

@@ -202,7 +202,7 @@ export function makeTodayStyles(theme: PaletteTheme) {
     nextTypeLabel: {
       ...Typographie.etiquettePetite,
       color: theme.texte.variante,
-      fontSize: 10,
+      fontSize: 12,
       textTransform: 'uppercase',
     },
     nextDivider: {
@@ -632,7 +632,7 @@ export function makeTodayStyles(theme: PaletteTheme) {
     timelineTypeTag: {
       ...Typographie.etiquettePetite,
       color: theme.texte.variante,
-      fontSize: 9,
+      fontSize: 12,
       textTransform: 'uppercase',
     },
     timelineDivider: {

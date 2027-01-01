@@ -89,7 +89,7 @@ export function makePersonDetailStyles(theme: PaletteTheme) {
     relationshipText: {
       ...Typographie.etiquettePetite,
       color: theme.texte.variante,
-      fontSize: 11,
+      fontSize: 12,
     },
     importedBadge: {
       flexDirection: 'row',
@@ -106,7 +106,7 @@ export function makePersonDetailStyles(theme: PaletteTheme) {
     importedText: {
       ...Typographie.etiquettePetite,
       color: isLight ? theme.tertiaire.texteSurConteneur : theme.tertiaire.defaut,
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: '600',
     },
     statusBanner: {
@@ -293,7 +293,7 @@ export function makePersonDetailStyles(theme: PaletteTheme) {
     timelineDate: {
       ...Typographie.etiquettePetite,
       color: theme.texte.variante,
-      fontSize: 10,
+      fontSize: 12,
     },
     timelineNotes: {
       ...Typographie.corpsPetit,

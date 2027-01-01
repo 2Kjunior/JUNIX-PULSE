@@ -159,7 +159,7 @@ function TabItem({ tab, focused, onPress }: TabItemProps) {
           ]}
           numberOfLines={1}
           ellipsizeMode="tail"
-          maxFontSizeMultiplier={1.2}
+          maxFontSizeMultiplier={1.5}
         >
           {title}
         </Text>
@@ -346,7 +346,7 @@ const makeTabsLayoutStyles = (theme: PaletteTheme) =>
     },
 
     tabLabel: {
-      fontSize: 10,
+      fontSize: 12,
       letterSpacing: 0,
       marginTop: 2,
       textAlign: "center",
